@@ -1,0 +1,704 @@
+-- =====================================================================
+--  Buddy — Supabase schema (PostgreSQL)  ·  schema version 4
+--  Mirrors the app's 28 local tables. Run once in:
+--  Supabase Dashboard → SQL Editor → New query → paste → Run.
+--  Safe to re-run (uses IF NOT EXISTS / CREATE OR REPLACE where possible).
+-- =====================================================================
+
+
+-- ---------------------------------------------------------------------
+-- 1. ACCOUNTS
+-- ---------------------------------------------------------------------
+create table if not exists public.profiles (
+  id          uuid primary key references auth.users(id) on delete cascade,
+  username    text unique not null check (username ~ '^[a-z0-9_.]{3,30}$'),
+  name        text not null check (char_length(name) between 1 and 40),
+  bio         text check (char_length(bio) <= 150),
+  status      text check (char_length(status) <= 60),
+  avatar_ref  text,                       -- 'gif:a1' (built-in) or storage path in bucket "avatars"
+  color       smallint not null default 0,
+  private     boolean not null default false,
+  created_at  timestamptz not null default now(),
+  last_seen   timestamptz not null default now()
+);
+
+-- PIN codes are kept apart so nobody can list them; lookup goes through find_user_by_pin()
+create table if not exists public.user_pins (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  pin     text unique not null check (pin ~ '^[0-9A-F]{8}$')
+);
+
+create table if not exists public.user_settings (
+  user_id    uuid primary key references public.profiles(id) on delete cascade,
+  receipts   boolean not null default true,
+  bbm        boolean not null default false,
+  def_timer  integer not null default 0,
+  lang       text not null default 'ar' check (lang in ('ar','en')),
+  theme      text check (theme in ('light','dark')),
+  updated_at timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
+-- 2. SOCIAL GRAPH
+-- ---------------------------------------------------------------------
+create table if not exists public.contacts (
+  owner_id   uuid not null references public.profiles(id) on delete cascade,
+  other_id   uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (owner_id, other_id),
+  check (owner_id <> other_id)
+);
+create index if not exists contacts_other_idx on public.contacts(other_id);
+
+create table if not exists public.follows (
+  follower_id uuid not null references public.profiles(id) on delete cascade,
+  followee_id uuid not null references public.profiles(id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  primary key (follower_id, followee_id),
+  check (follower_id <> followee_id)
+);
+create index if not exists follows_followee_idx on public.follows(followee_id);
+
+create table if not exists public.follow_requests (
+  from_id    uuid not null references public.profiles(id) on delete cascade,
+  to_id      uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (from_id, to_id),
+  check (from_id <> to_id)
+);
+create index if not exists follow_requests_to_idx on public.follow_requests(to_id);
+
+create table if not exists public.friend_requests (
+  from_id    uuid not null references public.profiles(id) on delete cascade,
+  to_id      uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (from_id, to_id),
+  check (from_id <> to_id)
+);
+create index if not exists friend_requests_to_idx on public.friend_requests(to_id);
+
+create table if not exists public.blocks (
+  blocker_id uuid not null references public.profiles(id) on delete cascade,
+  blocked_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker_id, blocked_id)
+);
+
+create table if not exists public.hidden_items (
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  item_id    text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, item_id)
+);
+
+-- ---------------------------------------------------------------------
+-- 3. CHATS
+-- ---------------------------------------------------------------------
+create table if not exists public.chats (
+  id          text primary key,
+  type        text not null check (type in ('dm','group','channel')),
+  name        text check (char_length(name) <= 60),
+  description text check (char_length(description) <= 200),
+  owner_id    uuid references public.profiles(id) on delete set null,
+  admin_id    uuid references public.profiles(id) on delete set null,
+  avatar_ref  text,
+  color       smallint not null default 0,
+  ephemeral   integer not null default 0,
+  verified    boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+create index if not exists chats_type_idx on public.chats(type);
+
+create table if not exists public.chat_members (
+  chat_id   text not null references public.chats(id) on delete cascade,
+  user_id   uuid not null references public.profiles(id) on delete cascade,
+  role      text not null default 'member' check (role in ('owner','admin','member','follower')),
+  ord       integer not null default 0,
+  pinned    boolean not null default false,
+  joined_at timestamptz not null default now(),
+  primary key (chat_id, user_id)
+);
+create index if not exists chat_members_user_idx on public.chat_members(user_id);
+
+create table if not exists public.streak_days (
+  chat_id text not null references public.chats(id) on delete cascade,
+  day     date not null,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  primary key (chat_id, day, user_id)
+);
+
+-- ---------------------------------------------------------------------
+-- 4. MESSAGES
+-- ---------------------------------------------------------------------
+create table if not exists public.messages (
+  id          text primary key,
+  chat_id     text not null references public.chats(id) on delete cascade,
+  sender_id   uuid references public.profiles(id) on delete set null,   -- null = system message
+  type        text not null check (type ~ '^[a-z_]{2,20}$'),   -- text, image, video, audio, doc, sticker, snap, ping, call, poll, reel, contact, location, sys…
+  body        text,
+  meta        jsonb not null default '{}'::jsonb,   -- type-specific fields (call status, location, contact, file name…)
+  media_path  text,                                 -- object path in bucket "media" (<chat_id>/<message_id>)
+  media_mime  text,
+  reply_to    text references public.messages(id) on delete set null,
+  expires_at  timestamptz,                          -- disappearing messages
+  deleted     boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+create index if not exists messages_chat_time_idx on public.messages(chat_id, created_at desc);
+create index if not exists messages_sender_idx on public.messages(sender_id);
+
+create table if not exists public.receipts (
+  message_id   text not null references public.messages(id) on delete cascade,
+  user_id      uuid not null references public.profiles(id) on delete cascade,
+  chat_id      text not null references public.chats(id) on delete cascade,
+  delivered_at timestamptz,
+  read_at      timestamptz,
+  primary key (message_id, user_id)
+);
+create index if not exists receipts_chat_idx on public.receipts(chat_id);
+
+create table if not exists public.reactions (
+  message_id text not null references public.messages(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  chat_id    text not null references public.chats(id) on delete cascade,
+  emoji      text not null check (char_length(emoji) <= 16),
+  created_at timestamptz not null default now(),
+  primary key (message_id, user_id)
+);
+
+create table if not exists public.poll_options (
+  id         text primary key,
+  message_id text not null references public.messages(id) on delete cascade,
+  ord        smallint not null,
+  text       text not null check (char_length(text) <= 80)
+);
+create index if not exists poll_options_msg_idx on public.poll_options(message_id);
+
+create table if not exists public.poll_votes (
+  option_id  text not null references public.poll_options(id) on delete cascade,
+  message_id text not null references public.messages(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (option_id, user_id)
+);
+create index if not exists poll_votes_msg_idx on public.poll_votes(message_id);
+
+create table if not exists public.message_views (
+  message_id text not null references public.messages(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  viewed_at  timestamptz not null default now(),
+  primary key (message_id, user_id)
+);
+
+create table if not exists public.snap_opens (
+  message_id text not null references public.messages(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  opened_at  timestamptz not null default now(),
+  primary key (message_id, user_id)
+);
+
+-- ---------------------------------------------------------------------
+-- 5. CONTENT
+-- ---------------------------------------------------------------------
+create table if not exists public.stories (
+  id         text primary key,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  media_path text not null,                         -- bucket "stories"
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '24 hours'
+);
+create index if not exists stories_user_idx on public.stories(user_id, created_at desc);
+
+create table if not exists public.story_views (
+  story_id  text not null references public.stories(id) on delete cascade,
+  user_id   uuid not null references public.profiles(id) on delete cascade,
+  viewed_at timestamptz not null default now(),
+  primary key (story_id, user_id)
+);
+
+create table if not exists public.reels (
+  id         text primary key,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  kind       text not null check (kind in ('video','photo','anim')),
+  scene      text,
+  caption    text check (char_length(caption) <= 200),
+  media_path text,                                  -- bucket "reels"
+  poster     text,                                  -- small JPEG data URL (≤ ~60 KB)
+  views      integer not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists reels_user_idx on public.reels(user_id, created_at desc);
+create index if not exists reels_time_idx on public.reels(created_at desc);
+
+create table if not exists public.reel_likes (
+  reel_id    text not null references public.reels(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (reel_id, user_id)
+);
+
+create table if not exists public.reel_comments (
+  id         text primary key,
+  reel_id    text not null references public.reels(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  text       text not null check (char_length(text) between 1 and 200),
+  created_at timestamptz not null default now()
+);
+create index if not exists reel_comments_reel_idx on public.reel_comments(reel_id, created_at);
+
+create table if not exists public.reposts (
+  reel_id    text not null references public.reels(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  note       text check (char_length(note) <= 120),
+  created_at timestamptz not null default now(),
+  primary key (reel_id, user_id)
+);
+
+-- ---------------------------------------------------------------------
+-- 6. SYSTEM
+-- ---------------------------------------------------------------------
+create table if not exists public.reports (
+  id          uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references public.profiles(id) on delete cascade,
+  type        text not null check (type in ('msg','user','reel','group','channel')),
+  target      text not null,
+  target_user uuid references public.profiles(id) on delete set null,
+  reason      text not null,
+  detail      text check (char_length(detail) <= 300),
+  status      text not null default 'pending' check (status in ('pending','reviewing','resolved','rejected')),
+  created_at  timestamptz not null default now()
+);
+create index if not exists reports_status_idx on public.reports(status, created_at);
+
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+-- =====================================================================
+-- HELPER FUNCTIONS (security definer: bypass RLS safely, avoid recursion)
+-- =====================================================================
+create or replace function private.is_member(p_chat text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from chat_members where chat_id = p_chat and user_id = auth.uid());
+$$;
+
+create or replace function private.can_read_chat(p_chat text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from chat_members where chat_id = p_chat and user_id = auth.uid())
+      or exists(select 1 from chats where id = p_chat and type = 'channel');
+$$;
+
+create or replace function private.is_contact(p_user uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from contacts where owner_id = auth.uid() and other_id = p_user);
+$$;
+
+create or replace function private.is_blocked_by(p_user uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from blocks where blocker_id = p_user and blocked_id = auth.uid());
+$$;
+
+create or replace function private.can_see_user_content(p_user uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select p_user = auth.uid()
+      or (not exists(select 1 from blocks where blocker_id = p_user and blocked_id = auth.uid())
+          and ( not (select private from profiles where id = p_user)
+                or exists(select 1 from follows where follower_id = auth.uid() and followee_id = p_user)
+                or exists(select 1 from contacts where owner_id = auth.uid() and other_id = p_user)));
+$$;
+
+-- New sign-up → profile, PIN and settings (works for email, Google and Apple sign-ins)
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  base text;
+  uname text;
+  p text;
+  i int := 0;
+begin
+  base := lower(regexp_replace(coalesce(new.raw_user_meta_data->>'username',
+                                        split_part(coalesce(new.email, 'user'), '@', 1)), '[^a-z0-9_.]', '', 'g'));
+  if char_length(base) < 3 then base := base || 'user'; end if;
+  base := left(base, 24);
+  uname := base;
+  while exists(select 1 from profiles where username = uname) loop
+    i := i + 1; uname := left(base, 24) || i::text;
+  end loop;
+  insert into profiles(id, username, name, avatar_ref, color)
+  values (new.id, uname,
+          left(coalesce(new.raw_user_meta_data->>'name', new.raw_user_meta_data->>'full_name', uname), 40),
+          new.raw_user_meta_data->>'avatar_url',
+          (floor(random()*7))::smallint);
+  loop
+    p := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+    exit when not exists(select 1 from user_pins where pin = p);
+  end loop;
+  insert into user_pins(user_id, pin) values (new.id, p);
+  insert into user_settings(user_id) values (new.id);
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Mutual follow ⇒ friends (both directions)
+create or replace function public.follow_makes_friends()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists(select 1 from follows where follower_id = new.followee_id and followee_id = new.follower_id) then
+    insert into contacts(owner_id, other_id) values (new.follower_id, new.followee_id), (new.followee_id, new.follower_id)
+      on conflict do nothing;
+  end if;
+  return new;
+end $$;
+drop trigger if exists follows_mutual on public.follows;
+create trigger follows_mutual after insert on public.follows
+  for each row execute function public.follow_makes_friends();
+
+-- =====================================================================
+-- RPC (called from the app with supabase.rpc)
+-- =====================================================================
+create or replace function public.my_pin() returns text
+language sql stable security definer set search_path = public as $$
+  select pin from user_pins where user_id = auth.uid();
+$$;
+
+create or replace function public.find_user_by_pin(p_pin text)
+returns setof profiles language sql stable security definer set search_path = public as $$
+  select pr.* from profiles pr join user_pins up on up.user_id = pr.id
+  where up.pin = upper(p_pin) and pr.id <> auth.uid();
+$$;
+
+create or replace function public.add_contact_by_pin(p_pin text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare target uuid;
+begin
+  select user_id into target from user_pins where pin = upper(p_pin);
+  if target is null then raise exception 'PIN_NOT_FOUND'; end if;
+  if target = auth.uid() then raise exception 'OWN_PIN'; end if;
+  if exists(select 1 from blocks where blocker_id = target and blocked_id = auth.uid()) then raise exception 'PIN_NOT_FOUND'; end if;
+  insert into contacts(owner_id, other_id) values (auth.uid(), target), (target, auth.uid()) on conflict do nothing;
+  return target;
+end $$;
+
+create or replace function public.accept_friend_request(p_from uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists(select 1 from friend_requests where from_id = p_from and to_id = auth.uid()) then
+    raise exception 'NO_REQUEST';
+  end if;
+  delete from friend_requests where from_id = p_from and to_id = auth.uid();
+  insert into contacts(owner_id, other_id) values (auth.uid(), p_from), (p_from, auth.uid()) on conflict do nothing;
+end $$;
+
+create or replace function public.approve_follow_request(p_from uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists(select 1 from follow_requests where from_id = p_from and to_id = auth.uid()) then
+    raise exception 'NO_REQUEST';
+  end if;
+  delete from follow_requests where from_id = p_from and to_id = auth.uid();
+  insert into follows(follower_id, followee_id) values (p_from, auth.uid()) on conflict do nothing;
+end $$;
+
+-- Create a chat or update its details/membership (the app calls this on every chat save)
+create or replace function public.sync_chat(p jsonb, p_members uuid[])
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  cid text := p->>'id';
+  ctype text := p->>'type';
+  existing chats%rowtype;
+  m uuid;
+  i int := 0;
+begin
+  if me is null then raise exception 'NOT_AUTHENTICATED'; end if;
+  select * into existing from chats where id = cid;
+
+  if not found then
+    if not (me = any(p_members)) then raise exception 'CREATOR_NOT_MEMBER'; end if;
+    if ctype = 'channel' and array_length(p_members, 1) > 1 then p_members := array[me]; end if;
+    insert into chats(id, type, name, description, owner_id, admin_id, avatar_ref, color, ephemeral)
+    values (cid, ctype, p->>'name', p->>'description', me,
+            case when ctype = 'group' then me end, p->>'avatar_ref',
+            coalesce((p->>'color')::smallint, 0), coalesce((p->>'ephemeral')::int, 0));
+    foreach m in array p_members loop
+      if m <> me and ctype <> 'channel' and not exists(select 1 from contacts where owner_id = me and other_id = m) then
+        raise exception 'NOT_A_CONTACT %', m;
+      end if;
+      insert into chat_members(chat_id, user_id, role, ord)
+      values (cid, m, case when m = me then (case when ctype = 'dm' then 'member' else 'owner' end) else 'member' end, i)
+      on conflict do nothing;
+      i := i + 1;
+    end loop;
+    return;
+  end if;
+
+  -- channel: a non-member may only follow (add self) / unfollow (remove self)
+  if existing.type = 'channel' and existing.owner_id <> me then
+    if me = any(p_members) then
+      insert into chat_members(chat_id, user_id, role) values (cid, me, 'follower') on conflict do nothing;
+    else
+      delete from chat_members where chat_id = cid and user_id = me;
+    end if;
+    return;
+  end if;
+
+  if not exists(select 1 from chat_members where chat_id = cid and user_id = me) then
+    raise exception 'NOT_A_MEMBER';
+  end if;
+
+  -- leaving: caller not in the new member list
+  if not (me = any(p_members)) then
+    delete from chat_members where chat_id = cid and user_id = me;
+    return;
+  end if;
+
+  update chats set
+    name        = coalesce(p->>'name', name),
+    description = coalesce(p->>'description', description),
+    avatar_ref  = coalesce(p->>'avatar_ref', avatar_ref),
+    ephemeral   = coalesce((p->>'ephemeral')::int, ephemeral)
+  where id = cid;
+
+  -- add new members (must be the caller's contacts)
+  select coalesce(max(ord), 0) + 1 into i from chat_members where chat_id = cid;
+  foreach m in array p_members loop
+    if not exists(select 1 from chat_members where chat_id = cid and user_id = m) then
+      if not exists(select 1 from contacts where owner_id = me and other_id = m) then
+        raise exception 'NOT_A_CONTACT %', m;
+      end if;
+      insert into chat_members(chat_id, user_id, role, ord) values (cid, m, 'member', i);
+      i := i + 1;
+    end if;
+  end loop;
+end $$;
+
+create or replace function public.bump_reel_view(p_id text)
+returns void language sql security definer set search_path = public as $$
+  update reels set views = views + 1 where id = p_id and private.can_see_user_content(user_id);
+$$;
+
+grant execute on function public.my_pin(), public.find_user_by_pin(text), public.add_contact_by_pin(text),
+  public.accept_friend_request(uuid), public.approve_follow_request(uuid), public.sync_chat(jsonb, uuid[]),
+  public.bump_reel_view(text), private.is_member(text), private.can_read_chat(text), private.is_contact(uuid),
+  private.is_blocked_by(uuid), private.can_see_user_content(uuid) to authenticated;
+
+-- =====================================================================
+-- ROW LEVEL SECURITY
+-- =====================================================================
+alter table public.profiles        enable row level security;
+alter table public.user_pins       enable row level security;
+alter table public.user_settings   enable row level security;
+alter table public.contacts        enable row level security;
+alter table public.follows         enable row level security;
+alter table public.follow_requests enable row level security;
+alter table public.friend_requests enable row level security;
+alter table public.blocks          enable row level security;
+alter table public.hidden_items    enable row level security;
+alter table public.chats           enable row level security;
+alter table public.chat_members    enable row level security;
+alter table public.streak_days     enable row level security;
+alter table public.messages        enable row level security;
+alter table public.receipts        enable row level security;
+alter table public.reactions       enable row level security;
+alter table public.poll_options    enable row level security;
+alter table public.poll_votes      enable row level security;
+alter table public.message_views   enable row level security;
+alter table public.snap_opens      enable row level security;
+alter table public.stories         enable row level security;
+alter table public.story_views     enable row level security;
+alter table public.reels           enable row level security;
+alter table public.reel_likes      enable row level security;
+alter table public.reel_comments   enable row level security;
+alter table public.reposts         enable row level security;
+alter table public.reports         enable row level security;
+
+-- drop old policies so the script can be re-run
+do $$ declare r record; begin
+  for r in select policyname, tablename from pg_policies where schemaname = 'public' and policyname like 'bd_%' loop
+    execute format('drop policy %I on public.%I', r.policyname, r.tablename);
+  end loop;
+end $$;
+
+-- profiles: public directory for signed-in users; edit only your own
+create policy bd_profiles_read   on public.profiles for select to authenticated using (true);
+create policy bd_profiles_update on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+-- user_pins: only your own row (others use find_user_by_pin)
+create policy bd_pins_read on public.user_pins for select to authenticated using (user_id = auth.uid());
+-- settings
+create policy bd_settings_all on public.user_settings for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- contacts: read rows that involve you; remove yourself; creation only via RPC/trigger
+create policy bd_contacts_read   on public.contacts for select to authenticated using (owner_id = auth.uid() or other_id = auth.uid());
+create policy bd_contacts_delete on public.contacts for delete to authenticated using (owner_id = auth.uid());
+
+-- follows: public graph; follow directly only public, non-blocking accounts
+create policy bd_follows_read   on public.follows for select to authenticated using (true);
+create policy bd_follows_insert on public.follows for insert to authenticated
+  with check (follower_id = auth.uid()
+              and not (select private from profiles where id = followee_id)
+              and not private.is_blocked_by(followee_id));
+create policy bd_follows_delete on public.follows for delete to authenticated using (follower_id = auth.uid() or followee_id = auth.uid());
+
+create policy bd_freq_read   on public.follow_requests for select to authenticated using (from_id = auth.uid() or to_id = auth.uid());
+create policy bd_freq_insert on public.follow_requests for insert to authenticated with check (from_id = auth.uid() and not private.is_blocked_by(to_id));
+create policy bd_freq_delete on public.follow_requests for delete to authenticated using (from_id = auth.uid() or to_id = auth.uid());
+
+create policy bd_frreq_read   on public.friend_requests for select to authenticated using (from_id = auth.uid() or to_id = auth.uid());
+create policy bd_frreq_insert on public.friend_requests for insert to authenticated with check (from_id = auth.uid() and not private.is_blocked_by(to_id));
+create policy bd_frreq_delete on public.friend_requests for delete to authenticated using (from_id = auth.uid() or to_id = auth.uid());
+
+create policy bd_blocks_all on public.blocks       for all to authenticated using (blocker_id = auth.uid()) with check (blocker_id = auth.uid());
+create policy bd_hidden_all on public.hidden_items for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- chats: members read; channels are discoverable; writes go through sync_chat()
+create policy bd_chats_read on public.chats for select to authenticated using (private.can_read_chat(id));
+create policy bd_members_read on public.chat_members for select to authenticated using (private.can_read_chat(chat_id));
+create policy bd_members_pin  on public.chat_members for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy bd_streak_read  on public.streak_days for select to authenticated using (private.is_member(chat_id));
+create policy bd_streak_ins   on public.streak_days for insert to authenticated with check (user_id = auth.uid() and private.is_member(chat_id));
+
+-- messages: members read (channels: everyone), expired disappearing messages are hidden
+create policy bd_msg_read on public.messages for select to authenticated
+  using (private.can_read_chat(chat_id) and (expires_at is null or expires_at > now()));
+create policy bd_msg_insert on public.messages for insert to authenticated
+  with check (private.is_member(chat_id)
+              and ((sender_id = auth.uid()) or (sender_id is null and type = 'sys'))
+              and (not exists(select 1 from chats c where c.id = chat_id and c.type = 'channel')
+                   or exists(select 1 from chats c where c.id = chat_id and c.owner_id = auth.uid())));
+create policy bd_msg_update on public.messages for update to authenticated using (sender_id = auth.uid()) with check (sender_id = auth.uid());
+create policy bd_msg_delete on public.messages for delete to authenticated using (sender_id = auth.uid());
+
+-- per-user message state: write your own row, members read
+create policy bd_rc_read on public.receipts for select to authenticated using (private.is_member(chat_id));
+create policy bd_rc_ins  on public.receipts for insert to authenticated with check (user_id = auth.uid() and private.is_member(chat_id));
+create policy bd_rc_upd  on public.receipts for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create policy bd_rx_read on public.reactions for select to authenticated using (private.can_read_chat(chat_id));
+create policy bd_rx_ins  on public.reactions for insert to authenticated with check (user_id = auth.uid() and private.can_read_chat(chat_id));
+create policy bd_rx_upd  on public.reactions for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy bd_rx_del  on public.reactions for delete to authenticated using (user_id = auth.uid());
+
+create policy bd_po_read on public.poll_options for select to authenticated
+  using (exists(select 1 from messages m where m.id = message_id and private.can_read_chat(m.chat_id)));
+create policy bd_po_ins on public.poll_options for insert to authenticated
+  with check (exists(select 1 from messages m where m.id = message_id and m.sender_id = auth.uid()));
+
+create policy bd_pv_read on public.poll_votes for select to authenticated
+  using (exists(select 1 from messages m where m.id = message_id and private.can_read_chat(m.chat_id)));
+create policy bd_pv_ins on public.poll_votes for insert to authenticated
+  with check (user_id = auth.uid() and exists(select 1 from messages m where m.id = message_id and private.can_read_chat(m.chat_id)));
+create policy bd_pv_del on public.poll_votes for delete to authenticated using (user_id = auth.uid());
+
+create policy bd_mv_read on public.message_views for select to authenticated
+  using (exists(select 1 from messages m where m.id = message_id and private.can_read_chat(m.chat_id)));
+create policy bd_mv_ins on public.message_views for insert to authenticated
+  with check (user_id = auth.uid() and exists(select 1 from messages m where m.id = message_id and private.can_read_chat(m.chat_id)));
+
+create policy bd_so_read on public.snap_opens for select to authenticated
+  using (exists(select 1 from messages m where m.id = message_id and private.is_member(m.chat_id)));
+create policy bd_so_ins on public.snap_opens for insert to authenticated
+  with check (user_id = auth.uid() and exists(select 1 from messages m where m.id = message_id and private.is_member(m.chat_id)));
+
+-- stories: you and your friends, for 24 h
+create policy bd_st_read on public.stories for select to authenticated
+  using (expires_at > now() and (user_id = auth.uid() or (private.is_contact(user_id) and not private.is_blocked_by(user_id))));
+create policy bd_st_ins on public.stories for insert to authenticated with check (user_id = auth.uid());
+create policy bd_st_del on public.stories for delete to authenticated using (user_id = auth.uid());
+create policy bd_sv_read on public.story_views for select to authenticated
+  using (user_id = auth.uid() or exists(select 1 from stories s where s.id = story_id and s.user_id = auth.uid()));
+create policy bd_sv_ins on public.story_views for insert to authenticated with check (user_id = auth.uid());
+
+-- reels: public unless the owner is private (then followers/friends only)
+create policy bd_rl_read on public.reels for select to authenticated using (private.can_see_user_content(user_id));
+create policy bd_rl_ins  on public.reels for insert to authenticated with check (user_id = auth.uid());
+create policy bd_rl_upd  on public.reels for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy bd_rl_del  on public.reels for delete to authenticated using (user_id = auth.uid());
+
+create policy bd_lk_read on public.reel_likes for select to authenticated using (true);
+create policy bd_lk_ins  on public.reel_likes for insert to authenticated with check (user_id = auth.uid());
+create policy bd_lk_del  on public.reel_likes for delete to authenticated using (user_id = auth.uid());
+
+create policy bd_cm_read on public.reel_comments for select to authenticated using (true);
+create policy bd_cm_ins  on public.reel_comments for insert to authenticated with check (user_id = auth.uid());
+create policy bd_cm_del  on public.reel_comments for delete to authenticated
+  using (user_id = auth.uid() or exists(select 1 from reels r where r.id = reel_id and r.user_id = auth.uid()));
+
+create policy bd_rp_read on public.reposts for select to authenticated using (true);
+create policy bd_rp_ins  on public.reposts for insert to authenticated with check (user_id = auth.uid());
+create policy bd_rp_upd  on public.reposts for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy bd_rp_del  on public.reposts for delete to authenticated using (user_id = auth.uid());
+
+-- reports: file your own and see their status (moderators use the service role)
+create policy bd_rep_read on public.reports for select to authenticated using (reporter_id = auth.uid());
+create policy bd_rep_ins  on public.reports for insert to authenticated with check (reporter_id = auth.uid());
+
+-- =====================================================================
+-- STORAGE BUCKETS  (avatars public · media / stories / reels private)
+-- object paths:  avatars/<user_id>/…   media/<chat_id>/<message_id>
+--                stories/<user_id>/<story_id>   reels/<user_id>/<reel_id>
+-- =====================================================================
+insert into storage.buckets (id, name, public) values
+  ('avatars','avatars', true), ('media','media', false), ('stories','stories', false), ('reels','reels', false)
+on conflict (id) do nothing;
+
+do $$ declare r record; begin
+  for r in select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname like 'bd_%' loop
+    execute format('drop policy %I on storage.objects', r.policyname);
+  end loop;
+end $$;
+
+create policy bd_av_read  on storage.objects for select to authenticated using (bucket_id = 'avatars');
+create policy bd_av_write on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy bd_av_upd   on storage.objects for update to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy bd_md_read  on storage.objects for select to authenticated
+  using (bucket_id = 'media' and private.can_read_chat((storage.foldername(name))[1]));
+create policy bd_md_write on storage.objects for insert to authenticated
+  with check (bucket_id = 'media' and private.is_member((storage.foldername(name))[1]));
+
+create policy bd_sto_read  on storage.objects for select to authenticated
+  using (bucket_id = 'stories' and ((storage.foldername(name))[1] = auth.uid()::text
+         or private.is_contact(((storage.foldername(name))[1])::uuid)));
+create policy bd_sto_write on storage.objects for insert to authenticated
+  with check (bucket_id = 'stories' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy bd_rls_read  on storage.objects for select to authenticated
+  using (bucket_id = 'reels' and private.can_see_user_content(((storage.foldername(name))[1])::uuid));
+create policy bd_rls_write on storage.objects for insert to authenticated
+  with check (bucket_id = 'reels' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- =====================================================================
+-- REALTIME  (live delivery to the app; RLS still applies)
+-- =====================================================================
+do $$
+declare t text;
+begin
+  foreach t in array array['messages','receipts','reactions','poll_votes','message_views','snap_opens',
+                           'chats','chat_members','contacts','follows','follow_requests','friend_requests',
+                           'stories','story_views','reels','reel_likes','reel_comments','reposts'] loop
+    if not exists(select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
+
+-- =====================================================================
+-- PRIVILEGES + private schema for internal RLS helpers (not callable via the API)
+-- =====================================================================
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke truncate, references, trigger on all tables in schema public from authenticated, anon;
+revoke all on all tables in schema public from anon;
+create or replace function public.bump_reel_view(p_id text)
+returns void language sql security definer set search_path = public as $$
+  update reels set views = views + 1 where id = p_id and private.can_see_user_content(user_id);
+$$;
+revoke execute on function public.bump_reel_view(text) from public, anon;
+grant execute on function public.bump_reel_view(text) to authenticated;
+
+-- Done ✓  — 26 tables + Supabase Auth (accounts) + Storage (media) = the app's 28 local tables.
