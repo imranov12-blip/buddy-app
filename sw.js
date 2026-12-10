@@ -1,8 +1,8 @@
 // Buddy service worker
 // · network-first for the app's own files (updates arrive immediately, app still opens offline)
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v1.0.30';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'buddy-v1.0.31';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './notif-icon.png', './badge.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -34,8 +34,8 @@ self.addEventListener('push', e => {
     const urgent = d.kind === 'ping' || d.kind === 'call';
     await self.registration.showNotification(d.title || 'Buddy', {
       body: d.body || '',
-      icon: 'icon-192.png',
-      badge: 'icon-192.png',
+      icon: 'notif-icon.png',
+      badge: 'badge.png',
       tag: d.kind === 'call' ? 'call-' + (d.call || '') : (d.chat || 'buddy'),
       renotify: true,
       requireInteraction: urgent,

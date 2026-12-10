@@ -1432,7 +1432,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.30',APP_BUILT='2026-12-11 00:50';
+const APP_VER='1.0.31',APP_BUILT='2026-12-11 00:53';
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
@@ -3736,7 +3736,7 @@ const ALERT={url:null,el:null,ok:false,
  haptic(){try{let l=this.hl;if(!l){l=this.hl=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l)}
    [0,140,280,520,660].forEach(t=>setTimeout(()=>{try{l.click()}catch(e){}},t))}catch(e){}},
  async notify(from){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const u=U(from);const nd=this.kind==='nudge';const title=nd?'🔔 '+(u?u.name:'Buddy'):'PING!!! 🔔',body=nd?L('ينبّهك على رسالة'):(u?u.name+' ':'')+'يريد انتباهك';
-   const reg=await navigator.serviceWorker?.getRegistration?.();if(reg)reg.showNotification(title,{body,tag:'ping',renotify:true,requireInteraction:true,vibrate:[300,100,300,100,500],icon:'icon-192.png'});else new Notification(title,{body})}catch(e){}},
+   const reg=await navigator.serviceWorker?.getRegistration?.();if(reg)reg.showNotification(title,{body,tag:'ping',renotify:true,requireInteraction:true,vibrate:[300,100,300,100,500],icon:'notif-icon.png',badge:'badge.png'});else new Notification(title,{body})}catch(e){}},
  async askNotify(){if(!('Notification' in window)||!('PushManager' in window)){return toastMsg(PWA.ios&&!PWA.standalone()?'على iPhone: ثبّت Buddy على الشاشة الرئيسية أولاً (مشاركة ← إضافة إلى الشاشة الرئيسية) ثم فعّل الإشعارات من داخله':'هذا المتصفح لا يدعم الإشعارات')}
   const r=CLOUD.on?await CLOUD.pushSub(true):await Notification.requestPermission();const ok=r==='ok'||r==='granted';toastMsg(ok?'تم تفعيل الإشعارات ✓ — ستصلك الرسائل وPing والمكالمات والتطبيق مغلق':'لم يتم السماح بالإشعارات');render()}};
 navigator.serviceWorker?.addEventListener?.('message',e=>{const d=e.data||{};if(d.buddyPush&&CLOUD.on&&CLOUD.live){CLOUD.poll(true)}const o=d.buddyOpen;if(o&&S.me){if(o.chat&&chatById(o.chat)){closeAll();openChat(o.chat)}}});
