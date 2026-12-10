@@ -1091,3 +1091,21 @@ create policy bd_msg_insert on public.messages for insert to authenticated
               and (not exists(select 1 from chats c where c.id = chat_id and c.type = 'channel')
                    or exists(select 1 from chats c where c.id = chat_id and c.owner_id = (select auth.uid())))
               and not exists(select 1 from group_cards g where g.chat_id = messages.chat_id and g.user_id = (select auth.uid()) and g.red));
+
+-- ===== 20. technical error reports from the app (no message content) =====
+create table if not exists public.client_logs (
+  id bigserial primary key,
+  user_id uuid references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  app_ver text, ua text, kind text not null check (char_length(kind) <= 40), detail jsonb);
+create index if not exists client_logs_user_time_idx on public.client_logs(user_id, created_at desc);
+alter table public.client_logs enable row level security;
+drop policy if exists bd_clog_ins on public.client_logs;
+create policy bd_clog_ins on public.client_logs for insert to authenticated with check (user_id = (select auth.uid()));
+grant insert on public.client_logs to authenticated;
+grant usage, select on sequence public.client_logs_id_seq to authenticated;
+do $$ begin execute 'grant all on public.client_logs to service_role'; exception when others then null; end $$;
+do $$ begin
+  perform cron.unschedule(jobid) from cron.job where jobname = 'buddy_trim_client_logs';
+  perform cron.schedule('buddy_trim_client_logs', '17 3 * * *', 'delete from public.client_logs where created_at < now() - interval ''14 days''');
+exception when others then raise notice 'cron skipped: %', sqlerrm; end $$;
