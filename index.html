@@ -877,14 +877,23 @@ svg{stroke-width:1.85}
 #ephBar{background:light-dark(#EFECFB,#1E1A38);color:light-dark(#4B3FA6,#B9AFFF);font-weight:600}
 #msgs{padding:12px 12px 8px;gap:4px}
 /* group cards */
-.gcy,.gcr{display:inline-block;width:11px;height:15px;border-radius:2.5px;transform:rotate(-8deg);box-shadow:0 1px 3px rgba(0,0,0,.25);vertical-align:middle}
-.gcy{background:linear-gradient(160deg,#FFE45C,#F7B500)}.gcr{background:linear-gradient(160deg,#FF6A5C,#D81E1E)}.gcy+.gcy{margin-inline-start:-4px;transform:rotate(8deg)}
-.gcy.off{opacity:.35;filter:grayscale(.3)}.gcy.big,.gcr.big{width:16px;height:22px;margin-inline-end:4px}
-.m.hasc{position:relative}.m .gcards{position:absolute;inset-inline-end:-30px;bottom:6px;display:inline-flex;gap:0;animation:cardin .45s cubic-bezier(.2,1.6,.4,1)}.m .gcards .gcy,.m .gcards .gcr{width:14px;height:19px}
-.opt .gcards{margin-inline-end:6px}
+.gcy,.gcr{--w:10px;position:relative;display:inline-block;width:var(--w);height:calc(var(--w)*1.42);border-radius:calc(var(--w)*.2);vertical-align:middle;transform-style:preserve-3d;
+ transform:perspective(60px) rotateY(-14deg) rotateZ(-7deg);animation:cwig 1.6s ease-in-out infinite;transform-origin:50% 90%}
+.gcy{background:linear-gradient(140deg,#FFF59A 0%,#FFD21F 38%,#F5A800 78%,#D98A00 100%);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.75),inset -1.5px -2px 0 rgba(160,95,0,.45),1.5px 2px 0 #B87400,2px 4px 6px rgba(120,70,0,.35)}
+.gcr{background:linear-gradient(140deg,#FF9A8E 0%,#FF3B30 40%,#D01414 78%,#9E0B0B 100%);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.65),inset -1.5px -2px 0 rgba(90,0,0,.45),1.5px 2px 0 #8A0909,2px 4px 7px rgba(140,0,0,.4)}
+.gcy::before,.gcr::before{content:"";position:absolute;inset:1.5px 45% 45% 1.5px;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,0));opacity:.8}
+.gcy::after,.gcr::after{content:"";position:absolute;left:12%;right:12%;bottom:8%;height:1px;border-radius:1px;background:rgba(255,255,255,.35)}
+.gcy+.gcy{margin-inline-start:-3px;animation-delay:-.4s}
+@keyframes cwig{0%,100%{transform:perspective(60px) rotateY(-16deg) rotateZ(-9deg)}25%{transform:perspective(60px) rotateY(10deg) rotateZ(7deg) translateY(-1px)}50%{transform:perspective(60px) rotateY(-8deg) rotateZ(-4deg)}75%{transform:perspective(60px) rotateY(14deg) rotateZ(9deg) translateY(-1px)}}
+.gcy.off{opacity:.4;filter:grayscale(.4);animation:none}.gcy.big,.gcr.big{--w:14px;margin-inline-end:6px}
+.m.hasc{position:relative}.m .gcards{position:absolute;left:-26px;bottom:8px;display:inline-flex;align-items:center;gap:0;animation:cardin .45s cubic-bezier(.2,1.6,.4,1)}.m.me .gcards{left:auto;right:-26px}
+.m .gcards .gcy,.m .gcards .gcr{--w:10px}.m .gcards.red{left:-48px;gap:4px}.m.me .gcards.red{left:auto;right:-48px}
+.gcd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:linear-gradient(180deg,#FF5A4F,#C40F0F);color:#fff;font:800 11px/1 system-ui;box-shadow:0 2px 6px rgba(196,15,15,.45);animation:cdpulse 1s ease-in-out infinite}
+@keyframes cdpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.opt .gcards{margin-inline-end:6px;display:inline-flex;align-items:center;gap:4px}
 .cardmsg{align-self:center;display:flex;align-items:center;gap:8px;max-width:90%;margin:8px 0;padding:8px 14px;border-radius:16px;font-size:13px;font-weight:600;background:linear-gradient(135deg,#FFF6CC,#FFE58A);color:#5A4300;box-shadow:0 4px 14px rgba(247,181,0,.25);animation:cardin .5s cubic-bezier(.2,1.6,.4,1)}
 .cardmsg.k-red{background:linear-gradient(135deg,#FFE1DE,#FFB3AC);color:#7A0E0E;box-shadow:0 4px 14px rgba(216,30,30,.25)}.cardmsg.k-unyellow{background:var(--soft);color:var(--mut);box-shadow:none}
-.cardmsg .cic .gcy,.cardmsg .cic .gcr{width:15px;height:21px}.cardmsg .cdn{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:#D81E1E;color:#fff;font-size:12px;margin-inline-start:4px}
+.cardmsg .cic{display:inline-flex}.cardmsg .cic .gcy,.cardmsg .cic .gcr{--w:13px}.cardmsg .cdn{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:#D81E1E;color:#fff;font-size:12px;margin-inline-start:4px}
 @keyframes cardin{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 .gihead{display:grid;justify-items:center;gap:2px;text-align:center;padding:4px 18px 10px}.gihead h3{margin:8px 0 0;display:flex;align-items:center;gap:6px}.gihead small{color:var(--mut)}
 .giav{position:relative;border-radius:50%}.gicam{position:absolute;bottom:2px;inset-inline-end:2px;width:30px;height:30px;border-radius:50%;background:var(--grad);display:grid;place-items:center;border:3px solid var(--card)}.gicam svg{width:15px;height:15px;stroke:#fff}
@@ -1374,7 +1383,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.25',APP_BUILT='2026-12-10 23:21';
+const APP_VER='1.0.26',APP_BUILT='2026-12-10 23:30';
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
@@ -1730,20 +1739,20 @@ function isAdm(c,u){u=u||me().id;return !!c&&c.type==='group'&&(c.owner===u||c.a
 function isOwner(c,u){return !!c&&(c.owner?c.owner===u:c.admin===u)}
 const GC={last:{},done:{},timers:{}};
 const CARD_SVG={y:'<i class="gcy"></i>',r:'<i class="gcr"></i>'};
-function cardBadge(k){if(!k)return '';if(k.red)return `<span class="gcards" title="بطاقة حمراء">${CARD_SVG.r}</span>`;return k.y>0?`<span class="gcards" title="${k.y} بطاقة صفراء">${CARD_SVG.y.repeat(Math.min(2,k.y))}</span>`:''}
-function cardNotice(c,m){const k=m.kind||'yellow';const until=k==='red'?(m.ts+5000):0;const ic=k==='red'?CARD_SVG.r:k==='unyellow'?'<i class="gcy off"></i>':CARD_SVG.y.repeat(Math.max(1,Math.min(2,m.n||1)));
+function cardBadge(k){if(!k)return '';if(k.red){const u=(k.redAt||0)+5000,l=u-Date.now();return `<span class="gcards red" title="بطاقة حمراء">${CARD_SVG.r}${l>0?`<b class="gcd cdn" data-until="${u}">${Math.ceil(l/1000)}</b>`:''}</span>`}return k.y>0?`<span class="gcards" title="${k.y} بطاقة صفراء">${CARD_SVG.y.repeat(Math.min(2,k.y))}</span>`:''}
+function cardNotice(c,m){const k=m.kind||'yellow';const rk=c.cards?.[m.target];const until=k==='red'?((rk&&rk.red&&rk.redAt)||m.ts)+5000:0;const ic=k==='red'?CARD_SVG.r:k==='unyellow'?'<i class="gcy off"></i>':CARD_SVG.y.repeat(Math.max(1,Math.min(2,m.n||1)));
  return `<div class="cardmsg k-${k}" data-m="${m.id}"><span class="cic">${ic}</span><span>${esc((m.text||'').replace(/^(🟨|🟥|↩️)\s*/u,''))}${until>Date.now()?` <b class="cdn" data-until="${until}">${Math.ceil((until-Date.now())/1000)}</b>`:''}</span></div>`}
-setInterval(()=>{for(const el of document.querySelectorAll('.cdn[data-until]')){const l=+el.dataset.until-Date.now();el.textContent=l>0?Math.ceil(l/1000):'';if(l<=0)el.removeAttribute('data-until')}},250);
+setInterval(()=>{for(const el of document.querySelectorAll('.cdn[data-until]')){const l=+el.dataset.until-Date.now();if(l>0)el.textContent=Math.ceil(l/1000);else{el.removeAttribute('data-until');el.textContent='';el.style.display='none'}}},250);
 // light up every bubble of that member for 3 s, update the badge, and after a red card remove them 5 s later
 function cardFx(cid,m){const sk=cid+'|'+m.target+'|'+m.kind+'|'+m.n;GC.syn||={};
  // the admin's own app plays it at once; skip the copy that arrives from the server a moment later
  if(m.id){if(GC.done[m.id])return;GC.done[m.id]=1;if(GC.syn[sk]&&Date.now()-GC.syn[sk]<20000){delete GC.syn[sk];return}}else GC.syn[sk]=Date.now();
  const c=chatById(cid);if(!c)return;const t=m.target;c.cards||={};
- if(m.kind==='yellow'||m.kind==='unyellow')c.cards[t]={y:m.n||0,red:false};else if(m.kind==='red')c.cards[t]={y:Math.max(0,m.n||0),red:true,redAt:m.ts||Date.now()};
+ if(m.kind==='yellow'||m.kind==='unyellow')c.cards[t]={y:m.n||0,red:false};else if(m.kind==='red')c.cards[t]={y:Math.max(0,m.n||0),red:true,redAt:Date.now()};// countdown starts when it appears on this screen
  const col=m.kind==='red'?'#FF3B30':m.kind==='unyellow'?null:'#FFC400';
  if(S.open===cid){if(col)for(const x of msgsOf(cid))if(x.from===t&&x.type!=='sys'&&x.type!=='card')NUDGE.on[x.id]={col,until:Date.now()+3000};renderMsgs();syncBar(c);setTimeout(()=>{if(S.open===cid)renderMsgs()},3100)}
  if(t===me().id&&m.kind!=='unyellow'){try{navigator.vibrate?.(m.kind==='red'?[200,80,200,80,600]:[200])}catch(e){}toastMsg(m.kind==='red'?'🟥 حصلت على بطاقة حمراء — ستُطرد من المجموعة':'🟨 حصلت على بطاقة صفراء من المشرف')}
- if(m.kind==='red'){clearTimeout(GC.timers[cid+t]);GC.timers[cid+t]=setTimeout(()=>kickDue(cid,t),Math.max(500,(m.ts||Date.now())+5000-Date.now()))}}
+ if(m.kind==='red'){clearTimeout(GC.timers[cid+t]);GC.timers[cid+t]=setTimeout(()=>kickDue(cid,t),5000)}}
 async function kickDue(cid,t){const c=chatById(cid);if(!c)return;
  if(CLOUD.on&&c.members.every(isU)){try{await CLOUD.sb.rpc('group_admin_action',{p_chat:cid,p_user:null,p_action:'kick_due'})}catch(e){}CLOUD.soonPull(300);return}
  if(!c.members.includes(t))return;c.members=c.members.filter(x=>x!==t);delete c.cards?.[t];if(t===me().id)c.removed=true;await saveChat(c);await sysMsg(cid,`🟥 تم طرد ${U(t)?.name||''} من المجموعة بالبطاقة الحمراء`);if(S.open===cid){renderMsgs(true);syncBar(c);renderChatTop()}}
