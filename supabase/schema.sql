@@ -774,4 +774,74 @@ alter table public.stories add column if not exists meta jsonb not null default 
 alter table public.stories add column if not exists video_path text;
 alter table public.stories add column if not exists audio_path text;
 
+-- =====================================================================
+-- DISAPPEARING MESSAGES (server-enforced) + PUSH NOTIFICATIONS
+-- =====================================================================
+create or replace function public.message_apply_timer()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare eph int;
+begin
+  if new.expires_at is null and new.type <> 'sys' then
+    select ephemeral into eph from chats where id = new.chat_id;
+    if eph is not null and eph > 0 then new.expires_at := now() + make_interval(secs => eph); end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.message_apply_timer() from public, anon, authenticated;
+drop trigger if exists messages_timer on public.messages;
+create trigger messages_timer before insert on public.messages for each row execute function public.message_apply_timer();
+
+create or replace function public.start_read_timer(p_ids text[])
+returns void language sql security definer set search_path = public as $$
+  update messages m set expires_at = now() + interval '10 seconds'
+  where m.id = any(p_ids) and m.expires_at is null and m.sender_id is distinct from auth.uid()
+    and exists(select 1 from chats c where c.id = m.chat_id and c.ephemeral = -1)
+    and exists(select 1 from chat_members cm where cm.chat_id = m.chat_id and cm.user_id = auth.uid());
+$$;
+revoke execute on function public.start_read_timer(text[]) from public, anon;
+grant execute on function public.start_read_timer(text[]) to authenticated;
+
+create table if not exists public.push_subscriptions (
+  endpoint text primary key, user_id uuid not null references public.profiles(id) on delete cascade,
+  p256dh text not null, auth text not null, ua text, created_at timestamptz not null default now());
+create index if not exists push_subscriptions_user_idx on public.push_subscriptions(user_id);
+alter table public.push_subscriptions enable row level security;
+drop policy if exists bd_push_own on public.push_subscriptions;
+create policy bd_push_own on public.push_subscriptions for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+
+create table if not exists private.app_config (key text primary key, value text not null);
+revoke all on private.app_config from public, anon, authenticated;
+-- After running this file, store the keys once (generate a VAPID key pair):
+--   insert into private.app_config values ('vapid_public','…'),('vapid_private','…'),('vapid_subject','mailto:you@example.com'),('push_secret','<random>');
+create or replace function public.push_config() returns table(key text, value text) language sql stable security definer set search_path = private as $$
+  select key, value from private.app_config where key in ('vapid_public','vapid_private','vapid_subject','push_secret'); $$;
+revoke execute on function public.push_config() from public, anon, authenticated;
+do $$ begin execute 'grant execute on function public.push_config() to service_role'; exception when others then null; end $$;
+create or replace function public.vapid_public_key() returns text language sql stable security definer set search_path = private as $$
+  select value from private.app_config where key = 'vapid_public'; $$;
+grant execute on function public.vapid_public_key() to authenticated;
+
+-- new message → Edge Function "push" (needs pg_net; deploy supabase/functions/push first)
+do $do$ begin
+  create extension if not exists pg_net;
+  execute $f$create or replace function public.message_push() returns trigger language plpgsql security definer set search_path = public as $b$
+  declare sec text; begin
+    if new.type = 'sys' then return null; end if;
+    select value into sec from private.app_config where key = 'push_secret'; if sec is null then return null; end if;
+    perform net.http_post(url := 'https://vrbdtccuggxenctsowwg.supabase.co/functions/v1/push',
+      headers := jsonb_build_object('Content-Type','application/json','x-buddy-secret',sec),
+      body := jsonb_build_object('type','message','id',new.id,'chat_id',new.chat_id,'sender_id',new.sender_id,'msg_type',new.type,'body',left(coalesce(new.body,''),140),'meta',new.meta - 'media'));
+    return null; end $b$$f$;
+  execute 'drop trigger if exists messages_push on public.messages';
+  execute 'create trigger messages_push after insert on public.messages for each row execute function public.message_push()';
+exception when others then raise notice 'push trigger skipped: %', sqlerrm; end $do$;
+
+-- remove expired messages every minute (needs pg_cron)
+do $$ begin
+  create extension if not exists pg_cron;
+  perform cron.unschedule(jobid) from cron.job where jobname = 'buddy_expire_messages';
+  perform cron.schedule('buddy_expire_messages', '* * * * *', 'delete from public.messages where expires_at is not null and expires_at < now() - interval ''1 minute''');
+exception when others then raise notice 'cron skipped: %', sqlerrm; end $$;
+
 -- Done ✓  — 26 tables + Supabase Auth (accounts) + Storage (media) = the app's 28 local tables.

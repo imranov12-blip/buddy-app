@@ -1255,7 +1255,9 @@ async function start(u,fresh){S.me=u;ls.set('buddy_session',u.id);await ensureBo
  me().lastSeen=Date.now();await saveUser(me());
  // mark everything addressed to me as delivered
  for(const c of S.chats)for(const m of msgsOf(c.id))if(m.from!==me().id&&m.from!=='sys'&&!m.dlv[me().id]){m.dlv[me().id]=Date.now();await saveMsg(m)}
- $('#auth').classList.add('hide');['#hdr','#main','#nav'].forEach(s=>$(s).classList.remove('hide'));S.tab='chats';S.cview='chats';renderNav();render();if(!fresh&&me().settings.lock)showLock('unlock')}
+ $('#auth').classList.add('hide');['#hdr','#main','#nav'].forEach(s=>$(s).classList.remove('hide'));S.tab='chats';S.cview='chats';renderNav();render();if(!fresh&&me().settings.lock)showLock('unlock');setTimeout(openFromHash,400);setTimeout(notifPrompt,2500)}
+function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!('Notification' in window)||Notification.permission!=='default')return;ls.set('buddy_notif_asked','1');
+ sheet(`<div class="ssoh"><span class="pi" style="background:var(--grad)">${I.bell}</span><h3>لا تفوّت أي رسالة</h3></div><p class="pad note">فعّل الإشعارات لتصلك الرسائل وPing والمكالمات حتى عندما يكون Buddy مغلقاً.</p><div class="pad" style="display:grid;gap:8px"><button class="btn" data-x="on">تفعيل الإشعارات</button><button class="btn alt" data-x="later">لاحقاً</button></div>`,e=>{const b=e.target.closest('[data-x]');if(!b)return;closeSheet();if(b.dataset.x==='on')ALERT.askNotify()})}
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
@@ -1359,7 +1361,7 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
   <button class="set" data-act="stats">${I.shield}<div class="mid">التخزين المحلي<small>${DB.mem?'ذاكرة مؤقتة (لن تُحفظ بعد الإغلاق)':'محفوظة في قاعدة بيانات المتصفح على هذا الجهاز'}</small></div></button>
   <button class="set" data-act="export">${I.copy}<div class="mid">نسخ بياناتي (JSON)</div></button>
   ${PWA.canOffer()?`<button class="set" data-act="install">${I.plus}<div class="mid">تثبيت التطبيق<small>أضف Buddy إلى الشاشة الرئيسية</small></div></button>`:''}
-  ${'Notification' in window&&Notification.permission!=='granted'?`<button class="set" data-act="notif">${I.bell}<div class="mid">تنبيهات Ping والرسائل<small>تفعيل الإشعارات</small></div></button>`:''}
+  ${('Notification' in window&&Notification.permission!=='granted')||(CLOUD.on&&PWA.hosted&&ls.get('buddy_push')!=='1')||(PWA.ios&&!PWA.standalone()&&CLOUD.on)?`<button class="set" data-act="notif">${I.bell}<div class="mid">تنبيهات Ping والرسائل<small>تفعيل الإشعارات</small></div></button>`:''}
   <button class="set" data-act="privacy">${I.shield}<div class="mid">سياسة الخصوصية</div></button>
   <button class="set" data-act="terms">${I.doc}<div class="mid">شروط الاستخدام</div></button>
   ${CLOUD.on?`<button class="set" data-act="delAcc" style="color:var(--danger)">${I.trash}<div class="mid">حذف الحساب</div></button>`:''}
@@ -1468,7 +1470,8 @@ async function markReadChat(){const c=chatById(S.open);if(!c||document.hidden)re
  for(const m of msgsOf(c.id)){if(c.type==='channel'&&m.from!==me().id&&m.from!=='sys'&&!(m.vw||[]).includes(me().id)){(m.vw||=[]).push(me().id);if(m.read[me().id]){await saveMsg(m);ch=true}}
   if(m.from===me().id||m.from==='sys'||m.read[me().id])continue;
   m.dlv[me().id]||=Date.now();m.read[me().id]=me().settings.receipts?Date.now():-1;
-  if(c.ephemeral===-1&&!m.expiresAt)m.expiresAt=Date.now()+10000;await saveMsg(m);ch=true}
+  if(c.ephemeral===-1&&!m.expiresAt){m.expiresAt=Date.now()+10000;(CLOUD.rt10||=[]).push(m.id)}await saveMsg(m);ch=true}
+ if(CLOUD.rt10?.length){const ids=CLOUD.rt10;CLOUD.rt10=[];CLOUD.readTimer(ids)}
  if(ch){renderMsgs();renderNav()}}
 
 /* composer */
@@ -1792,7 +1795,7 @@ function mkPC(){const c=CALL.st;const pc=new RTCPeerConnection({iceServers:CLOUD
  pc.onconnectionstatechange=()=>{if(CALL.st===c&&['failed','closed'].includes(pc.connectionState))endCall('done',true)};return pc}
 function iceDone(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);r()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(r,2500)})}
 const HQ={
- audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:{ideal:1}},
+ audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:{ideal:1},voiceIsolation:true},
  video:f=>({facingMode:f,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}),
  hint(st){st.getAudioTracks().forEach(t=>{try{t.contentHint='speech'}catch(e){}});st.getVideoTracks().forEach(t=>{try{t.contentHint='motion'}catch(e){}})},
  // Opus: 48 kHz wideband, forward error correction against packet loss, up to 96 kbps
@@ -1806,24 +1809,32 @@ const HQ={
    else sdp=sdp.replace(new RegExp('(a=rtpmap:'+pt+' [^\\r\\n]*)'),'$1\r\na=fmtp:'+pt+' '+add)}
   return sdp.replace(/(m=video[^\r\n]*\r\n(?:(?!m=)[^\r\n]*\r\n)*?c=IN [^\r\n]*\r\n)(?!b=AS)/,'$1b=AS:2500\r\n')},
  // encoder targets: 720p30 video up to 2.5 Mbps, voice up to 96 kbps; WebRTC still adapts down on weak networks
+ // ADAPTIVE: weak network → voice first (video steps down, audio keeps its bandwidth, bigger anti-stutter buffer); good network for 6 s → back to HD
+ adapt(st,n){const lvl=n.q===1||n.loss>.06||(n.avail&&n.avail<400000)?2:n.q===2||n.loss>.02||n.jit>40||(n.avail&&n.avail<900000)?1:0;
+  if(lvl>=(st.al||0)){st.good=0}else if(++st.good<3)return;if(lvl===st.al)return;st.al=lvl;DIAG.add('adapt '+lvl+' loss '+(n.loss*100).toFixed(1)+'% rtt '+Math.round(n.rtt));
+  for(const s of st.pc.getSenders()){if(!s.track)continue;try{const p=s.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];const e=p.encodings[0];
+    if(s.track.kind==='video'){e.maxBitrate=[2500000,900000,250000][lvl];e.scaleResolutionDownBy=[1,1.5,3][lvl];e.maxFramerate=[30,24,15][lvl];p.degradationPreference=lvl?'maintain-framerate':'balanced'}
+    else{e.maxBitrate=[96000,64000,48000][lvl];e.priority='high';e.networkPriority='high'}s.setParameters(p).catch(()=>{})}catch(x){}}
+  for(const r of st.pc.getReceivers()){if(r.track?.kind==='audio'&&'jitterBufferTarget' in r){try{r.jitterBufferTarget=[0,120,220][lvl]||null}catch(x){}}}},
  async tune(pc){for(const s of pc.getSenders()){if(!s.track)continue;try{const p=s.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];
    if(s.track.kind==='video'){p.encodings[0].maxBitrate=2500000;p.encodings[0].maxFramerate=30;p.encodings[0].scaleResolutionDownBy=1;p.degradationPreference='balanced'}
    else{p.encodings[0].maxBitrate=96000;p.encodings[0].priority='high';p.encodings[0].networkPriority='high'}
    await s.setParameters(p)}catch(e){}}},
  // live quality badge: resolution + network quality from WebRTC stats
- async stats(st){if(!st.pc)return;let rtt=0,lost=0,recv=0,h=0,fps=0;try{(await st.pc.getStats()).forEach(r=>{
+ async stats(st){if(!st.pc)return;let rtt=0,lost=0,recv=0,h=0,fps=0,jit=0,avail=0;try{(await st.pc.getStats()).forEach(r=>{if(r.type==='candidate-pair'&&r.state==='succeeded'&&r.nominated&&r.availableOutgoingBitrate)avail=r.availableOutgoingBitrate;if(r.type==='inbound-rtp'&&r.kind==='audio'&&r.jitter)jit=r.jitter*1000;
    if(r.type==='candidate-pair'&&r.state==='succeeded'&&r.nominated&&r.currentRoundTripTime)rtt=r.currentRoundTripTime*1000;
    if(r.type==='inbound-rtp'){lost+=r.packetsLost||0;recv+=r.packetsReceived||0;if(r.kind==='video'){h=r.frameHeight||h;fps=r.framesPerSecond||fps}}})}catch(e){return}
   const dl=lost-(st.qL||0),dr=recv-(st.qR||0);st.qL=lost;st.qR=recv;const loss=dl+dr>0?dl/(dl+dr):0;
-  const q=rtt>400||loss>.08?1:rtt>200||loss>.03?2:3;const el=$('#cQ');if(!el)return;
+  const q=rtt>400||loss>.08?1:rtt>200||loss>.03?2:3;this.adapt(st,{q,loss,rtt,jit,avail});const el=$('#cQ');if(!el)return;
   el.className='cq q'+q;el.innerHTML=`<i></i><i></i><i></i><b>${st.kind==='video'&&h?(h>=700?'HD ':'')+h+'p':'HD Voice'}</b>`;el.title=Math.round(rtt)+' ms'+(fps?' · '+Math.round(fps)+' fps':'')}};
 const plainSD=d=>({type:d.type,sdp:HQ.sdp(d.sdp)});
 async function startCall(kind){const c=chatById(S.open);const o=c&&other(c);if(!o)return;if(CALL.st)return toastMsg('لديك مكالمة جارية');if(o.official)return toastMsg('لا يمكن الاتصال بالحساب الرسمي');if(isBlk(o.id))return toastMsg('لا يمكنك الاتصال بمستخدم محظور');
  const st=CALL.st={id:uid(),peer:o.id,chat:c.id,kind,dir:'out',bot:!!o.bot,state:'dialing',muted:false,camOff:false,facing:'user'};showCall();ring('out');await getMedia();if(CALL.st!==st)return;updateCall();
  if(st.bot){st.to=setTimeout(()=>{if(CALL.st!==st)return;st.state='ringing';updateCall();st.to=setTimeout(()=>{if(CALL.st!==st)return;Math.random()<.85?connected():endCall('missed',true)},2600+Math.random()*2000)},900);return}
  try{st.pc=mkPC();const of=await st.pc.createOffer();await st.pc.setLocalDescription(of);await iceDone(st.pc)}catch(e){toastMsg('المتصفح لا يسمح بالمكالمات هنا — افتح ملف Buddy مباشرة');return endCall('failed',true)}
- if(CALL.st!==st)return;bcast({t:'call',id:st.id,from:me().id,to:o.id,kind,sdp:plainSD(st.pc.localDescription)});
- st.to=setTimeout(()=>{if(CALL.st===st&&st.state!=='active'){bcast({t:'cancel',id:st.id,to:st.peer});endCall('missed',true)}},30000)}
+ if(CALL.st!==st)return;const inv={t:'call',id:st.id,from:me().id,to:o.id,kind,sdp:plainSD(st.pc.localDescription)};bcast(inv);CLOUD.callPush(o.id,st.id,kind);
+ st.rs=setInterval(()=>{if(CALL.st!==st||st.state==='active'){clearInterval(st.rs);return}CLOUD.sigOut(inv)},4000);
+ st.to=setTimeout(()=>{clearInterval(st.rs);if(CALL.st===st&&st.state!=='active'){bcast({t:'cancel',id:st.id,to:st.peer});endCall('missed',true)}},45000)}
 function botCall(b,kind){if(CALL.st||!S.me||isBlk(b))return;const c=S.chats.find(x=>x.type==='dm'&&x.members.includes(b));if(!c)return;
  const st=CALL.st={id:uid(),peer:b,chat:c.id,kind,dir:'in',bot:true,state:'incoming',muted:false,camOff:false,facing:'user'};showCall();ring('in');
  st.to=setTimeout(()=>{if(CALL.st===st&&st.state==='incoming')endCall('missed',true)},25000)}
@@ -1843,7 +1854,7 @@ async function acceptCall(asVoice){VOL.ctx();try{if(navigator.audioSession)navig
  catch(e){toastMsg('تعذّر بدء المكالمة');endCall('failed')}}
 function connected(){const st=CALL.st;if(!st)return;stopRing();clearTimeout(st.to);st.state='active';st.t0=Date.now();updateCall();st.timer=setInterval(()=>{if(CALL.st!==st)return clearInterval(st.timer);$('#cStat').textContent=fmtDur((Date.now()-st.t0)/1000);if(!st.bot&&((Date.now()-st.t0)/1000|0)%2===0)HQ.stats(st);
  if(st.bot)$('#call').classList.toggle('speaking',Math.sin(Date.now()/900)>-.2)},1000)}
-async function endCall(status,remote){const st=CALL.st;if(!st)return;CALL.st=null;stopRing();clearTimeout(st.to);clearInterval(st.timer);
+async function endCall(status,remote){const st=CALL.st;if(!st)return;CALL.st=null;clearInterval(st.rs);stopRing();clearTimeout(st.to);clearInterval(st.timer);
  if(!remote&&!st.bot)bcast({t:st.state==='active'?'end':st.dir==='out'?'cancel':'decline',id:st.id,to:st.peer});
  try{st.pc?.close()}catch(e){}VOL.detach();try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}st.local?.getTracks().forEach(t=>t.stop());
  const dur=st.t0?Math.round((Date.now()-st.t0)/1000):0;
@@ -2725,9 +2736,9 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    const s=(await this.sb.from('user_settings').select('*').eq('user_id',au.id).maybeSingle()).data;u.settings={...(u.settings||{receipts:true,bbm:false,defTimer:0}),...(s?{receipts:s.receipts,bbm:s.bbm,defTimer:s.def_timer}:{})};
    u.links=au.app_metadata?.provider&&au.app_metadata.provider!=='email'?{[au.app_metadata.provider==='apple'?'apple':'google']:{sub:au.id,email:au.email}}:u.links;await DB.put('users',u);S.me=u}finally{this.applying=false}
   if(!resumed)await start(S.me,true);else{S.users[au.id]=S.me;render()}
-  this.markLive();if(this._ready){this._ready();this._ready=null}else this.q=this.q||Promise.resolve();
+  this.markLive();this.pushSub(false);if(this._ready){this._ready();this._ready=null}else this.q=this.q||Promise.resolve();
   await this.run(()=>this.pull(!resumed));await this.listen();clearInterval(this.presence);this.presence=setInterval(()=>this.run(()=>this.sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',this.user.id)),120000)},
- async signOut(){if(!this.on)return;this.on=false;this.live=false;this.dirty.clear();clearTimeout(this.ft);clearTimeout(this.retryT);clearInterval(this.presence);for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.peer={};try{await this.sb.auth.signOut()}catch(e){}},
+ async signOut(){if(!this.on)return;clearInterval(this.pollT);this.pollT=null;try{const reg=await navigator.serviceWorker?.getRegistration?.();const sub=await reg?.pushManager?.getSubscription();if(sub&&this.sb){await this.sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}this.on=false;this.live=false;this.dirty.clear();clearTimeout(this.ft);clearTimeout(this.retryT);clearInterval(this.presence);for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.peer={};try{await this.sb.auth.signOut()}catch(e){}},
  userFrom(p,old){return {...(old||{}),id:p.id,name:p.name,username:p.username,status:p.status||'',bio:p.bio||'',avatar:p.avatar_ref||null,color:p.color||0,private:!!p.private,
   createdAt:Date.parse(p.created_at),lastSeen:Date.parse(p.last_seen),cloud:1,follows:old?.follows||[],settings:old?.settings}},
  /* ---- helpers ---- */
@@ -2796,13 +2807,15 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   if(S.me){if(!first)for(const m of newMsgs)await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud'});await onSync({t:'reload',tab:'cloud'});await onSync({t:'reels',tab:'cloud'})}
   this.last=Date.now()},
  async listen(){const me=this.user.id;for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];try{const {data}=await this.sb.auth.getSession();if(data?.session&&this.sb.realtime?.setAuth)this.sb.realtime.setAuth(data.session.access_token)}catch(e){}
-  const P={config:{private:true}};const db=this.sb.channel('db:'+me,P).on('postgres_changes',{event:'*',schema:'public'},pl=>this.onChange(pl).catch(e=>{DIAG.add('rt '+(e&&e.message||e));this.soonPull()})).subscribe();
-  const sig=this.sb.channel('sig:'+me,P).on('broadcast',{event:'sig'},({payload})=>{if(!payload||!isU(payload.by))return;if(payload.t==='call'&&(payload.from!==payload.by||!isFriend(payload.by)))return;onSignal(payload)}).subscribe();this.chans.push(db,sig)},
+  const P={config:{private:true}};const db=this.sb.channel('db:'+me,P).on('postgres_changes',{event:'*',schema:'public'},pl=>this.onChange(pl).catch(e=>{DIAG.add('rt '+(e&&e.message||e));this.soonPull()})).subscribe(st=>this.rtStatus('db',st));
+  const sig=this.sb.channel('sig:'+me,P).on('broadcast',{event:'sig'},({payload})=>{if(!payload||!isU(payload.by))return;if(payload.t==='msg'){const r=payload.row;if(r&&r.sender_id===payload.by&&chatById(r.chat_id)?.members.includes(payload.by))this.onChange({table:'messages',eventType:'INSERT',new:r}).catch(()=>{});return}if(payload.t==='call'&&(payload.from!==payload.by||!isFriend(payload.by)))return;onSignal(payload)}).subscribe(st=>this.rtStatus('sig',st));this.chans.push(db,sig)},
  soonPull(ms=1500){clearTimeout(this.pt);this.pt=setTimeout(()=>this.run(()=>this.pull()),ms)},
  // live change from the server → update just that item (fast, no full reload, no re-render of reels)
  async onChange(pl){const me=this.user.id,t=pl&&pl.table,ev=pl&&(pl.eventType||pl.type),n=pl&&pl.new||{},o=pl&&pl.old||{};
   if(!t){return this.soonPull()}
   const MSG_REL={receipts:1,reactions:1,poll_votes:1,message_views:1,snap_opens:1};
+  if(t==='messages'&&n.created_at)this.lastMsgTs=Math.max(this.lastMsgTs||0,Date.parse(n.created_at));
+  if(t==='messages'&&ev==='UPDATE'&&n.sender_id===me){const lm=await DB.get('messages',n.id);if(lm){let ch=false;if(n.expires_at&&!lm.expiresAt){lm.expiresAt=Date.parse(n.expires_at);ch=true}if(n.deleted&&!lm.deleted){lm.deleted=true;ch=true}if(ch){this.applying=true;try{await DB.put('messages',lm)}finally{this.applying=false}return onSync({t:'m',id:lm.id,chatId:lm.chatId,tab:'cloud'})}}return}
   if(t==='messages'){if(ev==='DELETE'){const id=o.id;if(!id)return;this.applying=true;try{await DB.del('messages',id)}finally{this.applying=false}const lm=Object.values(S.msgs).flat().find(m=>m.id===id);if(lm)onSync({t:'d',id,chatId:lm.chatId,tab:'cloud'});return}
    if(n.sender_id===me&&this.known.msgs.has(n.id))return;if(this.gone.has(n.id))return;
    if(!chatById(n.chat_id)&&!(await DB.get('chats',n.chat_id))){return this.soonPull(300)}
@@ -2826,13 +2839,44 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   if(r.reply_to)m.replyTo=r.reply_to;if(r.expires_at)m.expiresAt=this.ts(r.expires_at);if(r.deleted)m.deleted=true;
   for(const [f,o] of Object.entries(media))if(!old||old[f]==null){const v=await this.down('media',o.path,o.kind);if(v!=null)m[f]=v}
   return m},
+ // FAST LANE: my new message is sent at once (own queue per chat), and also handed straight to the
+ // recipients' live inbox so it appears on their screen before the database round-trip finishes
+ fastSend(v){(this.sending||=new Set()).add(v.id);const k=v.chatId;this.lanes||={};const go=async()=>{try{await this.push('messages',v);this.direct(v)}
+   catch(e){if(this.netErr(e)){const key='messages|'+v.id;this.dirty.set(key,['messages',v]);clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),4000);this.live=false;this.retryLater()}else{DIAG.add('send '+(e.message||e))}}
+   finally{this.sending.delete(v.id)}};
+  if(!this.live||!this.sb){const key='messages|'+v.id;this.dirty.set(key,['messages',v]);this.sending.delete(v.id);return}
+  this.lanes[k]=(this.lanes[k]||Promise.resolve()).then(go,go)},
+ direct(v){try{const c=chatById(v.chatId);if(!c||c.type==='channel')return;const meta={};for(const [k,x] of Object.entries(v)){if(['id','chatId','from','type','ts','text','dlv','read','reactions','opts','vw','opened','replyTo','expiresAt','deleted'].includes(k)||k[0]==='_'||x==null)continue;if(big(x))return;meta[k]=x}
+   const row={id:v.id,chat_id:v.chatId,sender_id:v.from,type:v.type,body:v.text??null,meta,reply_to:v.replyTo||null,expires_at:v.expiresAt?new Date(v.expiresAt).toISOString():null,created_at:new Date(v.ts).toISOString()};
+   if(v.opts)row.meta={...meta,opts:v.opts.map(o=>({id:o.id,t:o.t,v:[]}))};
+   for(const to of c.members)if(to!==this.user.id&&isU(to))this.bc(to,{t:'msg',row})}catch(e){}},
+ async bc(to,payload){if(!this.on)return;payload={...payload,by:this.user.id};if(window.__mockSB){const ch=this.peer[to]||(this.peer[to]=this.sb.channel('sig:'+to,{config:{private:true}}));return ch.send({type:'broadcast',event:'sig',payload})}
+  const {data}=await this.sb.auth.getSession();const tok=data?.session?.access_token;if(!tok)return;const c=this.cfg();
+  try{await fetch(c.url+'/realtime/v1/api/broadcast',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({messages:[{topic:'sig:'+to,event:'sig',payload,private:true}]})})}catch(e){}},
+ async readTimer(ids){if(!this.on||!this.sb)return;try{await this.sb.rpc('start_read_timer',{p_ids:ids})}catch(e){}},
+ async callPush(to,id,kind){if(!this.on||!this.sb||!isU(to)||window.__mockSB)return;try{await this.sb.functions.invoke('push',{body:{type:'call',to,id,kind}})}catch(e){}},
+ // LIVE-CONNECTION MONITOR: if the live channel drops, re-authorise and rejoin; meanwhile poll for new messages every few seconds
+ rtStatus(name,status){DIAG.add('rt '+name+' '+status);this.rt||={};this.rt[name]=status;const ok=Object.values(this.rt).every(x=>x==='SUBSCRIBED');
+  if(ok){this.rtOk=true;clearInterval(this.pollT);this.pollT=null;return}
+  if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){this.rtOk=false;if(!this.pollT&&this.on)this.pollT=setInterval(()=>this.poll(),4000);
+   clearTimeout(this.rejoinT);this.rejoinT=setTimeout(()=>{if(this.on&&this.live&&!this.rtOk)this.listen()},(this.rjn=Math.min(30000,(this.rjn||2000)*2)))}},
+ async poll(){if(!this.on||!this.live||this.polling||document.visibilityState!=='visible')return;this.polling=1;try{
+   const ids=S.chats.filter(c=>c.members.every(isU)).map(c=>c.id);if(!ids.length)return;const since=new Date((this.lastMsgTs||Date.now()-60000)-3000).toISOString();
+   const {data}=await this.sb.from('messages').select('*').in('chat_id',ids.slice(0,150)).gt('created_at',since).order('created_at',{ascending:true}).limit(100);
+   for(const r of data||[])await this.onChange({table:'messages',eventType:'INSERT',new:r});if((++this.pollN||0)%8===0)this.soonPull(0)}catch(e){}finally{this.polling=0}},
+ // PUSH NOTIFICATIONS: subscribe this device so messages, Ping and calls arrive when the app is closed
+ async pushSub(ask){try{if(!this.on||!this.sb||!('serviceWorker' in navigator)||!('PushManager' in window)||!PWA.hosted)return 'unsupported';
+   if(Notification.permission!=='granted'){if(!ask)return 'no';const r=await Notification.requestPermission();if(r!=='granted')return 'denied'}
+   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+   if(!sub){const {data:k}=await this.sb.rpc('vapid_public_key');if(!k)return 'nokey';const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='.slice(0,(4-k.length%4)%4)),c=>c.charCodeAt(0));sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw})}
+   const j=sub.toJSON();await this.sb.from('push_subscriptions').upsert({endpoint:j.endpoint,user_id:this.user.id,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:navigator.userAgent.slice(0,120)});ls.set('buddy_push','1');return 'ok'}catch(e){DIAG.add('push '+(e.message||e));return 'err'}},
  /* ---- call signaling over Realtime broadcast ---- */
  sigOut(o){if(!this.on||!['call','ringing','ans','decline','busy','cancel','end','cam'].includes(o.t))return;const to=o.to||CALL.st?.peer;if(!isU(to))return;
   (async()=>{const payload={...o,by:this.user.id};if(window.__mockSB){const ch=this.peer[to]||(this.peer[to]=this.sb.channel('sig:'+to,{config:{private:true}}));return ch.send({type:'broadcast',event:'sig',payload})}
    const {data}=await this.sb.auth.getSession();const tok=data?.session?.access_token;if(!tok)return;const c=this.cfg();
    try{await fetch(c.url+'/realtime/v1/api/broadcast',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({messages:[{topic:'sig:'+to,event:'sig',payload,private:true}]})})}catch(e){console.warn('cloud sig',e)}})()},
  /* ---- PUSH: local → server ---- */
- onPut(s,v){if(!this.on||this.applying||!v)return;const k=s+'|'+v.id;this.dirty.delete(k);this.dirty.set(k,[s,v]);clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),s==='messages'?60:250)},
+ onPut(s,v){if(!this.on||this.applying||!v)return;if(s==='messages'&&v.from===this.user?.id&&!this.known.msgs.has(v.id)&&!this.sending?.has(v.id)){return this.fastSend(v)}const k=s+'|'+v.id;this.dirty.delete(k);this.dirty.set(k,[s,v]);clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),s==='messages'?60:250)},
  onDel(s,id,v){if(!this.on||this.applying)return;const me=this.user.id;
   if(s==='messages'){this.gone.add(id);ls.set('buddy_cloud_gone',JSON.stringify([...this.gone].slice(-3000)));if(v&&v.from===me&&this.known.msgs.has(id))this.run(()=>this.sb.from('messages').delete().eq('id',id))}
   if(s==='stories'&&this.known.stories.has(id))this.run(()=>this.sb.from('stories').delete().eq('id',id).eq('user_id',me))},
@@ -2864,7 +2908,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    if(v.from===me&&!this.known.msgs.has(v.id)){const SKIP=['id','chatId','from','type','ts','text','dlv','read','reactions','opts','vw','opened','replyTo','expiresAt','deleted'];
     const meta={},media={};for(const [k,x] of Object.entries(v)){if(SKIP.includes(k)||k[0]==='_'||x==null)continue;if(big(x)){const path=`${c.id}/${v.id}-${k}`;await this.up('media',path,x);media[k]={path,kind:x instanceof Blob?'blob':'str'}}else meta[k]=x}
     if(Object.keys(media).length)meta.media=media;
-    chk(await sb.from('messages').insert({id:v.id,chat_id:c.id,sender_id:me,type:v.type,body:v.text??null,meta,reply_to:v.replyTo&&this.known.msgs.has(v.replyTo)?v.replyTo:null,expires_at:v.expiresAt?iso(v.expiresAt):null,created_at:iso(v.ts)}));
+    const ins=chk(await sb.from('messages').insert({id:v.id,chat_id:c.id,sender_id:me,type:v.type,body:v.text??null,meta,reply_to:v.replyTo&&this.known.msgs.has(v.replyTo)?v.replyTo:null,expires_at:v.expiresAt?iso(v.expiresAt):null,created_at:iso(v.ts)}).select('expires_at'));
+    const sx=ins.data?.[0]?.expires_at;if(sx&&!v.expiresAt){v.expiresAt=Date.parse(sx);this.applying=true;try{await DB.put('messages',v)}finally{this.applying=false}onSync({t:'m',id:v.id,chatId:v.chatId,tab:'cloud'})}
     if(v.opts)chk(await sb.from('poll_options').insert(v.opts.map((o,i)=>({id:v.id+'|'+o.id,message_id:v.id,ord:i,text:o.t}))));
     this.known.msgs.add(v.id);this.sig['m:'+v.id]=JSON.stringify([0,0,'',[],false,false])}
    else if(v.from===me&&v.deleted)await sb.from('messages').update({deleted:true}).eq('id',v.id);
@@ -2960,8 +3005,9 @@ const VOL={levels:[1,1.9,3],names:['عادي','عالٍ','عالٍ جداً'],id
  attach(stream){this.detach();const el=$('#callRemote');el.muted=false;el.volume=1;if(!stream||!stream.getAudioTracks().length)return;
   const ac=this.ctx();if(!ac||ac.state==='closed')return;
   try{const src=ac.createMediaStreamSource(stream);const comp=ac.createDynamicsCompressor();comp.threshold.value=-30;comp.knee.value=24;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.22;
+   const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;hp.Q.value=.7;const pres=ac.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=.9;pres.gain.value=4;const air=ac.createBiquadFilter();air.type='highshelf';air.frequency.value=7500;air.gain.value=-2;
    const g=ac.createGain();g.gain.value=this.levels[this.idx];const lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;
-   const an=ac.createAnalyser();an.fftSize=1024;src.connect(comp);comp.connect(g);g.connect(lim);lim.connect(ac.destination);src.connect(an);
+   const an=ac.createAnalyser();an.fftSize=1024;src.connect(hp);hp.connect(pres);pres.connect(air);air.connect(comp);comp.connect(g);g.connect(lim);lim.connect(ac.destination);src.connect(an);
    this.src=src;this.g=g;this.live=true;el.muted=true;
    // safety: if this phone's browser delivers silence to the booster, fall back to normal playback
    const buf=new Float32Array(an.fftSize);let peak=0;const t0=Date.now();const chk=()=>{if(!this.live||this.src!==src)return;an.getFloatTimeDomainData(buf);for(const v of buf)peak=Math.max(peak,Math.abs(v));
@@ -2988,7 +3034,10 @@ const ALERT={url:null,el:null,ok:false,
   if(document.hidden)this.notify(from)},
  async notify(from){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const u=U(from);const title='PING!!! 🔔',body=(u?u.name+' ':'')+'يريد انتباهك';
    const reg=await navigator.serviceWorker?.getRegistration?.();if(reg)reg.showNotification(title,{body,tag:'ping',renotify:true,requireInteraction:true,vibrate:[300,100,300,100,500],icon:'icon-192.png'});else new Notification(title,{body})}catch(e){}},
- async askNotify(){if(!('Notification' in window))return toastMsg('هذا المتصفح لا يدعم الإشعارات — على iPhone ثبّت التطبيق على الشاشة الرئيسية أولاً');const r=await Notification.requestPermission();toastMsg(r==='granted'?'تم تفعيل الإشعارات ✓':'لم يتم السماح بالإشعارات');render()}};
+ async askNotify(){if(!('Notification' in window)||!('PushManager' in window)){return toastMsg(PWA.ios&&!PWA.standalone()?'على iPhone: ثبّت Buddy على الشاشة الرئيسية أولاً (مشاركة ← إضافة إلى الشاشة الرئيسية) ثم فعّل الإشعارات من داخله':'هذا المتصفح لا يدعم الإشعارات')}
+  const r=CLOUD.on?await CLOUD.pushSub(true):await Notification.requestPermission();const ok=r==='ok'||r==='granted';toastMsg(ok?'تم تفعيل الإشعارات ✓ — ستصلك الرسائل وPing والمكالمات والتطبيق مغلق':'لم يتم السماح بالإشعارات');render()}};
+navigator.serviceWorker?.addEventListener?.('message',e=>{const d=e.data||{};const o=d.buddyOpen;if(o&&S.me){if(o.chat&&chatById(o.chat)){closeAll();openChat(o.chat)}}});
+function openFromHash(){const m=location.hash.match(/^#chat=(.+)$/);if(m&&S.me){const id=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname);const tryOpen=(n)=>{if(chatById(id)){closeAll();openChat(id)}else if(n<10)setTimeout(()=>tryOpen(n+1),800)};tryOpen(0)}}
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>ALERT.unlock(),{capture:true,passive:true}));
 SET.notif=()=>ALERT.askNotify();
 Object.assign(EN,{'مستوى الصوت':'Volume','عادي':'Normal','عالٍ':'Loud','عالٍ جداً':'Very loud','تنبيهات Ping والرسائل':'Ping & message alerts','تفعيل الإشعارات':'Enable notifications','تم تفعيل الإشعارات ✓':'Notifications enabled ✓','لم يتم السماح بالإشعارات':'Notifications not allowed','يريد انتباهك':'wants your attention'});
