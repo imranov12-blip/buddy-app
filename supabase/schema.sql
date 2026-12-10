@@ -701,4 +701,47 @@ $$;
 revoke execute on function public.bump_reel_view(text) from public, anon;
 grant execute on function public.bump_reel_view(text) to authenticated;
 
+-- =====================================================================
+-- PRIVATE REALTIME CHANNELS (call signaling + personal change feed)
+--   db:<uid>  — only the owner may listen
+--   sig:<uid> — only the owner may listen; only their contacts may send
+-- After running: Realtime → Settings → turn OFF "Allow public access".
+-- =====================================================================
+do $$ begin
+  if exists(select 1 from pg_namespace where nspname = 'realtime') then
+    execute 'drop policy if exists bd_rt_receive on realtime.messages';
+    execute 'drop policy if exists bd_rt_send on realtime.messages';
+    execute $p$create policy bd_rt_receive on realtime.messages for select to authenticated
+      using ((select realtime.topic()) in ('sig:' || (select auth.uid())::text, 'db:' || (select auth.uid())::text))$p$;
+    execute $p$create policy bd_rt_send on realtime.messages for insert to authenticated
+      with check (realtime.messages.extension = 'broadcast' and (select realtime.topic()) like 'sig:%'
+        and exists (select 1 from public.contacts c where c.owner_id = (select auth.uid())
+                    and c.other_id::text = substr((select realtime.topic()), 5)))$p$;
+  end if;
+end $$;
+
+-- =====================================================================
+-- ACCOUNT DELETION (in-app "Delete account")
+-- =====================================================================
+create or replace function public.delete_my_account()
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'NOT_AUTHENTICATED'; end if;
+  delete from messages where sender_id = me;
+  delete from chats where owner_id = me and type in ('group','channel');
+  delete from chats c where c.type = 'dm' and exists(select 1 from chat_members m where m.chat_id = c.id and m.user_id = me);
+  delete from auth.users where id = me;
+end $$;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+
+drop policy if exists bd_obj_delete_own on storage.objects;
+do $$ begin
+  if exists(select 1 from information_schema.columns where table_schema='storage' and table_name='objects' and column_name='owner_id') then
+    execute $p$create policy bd_obj_delete_own on storage.objects for delete to authenticated
+      using (bucket_id in ('avatars','media','stories','reels') and owner_id = (select auth.uid())::text)$p$;
+  end if;
+end $$;
+
 -- Done ✓  — 26 tables + Supabase Auth (accounts) + Storage (media) = the app's 28 local tables.
