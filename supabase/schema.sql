@@ -820,11 +820,12 @@ revoke execute on function public.push_config() from public, anon, authenticated
 do $$ begin execute 'grant execute on function public.push_config() to service_role'; exception when others then null; end $$;
 create or replace function public.vapid_public_key() returns text language sql stable security definer set search_path = private as $$
   select value from private.app_config where key = 'vapid_public'; $$;
+revoke execute on function public.vapid_public_key() from public, anon;
 grant execute on function public.vapid_public_key() to authenticated;
 
 -- new message → Edge Function "push" (needs pg_net; deploy supabase/functions/push first)
 do $do$ begin
-  create extension if not exists pg_net;
+  create extension if not exists pg_net schema extensions;
   execute $f$create or replace function public.message_push() returns trigger language plpgsql security definer set search_path = public as $b$
   declare sec text; begin
     if new.type = 'sys' then return null; end if;
