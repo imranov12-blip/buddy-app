@@ -89,7 +89,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .acons{font-size:11.5px;color:var(--mut);text-align:center;margin:2px 0 0;line-height:1.7}.acons a{color:var(--b1);font-weight:600;text-decoration:none}
 .legal{padding:4px 18px 10px;line-height:1.85;font-size:13.5px}.legal h3{margin:4px 0 0}.legal>small{color:var(--mut)}.legal h4{margin:16px 0 4px;font-size:14.5px;color:var(--b1)}.legal p{margin:0;color:var(--ink)}.legal a{color:var(--b1)}.legal .opt{margin-top:14px}
 </style>
-<section id="auth">
+<section id="auth" class="hide">
   <div class="ahero"><div class="atop"><button class="mini" id="aTheme" type="button" aria-label="تبديل الوضع الليلي/النهاري"></button><button class="mini" id="aLang" type="button" aria-label="اللغة"></button></div><div class="atile"><img class="logo" id="authLogo" alt="Buddy"></div><h1>تواصل مع من تحب، ببساطة</h1><p class="sub">دردشة، مكالمات، قصص وكاميرا بفلاتر — في تطبيق واحد</p></div>
   <div class="apanel">
   <div class="sso"><button class="ssob g" id="gBtn" type="button"><span class="gi"></span>المتابعة باستخدام Google</button><button class="ssob ap" id="apBtn" type="button"><span class="gi"></span>المتابعة باستخدام Apple (iCloud)</button></div><div class="or">أو</div>
@@ -1749,14 +1749,14 @@ async function startCall(kind){const c=chatById(S.open);const o=c&&other(c);if(!
  if(st.bot){st.to=setTimeout(()=>{if(CALL.st!==st)return;st.state='ringing';updateCall();st.to=setTimeout(()=>{if(CALL.st!==st)return;Math.random()<.85?connected():endCall('missed',true)},2600+Math.random()*2000)},900);return}
  try{st.pc=mkPC();const of=await st.pc.createOffer();await st.pc.setLocalDescription(of);await iceDone(st.pc)}catch(e){toastMsg('المتصفح لا يسمح بالمكالمات هنا — افتح ملف Buddy مباشرة');return endCall('failed',true)}
  if(CALL.st!==st)return;bcast({t:'call',id:st.id,from:me().id,to:o.id,kind,sdp:plainSD(st.pc.localDescription)});
- st.to=setTimeout(()=>{if(CALL.st===st&&st.state!=='active'){bcast({t:'cancel',id:st.id});endCall('missed',true)}},30000)}
+ st.to=setTimeout(()=>{if(CALL.st===st&&st.state!=='active'){bcast({t:'cancel',id:st.id,to:st.peer});endCall('missed',true)}},30000)}
 function botCall(b,kind){if(CALL.st||!S.me||isBlk(b))return;const c=S.chats.find(x=>x.type==='dm'&&x.members.includes(b));if(!c)return;
  const st=CALL.st={id:uid(),peer:b,chat:c.id,kind,dir:'in',bot:true,state:'incoming',muted:false,camOff:false,facing:'user'};showCall();ring('in');
  st.to=setTimeout(()=>{if(CALL.st===st&&st.state==='incoming')endCall('missed',true)},25000)}
 const SIGSEEN=new Set();async function onSignal(d){const st=CALL.st;if(d.t!=='cam'){const k=d.id+':'+d.t;if(SIGSEEN.has(k))return;SIGSEEN.add(k)}
  if(d.t==='call'){if(d.to!==me().id)return;if(st||isBlk(d.from)){bcast({t:'busy',id:d.id,to:d.from});return}
   await ensureDM(d.from);const n=CALL.st={id:d.id,peer:d.from,chat:dmId(me().id,d.from),kind:d.kind,dir:'in',bot:false,state:'incoming',offer:d.sdp,muted:false,camOff:false,facing:'user'};
-  showCall();ring('in');bcast({t:'ringing',id:d.id});n.to=setTimeout(()=>{if(CALL.st===n&&n.state==='incoming')endCall('missed',true)},31000);return}
+  showCall();ring('in');bcast({t:'ringing',id:d.id,to:d.from});n.to=setTimeout(()=>{if(CALL.st===n&&n.state==='incoming')endCall('missed',true)},31000);return}
  if(!st||st.id!==d.id)return;
  if(d.t==='ringing'&&st.state==='dialing'){st.state='ringing';updateCall()}
  else if(d.t==='ans'){try{await st.pc.setRemoteDescription(d.sdp);connected()}catch(e){endCall('failed')}}
@@ -1770,7 +1770,7 @@ async function acceptCall(asVoice){const st=CALL.st;if(!st||st.state!=='incoming
 function connected(){const st=CALL.st;if(!st)return;stopRing();clearTimeout(st.to);st.state='active';st.t0=Date.now();updateCall();st.timer=setInterval(()=>{if(CALL.st!==st)return clearInterval(st.timer);$('#cStat').textContent=fmtDur((Date.now()-st.t0)/1000);
  if(st.bot)$('#call').classList.toggle('speaking',Math.sin(Date.now()/900)>-.2)},1000)}
 async function endCall(status,remote){const st=CALL.st;if(!st)return;CALL.st=null;stopRing();clearTimeout(st.to);clearInterval(st.timer);
- if(!remote&&!st.bot)bcast({t:st.state==='active'?'end':st.dir==='out'?'cancel':'decline',id:st.id});
+ if(!remote&&!st.bot)bcast({t:st.state==='active'?'end':st.dir==='out'?'cancel':'decline',id:st.id,to:st.peer});
  try{st.pc?.close()}catch(e){}st.local?.getTracks().forEach(t=>t.stop());
  const dur=st.t0?Math.round((Date.now()-st.t0)/1000):0;
  $('#cStat').textContent=st.t0?'انتهت المكالمة · '+fmtDur(dur):{declined:'رُفضت المكالمة',busy:'الخط مشغول',missed:st.dir==='out'?'لم يتم الرد':'مكالمة فائتة',failed:'تعذّر الاتصال'}[status]||'انتهت المكالمة';
@@ -2476,14 +2476,29 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  cfg(){if(SUPA.url&&SUPA.key)return SUPA;try{const c=JSON.parse(ls.get('buddy_cloud')||'null');return c&&c.url&&c.key?c:null}catch(e){return null}},
  ice(){if(!this.on)return [];const c=this.cfg()||{};const a=[{urls:'stun:stun.l.google.com:19302'}];if(c.turn&&c.turn.urls)a.push(c.turn);return a},
  run(fn){this.q=this.q.then(fn).catch(e=>{console.warn('cloud',e);this.err=e.message||String(e)});return this.q},
+ storedUser(c){try{const ref=new URL(c.url).hostname.split('.')[0];const keys=['sb-'+ref+'-auth-token','mock_sb_session'];
+  for(const k of keys){const v=JSON.parse(localStorage.getItem(k)||'null');const u=v&&(v.user||v.currentSession?.user);if(u&&isU(u.id))return {id:u.id,email:u.email,app_metadata:u.app_metadata||{}}}}catch(e){}return null},
+ // Fast resume: open the signed-in account straight from the data on this device, then connect in the background
  async boot(){const c=this.cfg();if(!c)return false;
-  try{if(!window.__mockSB){const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),6000);const h=await fetch(c.url+'/auth/v1/health',{headers:{apikey:c.key},signal:ac.signal});clearTimeout(tm);if(!h.ok)throw 0;
+  const tok=this.storedUser(c);const local=tok&&await DB.get('users',tok.id);
+  if(local){this.user=tok;this.on=true;this.q=new Promise(r=>this._ready=r);await start(local,false);this.connect(c,true);return true}
+  $('#auth').classList.remove('hide');return this.connect(c,false)},
+ async connect(c,resumed){if(this.connecting)return false;this.connecting=true;try{
+  try{if(!window.__mockSB){const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),8000);const h=await fetch(c.url+'/auth/v1/health',{headers:{apikey:c.key},signal:ac.signal});clearTimeout(tm);if(!h.ok)throw 0;
     try{const st=await (await fetch(c.url+'/auth/v1/settings',{headers:{apikey:c.key}})).json();this.prov=st.external||{}}catch(e){this.prov={}}}else this.prov={google:false,apple:false};
    if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
-   this.sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
-  catch(e){this.err='net';this.authMode();this.sb=null;this.authMode();toastMsg('الخادم السحابي غير متاح هنا — يعمل التطبيق محلياً');return false}
-  this.authMode();const {data}=await this.sb.auth.getSession();if(data&&data.session){await this.enter(data.session.user);return true}
-  const sid=ls.get('buddy_session');if(isU(sid))ls.set('buddy_session',null);return false},
+   if(!this.sb)this.sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
+  catch(e){this.err='net';
+   if(resumed){if(!this.warned){this.warned=1;toastMsg('غير متصل — ستتم المزامنة عند عودة الاتصال')}this.retryLater();return false}
+   this.sb=null;this.authMode();toastMsg('الخادم السحابي غير متاح هنا — يعمل التطبيق محلياً');return false}
+  this.authMode();let session=null;try{session=(await this.sb.auth.getSession()).data?.session}catch(e){}
+  if(session){this.err='';await this.enter(session.user,resumed);return true}
+  if(resumed){if(this.storedUser(c)){this.retryLater();return false}
+   this.on=false;await logout();toastMsg('انتهت الجلسة — سجّل الدخول مجدداً');return false}
+  const sid=ls.get('buddy_session');if(isU(sid))ls.set('buddy_session',null);return false}
+  finally{this.connecting=false}},
+ retryLater(){if(this.retryOn)return;this.retryOn=1;const go=()=>{if(document.visibilityState!=='visible'||this.sb&&this.live)return;const c=this.cfg();if(c)this.connect(c,true)};
+  addEventListener('online',go);document.addEventListener('visibilitychange',go);this.retryT=setInterval(go,20000)},
  authMode(){const ok=!!this.sb;const pv=ok?(this.prov||{}):{google:1,apple:1};$('#gBtn').classList.toggle('hide',!pv.google);$('#apBtn').classList.toggle('hide',!pv.apple);const anyP=pv.google||pv.apple;$('.sso').classList.toggle('hide',!anyP);$('.or').classList.toggle('hide',!anyP);$('#aUser').placeholder=ok?'البريد الإلكتروني':'اسم المستخدم';$('#aUser').maxLength=ok?80:24;$('#aUser').type=ok?'email':'text';
   $('#aDemo').classList.toggle('hide',ok);$('#aCloud').innerHTML=ok?'☁️ متصل بخادم Supabase':this.cfg()?'⚠️ الخادم السحابي غير متاح':'☁️ ربط خادم Supabase'},
  async authSubmit(name,email,pass,err){if(!this.sb)return err('الخادم السحابي غير متاح');if(!/^\S+@\S+\.\S+$/.test(email))return err('اكتب بريداً إلكترونياً صحيحاً');if(pass.length<6)return err('كلمة المرور 6 أحرف على الأقل');
@@ -2494,12 +2509,14 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    else{const {data,error}=await this.sb.auth.signInWithPassword({email,password:pass});if(error)return err(ar(error.message));await this.enter(data.user)}}
   finally{$('#aGo').disabled=false}},
  async oauth(prov){if(!this.sb)return toastMsg('الخادم السحابي غير متاح');const {error}=await this.sb.auth.signInWithOAuth({provider:prov==='apple'?'apple':'google',options:{redirectTo:location.origin+location.pathname}});if(error)toastMsg(error.message)},
- async enter(au){this.user=au;let p=null;for(let i=0;i<6&&!p;i++){const r=await this.sb.from('profiles').select('*').eq('id',au.id).maybeSingle();p=r.data;if(!p)await new Promise(r=>setTimeout(r,500))}
-  if(!p){toastMsg('تعذّر تحميل الملف الشخصي من الخادم');return}
+ async enter(au,resumed){this.user=au;let p=null;for(let i=0;i<6&&!p;i++){const r=await this.sb.from('profiles').select('*').eq('id',au.id).maybeSingle();p=r.data;if(!p)await new Promise(r=>setTimeout(r,500))}
+  if(!p){if(resumed){this.retryLater();return}toastMsg('تعذّر تحميل الملف الشخصي من الخادم');return}
   this.on=true;this.applying=true;try{const old=await DB.get('users',au.id);const u=this.userFrom(p,old);u.pin=(await this.sb.rpc('my_pin')).data||u.pin;
    const s=(await this.sb.from('user_settings').select('*').eq('user_id',au.id).maybeSingle()).data;u.settings={...(u.settings||{receipts:true,bbm:false,defTimer:0}),...(s?{receipts:s.receipts,bbm:s.bbm,defTimer:s.def_timer}:{})};
    u.links=au.app_metadata?.provider&&au.app_metadata.provider!=='email'?{[au.app_metadata.provider==='apple'?'apple':'google']:{sub:au.id,email:au.email}}:u.links;await DB.put('users',u);S.me=u}finally{this.applying=false}
-  await this.pull(true);await this.listen();await start(S.me,true);this.presence=setInterval(()=>this.run(()=>this.sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',this.user.id)),120000)},
+  if(!resumed)await start(S.me,true);else{S.users[au.id]=S.me;render()}
+  this.live=true;clearInterval(this.retryT);if(this._ready){this._ready();this._ready=null}else this.q=this.q||Promise.resolve();
+  await this.run(()=>this.pull(!resumed));await this.listen();clearInterval(this.presence);this.presence=setInterval(()=>this.run(()=>this.sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',this.user.id)),120000)},
  async signOut(){if(!this.on)return;this.on=false;clearInterval(this.presence);for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.peer={};try{await this.sb.auth.signOut()}catch(e){}},
  userFrom(p,old){return {...(old||{}),id:p.id,name:p.name,username:p.username,status:p.status||'',bio:p.bio||'',avatar:p.avatar_ref||null,color:p.color||0,private:!!p.private,
   createdAt:Date.parse(p.created_at),lastSeen:Date.parse(p.last_seen),cloud:1,follows:old?.follows||[],settings:old?.settings}},
@@ -2566,7 +2583,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     if(r.media_path&&!old){const f=r.kind==='video'?'blob':'img';const v=await this.down('reels',r.media_path,f==='blob'?'blob':'str');if(v==null)continue;loc[f]=v}
     await DB.put('reels',loc);this.known.reels.add(r.id);this.sig['r:'+r.id]=this.reelSig(loc)}
   }finally{this.applying=false}
-  if(!first&&S.me){for(const m of newMsgs)await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud'});await onSync({t:'reload',tab:'cloud'});await onSync({t:'reels',tab:'cloud'})}
+  if(S.me){if(!first)for(const m of newMsgs)await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud'});await onSync({t:'reload',tab:'cloud'});await onSync({t:'reels',tab:'cloud'})}
   this.last=Date.now()},
  async listen(){const me=this.user.id;try{const {data}=await this.sb.auth.getSession();if(data?.session&&this.sb.realtime?.setAuth)this.sb.realtime.setAuth(data.session.access_token)}catch(e){}
   const P={config:{private:true}};const db=this.sb.channel('db:'+me,P).on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(this.pt);this.pt=setTimeout(()=>this.run(()=>this.pull()),500)}).subscribe();
@@ -2666,6 +2683,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  DB.put=function(s,v){const r=_put(s,v);if(CLOUD.on&&!CLOUD.applying)CLOUD.onPut(s,v);return r};
  DB.del=async function(s,id){if(CLOUD.on&&!CLOUD.applying){const v=s==='messages'?await DB.get('messages',id):null;CLOUD.onDel(s,id,v)}return _del(s,id)}}
 SET.cloud=()=>CLOUD.sheet();
+{let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}
+ if(CLOUD.on&&CLOUD.live&&Date.now()-hiddenAt>15000)CLOUD.run(()=>CLOUD.pull())})}
 Object.assign(EN,{'الخادم السحابي (Supabase)':'Cloud server (Supabase)','☁️ ربط خادم Supabase':'☁️ Connect a Supabase server','☁️ متصل بخادم Supabase':'☁️ Connected to Supabase','⚠️ الخادم السحابي غير متاح':'⚠️ Cloud server unavailable',
  'البريد الإلكتروني':'Email','حفظ والاتصال':'Save & connect','مزامنة الآن':'Sync now','تنزيل ملف قاعدة البيانات (SQL)':'Download database file (SQL)','إلغاء الربط والعودة للوضع المحلي':'Disconnect and return to local mode',
  'خادم TURN للمكالمات (اختياري)':'TURN server for calls (optional)','● متصل':'● Connected','● جاهز':'● Ready','● غير متاح':'● Unavailable','● غير مُعدّ':'● Not configured','مزامنة سحابية مع Supabase':'Cloud sync with Supabase',
@@ -2697,7 +2716,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#sheetBack').classList
  if(!$('#cam').classList.contains('hide')){if(e.key==='ArrowLeft')setLens(CAM.lens+1);if(e.key==='ArrowRight')setLens(CAM.lens-1)}});
 applyTheme();setLang(LANG,true);$('#gBtn .gi').innerHTML=I.google;$('#apBtn .gi').innerHTML=I.apple;
 $('#aCloud').onclick=()=>CLOUD.sheet();$('#auth').addEventListener('click',e=>{const a=e.target.closest('[data-legal]');if(a){e.preventDefault();legalSheet(a.dataset.legal)}});CLOUD.authMode();
-(async()=>{await DB.open();await seedBots();legalHash();try{if(sessionStorage.getItem('buddy_deleted')){sessionStorage.removeItem('buddy_deleted');toastMsg('تم حذف حسابك نهائياً')}}catch(e){}if(await CLOUD.boot())return;const sid=ls.get('buddy_session');const u=sid&&await DB.get('users',sid);if(u)start(u)})();
+(async()=>{await DB.open();await seedBots();legalHash();try{if(sessionStorage.getItem('buddy_deleted')){sessionStorage.removeItem('buddy_deleted');toastMsg('تم حذف حسابك نهائياً')}}catch(e){}if(await CLOUD.boot())return;const sid=ls.get('buddy_session');const u=sid&&!isU(sid)&&await DB.get('users',sid);if(u)await start(u);else $('#auth').classList.remove('hide')})();
 }
 </script>
 </body>
