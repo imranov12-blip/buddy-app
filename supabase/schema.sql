@@ -766,4 +766,12 @@ drop trigger if exists friend_requests_mutual on public.friend_requests;
 create trigger friend_requests_mutual before insert on public.friend_requests
   for each row execute function public.friend_request_mutual();
 
+-- =====================================================================
+-- RICH STORIES: photo / video / text / music, with animated text overlays
+-- =====================================================================
+alter table public.stories add column if not exists kind text not null default 'image' check (kind in ('image','video','text','music'));
+alter table public.stories add column if not exists meta jsonb not null default '{}'::jsonb;
+alter table public.stories add column if not exists video_path text;
+alter table public.stories add column if not exists audio_path text;
+
 -- Done ✓  — 26 tables + Supabase Auth (accounts) + Storage (media) = the app's 28 local tables.
