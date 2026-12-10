@@ -97,7 +97,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .sctop{display:flex;align-items:center;gap:6px;width:100%;padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;color:#fff}.sctop .ib{color:#fff;background:rgba(255,255,255,.12)}
 .sctop .sctxt{font-weight:800;font-size:17px}.scdot{display:block;width:22px;height:22px;border-radius:50%;border:2px solid #fff}
 #scStage{position:relative;border-radius:18px;overflow:hidden;background:#000;touch-action:none;flex:none}
-#scBg,.svbg{position:absolute;inset:0;overflow:hidden}#scBg .fit,.svbg .fit{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#scBg .blur,.svbg .blur{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(22px) brightness(.7)}
+#scBg,.svbg{position:absolute;inset:0;overflow:hidden}#scBg .fit,.svbg .fit{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#scBg .blur,.svbg .blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.7)}
 #scOv,.svov{position:absolute;inset:0}.sct{position:absolute;max-width:88%;text-align:center;line-height:1.25;white-space:pre-wrap;word-break:break-word;cursor:grab;touch-action:none;user-select:none}
 .sct span{display:inline-block;padding:.12em .35em;border-radius:.3em;outline:none;min-width:1ch;text-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-user-select:text;user-select:text}
 .sct span.st1,.sct span.st2{text-shadow:none;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -660,13 +660,13 @@ audio{max-width:230px;height:40px;display:block}
 .rpause svg{width:78px;height:78px;fill:rgba(255,255,255,.88);stroke:none;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
 .rside{position:absolute;inset-inline-end:10px;bottom:calc(env(safe-area-inset-bottom) + 104px);z-index:3;display:flex;flex-direction:column;gap:14px;align-items:center}
 .rside button{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.rside i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rside i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.28)}
 .rside i svg{width:25px;height:25px}
 .rside .on i{background:linear-gradient(135deg,#E0607E,#F25C54)}.rside .on svg{fill:#fff}
 .rav .av{border:2px solid #fff;box-shadow:0 0 0 2px #1FA39A}
 .rinfo{position:absolute;inset-inline-start:14px;inset-inline-end:76px;bottom:calc(env(safe-area-inset-bottom) + 100px);z-index:3;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .rinfo b{font-size:16px}.rinfo small{display:block;opacity:.85;font-size:12.5px}.rinfo p{margin:6px 0;font-size:15px;line-height:1.45}
-.rmus{display:inline-flex;gap:4px;font-size:12.5px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:4px;backdrop-filter:blur(6px)}
+.rmus{display:inline-flex;gap:4px;font-size:12.5px;padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.3);margin-top:4px;}
 .burst{position:absolute;z-index:5;transform:translate(-50%,-50%);pointer-events:none;animation:bu .9s ease-out forwards}
 .burst svg{width:110px;height:110px;fill:#F25C54;stroke:#fff;stroke-width:1}
 @keyframes bu{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
@@ -1111,7 +1111,7 @@ html.lite .bub{box-shadow:none!important}
 .opt .fb svg,.row .fb svg{background:none;padding:0;width:15px;height:15px;border-radius:0;color:inherit}
 #app{overflow:clip}
 /* keyboard open: the app shrinks to the visible area, so the chat bar stays at the top */
-html.kb #app{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}html.kb #nav{display:none}
+html.kb #app{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%);max-height:var(--vvh,100%)}html.kb,html.kb body{overflow:hidden;overscroll-behavior:none}html.kb #nav{display:none}
 .rtop>div{gap:8px}.rtop b{font-size:20px;flex:none}
 .rseg{min-width:0;flex:0 1 auto;overflow-x:auto;scrollbar-width:none}.rseg::-webkit-scrollbar{display:none}
 .rseg button{padding:6px 10px;font-size:12.5px;flex:none}
@@ -1279,7 +1279,7 @@ const RELT=new Set(Object.values(REL).flat().map(r=>r.t));
 const DB={db:null,mem:null,
  open(){return new Promise(res=>{try{const r=indexedDB.open('buddy_db',DBV);let mig=false;
   r.onupgradeneeded=e=>{const d=r.result,tx=r.transaction;for(const [t,def] of Object.entries(TABLES)){const os=d.objectStoreNames.contains(t)?tx.objectStore(t):d.createObjectStore(t,{keyPath:'id'});const ix={...def.idx};if(RELT.has(t))ix.p='p';for(const [n,kp] of Object.entries(ix))if(!os.indexNames.contains(n))os.createIndex(n,kp,{unique:false})}if(e.oldVersion>0&&e.oldVersion<4)mig=true};
-  r.onsuccess=async()=>{this.db=r.result;if(mig)await this.migrate();res()};r.onerror=()=>{this.useMem();res()};r.onblocked=()=>{this.useMem();res()}}catch(e){this.useMem();res()}})},
+  r.onsuccess=async()=>{this.db=r.result;try{this.db.onclose=()=>{this.db=null};this.db.onversionchange=()=>{try{this.db.close()}catch(e){}this.db=null}}catch(e){}if(mig)await this.migrate();res()};r.onerror=()=>{this.useMem();res()};r.onblocked=()=>{this.useMem();res()}}catch(e){this.useMem();res()}})},
  async migrate(){for(const s of Object.keys(REL)){const raw=await this.p(o=>o.getAll(),s,'readonly');for(const v of raw)await this.put(s,v)}await this.put('meta',{id:'schema',version:DBV,migratedAt:Date.now()})},
  useMem(){this.mem={};STORES.forEach(s=>this.mem[s]=new Map())},
  p(fn,s,mode){if(this.mem)return Promise.resolve(fn(null));return new Promise((res,rej)=>{try{const q=fn(this.db.transaction(s,mode).objectStore(s));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})},
@@ -1306,6 +1306,15 @@ const DB={db:null,mem:null,
  async sample(t,n=12){if(this.mem)return [...this.mem[t].values()].slice(0,n);return new Promise(res=>{const a=[];try{const q=this.db.transaction(t,'readonly').objectStore(t).openCursor();q.onsuccess=()=>{const c=q.result;if(c&&a.length<n){a.push(c.value);c.continue()}else res(a)};q.onerror=()=>res(a)}catch(e){res(a)}})},
  indexes(t){if(this.mem)return Object.keys(TABLES[t].idx);try{return [...this.db.transaction(t,'readonly').objectStore(t).indexNames]}catch(e){return []}}
 };
+// iPhone can silently close the storage connection while the app sits in the background; every call then
+// waits forever and the app looks frozen. Each call now has a time limit and reconnects once if needed.
+{const orig={get:DB.get,all:DB.all,put:DB.put,del:DB.del,p:DB.p};let reopening=null;
+ DB.reopen=function(){if(this.mem)return Promise.resolve();return reopening||(reopening=(async()=>{try{this.db&&this.db.close()}catch(e){}this.db=null;await this.open();reopening=null})())};
+ const lim=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('IDB_TIMEOUT')),ms))]);
+ for(const [k,ms] of [['get',6000],['all',15000],['put',8000],['del',8000],['p',8000]])DB[k]=async function(...a){if(this.mem)return orig[k].apply(this,a);if(!this.db)await this.reopen();else{try{this.db.transaction('meta','readonly').abort()}catch(e){DIAG?.add?.('db closed — reconnecting');await this.reopen()}}if(this.mem)return orig[k].apply(this,a);
+  try{return await lim(orig[k].apply(this,a),ms)}catch(e){if(e&&(e.message==='IDB_TIMEOUT'||e.name==='InvalidStateError'||/closing|closed/i.test(e.message||''))){DIAG?.add?.('db reconnect '+k);await this.reopen();return lim(orig[k].apply(this,a),ms).catch(()=>k==='all'?[]:undefined)}throw e}};
+ DB.ping=async function(){if(this.mem||!this.db)return;try{await lim(orig.p.call(this,o=>o.count(),'meta','readonly'),1500)}catch(e){await this.reopen()}};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')DB.ping()})}
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('buddy:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'h'+h}}
 
@@ -1432,7 +1441,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.31',APP_BUILT='2026-12-11 00:53';
+const APP_VER='1.0.32',APP_BUILT='2026-12-11 01:20';
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
@@ -2612,6 +2621,7 @@ $('#gBtn').onclick=()=>ssoLogin('google');$('#apBtn').onclick=()=>ssoLogin('appl
 $('#aTheme').onclick=toggleTheme;$('#aLang').onclick=()=>setLang(LANG==='ar'?'en':'ar');
 
 /* ---------- REELS ---------- */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&typeof RL!=='undefined'&&RL.cur){RL.cur.querySelector('video')?.pause();cancelAnimationFrame(RL.raf)}else if(!document.hidden&&typeof RL!=='undefined'&&RL.cur&&S.tab==='reels'){const el=RL.cur;RL.cur=null;activateReel(el)}});
 const RL={obs:null,cur:null,muted:true,urls:{},imgs:{},raf:0,paused:false,seen:new Set(),goto:null};
 const BOT_REELS=[{uid:'b_salem',scene:'desert',caption:'ليلة تخييم تحت نجوم الشرقية 🌌🐪',h:12},{uid:'b_noura',scene:'coffee',caption:'زاوية القهوة في مكتبي الجديد ☕🎨',h:16},{uid:'b_yousef',scene:'sunset',caption:'غروب من قمة الجبل الأخضر ⛰️🌅',h:26},{uid:'b_team',scene:'promo',caption:'جديد في Buddy: الريلز وصلت! 🎬 شارك لحظاتك بفيديو قصير',h:2},{uid:'b_sara',scene:'sunset',caption:'غروب مسقط من الكورنيش 🌅 #عمان',h:5},{uid:'b_khalid',scene:'goal',caption:'هدف الليلة ⚽🔥 من شاف المباراة؟',h:9},{uid:'b_maryam',scene:'coffee',caption:'قهوة الصباح وكتاب جديد ☕📖',h:20},{uid:'b_ahmed',scene:'desert',caption:'رحلة البر في الشرقية 🐪✨',h:30}];
 async function loadReels(){S.reels=(await DB.all('reels')).filter(r=>S.users[r.uid]).sort((a,b)=>b.ts-a.ts)}
@@ -2665,10 +2675,12 @@ function renderReels(){stopReels();const list=reelFeed();const f=RL.filter||'all
  if(RL.goto){const el=main.querySelector(`.reel[data-r="${RL.goto}"]`);RL.goto=null;if(el)main.scrollTop=el.offsetTop}}
 function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
  if(r.kind==='video'){let v=box.querySelector('video');if(!v){v=document.createElement('video');v.playsInline=true;v.loop=true;v.preload='auto';if(r.blob)v.src=RL.urls[r.id]||(RL.urls[r.id]=URL.createObjectURL(r.blob));else if(r.rpath)CLOUD.reelUrl(r).then(u=>{if(u&&!v.src){v.src=u;if(!v.paused||box.isConnected)v.play().catch(()=>{})}});if(r.poster)v.poster=r.poster;box.appendChild(v)}v.muted=RL.muted;try{v.currentTime=0}catch(e){}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(()=>{})})}
- else{let c=box.querySelector('canvas');if(!c){c=document.createElement('canvas');c.width=540;c.height=960;box.appendChild(c)}if(r.kind==='photo'&&!RL.imgs[r.id]){const i=new Image();i.src=r.img;RL.imgs[r.id]=i}
-  const x=c.getContext('2d');let acc=0,last=performance.now();const step=t=>{if(RL.cur!==el)return;if(!RL.paused)acc+=t-last;last=t;drawReel(x,540,960,acc,r);RL.raf=requestAnimationFrame(step)};RL.raf=requestAnimationFrame(step)}
+ else{let c=box.querySelector('canvas');if(!c){c=document.createElement('canvas');c.width=PERF.lite?360:540;c.height=PERF.lite?640:960;box.appendChild(c)}if(r.kind==='photo'&&!RL.imgs[r.id]){const i=new Image();i.src=r.img;RL.imgs[r.id]=i}
+  const x=c.getContext('2d',{alpha:false});let acc=0,last=performance.now();const step=t=>{if(RL.cur!==el)return;if(!RL.paused)acc+=t-last;last=t;drawReel(x,c.width,c.height,acc,r);RL.raf=requestAnimationFrame(step)};RL.raf=requestAnimationFrame(step)}
  if(!RL.seen.has(r.id)){RL.seen.add(r.id);r.views++;DB.put('reels',r)}}
-function deactivateReel(){cancelAnimationFrame(RL.raf);if(RL.cur)RL.cur.querySelector('video')?.pause();RL.cur=null}
+function deactivateReel(){cancelAnimationFrame(RL.raf);const el=RL.cur;RL.cur=null;if(!el)return;
+ // iPhone allows only a few active video decoders: release this one completely (the poster stays visible)
+ const v=el.querySelector('.rmedia video');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove()}el.querySelector('.rmedia canvas')?.remove()}
 function stopReels(){deactivateReel();if(RL.obs){RL.obs.disconnect();RL.obs=null}}
 function openReel(id){if(!S.reels.find(r=>r.id===id))return toastMsg('الريل لم يعد متاحاً');closeAll();S.tab='reels';RL.goto=id;renderNav();render()}
 function updCounts(r){const el=document.querySelector(`.reel[data-r="${r.id}"]`);if(!el)return;const q=k=>el.querySelector(`[data-act=${k}] .rc`);el.querySelector('[data-act=rlike]').classList.toggle('on',r.likes.includes(me().id));q('rlike').textContent=fmtN(r.likes.length);q('rcom').textContent=fmtN(r.comments.length);const rp=r.reposts||[];q('rrepost').textContent=rp.length?fmtN(rp.length):L('إعادة نشر');el.querySelector('[data-act=rrepost]').classList.toggle('on',rp.some(p=>p.uid===me().id))}
@@ -3322,15 +3334,16 @@ addEventListener('resize',()=>{if(SC.st)SC.layout()});
 const SVX={aud:null,vid:null,
  render(s){this.stop();const box=$('#svBox');box.innerHTML='';const a=$('#sv').getBoundingClientRect();let w=Math.min(a.width,a.height*9/16);box.style.width=w+'px';box.style.height=w*16/9+'px';box.style.fontSize=(w*.075)+'px';
   const kind=s.kind||'image';const bg=document.createElement('div');bg.className='svbg';
-  if(kind==='video'&&s.video){const v=document.createElement('video');v.className='fit';v.playsInline=true;v.setAttribute('playsinline','');v.src=URL.createObjectURL(s.video);v.muted=!!s.audio;v.autoplay=true;bg.appendChild(v);this.vid=v;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+  if(kind==='video'&&s.video){const v=document.createElement('video');v.className='fit';v.playsInline=true;v.setAttribute('playsinline','');v.src=this.url=URL.createObjectURL(s.video);v.muted=!!s.audio;v.autoplay=true;bg.appendChild(v);this.vid=v;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
   else if(kind==='text'||kind==='music'){bg.style.background=`linear-gradient(160deg,${GR[(s.bg||0)%GR.length][0]},${GR[(s.bg||0)%GR.length][1]})`}
-  else{bg.innerHTML=`<img class="blur" src="${s.data}"><img class="fit" src="${s.data}">`}
+  else{bg.innerHTML=`<canvas class="blur" width="24" height="42"></canvas><img class="fit" src="${s.data}" decoding="async">`;const im=new Image();im.onload=()=>{try{const c=bg.querySelector('canvas.blur');const k=c.getContext('2d');k.filter='blur(1px)';k.drawImage(im,0,0,24,42)}catch(e){}};im.src=s.data}
   box.appendChild(bg);const ov=document.createElement('div');ov.className='svov';(s.ov||[]).forEach((o,i)=>ov.appendChild(SC.ovEl(o,i,false)));box.appendChild(ov);
   if(s.mname){const m=document.createElement('div');m.className='svmus';m.innerHTML=`<span class="eq"><i></i><i></i><i></i><i></i></span><b class="nt">${esc(s.mname)}</b>`;box.appendChild(m)}
-  if(s.audio){const au=new Audio(URL.createObjectURL(s.audio));au.loop=true;au.play().catch(()=>{});this.aud=au}
+  if(s.audio){const au=new Audio(this.aurl=URL.createObjectURL(s.audio));au.loop=true;au.play().catch(()=>{});this.aud=au}
   return s.dur||(kind==='video'?15000:5000)},
  pause(p){try{if(this.vid)p?this.vid.pause():this.vid.play().catch(()=>{});if(this.aud)p?this.aud.pause():this.aud.play().catch(()=>{})}catch(e){}},
- stop(){try{this.vid?.pause();this.aud?.pause()}catch(e){}this.vid=null;this.aud=null}};
+ stop(){try{if(this.vid){this.vid.pause();this.vid.removeAttribute('src');this.vid.load()}if(this.aud){this.aud.pause();this.aud.removeAttribute('src')}}catch(e){}
+  for(const k of ['url','aurl'])if(this[k]){try{URL.revokeObjectURL(this[k])}catch(e){}this[k]=null}this.vid=null;this.aud=null}};
 Object.assign(EN,{'عريض':'Bold','كلاسيكي':'Classic','خفيف':'Light','مزخرف':'Script','ثابت':'Static','كتابة':'Typewriter','ظهور':'Pop','نبض':'Pulse','قفز':'Bounce','تمايل':'Sway','انزلاق':'Slide','توهّج':'Glow','ألوان':'Rainbow',
  'بدون خلفية':'No background','خلفية':'Background','ملصق':'Label','موسيقى للقصة':'Story music','صباح هادئ':'Calm morning','إيقاع عُماني':'Omani rhythm','طاقة':'Energy','مقطوعة أصلية · 12 ث':'Original track · 12s',
  'من ملفات جهازي (MP3 / M4A)':'From my files (MP3 / M4A)','استخدم موسيقى تملك حق نشرها.':'Use music you have the right to share.','نشر القصة':'Share story','صورة':'Photo','فيديو':'Video','نص':'Text','موسيقى':'Music',
@@ -3669,7 +3682,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  CLOUD.rput=_put;CLOUD.rdel=_del;
  DB.put=function(s,v){const r=_put(s,v);if(CLOUD.on)CLOUD.onPut(s,v);return r};
  DB.del=async function(s,id){if(CLOUD.on){const v=s==='messages'?await DB.get('messages',id):null;CLOUD.onDel(s,id,v)}return _del(s,id)}}
-SET.cloud=()=>CLOUD.sheet();if(window.__mockSB)window.__CLOUD=CLOUD;window.__T={DB:()=>DB,S:()=>S,G:()=>({groupAct,isAdm,sendMsg})};
+SET.cloud=()=>CLOUD.sheet();if(window.__mockSB)window.__CLOUD=CLOUD;window.__T={DB:()=>DB,S:()=>S,G:()=>({groupAct,isAdm,sendMsg,GC,NUDGE})};
 {let hiddenAt=0;const back=()=>{const away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;CLOUD.resume(away)};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}back()});
  addEventListener('pageshow',e=>{if(e.persisted){hiddenAt=hiddenAt||Date.now()-30000;back()}});addEventListener('online',()=>{if(CLOUD.live)CLOUD.resume(30000)});
@@ -3745,11 +3758,21 @@ function openFromHash(){const am=location.hash.match(/^#add=([0-9A-Za-z]{8})$/);
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>ALERT.unlock(),{capture:true,passive:true}));
 SET.notif=()=>ALERT.askNotify();
 // KEYBOARD: fit the app to the part of the screen above the keyboard (iPhone otherwise slides the whole page up and hides the chat bar)
-{const vv=window.visualViewport;if(vv){const R=document.documentElement;let was=false;let base=innerHeight;const fit=()=>{if(!document.activeElement?.matches?.('input,textarea,[contenteditable=true]'))base=Math.max(innerHeight,vv.height);{const h=base-vv.height;if(h>150&&h<window.screen.height*.7){R.style.setProperty('--kbh',h+'px');try{localStorage.setItem('buddy_kbh',h)}catch(e){}}}const kb=innerHeight-vv.height>90&&!!document.activeElement?.matches?.('input,textarea,[contenteditable=true]');
-  if(kb){R.style.setProperty('--vvh',vv.height+'px');R.style.setProperty('--vvt',vv.offsetTop+'px')}R.classList.toggle('kb',kb);
-  if(document.scrollingElement&&document.scrollingElement.scrollTop&&!kb)document.scrollingElement.scrollTop=0;
+{const vv=window.visualViewport;if(vv){const R=document.documentElement;let was=false;let base=Math.max(innerHeight,vv.height,R.clientHeight);
+ const typing=()=>!!document.activeElement?.matches?.('input,textarea,[contenteditable=true]');
+ const fit=()=>{if(!typing())base=Math.max(innerHeight,vv.height,R.clientHeight);
+  // iPhone shrinks innerHeight together with the visible area, so compare with the height seen before typing
+  const h=base-vv.height;const kb=typing()&&h>120;
+  if(h>150&&h<window.screen.height*.75){R.style.setProperty('--kbh',h+'px');try{localStorage.setItem('buddy_kbh',h)}catch(e){}}
+  if(kb){R.style.setProperty('--vvh',Math.round(vv.height)+'px');R.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px')}R.classList.toggle('kb',kb);
+  if(!kb&&(scrollY||document.scrollingElement?.scrollTop)){scrollTo(0,0);if(document.scrollingElement)document.scrollingElement.scrollTop=0}
   if(kb&&!was){const m=$('#msgs');if(m&&S.open)requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})}was=kb};
- vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);addEventListener('focusin',()=>setTimeout(fit,50));addEventListener('focusout',()=>setTimeout(fit,120));fit()}}
+ vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
+ // the keyboard slides in over ~300 ms: measure a few times
+ addEventListener('focusin',()=>[30,250,500,900].forEach(t=>setTimeout(fit,t)));addEventListener('focusout',()=>[60,300].forEach(t=>setTimeout(fit,t)));
+ addEventListener('orientationchange',()=>{base=0;setTimeout(()=>{base=Math.max(innerHeight,vv.height,R.clientHeight);fit()},500)});fit()}}
+addEventListener('unhandledrejection',e=>{try{DIAG.add('promise '+String(e.reason&&e.reason.message||e.reason).slice(0,140))}catch(x){}});
+addEventListener('error',e=>{try{DIAG.add('error '+String(e.message||'').slice(0,140))}catch(x){}if(typeof PRO!=='undefined'){PRO.busy=false;PRO.status?.(null)}});
 // PHONE BACK BUTTON: closes the top layer (story, story menu, sheet, studio, chat…) instead of leaving the app
 const BACK={armed:false,skip:0,
  vis:q=>{const e=$(q);return !!e&&!e.classList.contains('hide')},
