@@ -320,6 +320,7 @@ audio{max-width:230px;height:40px;display:block}
     </div>
     <button class="ib send" id="cSend" aria-label="إرسال"></button>
   </div>
+  <div id="stkP" class="hide"></div>
   <div id="chanBar" class="hide"></div>
   <div id="rec" class="hide"><span class="dot"></span><b id="recT">0:00</b><span style="flex:1;color:var(--mut)">جارٍ التسجيل…</span><button class="ib" id="recX" aria-label="إلغاء"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button><button class="ib send" id="recOk" style="background:var(--grad);color:#fff" aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>
 </section>
@@ -875,6 +876,9 @@ svg{stroke-width:1.85}
 #chat .top .strk{background:light-dark(#FFF0E5,#3A2412);color:#D9480F}
 #ephBar{background:light-dark(#EFECFB,#1E1A38);color:light-dark(#4B3FA6,#B9AFFF);font-weight:600}
 #msgs{padding:12px 12px 8px;gap:4px}
+#stkP{height:var(--kbh,300px);max-height:46vh;min-height:230px;background:var(--card);border-top:1px solid var(--line);overflow:hidden;flex:none;padding-bottom:env(safe-area-inset-bottom)}
+#stkP .stkb{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-top:8px}
+#chat.stkon #comp{padding-bottom:6px}
 /* per-chat style */
 #chat.cs .bub,.csprev .bub{font-size:var(--cfs,15px);font-family:var(--cff)}
 #chat.cbg #msgs,.csprev.cbg{background:var(--cbg)!important;background-attachment:local}
@@ -1357,7 +1361,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.23',APP_BUILT='2026-12-10 21:55';
+const APP_VER='1.0.24',APP_BUILT='2026-12-10 22:20';
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
@@ -1597,7 +1601,7 @@ function groupSheet(addTo){const ch=addTo?chatById(addTo):null;const cs=S.contac
 function openChat(id){const c=chatById(id);if(!c)return;S.open=id;S.replyTo=null;$('#chat').classList.remove('hide');$('#replyBar').classList.add('hide');$('#cText').value='';syncComp();renderChatTop();applyChatStyle(id);renderMsgs(true);markReadChat();
  const pn=NUDGE.pend[id];if(pn&&Date.now()-pn.ts<15*60e3){delete NUDGE.pend[id];setTimeout(()=>glowMsg(pn.target,pn.glow,true),350)}
  if(c.type!=='channel'&&!ls.get('buddy_nudge_tip')){ls.set('buddy_nudge_tip','1');setTimeout(()=>toastMsg('جديد: اضغط مرتين على رسالتك لتنبيه صديقك 🔔'),900)}}
-function closeChat(){S.open=null;$('#chat').classList.add('hide');render();renderNav()}
+function closeChat(){if(typeof STKP!=='undefined')STKP.close(false);S.open=null;$('#chat').classList.add('hide');render();renderNav()}
 $('#cBack').onclick=closeChat;
 function renderChatTop(){const c=chatById(S.open);if(!c)return;const o=other(c);const ty=S.typing[c.id];
  let sub;if(ty)sub=`<small class="ty">${c.type==='group'?esc(U(ty).name)+' ':''}يكتب الآن…</small>`;
@@ -1655,7 +1659,20 @@ ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e
 $('#cSend').onclick=()=>{const t=ta.value.trim();if(!t)return startRec();ta.value='';ta.style.height='auto';syncComp();sendMsg({type:'text',text:t})};
 $('#cAttach').onclick=()=>attachSheet();
 $('#cCam').onclick=()=>openCam({chat:S.open});
-$('#cEmoji').onclick=()=>stickerSheet(S.stkTab||'emo',p=>{if(p.emoji){ta.value+=p.emoji;syncComp()}else if(p.gif){closeSheet();sendMsg({type:'sticker',gid:p.gif,text:''})}else if(p.gifUp){closeSheet();sendGifFile()}else{closeSheet();p.sticker?sendMsg({type:'sticker',text:p.sticker}):sendMsg({type:'sticker',sid:p.occ,text:''})}});
+try{const k=+localStorage.getItem('buddy_kbh');if(k>150)document.documentElement.style.setProperty('--kbh',k+'px')}catch(e){}
+// STICKER PANEL: opens in the keyboard's place; the button turns into a keyboard icon, and back again
+const STKP={on:false,
+ ICON_EMO:$('#cEmoji').innerHTML,ICON_KB:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8 16h8M10 13h4"/></svg>',
+ pick(p){if(p.emoji){const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+p.emoji+ta.value.slice(b);const k=a+p.emoji.length;try{ta.setSelectionRange(k,k)}catch(e){}ta.oninput();return}
+  if(p.gifUp){this.close();return sendGifFile()}if(p.gif)return sendMsg({type:'sticker',gid:p.gif,text:''});p.sticker?sendMsg({type:'sticker',text:p.sticker}):sendMsg({type:'sticker',sid:p.occ,text:''})},
+ open(){const P=$('#stkP');this.on=true;$('#chat').classList.add('stkon');$('#cEmoji').innerHTML=this.ICON_KB;$('#cEmoji').setAttribute('aria-label','لوحة المفاتيح');
+  stickerSheet(S.stkTab||'emo',p=>this.pick(p),{into:P});P.classList.remove('hide');ta.blur();const m=$('#msgs');requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})},
+ close(focus){if(!this.on)return;this.on=false;$('#stkP').classList.add('hide');$('#chat').classList.remove('stkon');$('#cEmoji').innerHTML=this.ICON_EMO;$('#cEmoji').setAttribute('aria-label','رموز تعبيرية');if(focus)ta.focus()}};
+$('#cEmoji').onclick=()=>STKP.on?STKP.close(true):STKP.open();
+// keep the tab choice and scroll when switching sticker tabs inside the panel
+ta.addEventListener('focus',()=>STKP.close(false));
+// stop the keyboard from flashing open when the emoji button is pressed while typing
+$('#cEmoji').addEventListener('pointerdown',e=>{if(!STKP.on)e.preventDefault()});
 $('#cTimer').onclick=()=>timerSheet();
 $('#cWho').onclick=()=>chatInfo();
 $('#cMenu').onclick=()=>{const c=chatById(S.open);if(c.type==='channel')return channelMenu(c);sheet(`<h3>${esc(chatName(c))}</h3>
@@ -2187,7 +2204,7 @@ const EN={
 'قصتك تختفي بعد 24 ساعة':'Your story disappears after 24 hours','أضف قصة':'Add story','صورة، فلتر أو نص':'Photo, filter or text','تحديثات جديدة':'New updates','تمت مشاهدتها':'Viewed','لا توجد قصص من أصدقائك بعد':'No stories from your friends yet',
 'رمز PIN الخاص بك':'Your PIN','شاركه ليضيفك أصدقاؤك فوراً':'Share it so friends can add you instantly','نسخ':'Copy','مجموعة جديدة':'New group','دردشة جماعية مع أصدقائك':'Group chat with your friends','حسابات أخرى على هذا الجهاز':'Other accounts on this device','إضافة':'Add',
 'تغيير الصورة':'Change photo','أصدقاء':'Friends','دردشات':'Chats','قصص نشطة':'Active stories','الحالة':'Status','رمز PIN':'PIN','الخصوصية':'Privacy','إيصالات القراءة':'Read receipts','عند الإيقاف لن يرى الآخرون أنك قرأت رسائلهم':"When off, others won't see that you've read their messages",'إيصالات بنمط BBM':'BBM-style receipts','إظهار D للتسليم و R للقراءة بدل العلامات':'Show D for delivered and R for read instead of ticks','المؤقت الافتراضي للدردشات الجديدة':'Default timer for new chats',
-'البيانات':'Data','تخصيص الدردشة':'Customize chat','الخلفية · الخط · الفقاعات':'Wallpaper · font · bubbles','حجم الخط':'Font size','نوع الخط':'Font','الخلفية':'Wallpaper','من الصور':'From photos','تعتيم':'Dim','إزالة الصورة':'Remove photo','لون فقاعاتي':'My bubble colour','شكل الفقاعة':'Bubble shape','لون التنبيه':'Nudge colour','عند الضغط مرتين على رسالتك يهتز هاتف صديقك ويضيء إطار رسالتك بهذا اللون':"Double-tap your message: your friend's phone buzzes and your bubble glows in this colour",'استعادة الإعدادات الافتراضية':'Restore defaults','ينبّهك على رسالة':'nudged you on a message','جديد: اضغط مرتين على رسالتك لتنبيه صديقك 🔔':'New: double-tap your message to nudge your friend 🔔','انتظر لحظة قبل التنبيه مرة أخرى':'Wait a moment before nudging again','تعذّر فتح الصورة':"Couldn't open the image",'رمز QR':'QR code','امسح أو اعرض رمزك':'Scan or show your code','رمز QR الخاص بي':'My QR code','ليمسحه أصدقاؤك ويضيفوك فوراً':'Friends scan it to add you instantly','مسح رمز QR لإضافة صديق':'Scan a QR code to add a friend','رمزي':'My code','مسح رمز':'Scan','مشاركة':'Share','حفظ الصورة':'Save image','نسخ الرابط':'Copy link','من الصور':'From photos','إدخال PIN':'Enter PIN','يمسح صديقك هذا الرمز من Buddy أو من كاميرا هاتفه ليضيفك فوراً':'A friend scans this from Buddy or their phone camera to add you instantly','جارٍ تشغيل الكاميرا…':'Starting camera…','وجّه الكاميرا نحو رمز QR الخاص بصديقك':"Point the camera at your friend's QR code",'هذا ليس رمز Buddy':'This is not a Buddy code','لم يُسمح بالكاميرا — يمكنك اختيار صورة الرمز من الصور':'Camera not allowed — pick a photo of the code instead','جارٍ قراءة الصورة…':'Reading image…','لم يُعثر على رمز QR في الصورة':'No QR code found in the image','تعذّر قراءة الصورة':"Couldn't read the image",'تم العثور على الرمز ✓':'Code found ✓','أنتما صديقان بالفعل':'You are already friends','إضافة صديق':'Add friend','مراسلة':'Message','عرض الملف الشخصي':'View profile','امسح الرمز لإضافتي على Buddy':'Scan to add me on Buddy','أضفني على Buddy':'Add me on Buddy','تم نسخ رابط الإضافة':'Add link copied','تم حفظ صورة الرمز':'QR image saved','إصدار التطبيق':'App version','جارٍ البحث عن تحديث…':'Checking for updates…','يوجد تحديث جديد — جارٍ التثبيت…':'Update found — installing…','التخزين المحلي':'Local storage','ذاكرة مؤقتة (لن تُحفظ بعد الإغلاق)':"Temporary memory (won't persist after closing)",'محفوظة في قاعدة بيانات المتصفح على هذا الجهاز':"Saved in this device's browser database",'نسخ بياناتي (JSON)':'Copy my data (JSON)','تبديل الحساب / تسجيل الخروج':'Switch account / Sign out','مسح جميع البيانات من هذا الجهاز':'Erase all data from this device','الإصدار 1.2':'Version 1.2',
+'البيانات':'Data','لوحة المفاتيح':'Keyboard','تخصيص الدردشة':'Customize chat','الخلفية · الخط · الفقاعات':'Wallpaper · font · bubbles','حجم الخط':'Font size','نوع الخط':'Font','الخلفية':'Wallpaper','من الصور':'From photos','تعتيم':'Dim','إزالة الصورة':'Remove photo','لون فقاعاتي':'My bubble colour','شكل الفقاعة':'Bubble shape','لون التنبيه':'Nudge colour','عند الضغط مرتين على رسالتك يهتز هاتف صديقك ويضيء إطار رسالتك بهذا اللون':"Double-tap your message: your friend's phone buzzes and your bubble glows in this colour",'استعادة الإعدادات الافتراضية':'Restore defaults','ينبّهك على رسالة':'nudged you on a message','جديد: اضغط مرتين على رسالتك لتنبيه صديقك 🔔':'New: double-tap your message to nudge your friend 🔔','انتظر لحظة قبل التنبيه مرة أخرى':'Wait a moment before nudging again','تعذّر فتح الصورة':"Couldn't open the image",'رمز QR':'QR code','امسح أو اعرض رمزك':'Scan or show your code','رمز QR الخاص بي':'My QR code','ليمسحه أصدقاؤك ويضيفوك فوراً':'Friends scan it to add you instantly','مسح رمز QR لإضافة صديق':'Scan a QR code to add a friend','رمزي':'My code','مسح رمز':'Scan','مشاركة':'Share','حفظ الصورة':'Save image','نسخ الرابط':'Copy link','من الصور':'From photos','إدخال PIN':'Enter PIN','يمسح صديقك هذا الرمز من Buddy أو من كاميرا هاتفه ليضيفك فوراً':'A friend scans this from Buddy or their phone camera to add you instantly','جارٍ تشغيل الكاميرا…':'Starting camera…','وجّه الكاميرا نحو رمز QR الخاص بصديقك':"Point the camera at your friend's QR code",'هذا ليس رمز Buddy':'This is not a Buddy code','لم يُسمح بالكاميرا — يمكنك اختيار صورة الرمز من الصور':'Camera not allowed — pick a photo of the code instead','جارٍ قراءة الصورة…':'Reading image…','لم يُعثر على رمز QR في الصورة':'No QR code found in the image','تعذّر قراءة الصورة':"Couldn't read the image",'تم العثور على الرمز ✓':'Code found ✓','أنتما صديقان بالفعل':'You are already friends','إضافة صديق':'Add friend','مراسلة':'Message','عرض الملف الشخصي':'View profile','امسح الرمز لإضافتي على Buddy':'Scan to add me on Buddy','أضفني على Buddy':'Add me on Buddy','تم نسخ رابط الإضافة':'Add link copied','تم حفظ صورة الرمز':'QR image saved','إصدار التطبيق':'App version','جارٍ البحث عن تحديث…':'Checking for updates…','يوجد تحديث جديد — جارٍ التثبيت…':'Update found — installing…','التخزين المحلي':'Local storage','ذاكرة مؤقتة (لن تُحفظ بعد الإغلاق)':"Temporary memory (won't persist after closing)",'محفوظة في قاعدة بيانات المتصفح على هذا الجهاز':"Saved in this device's browser database",'نسخ بياناتي (JSON)':'Copy my data (JSON)','تبديل الحساب / تسجيل الخروج':'Switch account / Sign out','مسح جميع البيانات من هذا الجهاز':'Erase all data from this device','الإصدار 1.2':'Version 1.2',
 'المظهر واللغة':'Appearance & language','الوضع الليلي':'Dark mode','مفعّل':'On','غير مفعّل':'Off','اللغة':'Language','الحسابات المرتبطة':'Linked accounts','مرتبط':'Linked','غير مرتبط — اضغط للربط':'Not linked — tap to link','تبديل الوضع الليلي/النهاري':'Toggle dark/light mode',
 'تم تحديث الصورة':'Photo updated','حالة مخصصة…':'Custom status…','حالتك':'Your status','المؤقت الافتراضي':'Default timer','كل البيانات محفوظة داخل متصفحك فقط ولا تُرسل إلى أي خادم.':'All data stays in your browser only and is never sent to a server.','تم نسخ بياناتك':'Your data was copied','مسح كل البيانات؟':'Erase all data?','سيتم حذف جميع الحسابات والدردشات والقصص من هذا الجهاز نهائياً.':'All accounts, chats, stories and reels will be permanently deleted from this device.','مسح':'Erase','حفظ':'Save','انسخ النص':'Copy the text',
 'إضافة صديق عبر PIN':'Add friend by PIN','هذا رمزك أنت':"That's your own PIN",'لم يُعثر على مستخدم بهذا الرمز':'No user found with this PIN','أصدقاؤك':'Your friends','إضافة أعضاء':'Add members','اسم المجموعة':'Group name','اختر الأعضاء':'Choose members','لا يوجد أصدقاء لإضافتهم':'No friends to add','إنشاء المجموعة':'Create group','اختر عضواً واحداً على الأقل':'Choose at least one member',
@@ -2558,8 +2575,9 @@ async function stickerSheet(tab,onPick,opts={}){try{await document.fonts.ready}c
  const draw=()=>{let body;if(tab==='gif')body=`<div class="pad" style="margin-bottom:10px"><button class="btn alt" style="width:100%" data-gifup="1"><span class="gifico">GIF</span> إرسال GIF من جهازك</button></div><div class="sect">ملصقات GIF متحركة</div><div class="stg">${Object.keys(GURL).map(k=>`<button data-g="${k}" aria-label="${esc(GLAB[k])}"><img src="${GURL[k]}" alt=""></button>`).join('')}</div>`;else if(tab==='emo')body=`<div class="emo">${EMO.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div><div class="sect">ملصقات سريعة</div><div class="emo">${STK.map(e=>`<button data-s="${e}">${e}</button>`).join('')}</div>`;
   else{const list=OCC.filter(s=>s.p===tab);const now=list.filter(s=>s.m&&s.m.includes(mo));const cell=s=>`<button data-o="${s.id}" aria-label="${esc(s.t)}"><img src="${stkImg(s.id)}" alt=""></button>`;
    body=(now.length?`<div class="sect">مقترح لهذا الشهر</div><div class="stg">${now.map(cell).join('')}</div>`:'')+`<div class="sect">${{om:'ملصقات عُمانية',gulf:'ملصقات خليجية وإسلامية',world:'ملصقات عالمية'}[tab]}</div><div class="stg">${list.map(cell).join('')}</div>`}
-  sheet(`<div class="stabs">${packs.map(([k,e,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><span>${e}</span>${l}</button>`).join('')}</div>`+body+(opts.hint?`<p class="pad" style="color:var(--mut);font-size:13px">${opts.hint}</p>`:''),
-  e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;S.stkTab=tab;return draw()}if(e.target.closest('[data-gifup]'))return onPick({gifUp:1});const g=e.target.closest('[data-g]');if(g)return onPick({gif:g.dataset.g});const b=e.target.closest('[data-e],[data-s],[data-o]');if(b)onPick(b.dataset.e?{emoji:b.dataset.e}:b.dataset.s?{sticker:b.dataset.s}:{occ:b.dataset.o})})};draw()}
+  const html=`<div class="stabs">${packs.map(([k,e,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><span>${e}</span>${l}</button>`).join('')}</div>`+body+(opts.hint?`<p class="pad" style="color:var(--mut);font-size:13px">${opts.hint}</p>`:'');
+  const h=e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;S.stkTab=tab;return draw()}if(e.target.closest('[data-gifup]'))return onPick({gifUp:1});const g=e.target.closest('[data-g]');if(g)return onPick({gif:g.dataset.g});const b=e.target.closest('[data-e],[data-s],[data-o]');if(b)onPick(b.dataset.e?{emoji:b.dataset.e}:b.dataset.s?{sticker:b.dataset.s}:{occ:b.dataset.o})};
+  if(opts.into){const st=opts.into.querySelector('.stkb')?.scrollTop||0;opts.into.innerHTML=`<div class="stkb">${html}</div>`;opts.into.onclick=h;if(opts.keep)opts.into.querySelector('.stkb').scrollTop=st}else sheet(html,h)};draw()}
 
 Object.assign(SET,{
  cview:b=>{S.cview=b.dataset.v;S.q='';render();$('#main').scrollTop=0},newChannel:()=>newChannelSheet(),
@@ -2610,7 +2628,7 @@ function docInfo(name){const ext=((name||'').split('.').pop()||'').toLowerCase()
 const ATT=[['gal','المعرض',I.img,'#8B6CF0,#5A3E9E'],['cam','الكاميرا',I.cam,'#F0708E,#C2417A'],['doc','مستند',I.doc,'#5B6CF0,#1C7BC0'],['loc','الموقع',I.mappin,'#22B8A0,#1F9D55'],['con','جهة اتصال',I.contact,'#2F9BE8,#1C7BC0'],['poll','استطلاع',I.poll,'#F7B23B,#E9762B'],['gif','GIF','<span class="gt">GIF</span>','#4B3FA6,#17A398'],['stk','ملصقات',I.stk,'#F25C54,#F29E4C']];
 function attachSheet(){sheet(`<h3>إرفاق</h3><div class="attg">${ATT.map(([k,l,ic,g])=>`<button data-x="${k}"><i style="background:linear-gradient(135deg,${g})">${ic}</i>${l}</button>`).join('')}</div>`,e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;
  if(x==='gal')return gallerySend();if(x==='cam'){closeSheet();return openCam({chat:S.open})}if(x==='doc')return sendDoc();if(x==='loc')return locationSheet();if(x==='con')return contactSheet();
- if(x==='poll')return pollSheet(S.open);if(x==='gif'){S.stkTab='gif';return $('#cEmoji').click()}if(x==='stk'){S.stkTab='om';return $('#cEmoji').click()}})}
+ if(x==='poll')return pollSheet(S.open);if(x==='gif'){S.stkTab='gif';closeSheet();return STKP.open()}if(x==='stk'){S.stkTab='om';closeSheet();return STKP.open()}})}
 async function gallerySend(){closeSheet();const fs=await pickFiles('image/*,video/*',true);if(!fs.length)return;const items=[];
  for(const f of fs.slice(0,10)){if(f.type.startsWith('video/')){if(f.size>30e6){toastMsg('الفيديو أكبر من 30 ميغابايت');continue}items.push({k:'video',blob:f,url:URL.createObjectURL(f)})}
   else if(f.type==='image/gif'){if(f.size>8e6){toastMsg('ملف GIF كبير جداً (الحد 8 ميغابايت)');continue}const d=await fileToData(f);items.push({k:'gif',data:d,url:d})}
@@ -3388,7 +3406,7 @@ function openFromHash(){const am=location.hash.match(/^#add=([0-9A-Za-z]{8})$/);
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>ALERT.unlock(),{capture:true,passive:true}));
 SET.notif=()=>ALERT.askNotify();
 // KEYBOARD: fit the app to the part of the screen above the keyboard (iPhone otherwise slides the whole page up and hides the chat bar)
-{const vv=window.visualViewport;if(vv){const R=document.documentElement;let was=false;const fit=()=>{const kb=innerHeight-vv.height>90&&!!document.activeElement?.matches?.('input,textarea,[contenteditable=true]');
+{const vv=window.visualViewport;if(vv){const R=document.documentElement;let was=false;let base=innerHeight;const fit=()=>{if(!document.activeElement?.matches?.('input,textarea,[contenteditable=true]'))base=Math.max(innerHeight,vv.height);{const h=base-vv.height;if(h>150&&h<window.screen.height*.7){R.style.setProperty('--kbh',h+'px');try{localStorage.setItem('buddy_kbh',h)}catch(e){}}}const kb=innerHeight-vv.height>90&&!!document.activeElement?.matches?.('input,textarea,[contenteditable=true]');
   if(kb){R.style.setProperty('--vvh',vv.height+'px');R.style.setProperty('--vvt',vv.offsetTop+'px')}R.classList.toggle('kb',kb);
   if(document.scrollingElement&&document.scrollingElement.scrollTop&&!kb)document.scrollingElement.scrollTop=0;
   if(kb&&!was){const m=$('#msgs');if(m&&S.open)requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})}was=kb};
@@ -3398,7 +3416,7 @@ const BACK={armed:false,skip:0,
  vis:q=>{const e=$(q);return !!e&&!e.classList.contains('hide')},
  // top layer first
  layers(){return [
-  ['#sheetBack.on',()=>closeSheet()],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#dial',()=>dialClose()],
+  ['#sheetBack.on',()=>closeSheet()],['#chat.stkon',()=>STKP.close(false)],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#dial',()=>dialClose()],
   ['sc',()=>SC.close()],['ed',()=>$('#edX').click()],['cam',()=>$('#camX').click()],['snapV',()=>$('#snapV').onclick&&$('#snapV').onclick()],
   ['iv',()=>$('#ivX').click()],['sv',()=>closeSV()],['pv',()=>closeProfile()],['chat',()=>closeChat()]]},
  top(){for(const [q,f] of this.layers()){if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))return f}
