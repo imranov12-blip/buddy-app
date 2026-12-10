@@ -1078,3 +1078,6 @@ do $$ begin
   perform cron.unschedule(jobid) from cron.job where jobname = 'buddy_kick_red';
   perform cron.schedule('buddy_kick_red', '* * * * *', 'select private.kick_due()');
 exception when others then raise notice 'cron skipped: %', sqlerrm; end $$;
+
+-- ===== 18. last seen can be hidden (no time stored) =====
+alter table public.profiles alter column last_seen drop not null;
