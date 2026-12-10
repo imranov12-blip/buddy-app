@@ -845,4 +845,13 @@ do $$ begin
   perform cron.schedule('buddy_expire_messages', '* * * * *', 'delete from public.messages where expires_at is not null and expires_at < now() - interval ''1 minute''');
 exception when others then raise notice 'cron skipped: %', sqlerrm; end $$;
 
+-- server-side functions run as service_role (bypasses RLS) — needs table access too
+do $do$ begin
+  execute 'grant usage on schema public to service_role';
+  execute 'grant all on all tables in schema public to service_role';
+  execute 'grant all on all sequences in schema public to service_role';
+  execute 'alter default privileges in schema public grant all on tables to service_role';
+exception when others then raise notice 'service_role grants skipped: %', sqlerrm; end $do$;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+
 -- Done ✓  — 26 tables + Supabase Auth (accounts) + Storage (media) = the app's 28 local tables.
