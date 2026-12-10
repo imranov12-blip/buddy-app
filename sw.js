@@ -1,16 +1,33 @@
 // Buddy service worker
 // · network-first for the app's own files (updates arrive immediately, app still opens offline)
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v1.0.37';
+const CACHE = 'buddy-v1.0.38';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './notif-icon.png', './badge.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'buddy-vid').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// videos saved on the phone, served with byte ranges (iPhone will not play them from blob: links)
+async function serveVid(req) {
+  const c = await caches.open('buddy-vid');
+  const hit = await c.match(req.url);
+  if (!hit) return new Response('', { status: 404 });
+  const blob = await hit.blob();
+  const type = hit.headers.get('Content-Type') || 'video/mp4';
+  const size = blob.size;
+  const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('Range') || '');
+  if (!m) return new Response(blob, { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(size), 'Accept-Ranges': 'bytes' } });
+  let start = m[1] === '' ? Math.max(0, size - Number(m[2] || 0)) : Number(m[1]);
+  let end = m[1] !== '' && m[2] !== '' ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start >= size || start > end) return new Response('', { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  return new Response(blob.slice(start, end + 1, type), { status: 206, headers: {
+    'Content-Type': type, 'Content-Length': String(end - start + 1), 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes' } });
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
+  if (req.method === 'GET' && req.url.includes('/__vid/')) { e.respondWith(serveVid(req)); return; }
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
     fetch(req).then(res => {

@@ -1450,7 +1450,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.37',APP_BUILT='2026-12-11 03:14';
+const APP_VER='1.0.38',APP_BUILT='2026-12-11 03:35';
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
@@ -2751,11 +2751,11 @@ if(r.kind==='video'){let v=box.querySelector('video');
    const useStream=async()=>{const u=r.rpath&&navigator.onLine!==false?await CLOUD.reelUrl(r):null;if(u){v.src=u;play();return true}return false};
    const useBlob=async()=>{if(!r.blob)return false;v.src=RL.urls[r.id]||(RL.urls[r.id]=await playableURL(r.blob,'r'+r.id));play();return true};
    let tried=0;v.addEventListener('error',async()=>{if(RL.cur!==el||tried++>1)return;// try the other source once
-     if(v.src.startsWith('blob:')){if(!(await useStream()))el.classList.add('stuck')}else if(!(await useBlob()))el.classList.add('stuck')});
+     if(!/^https?:/.test(v.src)||v.src.includes('/__vid/')){if(!(await useStream()))el.classList.add('stuck')}else if(!(await (PWA.ios?useDownloaded():useBlob())))el.classList.add('stuck')});
    const rep=(k,d)=>CLOG.add('reel_'+k,{id:r.id,src:(v.src||'').slice(0,5),rs:v.readyState,ns:v.networkState,t:+(v.currentTime||0).toFixed(2),w:v.videoWidth,h:v.videoHeight,...(d||{})});
    ['loadedmetadata','canplay','playing','stalled','suspend','abort','emptied'].forEach(ev=>v.addEventListener(ev,()=>rep(ev)));v.addEventListener('error',()=>rep('error',{code:v.error&&v.error.code,msg:v.error&&String(v.error.message||'').slice(0,120)}));
    const useDownloaded=async()=>{let b=r.blob;if(!b&&r.rpath){rep('download');b=await CLOUD.reelBlob(r).catch(()=>null)}if(!b)return false;v.src=RL.urls[r.id]=await playableURL(b,'r'+r.id);rep('src_blob',{bytes:b.size,type:b.type});play();return true};
-   (async()=>{const ok=PWA.ios?(await useDownloaded())||(await useStream()):(await useBlob())||(await useStream());rep('start',{ok,ios:PWA.ios});if(!ok)el.classList.add('stuck')})();
+   (async()=>{const ok=PWA.ios?(await useStream())||(await useDownloaded()):(await useBlob())||(await useStream());rep('start',{ok,ios:PWA.ios});if(!ok)el.classList.add('stuck')})();
    setTimeout(()=>{if(RL.cur===el)rep('check8s',{paused:v.paused,cls:el.className})},8000);
    setTimeout(()=>{if(RL.cur===el&&el.classList.contains('loading')&&v.readyState<2)el.classList.add('stuck')},15000)}
   else{v.muted=RL.muted;try{v.currentTime=0}catch(e){}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError')el.classList.add('needtap')})})}}
@@ -3374,7 +3374,11 @@ function mediaDur(blob){return new Promise(r=>{const v=document.createElement('v
 // iPhone cannot play a video Blob that was read back from the phone's database (it stays black or hangs);
 // a copy held in memory plays fine. Other phones use the Blob directly.
 const VIDS={mem:{}};
+async function swVideoURL(blob,key){try{const sw=navigator.serviceWorker;if(!sw||!sw.controller||!window.caches||!key)return '';const url=new URL('__vid/'+encodeURIComponent(key),location.href).href;const c=await caches.open('buddy-vid');
+ if(!(await c.match(url)))await c.put(url,new Response(blob,{headers:{'Content-Type':blob.type&&blob.type.startsWith('video/')?blob.type:'video/mp4','Content-Length':String(blob.size)}}));
+ const ks=await c.keys();for(const k of ks.slice(0,Math.max(0,ks.length-12)))await c.delete(k);return url}catch(e){CLOG.add('swvid_fail',{m:String(e&&e.message||e).slice(0,100)});return ''}}
 async function playableURL(blob,key){if(!blob)return '';if(!PWA.ios)return URL.createObjectURL(blob);if(key&&VIDS.mem[key])return VIDS.mem[key];
+ {const u=await swVideoURL(blob,key);if(u){VIDS.mem[key]=u;return u}}
  try{const b=new Blob([await blob.arrayBuffer()],{type:blob.type&&blob.type.startsWith('video/')?blob.type:'video/mp4'});const u=URL.createObjectURL(b);if(key){VIDS.mem[key]=u;const ks=Object.keys(VIDS.mem);if(ks.length>6){URL.revokeObjectURL(VIDS.mem[ks[0]]);delete VIDS.mem[ks[0]]}}return u}catch(e){return URL.createObjectURL(blob)}}
 function videoPoster(blob){return new Promise(r=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(blob);
  const grab=()=>{try{const k=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=v.videoWidth*k|0;c.height=v.videoHeight*k|0;c.getContext('2d').drawImage(v,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.8))}catch(e){r(null)}};
@@ -3581,7 +3585,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
      likes:(LK[r.id]||[]).map(x=>x.user_id),comments:(CM[r.id]||[]).sort((a,b)=>a.created_at<b.created_at?-1:1).map(x=>({id:x.id,uid:x.user_id,text:x.text,ts:this.ts(x.created_at)})),
      reposts:(RP[r.id]||[]).map(x=>({uid:x.user_id,ts:this.ts(x.created_at),note:x.note||''}))};
     if(r.media_path&&!old){if(r.kind==='video'){loc.rpath=r.media_path;this.fetchReel(r.id,r.media_path)}else{const v=await this.down('reels',r.media_path,'str');if(v==null)continue;loc.img=v}}
-    else if(r.media_path&&old&&old.kind==='video'&&!old.blob){loc.rpath=r.media_path;this.fetchReel(r.id,r.media_path)}
+    else if(r.media_path&&old&&old.kind==='video'){loc.rpath=r.media_path;if(!old.blob)this.fetchReel(r.id,r.media_path)}
     await CLOUD.rput('reels',loc);this.known.reels.add(r.id);this.sig['r:'+r.id]=this.reelSig(loc)}
   }finally{this.applying=false}
   if(S.me){if(!first)for(const m of newMsgs)await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud'});await onSync({t:'reload',tab:'cloud'});await onSync({t:'reels',tab:'cloud'})}
@@ -3777,7 +3781,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  CLOUD.rput=_put;CLOUD.rdel=_del;
  DB.put=function(s,v){const r=_put(s,v);if(CLOUD.on)CLOUD.onPut(s,v);return r};
  DB.del=async function(s,id){if(CLOUD.on){const v=s==='messages'?await DB.get('messages',id):null;CLOUD.onDel(s,id,v)}return _del(s,id)}}
-SET.cloud=()=>CLOUD.sheet();if(window.__mockSB)window.__CLOUD=CLOUD;window.__T={DB:()=>DB,S:()=>S,G:()=>({groupAct,isAdm,sendMsg,GC,NUDGE})};
+SET.cloud=()=>CLOUD.sheet();if(window.__mockSB)window.__CLOUD=CLOUD;window.__T={DB:()=>DB,S:()=>S,G:()=>({groupAct,isAdm,sendMsg,GC,NUDGE,swVideoURL})};
 {let hiddenAt=0;const back=()=>{const away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;CLOUD.resume(away)};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}back()});
  addEventListener('pageshow',e=>{if(e.persisted){hiddenAt=hiddenAt||Date.now()-30000;back()}});addEventListener('online',()=>{if(CLOUD.live)CLOUD.resume(30000)});
