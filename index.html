@@ -1313,6 +1313,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
+const APP_VER='1.0.20',APP_BUILT='2026-12-10 21:20';
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
@@ -1441,6 +1442,7 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
   ${CLOUD.on?`<button class="set" data-act="delAcc" style="color:var(--danger)">${I.trash}<div class="mid">حذف الحساب</div></button>`:''}
   <button class="set" data-act="logout">${I.out}<div class="mid">تبديل الحساب / تسجيل الخروج</div></button>
   <button class="set" data-act="wipe" style="color:var(--danger)">${I.trash}<div class="mid">مسح جميع البيانات من هذا الجهاز</div></button>
+  <button class="set" data-act="appVer">${I.info}<div class="mid">إصدار التطبيق<small dir="ltr" style="text-align:start">v${APP_VER} · ${APP_BUILT}</small></div></button>
  </div><p style="text-align:center;color:var(--mut);font-size:13px">Buddy · الإصدار 1.2</p>`}
 const SET={
  avatar:()=>avatarSheet(),
@@ -1454,6 +1456,8 @@ const SET={
  stats:()=>{const n=Object.values(S.msgs).reduce((a,x)=>a+x.length,0);sheet(`<h3>التخزين المحلي</h3><div class="pad"><p>${S.chats.length} دردشة · ${n} رسالة · ${S.stories.length} قصة · ${S.contacts.length} صديق</p><p style="color:var(--mut)">كل البيانات محفوظة داخل متصفحك فقط ولا تُرسل إلى أي خادم.</p></div>`)},
  export:()=>{const data={user:{...me(),pass:undefined},contacts:S.contacts,chats:S.chats,messages:Object.values(S.msgs).flat().map(m=>({...m,data:m.data?'[media]':undefined}))};copy(JSON.stringify(data,null,1),'تم نسخ بياناتك')},
  logout:()=>logout(),
+ appVer:async()=>{toastMsg('جارٍ البحث عن تحديث…');try{const reg=await navigator.serviceWorker?.getRegistration?.();if(reg){await reg.update();if(reg.installing||reg.waiting){toastMsg('يوجد تحديث جديد — جارٍ التثبيت…');setTimeout(()=>location.reload(),1500);return}}
+  const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){toastMsg('يوجد إصدار أحدث v'+m[1]+' — جارٍ التحديث…');setTimeout(()=>location.reload(),1500)}else toastMsg('لديك أحدث إصدار ✓ v'+APP_VER)}catch(e){toastMsg('الإصدار v'+APP_VER)}},
  wipe:()=>ask('مسح كل البيانات؟','سيتم حذف جميع الحسابات والدردشات والقصص من هذا الجهاز نهائياً.','مسح',async()=>{await DB.clearAll();ls.set('buddy_session',null);await seedBots();logout()})
 };
 
@@ -2016,7 +2020,7 @@ const EN={
 'قصتك تختفي بعد 24 ساعة':'Your story disappears after 24 hours','أضف قصة':'Add story','صورة، فلتر أو نص':'Photo, filter or text','تحديثات جديدة':'New updates','تمت مشاهدتها':'Viewed','لا توجد قصص من أصدقائك بعد':'No stories from your friends yet',
 'رمز PIN الخاص بك':'Your PIN','شاركه ليضيفك أصدقاؤك فوراً':'Share it so friends can add you instantly','نسخ':'Copy','مجموعة جديدة':'New group','دردشة جماعية مع أصدقائك':'Group chat with your friends','حسابات أخرى على هذا الجهاز':'Other accounts on this device','إضافة':'Add',
 'تغيير الصورة':'Change photo','أصدقاء':'Friends','دردشات':'Chats','قصص نشطة':'Active stories','الحالة':'Status','رمز PIN':'PIN','الخصوصية':'Privacy','إيصالات القراءة':'Read receipts','عند الإيقاف لن يرى الآخرون أنك قرأت رسائلهم':"When off, others won't see that you've read their messages",'إيصالات بنمط BBM':'BBM-style receipts','إظهار D للتسليم و R للقراءة بدل العلامات':'Show D for delivered and R for read instead of ticks','المؤقت الافتراضي للدردشات الجديدة':'Default timer for new chats',
-'البيانات':'Data','التخزين المحلي':'Local storage','ذاكرة مؤقتة (لن تُحفظ بعد الإغلاق)':"Temporary memory (won't persist after closing)",'محفوظة في قاعدة بيانات المتصفح على هذا الجهاز':"Saved in this device's browser database",'نسخ بياناتي (JSON)':'Copy my data (JSON)','تبديل الحساب / تسجيل الخروج':'Switch account / Sign out','مسح جميع البيانات من هذا الجهاز':'Erase all data from this device','الإصدار 1.2':'Version 1.2',
+'البيانات':'Data','إصدار التطبيق':'App version','جارٍ البحث عن تحديث…':'Checking for updates…','يوجد تحديث جديد — جارٍ التثبيت…':'Update found — installing…','التخزين المحلي':'Local storage','ذاكرة مؤقتة (لن تُحفظ بعد الإغلاق)':"Temporary memory (won't persist after closing)",'محفوظة في قاعدة بيانات المتصفح على هذا الجهاز':"Saved in this device's browser database",'نسخ بياناتي (JSON)':'Copy my data (JSON)','تبديل الحساب / تسجيل الخروج':'Switch account / Sign out','مسح جميع البيانات من هذا الجهاز':'Erase all data from this device','الإصدار 1.2':'Version 1.2',
 'المظهر واللغة':'Appearance & language','الوضع الليلي':'Dark mode','مفعّل':'On','غير مفعّل':'Off','اللغة':'Language','الحسابات المرتبطة':'Linked accounts','مرتبط':'Linked','غير مرتبط — اضغط للربط':'Not linked — tap to link','تبديل الوضع الليلي/النهاري':'Toggle dark/light mode',
 'تم تحديث الصورة':'Photo updated','حالة مخصصة…':'Custom status…','حالتك':'Your status','المؤقت الافتراضي':'Default timer','كل البيانات محفوظة داخل متصفحك فقط ولا تُرسل إلى أي خادم.':'All data stays in your browser only and is never sent to a server.','تم نسخ بياناتك':'Your data was copied','مسح كل البيانات؟':'Erase all data?','سيتم حذف جميع الحسابات والدردشات والقصص من هذا الجهاز نهائياً.':'All accounts, chats, stories and reels will be permanently deleted from this device.','مسح':'Erase','حفظ':'Save','انسخ النص':'Copy the text',
 'إضافة صديق عبر PIN':'Add friend by PIN','هذا رمزك أنت':"That's your own PIN",'لم يُعثر على مستخدم بهذا الرمز':'No user found with this PIN','أصدقاؤك':'Your friends','إضافة أعضاء':'Add members','اسم المجموعة':'Group name','اختر الأعضاء':'Choose members','لا يوجد أصدقاء لإضافتهم':'No friends to add','إنشاء المجموعة':'Create group','اختر عضواً واحداً على الأقل':'Choose at least one member',
