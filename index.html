@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#1C7BC0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -997,6 +997,8 @@ svg{stroke-width:1.85}
 .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 .opt .fb svg,.row .fb svg{background:none;padding:0;width:15px;height:15px;border-radius:0;color:inherit}
 #app{overflow:clip}
+/* keyboard open: the app shrinks to the visible area, so the chat bar stays at the top */
+html.kb #app{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}html.kb #nav{display:none}
 .rtop>div{gap:8px}.rtop b{font-size:20px;flex:none}
 .rseg{min-width:0;flex:0 1 auto;overflow-x:auto;scrollbar-width:none}.rseg::-webkit-scrollbar{display:none}
 .rseg button{padding:6px 10px;font-size:12.5px;flex:none}
@@ -3206,6 +3208,12 @@ navigator.serviceWorker?.addEventListener?.('message',e=>{const d=e.data||{};if(
 function openFromHash(){const rm=location.hash.match(/^#reel=(.+)$/);if(rm&&S.me){const id=decodeURIComponent(rm[1]);history.replaceState(null,'',location.pathname);setTimeout(()=>openReel(id),600);return}const m=location.hash.match(/^#chat=(.+)$/);if(m&&S.me){const id=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname);const tryOpen=(n)=>{if(chatById(id)){closeAll();openChat(id)}else if(n<10)setTimeout(()=>tryOpen(n+1),800)};tryOpen(0)}}
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>ALERT.unlock(),{capture:true,passive:true}));
 SET.notif=()=>ALERT.askNotify();
+// KEYBOARD: fit the app to the part of the screen above the keyboard (iPhone otherwise slides the whole page up and hides the chat bar)
+{const vv=window.visualViewport;if(vv){const R=document.documentElement;let was=false;const fit=()=>{const kb=innerHeight-vv.height>90&&!!document.activeElement?.matches?.('input,textarea,[contenteditable=true]');
+  if(kb){R.style.setProperty('--vvh',vv.height+'px');R.style.setProperty('--vvt',vv.offsetTop+'px')}R.classList.toggle('kb',kb);
+  if(document.scrollingElement&&document.scrollingElement.scrollTop&&!kb)document.scrollingElement.scrollTop=0;
+  if(kb&&!was){const m=$('#msgs');if(m&&S.open)requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})}was=kb};
+ vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);addEventListener('focusin',()=>setTimeout(fit,50));addEventListener('focusout',()=>setTimeout(fit,120));fit()}}
 // PHONE BACK BUTTON: closes the top layer (story, story menu, sheet, studio, chat…) instead of leaving the app
 const BACK={armed:false,skip:0,
  vis:q=>{const e=$(q);return !!e&&!e.classList.contains('hide')},
@@ -3214,7 +3222,10 @@ const BACK={armed:false,skip:0,
   ['#sheetBack.on',()=>closeSheet()],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#dial',()=>dialClose()],
   ['sc',()=>SC.close()],['ed',()=>$('#edX').click()],['cam',()=>$('#camX').click()],['snapV',()=>$('#snapV').onclick&&$('#snapV').onclick()],
   ['iv',()=>$('#ivX').click()],['sv',()=>closeSV()],['pv',()=>closeProfile()],['chat',()=>closeChat()]]},
- top(){for(const [q,f] of this.layers()){if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))return f}return null},
+ top(){for(const [q,f] of this.layers()){if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))return f}
+  // inside the main screens: any tab or sub-page goes back to the chats list first, then the phone leaves the app
+  if(this.vis('#main')){if(S.tab!=='chats')return ()=>goTab('chats',document.documentElement.dir==='rtl'?-1:1);if(S.cview==='channels')return ()=>{S.cview='chats';S.q='';render();$('#main').scrollTop=0}}
+  return null},
  blocked(){return this.vis('#call')||this.vis('#lock')||!S.me},
  sync(){if(this.blocked())return;const open=!!this.top();
   if(open&&!this.armed){this.armed=true;try{history.pushState({buddy:1},'')}catch(e){}}
