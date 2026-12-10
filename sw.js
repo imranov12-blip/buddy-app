@@ -1,6 +1,6 @@
 // Buddy service worker: network-first for the app's own files, so updates arrive immediately
 // and the app still opens offline. Supabase and other cross-origin requests are never cached.
-const CACHE = 'buddy-v2';
+const CACHE = 'buddy-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
