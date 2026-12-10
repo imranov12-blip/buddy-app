@@ -744,4 +744,26 @@ do $$ begin
   end if;
 end $$;
 
+-- =====================================================================
+-- MUTUAL FRIEND REQUESTS: two people who ask each other become friends at once
+-- =====================================================================
+create or replace function public.friend_request_mutual()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists(select 1 from blocks where blocker_id = new.to_id and blocked_id = new.from_id) then
+    raise exception 'BLOCKED' using errcode = '42501';
+  end if;
+  if exists(select 1 from friend_requests where from_id = new.to_id and to_id = new.from_id) then
+    delete from friend_requests where (from_id = new.to_id and to_id = new.from_id) or (from_id = new.from_id and to_id = new.to_id);
+    insert into contacts(owner_id, other_id) values (new.from_id, new.to_id), (new.to_id, new.from_id) on conflict do nothing;
+    return null;
+  end if;
+  if exists(select 1 from contacts where owner_id = new.from_id and other_id = new.to_id) then return null; end if;
+  return new;
+end $$;
+revoke execute on function public.friend_request_mutual() from public, anon, authenticated;
+drop trigger if exists friend_requests_mutual on public.friend_requests;
+create trigger friend_requests_mutual before insert on public.friend_requests
+  for each row execute function public.friend_request_mutual();
+
 -- Done ✓  — 26 tables + Supabase Auth (accounts) + Storage (media) = the app's 28 local tables.
