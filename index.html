@@ -1320,20 +1320,24 @@ $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.
 function goTab(t,dir){if(t==='cam'){openCam({});return}const m=$('#main');S.tab=t;renderNav();render();m.scrollTop=0;
  if(dir){m.classList.remove('swin-l','swin-r');void m.offsetWidth;m.classList.add(dir>0?'swin-r':'swin-l');setTimeout(()=>m.classList.remove('swin-l','swin-r'),320)}}
 {const m=$('#main');let sx=0,sy=0,ax=null,dx=0,live=false;
- const order=()=>TABS.map(t=>t[0]);
- const hScroll=el=>{for(;el&&el!==m;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}if(el.matches?.('input,textarea,select,[contenteditable=true],.sw,input[type=range],video[controls],audio'))return true}return false};
- m.addEventListener('touchstart',e=>{live=false;ax=null;dx=0;if(!S.me||e.touches.length!==1||S.open||$('#dial')||hScroll(e.target))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;
-  if(sx<18||sx>innerWidth-18)return; live=true},{passive:true});
- m.addEventListener('touchmove',e=>{if(!live)return;const t=e.touches[0];const x=t.clientX-sx,y=t.clientY-sy;
-  if(ax==null){if(Math.abs(x)<10&&Math.abs(y)<10)return;ax=Math.abs(x)>Math.abs(y)*1.4?'x':'y';if(ax==='y'){live=false;return}}
-  dx=x;const rtl=document.documentElement.dir==='rtl';const o=order();const i=o.indexOf(S.tab==='friends'?'chats':S.tab);const step=(rtl?dx>0:dx<0)?1:-1;const edge=!o[i+step];
-  m.style.transition='none';m.style.transform=`translateX(${(edge?dx*.18:dx*.45).toFixed(1)}px)`;m.style.opacity=String(1-Math.min(.35,Math.abs(dx)/900))},{passive:true});
- const end=()=>{if(!live){return}live=false;m.style.transition='transform .22s ease,opacity .22s ease';m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition=''},240);
-  if(ax!=='x'||Math.abs(dx)<70)return;const rtl=document.documentElement.dir==='rtl';const o=order();const i=o.indexOf(S.tab==='friends'?'chats':S.tab);const step=(rtl?dx>0:dx<0)?1:-1;let t=o[i+step];if(!t)return;
+ const order=()=>TABS.map(t=>t[0]);const cur=()=>{const o=order();return o.indexOf(S.tab==='friends'?'chats':S.tab)};
+ const blocked=()=>!S.me||S.open||$('#dial')||['#chat','#cam','#pv','#sv','#ed','#snapV','#iv','#auth'].some(q=>{const e=$(q);return e&&!e.classList.contains('hide')})||document.querySelector('#sheetBack.on,#shs.on,#smenu');
+ const hScroll=el=>{for(;el&&el!==m&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}if(el.matches?.('input,textarea,select,[contenteditable=true],input[type=range],video[controls],audio'))return true}return false};
+ const zone=t=>t&&t.closest&&t.closest('#main,#hdr');
+ const step=()=>{const rtl=document.documentElement.dir==='rtl';return (rtl?dx>0:dx<0)?1:-1};
+ document.addEventListener('touchstart',e=>{live=false;ax=null;dx=0;if(e.touches.length!==1||!zone(e.target)||blocked()||hScroll(e.target))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;
+  if(sx<16||sx>innerWidth-16)return;live=true},{passive:true,capture:true});
+ // not passive: once the finger is clearly moving sideways we stop the browser from scrolling or cancelling the gesture
+ document.addEventListener('touchmove',e=>{if(!live)return;const t=e.touches[0];if(!t)return;const x=t.clientX-sx,y=t.clientY-sy;
+  if(ax==null){if(Math.abs(x)<8&&Math.abs(y)<8)return;ax=Math.abs(x)>Math.abs(y)*1.2?'x':'y';if(ax==='y'){live=false;return}}
+  if(e.cancelable)e.preventDefault();dx=x;const edge=!order()[cur()+step()];
+  m.style.transition='none';m.style.transform=`translateX(${(edge?dx*.18:dx*.45).toFixed(1)}px)`;m.style.opacity=String(1-Math.min(.35,Math.abs(dx)/900))},{passive:false,capture:true});
+ const end=()=>{if(!live)return;live=false;m.style.transition='transform .22s ease,opacity .22s ease';m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition=''},240);
+  if(ax!=='x'||Math.abs(dx)<60)return;const o=order(),i=cur(),st=step();const t=o[i+st];if(!t)return;
   // the camera sits between reels and stories: it opens on top, and the tab beyond it waits underneath for when you close it
-  if(t==='cam'){const beyond=o[i+2*step];if(beyond&&beyond!==S.tab){S.tab=beyond;renderNav();render();$('#main').scrollTop=0}openCam({});return}
-  try{navigator.vibrate?.(8)}catch(x){}goTab(t,(dx>0)?1:-1)};
- m.addEventListener('touchend',end,{passive:true});m.addEventListener('touchcancel',()=>{dx=0;end()},{passive:true})}
+  if(t==='cam'){const beyond=o[i+2*st];if(beyond&&beyond!==S.tab){S.tab=beyond;renderNav();render();m.scrollTop=0}openCam({});return}
+  try{navigator.vibrate?.(8)}catch(x){}goTab(t,dx>0?1:-1)};
+ document.addEventListener('touchend',end,{passive:true,capture:true});document.addEventListener('touchcancel',end,{passive:true,capture:true})}
 function render(){if(!S.me)return;if(typeof dialClose==='function')dialClose();const t=S.tab;const fab=$('#fab');const rl=t==='reels';
  $('#hdr').classList.toggle('hide',rl);$('#main').classList.toggle('rl',rl);if(!rl)stopReels();
  $('#hdrAct').innerHTML=t==='chats'?I.friends:t==='stories'?I.plus:t==='friends'?I.addu:I.key;$('#hdrAct').setAttribute('aria-label',t==='chats'?'الأصدقاء':t==='stories'?'قصة جديدة':'إضافة صديق');
