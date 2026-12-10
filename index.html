@@ -659,6 +659,7 @@ audio{max-width:230px;height:40px;display:block}
 .reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000;display:flex}
 .rmedia{position:absolute;inset:0;background:#111 center/cover no-repeat}
 .reel.loading .rmedia::after{content:"";position:absolute;inset:0;margin:auto;width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin 1s linear infinite;z-index:2}
+.reel.needtap .rpause{opacity:1;pointer-events:auto}.reel.needtap .rmedia::after{display:none}
 .reel.stuck .rmedia::after{content:"↻ اضغط لإعادة التحميل";animation:none;width:auto;height:auto;border:0;padding:10px 16px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font:600 14px "Readex Pro",system-ui;display:grid;place-items:center;max-width:70%;max-height:44px;text-align:center}
 .rmedia video,.rmedia canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .reel::after{content:"";position:absolute;inset:auto 0 0 0;height:48%;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
@@ -1449,7 +1450,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.35',APP_BUILT='2026-12-11 02:29';
+const APP_VER='1.0.36',APP_BUILT='2026-12-11 02:51';
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
@@ -2739,19 +2740,21 @@ function renderReels(){stopReels();const list=reelFeed();const f=RL.filter||'all
  const main=$('#main');RL.obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6)activateReel(e.target)})},{root:main,threshold:[.6]});
  main.querySelectorAll('.reel[data-r]').forEach(el=>RL.obs.observe(el));
  if(RL.goto){const el=main.querySelector(`.reel[data-r="${RL.goto}"]`);RL.goto=null;if(el)main.scrollTop=el.offsetTop}}
-document.addEventListener('click',e=>{const el=e.target.closest('.reel.stuck');if(!el||e.target.closest('button'))return;el.classList.remove('stuck');const v=el.querySelector('.rmedia video');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(x){}v.remove()}RL.cur=null;activateReel(el)},true);
+document.addEventListener('click',e=>{const el=e.target.closest('.reel.needtap,.reel.stuck');if(!el||e.target.closest('button'))return;const v=el.querySelector('.rmedia video');
+ if(v&&v.getAttribute('src')){e.stopPropagation();el.classList.remove('needtap','stuck');RL.paused=false;el.classList.remove('paused');if(el.classList.contains('stuck'))try{v.load()}catch(x){}v.muted=RL.muted;const p=v.play();if(p)p.catch(()=>{v.muted=true;RL.muted=true;v.play().catch(()=>el.classList.add('stuck'))});return}
+ e.stopPropagation();el.classList.remove('stuck','needtap');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(x){}v.remove()}RL.cur=null;activateReel(el)},true);
 function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
 if(r.kind==='video'){let v=box.querySelector('video');
   if(!v){v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.playsInline=true;v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.loop=true;v.preload='auto';if(r.poster)v.poster=r.poster;box.appendChild(v);
-   el.classList.add('loading');const ready=()=>el.classList.remove('loading','stuck');v.addEventListener('playing',ready);v.addEventListener('loadeddata',ready);
-   const play=()=>{if(RL.cur!==el)return;v.muted=RL.muted;v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(()=>{})})};
+   el.classList.add('loading');const ready=()=>el.classList.remove('loading','stuck');v.addEventListener('playing',()=>{ready();el.classList.remove('needtap')});['loadedmetadata','canplay','loadeddata'].forEach(ev=>v.addEventListener(ev,ready));
+   const play=()=>{if(RL.cur!==el)return;v.muted=RL.muted;v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})})};
    const useStream=async()=>{const u=r.rpath&&navigator.onLine!==false?await CLOUD.reelUrl(r):null;if(u){v.src=u;play();return true}return false};
    const useBlob=async()=>{if(!r.blob)return false;v.src=RL.urls[r.id]||(RL.urls[r.id]=await playableURL(r.blob,'r'+r.id));play();return true};
    let tried=0;v.addEventListener('error',async()=>{if(RL.cur!==el||tried++>1)return;// try the other source once
      if(v.src.startsWith('blob:')){if(!(await useStream()))el.classList.add('stuck')}else if(!(await useBlob()))el.classList.add('stuck')});
    (async()=>{const ok=PWA.ios&&r.rpath?(await useStream())||(await useBlob()):(await useBlob())||(await useStream());if(!ok)el.classList.add('stuck')})();
    setTimeout(()=>{if(RL.cur===el&&el.classList.contains('loading'))el.classList.add('stuck')},9000)}
-  else{v.muted=RL.muted;try{v.currentTime=0}catch(e){}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(()=>{})})}}
+  else{v.muted=RL.muted;try{v.currentTime=0}catch(e){}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError')el.classList.add('needtap')})})}}
  else{let c=box.querySelector('canvas');if(!c){c=document.createElement('canvas');c.width=PERF.lite?360:540;c.height=PERF.lite?640:960;box.appendChild(c)}if(r.kind==='photo'&&!RL.imgs[r.id]){const i=new Image();i.src=r.img;RL.imgs[r.id]=i}
   const x=c.getContext('2d',{alpha:false});let acc=0,last=performance.now();const step=t=>{if(RL.cur!==el)return;if(!RL.paused)acc+=t-last;last=t;drawReel(x,c.width,c.height,acc,r);RL.raf=requestAnimationFrame(step)};RL.raf=requestAnimationFrame(step)}
  if(!RL.seen.has(r.id)){RL.seen.add(r.id);r.views++;if(CLOUD.on&&isU(r.uid)){if(r.uid!==me().id&&!CLOUD.sig['rv:'+r.id]){CLOUD.sig['rv:'+r.id]=1;CLOUD.sb?.rpc('bump_reel_view',{p_id:r.id}).then(()=>{},()=>{})}}else DB.put('reels',r)}}
@@ -2765,7 +2768,7 @@ async function likeReel(el,force,ev){const r=S.reels.find(x=>x.id===el.dataset.r
  await DB.put('reels',r);bcast({t:'reels'});updCounts(r);
  if(force&&ev){const hb=document.createElement('div');hb.className='burst';hb.innerHTML=I.heart;const rc=el.getBoundingClientRect();hb.style.left=(ev.clientX-rc.left)+'px';hb.style.top=(ev.clientY-rc.top)+'px';el.appendChild(hb);setTimeout(()=>hb.remove(),900)}}
 {let tap=0,tt=null;$('#main').addEventListener('click',e=>{if(S.tab!=='reels')return;const m=e.target.closest('.rmedia,.rpause');if(!m)return;const el=m.closest('.reel');const now=Date.now();
- if(now-tap<320){clearTimeout(tt);tap=0;likeReel(el,true,e);return}tap=now;tt=setTimeout(()=>{if(RL.cur!==el)return;RL.paused=!RL.paused;el.classList.toggle('paused',RL.paused);const v=el.querySelector('video');if(v)RL.paused?v.pause():v.play().catch(()=>{})},320)})}
+ if(now-tap<320){clearTimeout(tt);tap=0;likeReel(el,true,e);return}tap=now;const v0=el.querySelector('video');if(RL.cur===el&&RL.paused&&v0){RL.paused=false;el.classList.remove('paused');v0.play().catch(()=>{});return}tt=setTimeout(()=>{if(RL.cur!==el)return;RL.paused=!RL.paused;el.classList.toggle('paused',RL.paused);const v=el.querySelector('video');if(v)RL.paused?v.pause():v.play().catch(()=>{})},320)})}
 function commentsSheet(id){const r=S.reels.find(x=>x.id===id);if(!r)return;
  const draw=()=>{sheet(`<h3>التعليقات (${r.comments.length})</h3><div id="cmL">${r.comments.length?r.comments.map(c=>`<div class="opt" style="align-items:flex-start">${av(U(c.uid),36)}<div style="flex:1"><b style="font-size:14px" class="nt">${esc(U(c.uid)?.name||'')}</b> <small style="color:var(--mut)">${ago(c.ts)}</small><div class="nt">${esc(c.text)}</div></div></div>`).join(''):'<p class="pad" style="color:var(--mut)">كن أول من يعلّق</p>'}</div><form class="pad" id="cmF" style="display:flex;gap:8px;margin-top:8px"><input class="in" id="cmI" placeholder="أضف تعليقاً…" maxlength="200"><button class="btn" style="width:52px;padding:0;flex:none" aria-label="إرسال">${I.send}</button></form>`);
  $('#cmF').onsubmit=async e=>{e.preventDefault();const t=$('#cmI').value.trim();if(!t)return;r.comments.push({id:uid(),uid:me().id,text:t,ts:Date.now()});await DB.put('reels',r);bcast({t:'reels'});updCounts(r);draw();
