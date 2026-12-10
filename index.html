@@ -3206,6 +3206,22 @@ navigator.serviceWorker?.addEventListener?.('message',e=>{const d=e.data||{};if(
 function openFromHash(){const rm=location.hash.match(/^#reel=(.+)$/);if(rm&&S.me){const id=decodeURIComponent(rm[1]);history.replaceState(null,'',location.pathname);setTimeout(()=>openReel(id),600);return}const m=location.hash.match(/^#chat=(.+)$/);if(m&&S.me){const id=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname);const tryOpen=(n)=>{if(chatById(id)){closeAll();openChat(id)}else if(n<10)setTimeout(()=>tryOpen(n+1),800)};tryOpen(0)}}
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>ALERT.unlock(),{capture:true,passive:true}));
 SET.notif=()=>ALERT.askNotify();
+// PHONE BACK BUTTON: closes the top layer (story, story menu, sheet, studio, chat…) instead of leaving the app
+const BACK={armed:false,skip:0,
+ vis:q=>{const e=$(q);return !!e&&!e.classList.contains('hide')},
+ // top layer first
+ layers(){return [
+  ['#sheetBack.on',()=>closeSheet()],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#dial',()=>dialClose()],
+  ['sc',()=>SC.close()],['ed',()=>$('#edX').click()],['cam',()=>$('#camX').click()],['snapV',()=>$('#snapV').onclick&&$('#snapV').onclick()],
+  ['iv',()=>$('#ivX').click()],['sv',()=>closeSV()],['pv',()=>closeProfile()],['chat',()=>closeChat()]]},
+ top(){for(const [q,f] of this.layers()){if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))return f}return null},
+ blocked(){return this.vis('#call')||this.vis('#lock')||!S.me},
+ sync(){if(this.blocked())return;const open=!!this.top();
+  if(open&&!this.armed){this.armed=true;try{history.pushState({buddy:1},'')}catch(e){}}
+  else if(!open&&this.armed){this.armed=false;this.skip++;try{history.back()}catch(e){this.skip--}}}};
+addEventListener('popstate',()=>{if(BACK.skip){BACK.skip--;BACK.armed=false;setTimeout(()=>BACK.sync(),30);return}if(!BACK.armed)return;BACK.armed=false;
+ if(BACK.blocked()){return}const f=BACK.top();if(f){try{f()}catch(e){}}setTimeout(()=>BACK.sync(),60)});
+{let q=0;new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;BACK.sync()},40)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}
 Object.assign(EN,{'مستوى الصوت':'Volume','عادي':'Normal','عالٍ':'Loud','عالٍ جداً':'Very loud','تنبيهات Ping والرسائل':'Ping & message alerts','تفعيل الإشعارات':'Enable notifications','تم تفعيل الإشعارات ✓':'Notifications enabled ✓','لم يتم السماح بالإشعارات':'Notifications not allowed','يريد انتباهك':'wants your attention'});
 /* ---------- ERROR REPORTING ---------- */
 const DIAG={log:[],add(t){const line=new Date().toLocaleTimeString('en-GB')+' '+String(t).slice(0,220);this.log.push(line);if(this.log.length>30)this.log.shift();try{ls.set('buddy_diag',JSON.stringify(this.log))}catch(e){}}};
