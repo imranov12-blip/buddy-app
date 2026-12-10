@@ -875,3 +875,206 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.has_push_subscription(text) from public, anon;
 grant execute on function public.has_push_subscription(text) to authenticated;
+-- ===== 17. group admins (WhatsApp-style) + yellow / red cards =====
+create table if not exists public.group_cards (
+  chat_id    text not null references public.chats(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  yellow     smallint not null default 0 check (yellow between 0 and 3),
+  red        boolean not null default false,
+  red_at     timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (chat_id, user_id));
+alter table public.group_cards enable row level security;
+drop policy if exists bd_cards_read on public.group_cards;
+create policy bd_cards_read on public.group_cards for select to authenticated using (private.is_member(chat_id));
+grant select on public.group_cards to authenticated;
+do $$ begin execute 'grant all on public.group_cards to service_role'; exception when others then null; end $$;
+do $$ begin
+  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='group_cards') then
+    alter publication supabase_realtime add table public.group_cards; end if;
+exception when others then null; end $$;
+
+create or replace function private.is_group_admin(p_chat text, p_user uuid default null)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from chat_members m join chats c on c.id = m.chat_id
+                where m.chat_id = p_chat and m.user_id = coalesce(p_user, auth.uid()) and c.type = 'group'
+                  and (m.role in ('owner','admin') or c.admin_id = m.user_id or c.owner_id = m.user_id));
+$$;
+grant execute on function private.is_group_admin(text, uuid) to authenticated;
+
+-- a red-carded member can no longer post
+drop policy if exists bd_msg_insert on public.messages;
+create policy bd_msg_insert on public.messages for insert to authenticated
+  with check (private.is_member(chat_id)
+              and ((sender_id = auth.uid()) or (sender_id is null and type = 'sys'))
+              and (not exists(select 1 from chats c where c.id = chat_id and c.type = 'channel')
+                   or exists(select 1 from chats c where c.id = chat_id and c.owner_id = auth.uid()))
+              and not exists(select 1 from group_cards g where g.chat_id = messages.chat_id and g.user_id = auth.uid() and g.red));
+
+-- only admins may rename, change the photo/description or add members of a group
+create or replace function public.sync_chat(p jsonb, p_members uuid[])
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  cid text := p->>'id';
+  ctype text := p->>'type';
+  existing chats%rowtype;
+  m uuid;
+  i int := 0;
+  adm boolean;
+begin
+  if me is null then raise exception 'NOT_AUTHENTICATED'; end if;
+  select * into existing from chats where id = cid;
+
+  if not found then
+    if not (me = any(p_members)) then raise exception 'CREATOR_NOT_MEMBER'; end if;
+    if ctype = 'channel' and array_length(p_members, 1) > 1 then p_members := array[me]; end if;
+    insert into chats(id, type, name, description, owner_id, admin_id, avatar_ref, color, ephemeral)
+    values (cid, ctype, p->>'name', p->>'description', me,
+            case when ctype = 'group' then me end, p->>'avatar_ref',
+            coalesce((p->>'color')::smallint, 0), coalesce((p->>'ephemeral')::int, 0));
+    foreach m in array p_members loop
+      if m <> me and ctype <> 'channel' and not exists(select 1 from contacts where owner_id = me and other_id = m) then
+        raise exception 'NOT_A_CONTACT %', m;
+      end if;
+      insert into chat_members(chat_id, user_id, role, ord)
+      values (cid, m, case when m = me then (case when ctype = 'dm' then 'member' else 'owner' end) else 'member' end, i)
+      on conflict do nothing;
+      i := i + 1;
+    end loop;
+    return;
+  end if;
+
+  if existing.type = 'channel' and existing.owner_id <> me then
+    if me = any(p_members) then
+      insert into chat_members(chat_id, user_id, role) values (cid, me, 'follower') on conflict do nothing;
+    else
+      delete from chat_members where chat_id = cid and user_id = me;
+    end if;
+    return;
+  end if;
+
+  if not exists(select 1 from chat_members where chat_id = cid and user_id = me) then
+    raise exception 'NOT_A_MEMBER';
+  end if;
+
+  if not (me = any(p_members)) then
+    delete from chat_members where chat_id = cid and user_id = me;
+    delete from group_cards where chat_id = cid and user_id = me;
+    return;
+  end if;
+
+  adm := existing.type <> 'group' or private.is_group_admin(cid, me);
+  update chats set
+    name        = case when adm then coalesce(p->>'name', name) else name end,
+    description = case when adm then coalesce(p->>'description', description) else description end,
+    avatar_ref  = case when adm then coalesce(p->>'avatar_ref', avatar_ref) else avatar_ref end,
+    ephemeral   = coalesce((p->>'ephemeral')::int, ephemeral)
+  where id = cid;
+
+  select coalesce(max(ord), 0) + 1 into i from chat_members where chat_id = cid;
+  foreach m in array p_members loop
+    if not exists(select 1 from chat_members where chat_id = cid and user_id = m) then
+      if not adm then raise exception 'NOT_ADMIN'; end if;
+      if not exists(select 1 from contacts where owner_id = me and other_id = m) then
+        raise exception 'NOT_A_CONTACT %', m;
+      end if;
+      insert into chat_members(chat_id, user_id, role, ord) values (cid, m, 'member', i);
+      i := i + 1;
+    end if;
+  end loop;
+end $$;
+
+-- remove a member and say so in the chat
+create or replace function private.group_drop(p_chat text, p_user uuid, p_text text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  delete from chat_members where chat_id = p_chat and user_id = p_user;
+  delete from group_cards where chat_id = p_chat and user_id = p_user;
+  insert into messages(id, chat_id, sender_id, type, body) values ('sys_' || replace(gen_random_uuid()::text, '-', ''), p_chat, null, 'sys', p_text);
+end $$;
+
+-- red cards take effect 5 s later (called by any member's app when the 5 s are up, and by a once-a-minute safety job)
+create or replace function private.kick_due(p_chat text default null)
+returns int language plpgsql security definer set search_path = public as $$
+declare r record; n int := 0;
+begin
+  for r in select g.chat_id, g.user_id, coalesce(p.name, '') nm from group_cards g left join profiles p on p.id = g.user_id
+           where g.red and g.red_at <= now() - interval '4.5 seconds' and (p_chat is null or g.chat_id = p_chat)
+             and exists(select 1 from chat_members m where m.chat_id = g.chat_id and m.user_id = g.user_id) loop
+    perform private.group_drop(r.chat_id, r.user_id, '🟥 تم طرد ' || r.nm || ' من المجموعة بالبطاقة الحمراء');
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+create or replace function public.group_admin_action(p_chat text, p_user uuid, p_action text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  c chats%rowtype;
+  tgt_role text;
+  nm text; my_nm text;
+  y smallint; rd boolean;
+  kind text; txt text;
+begin
+  if me is null then raise exception 'NOT_AUTHENTICATED'; end if;
+  select * into c from chats where id = p_chat and type = 'group';
+  if not found then raise exception 'NOT_A_GROUP'; end if;
+  if p_action = 'kick_due' then
+    if not private.is_member(p_chat) and not exists(select 1 from group_cards where chat_id = p_chat and user_id = me) then raise exception 'NOT_A_MEMBER'; end if;
+    return jsonb_build_object('kicked', private.kick_due(p_chat));
+  end if;
+  if not private.is_group_admin(p_chat, me) then raise exception 'NOT_ADMIN'; end if;
+  select role into tgt_role from chat_members where chat_id = p_chat and user_id = p_user;
+  if tgt_role is null then raise exception 'NOT_A_MEMBER'; end if;
+  if p_user = me then raise exception 'NOT_ON_SELF'; end if;
+  if tgt_role = 'owner' or p_user = c.owner_id then raise exception 'OWNER_PROTECTED'; end if;
+  select coalesce(name, '') into nm from profiles where id = p_user;
+  select coalesce(name, '') into my_nm from profiles where id = me;
+
+  if p_action = 'make_admin' then
+    update chat_members set role = 'admin' where chat_id = p_chat and user_id = p_user;
+    insert into messages(id, chat_id, sender_id, type, body) values ('sys_' || replace(gen_random_uuid()::text,'-',''), p_chat, null, 'sys', my_nm || ' عيّن ' || nm || ' مشرفاً للمجموعة');
+    return jsonb_build_object('ok', true);
+  elsif p_action = 'dismiss_admin' then
+    update chat_members set role = 'member' where chat_id = p_chat and user_id = p_user;
+    if c.admin_id = p_user then update chats set admin_id = c.owner_id where id = p_chat; end if;
+    insert into messages(id, chat_id, sender_id, type, body) values ('sys_' || replace(gen_random_uuid()::text,'-',''), p_chat, null, 'sys', my_nm || ' ألغى إشراف ' || nm);
+    return jsonb_build_object('ok', true);
+  elsif p_action = 'remove' then
+    perform private.group_drop(p_chat, p_user, my_nm || ' أزال ' || nm || ' من المجموعة');
+    return jsonb_build_object('ok', true);
+  end if;
+
+  -- cards
+  select yellow, red into y, rd from group_cards where chat_id = p_chat and user_id = p_user;
+  y := coalesce(y, 0); rd := coalesce(rd, false);
+  if rd then raise exception 'ALREADY_RED'; end if;
+  if p_action = 'yellow' then
+    y := y + 1;
+    if y >= 3 then rd := true; kind := 'red'; txt := '🟥 بطاقة حمراء لـ ' || nm || ' بعد ثلاث بطاقات صفراء — سيُطرد من المجموعة خلال 5 ثوانٍ';
+    else kind := 'yellow'; txt := '🟨 بطاقة صفراء لـ ' || nm || ' (' || y || ' من 3)'; end if;
+  elsif p_action = 'unyellow' then
+    if y = 0 then raise exception 'NO_CARD'; end if;
+    y := y - 1; kind := 'unyellow'; txt := '↩️ ألغى المشرف بطاقة صفراء لـ ' || nm || ' (' || y || ' من 3)';
+  elsif p_action = 'red' then
+    rd := true; kind := 'red'; txt := '🟥 بطاقة حمراء لـ ' || nm || ' — سيُطرد من المجموعة خلال 5 ثوانٍ';
+  else raise exception 'BAD_ACTION'; end if;
+
+  insert into group_cards(chat_id, user_id, yellow, red, red_at, updated_at)
+  values (p_chat, p_user, least(y, 3), rd, case when rd then now() end, now())
+  on conflict (chat_id, user_id) do update set yellow = excluded.yellow, red = excluded.red, red_at = excluded.red_at, updated_at = now();
+  insert into messages(id, chat_id, sender_id, type, body, meta)
+  values ('card_' || replace(gen_random_uuid()::text,'-',''), p_chat, me, 'card', txt,
+          jsonb_build_object('target', p_user, 'kind', kind, 'n', least(y, 3), 'red', rd));
+  return jsonb_build_object('ok', true, 'yellow', least(y, 3), 'red', rd);
+end $$;
+revoke all on function public.group_admin_action(text, uuid, text) from public, anon;
+grant execute on function public.group_admin_action(text, uuid, text) to authenticated;
+revoke all on function private.kick_due(text), private.group_drop(text, uuid, text) from public, anon, authenticated;
+
+do $$ begin
+  perform cron.unschedule(jobid) from cron.job where jobname = 'buddy_kick_red';
+  perform cron.schedule('buddy_kick_red', '* * * * *', 'select private.kick_due()');
+exception when others then raise notice 'cron skipped: %', sqlerrm; end $$;

@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
       const nudge = body.msg_type === "nudge";
       const ping = body.msg_type === "ping" || nudge;
       const name = sender?.name || "Buddy";
-      let text = body.msg_type === "ping" ? "🔔 PING!!! يريد انتباهك" : body.msg_type === "text" ? (body.body || "") : (PREVIEW[body.msg_type] || "رسالة جديدة");
+      let text = body.msg_type === "ping" ? "🔔 PING!!! يريد انتباهك" : (body.msg_type === "text" || body.msg_type === "card") ? (body.body || "") : (PREVIEW[body.msg_type] || "رسالة جديدة");
       if (nudge) {
         // say which message they are pointing at
         const target = body.meta?.target;
