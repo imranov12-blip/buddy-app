@@ -1081,3 +1081,13 @@ exception when others then raise notice 'cron skipped: %', sqlerrm; end $$;
 
 -- ===== 18. last seen can be hidden (no time stored) =====
 alter table public.profiles alter column last_seen drop not null;
+
+-- ===== 19. performance: index + RLS evaluated once per statement =====
+create index if not exists group_cards_user_idx on public.group_cards(user_id);
+drop policy if exists bd_msg_insert on public.messages;
+create policy bd_msg_insert on public.messages for insert to authenticated
+  with check (private.is_member(chat_id)
+              and ((sender_id = (select auth.uid())) or (sender_id is null and type = 'sys'))
+              and (not exists(select 1 from chats c where c.id = chat_id and c.type = 'channel')
+                   or exists(select 1 from chats c where c.id = chat_id and c.owner_id = (select auth.uid())))
+              and not exists(select 1 from group_cards g where g.chat_id = messages.chat_id and g.user_id = (select auth.uid()) and g.red));
