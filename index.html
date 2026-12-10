@@ -305,7 +305,6 @@ audio{max-width:230px;height:40px;display:block}
     <button class="who" id="cWho"></button>
     <button class="ib" id="cVideo" aria-label="مكالمة فيديو" title="مكالمة فيديو"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
     <button class="ib" id="cVoice" aria-label="مكالمة صوتية" title="مكالمة صوتية"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg></button>
-    <button class="ib" id="cPing" aria-label="Ping" title="Ping"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></button>
     <button class="ib" id="cTimer" aria-label="الرسائل المؤقتة" title="الرسائل المؤقتة"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></button>
     <button class="ib" id="cMenu" aria-label="المزيد"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
   </div>
@@ -876,6 +875,30 @@ svg{stroke-width:1.85}
 #chat .top .strk{background:light-dark(#FFF0E5,#3A2412);color:#D9480F}
 #ephBar{background:light-dark(#EFECFB,#1E1A38);color:light-dark(#4B3FA6,#B9AFFF);font-weight:600}
 #msgs{padding:12px 12px 8px;gap:4px}
+/* per-chat style */
+#chat.cs .bub,.csprev .bub{font-size:var(--cfs,15px);font-family:var(--cff)}
+#chat.cbg #msgs,.csprev.cbg{background:var(--cbg)!important;background-attachment:local}
+#chat.cs .m.me .bub,.csprev .m.me .bub{background:var(--mbub,var(--grad));color:var(--mfg,#fff)}#chat.cs .m.me .bub .meta,#chat.cs .m.me .bub .meta *{color:inherit;opacity:.85}
+#chat[data-shape=pill] .bub,.csprev[data-shape=pill] .bub{border-radius:24px}
+#chat[data-shape=leaf] .bub,.csprev[data-shape=leaf] .bub{border-radius:22px 4px 22px 4px}#chat[data-shape=leaf] .m.me .bub,.csprev[data-shape=leaf] .m.me .bub{border-radius:4px 22px 4px 22px}
+#chat[data-shape=square] .bub,.csprev[data-shape=square] .bub{border-radius:6px}
+#chat.cdark .day,#chat.cdark .sys{background:rgba(0,0,0,.35);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* nudge glow */
+.bub.glow{animation:bglow 1.1s ease-in-out 4,bshake .5s ease 1;outline:2.5px solid var(--gl);outline-offset:1px}
+@keyframes bglow{0%,100%{box-shadow:0 0 0 0 var(--gl),0 0 0 0 transparent}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--gl) 45%,transparent),0 0 26px 6px var(--gl)}}
+@keyframes bshake{0%,100%{transform:none}20%{transform:translateX(-5px) rotate(-1deg)}40%{transform:translateX(5px) rotate(1deg)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.glow-demo{outline:2px solid var(--gl);box-shadow:0 0 16px 2px var(--gl)}
+/* style sheet */
+.csprev{margin:0 16px 6px;border-radius:20px;padding:14px 12px;display:flex;flex-direction:column;gap:6px;background:var(--chatbg);border:1px solid var(--line)}.csprev .m{display:flex}.csprev .m.me{justify-content:flex-end}.csprev .bub{max-width:78%}
+.cssec{padding:10px 16px 4px}.cssec>b{display:block;font-size:14px;margin-bottom:8px}.cssec>small{display:block;color:var(--mut);font-size:12px;margin:-4px 0 8px}
+.csrow{display:flex;align-items:center;gap:10px}.csrow input[type=range]{flex:1;accent-color:var(--b2)}.csrow em{font-style:normal;font-weight:700;min-width:26px;text-align:center}
+.cschips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.cschips button{flex:none;padding:8px 14px;border-radius:14px;background:var(--soft);font-size:15px}.cschips button.on{background:var(--grad);color:#fff}
+.csgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.csw{display:grid;gap:4px;justify-items:center;font-size:11.5px;color:var(--mut);cursor:pointer;background:none;padding:0}
+.csw i{width:100%;aspect-ratio:3/4;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;color:var(--mut)}.csw i svg{width:22px;height:22px}.csw.on i{border-color:var(--b2);box-shadow:0 0 0 2px var(--b2)}.csw.on span{color:var(--ink);font-weight:600}
+.csdots{display:flex;flex-wrap:wrap;gap:10px}.csdots button,.csdots label{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.csdots .on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--b2)}
+.glowdot{background:var(--card)!important;border:3px solid var(--gl)!important;box-shadow:0 0 10px var(--gl)}.glowdot.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--gl),0 0 14px var(--gl)!important}.glowdot.cust{display:grid;place-items:center;font-weight:700;color:var(--mut)}
+.csshapes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.csshapes button{display:grid;justify-items:center;gap:6px;padding:10px 4px;border-radius:14px;background:var(--soft);font-size:12px}.csshapes button.on{box-shadow:0 0 0 2px var(--b2)}
+.csshapes i{width:44px;height:26px;background:var(--grad)}.csshapes i[data-s=round]{border-radius:13px 13px 4px 13px}.csshapes i[data-s=pill]{border-radius:13px}.csshapes i[data-s=leaf]{border-radius:4px 13px 4px 13px}.csshapes i[data-s=square]{border-radius:4px}
 .bub{border-radius:20px;border-start-start-radius:6px;padding:8px 13px 6px;background:var(--card);box-shadow:0 1px 2px light-dark(rgba(16,32,60,.06),rgba(0,0,0,.3));border:1px solid light-dark(rgba(16,32,60,.04),rgba(255,255,255,.04));font-size:15px;line-height:1.55}
 .m.me .bub{background:var(--grad);border:0;border-radius:20px;border-start-end-radius:6px;box-shadow:0 6px 16px rgba(28,123,192,.22)}
 .bub.stk{border:0}
@@ -1049,6 +1072,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const genPin=()=>Array.from({length:8},()=>'0123456789ABCDEF'[Math.random()*16|0]).join('');
 const GR=[['#1F7FC4','#1FA39A'],['#5A3E9E','#1F7FC4'],['#1FA39A','#2BB673'],['#E0607E','#F29E4C'],['#2E3A4B','#1F7FC4'],['#7B5CD6','#E0607E'],['#0E9AA7','#3DA5D9']];
 const I={
+ palette:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.1 0 1.7-.8 1.7-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 005-5C21 6.2 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg>',
  qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17.5 21H21v-3.5"/></svg>',
  scan:'<svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3M3 12h18"/></svg>',
  chat:'<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 8.6 8.6 0 01-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 1121 11.5z"/></svg>',
@@ -1333,7 +1357,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.22',APP_BUILT='2026-12-10 21:43';
+const APP_VER='1.0.23',APP_BUILT='2026-12-10 21:55';
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
@@ -1570,7 +1594,9 @@ function groupSheet(addTo){const ch=addTo?chatById(addTo):null;const cs=S.contac
   await saveChat(g);await sysMsg(g.id,`أنشأت المجموعة «${name}»`);closeSheet();openChat(g.id)})}
 
 /* ---------- CHAT VIEW ---------- */
-function openChat(id){const c=chatById(id);if(!c)return;S.open=id;S.replyTo=null;$('#chat').classList.remove('hide');$('#replyBar').classList.add('hide');$('#cText').value='';syncComp();renderChatTop();renderMsgs(true);markReadChat()}
+function openChat(id){const c=chatById(id);if(!c)return;S.open=id;S.replyTo=null;$('#chat').classList.remove('hide');$('#replyBar').classList.add('hide');$('#cText').value='';syncComp();renderChatTop();applyChatStyle(id);renderMsgs(true);markReadChat();
+ const pn=NUDGE.pend[id];if(pn&&Date.now()-pn.ts<15*60e3){delete NUDGE.pend[id];setTimeout(()=>glowMsg(pn.target,pn.glow,true),350)}
+ if(c.type!=='channel'&&!ls.get('buddy_nudge_tip')){ls.set('buddy_nudge_tip','1');setTimeout(()=>toastMsg('جديد: اضغط مرتين على رسالتك لتنبيه صديقك 🔔'),900)}}
 function closeChat(){S.open=null;$('#chat').classList.add('hide');render();renderNav()}
 $('#cBack').onclick=closeChat;
 function renderChatTop(){const c=chatById(S.open);if(!c)return;const o=other(c);const ty=S.typing[c.id];
@@ -1579,7 +1605,7 @@ function renderChatTop(){const c=chatById(S.open);if(!c)return;const o=other(c);
  else if(c.type==='group')sub=`<small>${c.members.map(i=>i===me().id?'أنت':U(i)?.name).filter(Boolean).join('، ')}</small>`;
  else sub=`<small>${o?.bot?'متصل الآن':'آخر ظهور '+ago(o?.lastSeen||0)}</small>`;
  $('#cWho').innerHTML=chatAv(c,40)+`<div style="overflow:hidden"><b>${esc(chatName(c))}${c.verified?VB:''}${strkHTML(c)}</b>${sub}</div>`;$('#cTimer').classList.toggle('hide',c.type==='channel');syncBar(c);
- ['#cVoice','#cVideo'].forEach(s=>$(s).classList.toggle('hide',c.type!=='dm'));$('#cPing').classList.add('hide');$('#cTimer').style.color=c.ephemeral?'#4B3FA6':'';
+ ['#cVoice','#cVideo'].forEach(s=>$(s).classList.toggle('hide',c.type!=='dm'));$('#cTimer').style.color=c.ephemeral?'#4B3FA6':'';
  const eb=$('#ephBar');eb.classList.toggle('hide',!c.ephemeral);eb.textContent=c.ephemeral?`⏱ الرسائل المؤقتة مفعّلة — ${c.ephemeral===-1?'تختفي بعد 10 ثوانٍ من قراءتها':'تختفي بعد '+tLabel(c.ephemeral)}`:''}
 function msgStatus(c,m){const others=c.members.filter(i=>i!==me().id);if(!others.length)return 'sent';
  if(others.every(i=>m.read[i]))return 'read';if(others.every(i=>m.dlv[i]||m.read[i]))return 'dlv';return 'sent'}
@@ -1603,12 +1629,13 @@ function bodyOf(c,m){if(m.deleted)return `<span class="del">🚫 ${m.from===me()
   case 'snap':{const mine=m.from===me().id;const opened=mine?Object.keys(m.opened||{}).length:!!(m.opened||{})[me().id];
    return `<div class="snap ${opened?'done':''}" ${!mine&&!opened?`data-snap="${m.id}"`:''}><i>${I.ghost.replace('<svg','<svg style="width:20px;height:20px"')}</i><div>${mine?(opened?'تم فتح السناب':'أُرسل سناب'):(opened?'تم الفتح':'سناب جديد')}<small>${mine?(opened?'شوهد مرة واحدة':'بانتظار المشاهدة'):(opened?'لا يمكن إعادة العرض':'اضغط للعرض مرة واحدة')}</small></div></div>`}
  }return ''}
-function msgHTML(c,m,prev){if(m.type==='sys')return `<div class="sys">${esc(m.text)}</div>`;
+function msgHTML(c,m,prev){if(m.type==='nudge')return '';if(m.type==='sys')return `<div class="sys">${esc(m.text)}</div>`;
  const mine=m.from===me().id;const u=U(m.from);const showName=c.type==='group'&&!mine&&(!prev||prev.from!==m.from||prev.type==='sys');
  const rp=m.replyTo&&msgsOf(c.id).find(x=>x.id===m.replyTo);
  const rx=Object.values(m.reactions||{});const rxs=[...new Set(rx)];
  const stk=m.type==='sticker'&&!m.deleted;
- return `<div class="m ${mine?'me':''} ${c.type==='channel'?'ch':''}" data-m="${m.id}"><div class="bub ${stk?'stk':''}">${showName?`<div class="nm" style="color:${NAMECOL[(u?.color||0)%NAMECOL.length]}">${esc(u?.name||'')}</div>`:''}${rp?`<div class="q"><b>${rp.from===me().id?'أنت':esc(U(rp.from)?.name||'')}</b>${esc(preview(rp)).slice(0,90)}</div>`:''}${bodyOf(c,m)}<div class="meta">${m.expiresAt?`<span class="exp" data-exp="${m.expiresAt}">⏱${left(m.expiresAt-Date.now())}</span>`:c.ephemeral===-1&&!m.deleted?'<span class="exp">⏱</span>':''}<span>${hm(m.ts)}</span>${c.type==='channel'?`<span class="vw">${I.eye} ${fmtN((m.vw||[]).length+(m.vwx||0))}</span>`:mine&&!m.deleted?tick(c,m):''}</div></div>${rxs.length?`<div class="rx">${rxs.join('')}${rx.length>1?`<small style="color:var(--mut)">${rx.length}</small>`:''}</div>`:''}</div>`}
+ const gl=NUDGE.on[m.id]&&NUDGE.on[m.id].until>Date.now()?NUDGE.on[m.id]:null;
+ return `<div class="m ${mine?'me':''} ${c.type==='channel'?'ch':''}" data-m="${m.id}"><div class="bub ${stk?'stk':''}${gl?' glow':''}"${gl?` style="--gl:${gl.col}"`:''}>${showName?`<div class="nm" style="color:${NAMECOL[(u?.color||0)%NAMECOL.length]}">${esc(u?.name||'')}</div>`:''}${rp?`<div class="q"><b>${rp.from===me().id?'أنت':esc(U(rp.from)?.name||'')}</b>${esc(preview(rp)).slice(0,90)}</div>`:''}${bodyOf(c,m)}<div class="meta">${m.expiresAt?`<span class="exp" data-exp="${m.expiresAt}">⏱${left(m.expiresAt-Date.now())}</span>`:c.ephemeral===-1&&!m.deleted?'<span class="exp">⏱</span>':''}<span>${hm(m.ts)}</span>${c.type==='channel'?`<span class="vw">${I.eye} ${fmtN((m.vw||[]).length+(m.vwx||0))}</span>`:mine&&!m.deleted?tick(c,m):''}</div></div>${rxs.length?`<div class="rx">${rxs.join('')}${rx.length>1?`<small style="color:var(--mut)">${rx.length}</small>`:''}</div>`:''}</div>`}
 function renderMsgs(toBottom){const c=chatById(S.open);if(!c)return;const box=$('#msgs');const near=box.scrollHeight-box.scrollTop-box.clientHeight<140;
  const a=vis(c);let h='',lastDay='';a.forEach((m,i)=>{const d=dayKey(m.ts);if(d!==lastDay){h+=`<div class="day">${fmtDay(m.ts)}</div>`;lastDay=d}h+=msgHTML(c,m,a[i-1])});
  if(!a.length)h=`<div class="sys">ابدأ المحادثة 👋</div>`;
@@ -1629,11 +1656,10 @@ $('#cSend').onclick=()=>{const t=ta.value.trim();if(!t)return startRec();ta.valu
 $('#cAttach').onclick=()=>attachSheet();
 $('#cCam').onclick=()=>openCam({chat:S.open});
 $('#cEmoji').onclick=()=>stickerSheet(S.stkTab||'emo',p=>{if(p.emoji){ta.value+=p.emoji;syncComp()}else if(p.gif){closeSheet();sendMsg({type:'sticker',gid:p.gif,text:''})}else if(p.gifUp){closeSheet();sendGifFile()}else{closeSheet();p.sticker?sendMsg({type:'sticker',text:p.sticker}):sendMsg({type:'sticker',sid:p.occ,text:''})}});
-$('#cPing').onclick=()=>{sendMsg({type:'ping'});$('#chat').classList.remove('shake');void $('#chat').offsetWidth;$('#chat').classList.add('shake')};
 $('#cTimer').onclick=()=>timerSheet();
 $('#cWho').onclick=()=>chatInfo();
 $('#cMenu').onclick=()=>{const c=chatById(S.open);if(c.type==='channel')return channelMenu(c);sheet(`<h3>${esc(chatName(c))}</h3>
- ${c.type==='dm'?`<button class="opt" data-x="ping">${I.bell} إرسال Ping (تنبيه واهتزاز)</button>`:''}
+ <button class="opt" data-x="style">${I.palette} تخصيص الدردشة<small style="margin-inline-start:auto;color:var(--mut);font-size:12px">الخلفية · الخط · الفقاعات</small></button>
  ${c.type==='dm'?`<button class="opt" data-x="prof">${I.me} عرض الملف الشخصي</button>`:''}<button class="opt" data-x="info">${I.info} معلومات الدردشة</button>
  <button class="opt" data-x="timer">${I.timer} الرسائل المؤقتة<span class="ck" style="font-weight:500">${tLabel(c.ephemeral||0)}</span></button>
  <button class="opt" data-x="pin">${I.pin} ${c.pinnedTop?'إلغاء التثبيت':'تثبيت في الأعلى'}</button>
@@ -1642,7 +1668,7 @@ $('#cMenu').onclick=()=>{const c=chatById(S.open);if(c.type==='channel')return c
  <button class="opt red" data-x="clear">${I.trash} مسح المحادثة</button>
  ${c.type==='group'?`<button class="opt red" data-x="leave">${I.out} مغادرة المجموعة</button>`:`<button class="opt red" data-x="delc">${I.trash} حذف المحادثة</button>`}`,
  async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
-  if(x==='ping'){closeSheet();return $('#cPing').click()}
+  if(x==='style'){return chatStyleSheet(c.id)}
   if(x==='block'){closeSheet();const o=other(c);return isBlk(o.id)?setBlock(o.id,false):blockAsk(o.id)}
   if(x==='report')return reportSheet(c.type==='dm'?{type:'user',id:other(c).id,user:other(c).id}:{type:'group',id:c.id});
   if(x==='prof'){closeSheet();return openProfile(other(c).id)}
@@ -1669,13 +1695,84 @@ async function sendMsg(o,chatId=S.open){const c=chatById(chatId);if(!c)return;
  // real (non-bot) members get it delivered when they next log in
  await saveMsg(m);noteActivity(c,me().id);if(S.open===c.id)renderMsgs(true);if(c.type==='channel')chEngage(c,m);else botRespond(c,m);return m}
 
+/* ---------- NUDGE: double-tap your own message → their phone rings & vibrates and that bubble lights up in your colour ---------- */
+const NUDGE={pend:{},last:{},on:{}};
+function glowMsg(id,col,scroll){NUDGE.on[id]={col:col||'#2BD6C4',until:Date.now()+5200};const el=document.querySelector(`#msgs [data-m="${CSS.escape(id)}"] .bub`);if(!el)return false;el.style.setProperty('--gl',col||'#2BD6C4');el.classList.remove('glow');void el.offsetWidth;el.classList.add('glow');
+ if(scroll)el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.classList.remove('glow'),5200);return true}
+async function nudge(m){const c=chatById(m.chatId);if(!c||c.type==='channel')return;const k=m.id;if(Date.now()-(NUDGE.last[k]||0)<4000)return toastMsg('انتظر لحظة قبل التنبيه مرة أخرى');NUDGE.last[k]=Date.now();
+ const st=await CST.get(c.id);const col=st.glow||CST.D.glow;glowMsg(m.id,col);try{navigator.vibrate?.(25)}catch(e){}
+ const n=mk(c.id,me().id,'nudge',{target:m.id,glow:col,text:''});n.expiresAt=Date.now()+86400e3;await saveMsg(n);toastMsg('🔔 تم تنبيه '+(c.type==='dm'?(other(c)?.name||''):chatName(c)))}
+function gotNudge(c,m){const u=U(m.from);if(!/^#[0-9a-fA-F]{6}$/.test(m.glow||''))m.glow='#2BD6C4';ALERT.ping(m.from,'nudge');
+ if(S.open===c.id&&!document.hidden&&!$('#chat').classList.contains('hide')){if(!glowMsg(m.target,m.glow,true))NUDGE.pend[c.id]={target:m.target,glow:m.glow,ts:Date.now()};pinged()}
+ else{NUDGE.pend[c.id]={target:m.target,glow:m.glow,ts:Date.now()};toastMsg('🔔 ينبّهك على رسالة',u,()=>{closeAll();openChat(c.id)})}}
+
+/* ---------- CHAT STYLE: per-chat font, size, wallpaper, bubble colour & shape, glow colour (saved on this device) ---------- */
+const CST={db:null,c:{},
+ D:{fs:15,font:'def',bg:'def',img:null,dim:.15,bub:'brand',shape:'round',glow:'#2BD6C4'},
+ FONTS:[['def','الافتراضي','"Readex Pro",system-ui,sans-serif',null],['taj','تجوال','"Tajawal",system-ui,sans-serif','Tajawal:wght@400;700'],['cai','القاهرة','"Cairo",system-ui,sans-serif','Cairo:wght@400;700'],
+  ['nas','نسخ','"Noto Naskh Arabic",serif','Noto+Naskh+Arabic:wght@400;700'],['ami','أميري','"Amiri",serif','Amiri:wght@400;700'],['mes','المسيري','"El Messiri",sans-serif','El+Messiri:wght@400;700'],['sys','النظام','system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif',null]],
+ // wallpapers drawn in CSS/SVG (no downloads); dark:true → light text for day labels
+ THEMES:[['def','الافتراضي','',0],
+  ['sea','بحر عُمان',`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 30q15-12 30 0t30 0 30 0 30 0' fill='none' stroke='%23fff' stroke-opacity='.12' stroke-width='2'/%3E%3C/svg%3E") 0 0/120px 60px,linear-gradient(170deg,#0B3E57,#0F6B7C 45%,#3FA9A5)`,1],
+  ['desert','صحراء',`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220'%3E%3Cpath d='M0 150q100-60 200-10t200-20v100H0z' fill='%23fff' fill-opacity='.12'/%3E%3Cpath d='M0 190q120-50 230-5t170-15v50H0z' fill='%23963' fill-opacity='.10'/%3E%3C/svg%3E") bottom/100% auto no-repeat,linear-gradient(180deg,#FBE3BE,#F1B77C 55%,#D98955)`,0],
+  ['night','ليل مسقط',`radial-gradient(1px 1px at 20% 30%,#fff9,transparent),radial-gradient(1px 1px at 70% 20%,#fff8,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff7,transparent),radial-gradient(1px 1px at 85% 60%,#fff9,transparent),radial-gradient(1px 1px at 10% 85%,#fff6,transparent) 0 0/220px 220px,linear-gradient(180deg,#070C22,#152255 60%,#27306E)`,1],
+  ['aurora','شفق',`radial-gradient(120% 60% at 0% 0%,#17A39866,transparent 60%),radial-gradient(100% 60% at 100% 30%,#7B5CD666,transparent 60%),linear-gradient(160deg,#120F33,#1C1A4A 50%,#0F2B3D)`,1],
+  ['sunset','غروب',`linear-gradient(170deg,#FFB178,#FF7A7A 45%,#8E5BD6)`,1],
+  ['rose','ورد',`radial-gradient(circle at 20% 20%,#fff6 0 2px,transparent 3px) 0 0/34px 34px,linear-gradient(140deg,#FDE2EA,#F9BFD3 50%,#E3C7F6)`,0],
+  ['mint','نعناع',`radial-gradient(circle,#17A39822 1.5px,transparent 2px) 0 0/16px 16px,linear-gradient(160deg,#E6FAF2,#BFEBD9)`,0],
+  ['doodle','رسومات Buddy',`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' fill='none' stroke='%232E3A8C' stroke-opacity='.10' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 30h30a8 8 0 018 8v10a8 8 0 01-8 8H32l-8 7v-7h-4a8 8 0 01-8-8V38a8 8 0 018-8z'/%3E%3Cpath d='M100 22l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z'/%3E%3Cpath d='M98 104c-5-5-13 0-9 7l9 9 9-9c4-7-4-12-9-7z'/%3E%3Ccircle cx='35' cy='110' r='9'/%3E%3Cpath d='M70 70q8-8 16 0t16 0'/%3E%3C/svg%3E") 0 0/140px 140px,linear-gradient(180deg,#F4F7FC,#E8EEF8)`,0],
+  ['mono','هادئ','linear-gradient(180deg,#E9EDF2,#DCE2EA)',0],['ink','داكن','linear-gradient(180deg,#0E141C,#151D28)',1]],
+ BUBS:[['brand','Buddy','var(--grad)','#fff'],['ocean','محيط','linear-gradient(135deg,#0F6B9C,#1FB5C9)','#fff'],['sunset','غروب','linear-gradient(135deg,#FF8A5B,#E9467A)','#fff'],['grape','عنب','linear-gradient(135deg,#6A3FD1,#B04FD6)','#fff'],
+  ['rose','وردي','linear-gradient(135deg,#F7A1C0,#F06292)','#fff'],['leaf','أخضر','linear-gradient(135deg,#1F9D55,#5CC57E)','#fff'],['gold','ذهبي','linear-gradient(135deg,#E0A526,#F3C969)','#2B1E05'],['night','ليلي','linear-gradient(135deg,#1C2333,#38445C)','#fff'],['paper','أبيض','#FFFFFF','#0E1726']],
+ SHAPES:[['round','دائري'],['pill','كبسولة'],['leaf','ورقة'],['square','مربّع']],
+ GLOWS:['#2BD6C4','#3D8BFF','#8E5BFF','#FF4FA3','#FF5A4F','#FFB020','#3DDC84','#FFFFFF'],
+ idb(){return this.db||(this.db=new Promise(r=>{try{const q=indexedDB.open('buddy_prefs',1);q.onupgradeneeded=()=>q.result.createObjectStore('chat');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}}))},
+ async get(id){if(this.c[id])return this.c[id];let v=null;const db=await this.idb();if(db)v=await new Promise(r=>{try{const t=db.transaction('chat').objectStore('chat').get(id);t.onsuccess=()=>r(t.result||null);t.onerror=()=>r(null)}catch(e){r(null)}});return this.c[id]={...this.D,...(v||{})}},
+ async set(id,v){this.c[id]=v;const db=await this.idb();if(db)try{db.transaction('chat','readwrite').objectStore('chat').put(v,id)}catch(e){}},
+ loadFont(k){const f=this.FONTS.find(x=>x[0]===k);if(!f||!f[3]||document.getElementById('gf_'+k))return;const l=document.createElement('link');l.id='gf_'+k;l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${f[3]}&display=swap`;document.head.appendChild(l)}};
+async function applyChatStyle(id,st){st=st||await CST.get(id);if(S.open!==id&&!st._preview)return;const el=$('#chat');const f=CST.FONTS.find(x=>x[0]===st.font)||CST.FONTS[0];CST.loadFont(f[0]);
+ const th=CST.THEMES.find(x=>x[0]===st.bg)||CST.THEMES[0];const b=CST.BUBS.find(x=>x[0]===st.bub)||CST.BUBS[0];
+ const custom=st.bg!=='def'||st.img||st.fs!==CST.D.fs||st.font!=='def'||st.bub!=='brand'||st.shape!=='round';el.classList.toggle('cs',custom);
+ el.style.setProperty('--cfs',st.fs+'px');el.style.setProperty('--cff',f[2]);el.style.setProperty('--mbub',b[2]);el.style.setProperty('--mfg',b[3]);
+ el.style.setProperty('--cbg',st.img?`linear-gradient(rgba(0,0,0,${st.dim}),rgba(0,0,0,${st.dim})),url("${st.img}") center/cover no-repeat`:(th[2]||''));
+ el.classList.toggle('cbg',!!(st.img||th[2]));el.classList.toggle('cdark',!!(st.img?st.dim>=.25||true:th[3]));el.dataset.shape=st.shape}
+function chatStyleSheet(id){const c=chatById(id);if(!c)return;
+ const draw=async()=>{const st=await CST.get(id);const th=CST.THEMES.find(x=>x[0]===st.bg)||CST.THEMES[0];
+  const sw=(on,inner,attrs,title='')=>`<button class="csw ${on?'on':''}" ${attrs} title="${esc(title)}">${inner}</button>`;
+  sheet(`<h3>${I.palette} تخصيص الدردشة</h3>
+  <div class="csprev ${st.img||th[2]?'cbg':''} ${(st.img||th[3])?'cdark':''}" id="csPrev" data-shape="${st.shape}"><div class="m"><div class="bub">مرحباً 👋 كيف حالك؟</div></div><div class="m me"><div class="bub glow-demo">بخير! اضغط مرتين على رسالتي 🔔</div></div></div>
+  <div class="cssec"><b>حجم الخط</b><div class="csrow"><span style="font-size:13px">أ</span><input type="range" min="12" max="24" step="1" value="${st.fs}" id="csFs"><span style="font-size:22px">أ</span><em id="csFsV">${st.fs}</em></div></div>
+  <div class="cssec"><b>نوع الخط</b><div class="cschips">${CST.FONTS.map(([k,n,ff])=>`<button class="${st.font===k?'on':''}" data-font="${k}" style="font-family:${ff.replace(/"/g,'&quot;')}">${n}</button>`).join('')}</div></div>
+  <div class="cssec"><b>الخلفية</b><div class="csgrid">${CST.THEMES.map(([k,n,css,dk])=>sw(!st.img&&st.bg===k,`<i style="background:${(css||'var(--chatbg)').replace(/"/g,'&quot;')}"></i><span>${n}</span>`,`data-bg="${k}"`,n)).join('')}
+   <label class="csw ${st.img?'on':''}"><i class="csimg" ${st.img?`style="background:url('${st.img}') center/cover"`:''}>${st.img?'':I.img}</i><span>من الصور</span><input type="file" accept="image/*" id="csImg" hidden></label></div>
+   ${st.img?`<div class="csrow" style="margin-top:8px"><span>تعتيم</span><input type="range" min="0" max="0.6" step="0.05" value="${st.dim}" id="csDim"><button class="fb sm ghost" data-x="noimg">إزالة الصورة</button></div>`:''}</div>
+  <div class="cssec"><b>لون فقاعاتي</b><div class="csdots">${CST.BUBS.map(([k,n,bg])=>`<button class="${st.bub===k?'on':''}" data-bub="${k}" title="${n}" style="background:${bg}"></button>`).join('')}</div></div>
+  <div class="cssec"><b>شكل الفقاعة</b><div class="csshapes">${CST.SHAPES.map(([k,n])=>`<button class="${st.shape===k?'on':''}" data-shape="${k}"><i data-s="${k}"></i><span>${n}</span></button>`).join('')}</div></div>
+  <div class="cssec"><b>لون التنبيه</b><small>عند الضغط مرتين على رسالتك يهتز هاتف صديقك ويضيء إطار رسالتك بهذا اللون</small><div class="csdots">${CST.GLOWS.map(g=>`<button class="glowdot ${st.glow===g?'on':''}" data-glow="${g}" style="--gl:${g}"></button>`).join('')}<label class="glowdot cust ${CST.GLOWS.includes(st.glow)?'':'on'}" style="--gl:${st.glow}">+<input type="color" id="csGlow" value="${st.glow}" hidden></label></div></div>
+  <div class="pad" style="padding-top:4px"><button class="btn alt" data-x="reset" style="width:100%">استعادة الإعدادات الافتراضية</button></div>`,
+  async e=>{const t=e.target.closest('[data-font],[data-bg],[data-bub],[data-shape],[data-glow],[data-x]');if(!t||t.closest('#csPrev'))return;const st=await CST.get(id);const d=t.dataset;
+   if(d.font)st.font=d.font;else if(d.bg){st.bg=d.bg;st.img=null}else if(d.bub)st.bub=d.bub;else if(d.shape)st.shape=d.shape;else if(d.glow)st.glow=d.glow;
+   else if(d.x==='noimg')st.img=null;else if(d.x==='reset')Object.assign(st,CST.D);await save(st,true)});
+  const fsI=$('#csFs');fsI.oninput=async()=>{const st=await CST.get(id);st.fs=+fsI.value;$('#csFsV').textContent=st.fs;await save(st)};
+  const dm=$('#csDim');if(dm)dm.oninput=async()=>{const st=await CST.get(id);st.dim=+dm.value;await save(st)};
+  $('#csGlow').oninput=async ev=>{const st=await CST.get(id);st.glow=ev.target.value;await save(st,true)};
+  $('#csImg').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const bmp=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=bmp.width*k|0;cv.height=bmp.height*k|0;cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+   const st=await CST.get(id);st.img=cv.toDataURL('image/jpeg',.82);await save(st,true)}catch(er){toastMsg('تعذّر فتح الصورة')}};
+  paint(await CST.get(id))};
+ const paint=st=>{const pv=$('#csPrev');if(!pv)return;const f=CST.FONTS.find(x=>x[0]===st.font)||CST.FONTS[0];CST.loadFont(f[0]);const th=CST.THEMES.find(x=>x[0]===st.bg)||CST.THEMES[0];const b=CST.BUBS.find(x=>x[0]===st.bub)||CST.BUBS[0];
+  pv.style.setProperty('--cfs',st.fs+'px');pv.style.setProperty('--cff',f[2]);pv.style.setProperty('--mbub',b[2]);pv.style.setProperty('--mfg',b[3]);pv.style.setProperty('--gl',st.glow);
+  pv.style.setProperty('--cbg',st.img?`linear-gradient(rgba(0,0,0,${st.dim}),rgba(0,0,0,${st.dim})),url("${st.img}") center/cover no-repeat`:(th[2]||'var(--chatbg)'));pv.dataset.shape=st.shape};
+ const save=async(st,redraw)=>{await CST.set(id,st);applyChatStyle(id,st);if(redraw){const sc=$('#sheet').scrollTop;await draw();$('#sheet').scrollTop=sc}else paint(st)};
+ draw()}
+
 /* message long-press menu */
 let lp=null;const box=$('#msgs');
 box.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b||e.target.closest('audio'))return;const id=b.parentElement.dataset.m;const x=e.clientX,y=e.clientY;lp={t:setTimeout(()=>{lp=null;msgMenu(id)},450),x,y}});
 box.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>box.addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null}}));
 box.addEventListener('contextmenu',e=>{const b=e.target.closest('.bub');if(!b)return;e.preventDefault();msgMenu(b.parentElement.dataset.m)});
-box.addEventListener('dblclick',e=>{const b=e.target.closest('.bub');if(b)react(b.parentElement.dataset.m,'❤️')});
+{let lt=0,lid=null,lx=0,ly=0;box.addEventListener('click',e=>{const b=e.target.closest('.bub');if(!b||e.target.closest('a,button,audio,video,input,[data-doc],[data-cmsg],[data-cadd],[data-ccopy]'))return;const id=b.parentElement.dataset.m;const now=Date.now();
+  if(id===lid&&now-lt<330&&Math.hypot(e.clientX-lx,e.clientY-ly)<30){lid=null;const m=findMsg(id);if(!m||m.deleted)return;e.preventDefault();if(m.from===me().id)nudge(m);else react(id,'❤️');return}lid=id;lt=now;lx=e.clientX;ly=e.clientY},true)}
 box.addEventListener('click',e=>{const dc=e.target.closest('[data-doc]');if(dc){const m=findMsg(dc.dataset.doc);if(m)docSheet(m);return}const cm=e.target.closest('[data-cmsg]');if(cm){ensureDM(cm.dataset.cmsg).then(c=>openChat(c.id));return}const ca=e.target.closest('[data-cadd]');if(ca){doAddContact(ca.dataset.cadd).then(()=>renderMsgs());return}const cc=e.target.closest('[data-ccopy]');if(cc)return copy(cc.dataset.ccopy,'تم النسخ');const ls=e.target.closest('[data-lstop]');if(ls){const m=findMsg(ls.dataset.lstop);if(m)stopLive(m);return}const pv=e.target.closest('[data-poll]');if(pv){const m=findMsg(pv.dataset.poll);if(m&&chatById(S.open)?.type!=='channel'||m&&chatById(S.open).members.includes(me().id))votePoll(m,me().id,pv.dataset.o);else toastMsg('تابع القناة لتصلك المنشورات');return}const rr=e.target.closest('[data-reel]');if(rr)return openReel(rr.dataset.reel);const k=e.target.closest('[data-call]');if(k)return startCall(k.dataset.call);const s=e.target.closest('[data-snap]');if(s)return openSnap(s.dataset.snap);const i=e.target.closest('[data-iv]');if(i)showImg(i.src)});
 function findMsg(id){return msgsOf(S.open).find(m=>m.id===id)}
 function msgMenu(id){const m=findMsg(id);if(!m||m.type==='sys')return;const mine=m.from===me().id;
@@ -1947,6 +2044,7 @@ async function onSync(d){if(!S.me||d.tab===TAB)return;
   const m=await DB.get('messages',d.id);if(!m)return;const a=msgsOf(c.id);const i=a.findIndex(x=>x.id===m.id);const isNew=i<0;
   if(isNew){a.push(m);a.sort((x,y)=>x.ts-y.ts);if(m.from!==me().id)noteActivity(c,m.from)}else a[i]=m;
   if(m.from!==me().id&&m.from!=='sys'&&!m.dlv[me().id]){m.dlv[me().id]=Date.now();await saveMsg(m)}
+  if(isNew&&m.type==='nudge'){if(m.from!==me().id&&!hiddenMsg(m))gotNudge(c,m);refresh(c.id);return}
   if(isNew&&m.from!==me().id&&m.from!=='sys'&&!hiddenMsg(m)){if(m.type==='ping')ALERT.ping(m.from);if(S.open===c.id&&!document.hidden){markReadChat();if(m.type==='ping')pinged()}else if(m.type!=='call')toastMsg(preview(m),U(m.from),()=>{closeAll();openChat(c.id)})}
   refresh(c.id)}
  else if(d.t==='d'){const a=msgsOf(d.chatId);const i=a.findIndex(x=>x.id===d.id);if(i>=0){a.splice(i,1);refresh(d.chatId)}}
@@ -2089,7 +2187,7 @@ const EN={
 'قصتك تختفي بعد 24 ساعة':'Your story disappears after 24 hours','أضف قصة':'Add story','صورة، فلتر أو نص':'Photo, filter or text','تحديثات جديدة':'New updates','تمت مشاهدتها':'Viewed','لا توجد قصص من أصدقائك بعد':'No stories from your friends yet',
 'رمز PIN الخاص بك':'Your PIN','شاركه ليضيفك أصدقاؤك فوراً':'Share it so friends can add you instantly','نسخ':'Copy','مجموعة جديدة':'New group','دردشة جماعية مع أصدقائك':'Group chat with your friends','حسابات أخرى على هذا الجهاز':'Other accounts on this device','إضافة':'Add',
 'تغيير الصورة':'Change photo','أصدقاء':'Friends','دردشات':'Chats','قصص نشطة':'Active stories','الحالة':'Status','رمز PIN':'PIN','الخصوصية':'Privacy','إيصالات القراءة':'Read receipts','عند الإيقاف لن يرى الآخرون أنك قرأت رسائلهم':"When off, others won't see that you've read their messages",'إيصالات بنمط BBM':'BBM-style receipts','إظهار D للتسليم و R للقراءة بدل العلامات':'Show D for delivered and R for read instead of ticks','المؤقت الافتراضي للدردشات الجديدة':'Default timer for new chats',
-'البيانات':'Data','رمز QR':'QR code','امسح أو اعرض رمزك':'Scan or show your code','رمز QR الخاص بي':'My QR code','ليمسحه أصدقاؤك ويضيفوك فوراً':'Friends scan it to add you instantly','مسح رمز QR لإضافة صديق':'Scan a QR code to add a friend','رمزي':'My code','مسح رمز':'Scan','مشاركة':'Share','حفظ الصورة':'Save image','نسخ الرابط':'Copy link','من الصور':'From photos','إدخال PIN':'Enter PIN','يمسح صديقك هذا الرمز من Buddy أو من كاميرا هاتفه ليضيفك فوراً':'A friend scans this from Buddy or their phone camera to add you instantly','جارٍ تشغيل الكاميرا…':'Starting camera…','وجّه الكاميرا نحو رمز QR الخاص بصديقك':"Point the camera at your friend's QR code",'هذا ليس رمز Buddy':'This is not a Buddy code','لم يُسمح بالكاميرا — يمكنك اختيار صورة الرمز من الصور':'Camera not allowed — pick a photo of the code instead','جارٍ قراءة الصورة…':'Reading image…','لم يُعثر على رمز QR في الصورة':'No QR code found in the image','تعذّر قراءة الصورة':"Couldn't read the image",'تم العثور على الرمز ✓':'Code found ✓','أنتما صديقان بالفعل':'You are already friends','إضافة صديق':'Add friend','مراسلة':'Message','عرض الملف الشخصي':'View profile','امسح الرمز لإضافتي على Buddy':'Scan to add me on Buddy','أضفني على Buddy':'Add me on Buddy','تم نسخ رابط الإضافة':'Add link copied','تم حفظ صورة الرمز':'QR image saved','إصدار التطبيق':'App version','جارٍ البحث عن تحديث…':'Checking for updates…','يوجد تحديث جديد — جارٍ التثبيت…':'Update found — installing…','التخزين المحلي':'Local storage','ذاكرة مؤقتة (لن تُحفظ بعد الإغلاق)':"Temporary memory (won't persist after closing)",'محفوظة في قاعدة بيانات المتصفح على هذا الجهاز':"Saved in this device's browser database",'نسخ بياناتي (JSON)':'Copy my data (JSON)','تبديل الحساب / تسجيل الخروج':'Switch account / Sign out','مسح جميع البيانات من هذا الجهاز':'Erase all data from this device','الإصدار 1.2':'Version 1.2',
+'البيانات':'Data','تخصيص الدردشة':'Customize chat','الخلفية · الخط · الفقاعات':'Wallpaper · font · bubbles','حجم الخط':'Font size','نوع الخط':'Font','الخلفية':'Wallpaper','من الصور':'From photos','تعتيم':'Dim','إزالة الصورة':'Remove photo','لون فقاعاتي':'My bubble colour','شكل الفقاعة':'Bubble shape','لون التنبيه':'Nudge colour','عند الضغط مرتين على رسالتك يهتز هاتف صديقك ويضيء إطار رسالتك بهذا اللون':"Double-tap your message: your friend's phone buzzes and your bubble glows in this colour",'استعادة الإعدادات الافتراضية':'Restore defaults','ينبّهك على رسالة':'nudged you on a message','جديد: اضغط مرتين على رسالتك لتنبيه صديقك 🔔':'New: double-tap your message to nudge your friend 🔔','انتظر لحظة قبل التنبيه مرة أخرى':'Wait a moment before nudging again','تعذّر فتح الصورة':"Couldn't open the image",'رمز QR':'QR code','امسح أو اعرض رمزك':'Scan or show your code','رمز QR الخاص بي':'My QR code','ليمسحه أصدقاؤك ويضيفوك فوراً':'Friends scan it to add you instantly','مسح رمز QR لإضافة صديق':'Scan a QR code to add a friend','رمزي':'My code','مسح رمز':'Scan','مشاركة':'Share','حفظ الصورة':'Save image','نسخ الرابط':'Copy link','من الصور':'From photos','إدخال PIN':'Enter PIN','يمسح صديقك هذا الرمز من Buddy أو من كاميرا هاتفه ليضيفك فوراً':'A friend scans this from Buddy or their phone camera to add you instantly','جارٍ تشغيل الكاميرا…':'Starting camera…','وجّه الكاميرا نحو رمز QR الخاص بصديقك':"Point the camera at your friend's QR code",'هذا ليس رمز Buddy':'This is not a Buddy code','لم يُسمح بالكاميرا — يمكنك اختيار صورة الرمز من الصور':'Camera not allowed — pick a photo of the code instead','جارٍ قراءة الصورة…':'Reading image…','لم يُعثر على رمز QR في الصورة':'No QR code found in the image','تعذّر قراءة الصورة':"Couldn't read the image",'تم العثور على الرمز ✓':'Code found ✓','أنتما صديقان بالفعل':'You are already friends','إضافة صديق':'Add friend','مراسلة':'Message','عرض الملف الشخصي':'View profile','امسح الرمز لإضافتي على Buddy':'Scan to add me on Buddy','أضفني على Buddy':'Add me on Buddy','تم نسخ رابط الإضافة':'Add link copied','تم حفظ صورة الرمز':'QR image saved','إصدار التطبيق':'App version','جارٍ البحث عن تحديث…':'Checking for updates…','يوجد تحديث جديد — جارٍ التثبيت…':'Update found — installing…','التخزين المحلي':'Local storage','ذاكرة مؤقتة (لن تُحفظ بعد الإغلاق)':"Temporary memory (won't persist after closing)",'محفوظة في قاعدة بيانات المتصفح على هذا الجهاز':"Saved in this device's browser database",'نسخ بياناتي (JSON)':'Copy my data (JSON)','تبديل الحساب / تسجيل الخروج':'Switch account / Sign out','مسح جميع البيانات من هذا الجهاز':'Erase all data from this device','الإصدار 1.2':'Version 1.2',
 'المظهر واللغة':'Appearance & language','الوضع الليلي':'Dark mode','مفعّل':'On','غير مفعّل':'Off','اللغة':'Language','الحسابات المرتبطة':'Linked accounts','مرتبط':'Linked','غير مرتبط — اضغط للربط':'Not linked — tap to link','تبديل الوضع الليلي/النهاري':'Toggle dark/light mode',
 'تم تحديث الصورة':'Photo updated','حالة مخصصة…':'Custom status…','حالتك':'Your status','المؤقت الافتراضي':'Default timer','كل البيانات محفوظة داخل متصفحك فقط ولا تُرسل إلى أي خادم.':'All data stays in your browser only and is never sent to a server.','تم نسخ بياناتك':'Your data was copied','مسح كل البيانات؟':'Erase all data?','سيتم حذف جميع الحسابات والدردشات والقصص من هذا الجهاز نهائياً.':'All accounts, chats, stories and reels will be permanently deleted from this device.','مسح':'Erase','حفظ':'Save','انسخ النص':'Copy the text',
 'إضافة صديق عبر PIN':'Add friend by PIN','هذا رمزك أنت':"That's your own PIN",'لم يُعثر على مستخدم بهذا الرمز':'No user found with this PIN','أصدقاؤك':'Your friends','إضافة أعضاء':'Add members','اسم المجموعة':'Group name','اختر الأعضاء':'Choose members','لا يوجد أصدقاء لإضافتهم':'No friends to add','إنشاء المجموعة':'Create group','اختر عضواً واحداً على الأقل':'Choose at least one member',
@@ -2365,7 +2463,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){LK.hiddenA
 /* ---------- BLOCK & REPORT ---------- */
 const isBlk=id=>!!(S.me&&me().blocked&&me().blocked[id]);
 function hiddenMsg(m){const B=me().blocked||{};return (me().hidden||[]).includes(m.id)||(!!B[m.from]&&m.ts>B[m.from])}
-const vis=c=>msgsOf(c.id).filter(m=>!hiddenMsg(m));
+const vis=c=>msgsOf(c.id).filter(m=>m.type!=='nudge'&&!hiddenMsg(m));
 async function setBlock(id,on){me().blocked||={};if(on)me().blocked[id]=Date.now();else delete me().blocked[id];await saveUser(me());toastMsg(L(on?`تم حظر ${U(id).name}`:`تم إلغاء حظر ${U(id).name}`));
  if(S.open){renderChatTop();renderMsgs()}if(!$('#main').classList.contains('hide'))render();renderNav()}
 function blockAsk(id){ask(L(`حظر ${U(id).name}؟`),'لن تصلك رسائله أو مكالماته، ولن ترى قصصه أو الريلز الخاصة به. لن يتم إخباره بالحظر.','حظر',()=>setBlock(id,true))}
@@ -3272,7 +3370,7 @@ const ALERT={url:null,el:null,ok:false,
  // browsers only allow sound after the first tap; prepare the player on the first touch
  unlock(){if(this.ok)return;try{const el=this.el||(this.el=new Audio(this.wav()));el.preload='auto';el.setAttribute('playsinline','');el.muted=true;
    const p=el.play();if(p&&p.then)p.then(()=>{el.pause();el.currentTime=0;el.muted=false;this.ok=true}).catch(()=>{el.muted=false});else{el.pause();el.muted=false;this.ok=true}}catch(e){}VOL.ctx()},
- async ping(from){const el=this.el||(this.el=new Audio(this.wav()));
+ async ping(from,kind){this.kind=kind;const el=this.el||(this.el=new Audio(this.wav()));
   try{if(navigator.audioSession&&!CALL.st){navigator.audioSession.type='playback';setTimeout(()=>{try{if(!CALL.st)navigator.audioSession.type='auto'}catch(e){}},2500)}}catch(e){}
   try{el.muted=false;el.volume=1;el.currentTime=0;await el.play()}catch(e){try{const ac=VOL.ctx();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1760;g.gain.value=.9;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch(x){}}
   try{if(navigator.vibrate)navigator.vibrate([300,100,300,100,500]);else this.haptic()}catch(e){}
@@ -3280,7 +3378,7 @@ const ALERT={url:null,el:null,ok:false,
  // iPhone has no vibration API; Safari 18+ gives a haptic tap when a switch control is toggled, so tap it in a short rhythm
  haptic(){try{let l=this.hl;if(!l){l=this.hl=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l)}
    [0,140,280,520,660].forEach(t=>setTimeout(()=>{try{l.click()}catch(e){}},t))}catch(e){}},
- async notify(from){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const u=U(from);const title='PING!!! 🔔',body=(u?u.name+' ':'')+'يريد انتباهك';
+ async notify(from){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const u=U(from);const nd=this.kind==='nudge';const title=nd?'🔔 '+(u?u.name:'Buddy'):'PING!!! 🔔',body=nd?L('ينبّهك على رسالة'):(u?u.name+' ':'')+'يريد انتباهك';
    const reg=await navigator.serviceWorker?.getRegistration?.();if(reg)reg.showNotification(title,{body,tag:'ping',renotify:true,requireInteraction:true,vibrate:[300,100,300,100,500],icon:'icon-192.png'});else new Notification(title,{body})}catch(e){}},
  async askNotify(){if(!('Notification' in window)||!('PushManager' in window)){return toastMsg(PWA.ios&&!PWA.standalone()?'على iPhone: ثبّت Buddy على الشاشة الرئيسية أولاً (مشاركة ← إضافة إلى الشاشة الرئيسية) ثم فعّل الإشعارات من داخله':'هذا المتصفح لا يدعم الإشعارات')}
   const r=CLOUD.on?await CLOUD.pushSub(true):await Notification.requestPermission();const ok=r==='ok'||r==='granted';toastMsg(ok?'تم تفعيل الإشعارات ✓ — ستصلك الرسائل وPing والمكالمات والتطبيق مغلق':'لم يتم السماح بالإشعارات');render()}};

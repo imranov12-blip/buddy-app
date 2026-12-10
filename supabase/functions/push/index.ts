@@ -1,4 +1,4 @@
-// Buddy push: delivers message / Ping / call notifications to phones when the app is closed.
+// Buddy push: delivers message / nudge / call notifications to phones when the app is closed.
 // Called by (1) the database after each new message (x-buddy-secret header) and
 //           (2) the app when it starts a call (user's sign-in token).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -61,9 +61,17 @@ Deno.serve(async (req) => {
       const blocked = new Set((blocks || []).map((b) => b.blocker_id));
       const to = (members || []).map((m) => m.user_id).filter((u) => u !== body.sender_id && !blocked.has(u));
       const { data: sender } = await admin.from("profiles").select("name").eq("id", body.sender_id).maybeSingle();
-      const ping = body.msg_type === "ping";
+      const nudge = body.msg_type === "nudge";
+      const ping = body.msg_type === "ping" || nudge;
       const name = sender?.name || "Buddy";
-      const text = ping ? "🔔 PING!!! يريد انتباهك" : body.msg_type === "text" ? (body.body || "") : (PREVIEW[body.msg_type] || "رسالة جديدة");
+      let text = body.msg_type === "ping" ? "🔔 PING!!! يريد انتباهك" : body.msg_type === "text" ? (body.body || "") : (PREVIEW[body.msg_type] || "رسالة جديدة");
+      if (nudge) {
+        // say which message they are pointing at
+        const target = body.meta?.target;
+        const { data: t } = target ? await admin.from("messages").select("type,body").eq("id", target).eq("chat_id", body.chat_id).maybeSingle() : { data: null };
+        const what = t ? (t.type === "text" ? `«${String(t.body || "").slice(0, 70)}»` : (PREVIEW[t.type] || "")) : "";
+        text = "🔔 ينبّهك على رسالة" + (what ? ": " + what : "");
+      }
       const sent = await sendTo(to, {
         kind: ping ? "ping" : "message", chat: body.chat_id, id: body.id,
         title: chat.type === "group" ? `${name} · ${chat.name || "مجموعة"}` : name, body: text,
