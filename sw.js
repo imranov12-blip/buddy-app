@@ -1,7 +1,7 @@
 // Buddy service worker
 // · network-first for the app's own files (updates arrive immediately, app still opens offline)
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v1.0.20';
+const CACHE = 'buddy-v1.0.21';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -44,6 +44,13 @@ self.addEventListener('push', e => {
       data: d,
     });
   })());
+});
+
+// the push service replaced our subscription: make a new one at once; the app saves it to the server next time it opens
+self.addEventListener('pushsubscriptionchange', e => {
+  const key = e.oldSubscription && e.oldSubscription.options && e.oldSubscription.options.applicationServerKey;
+  if (!key) return;
+  e.waitUntil(self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }).catch(() => {}));
 });
 
 self.addEventListener('notificationclick', e => {
