@@ -3,7 +3,7 @@
 //           (2) the app when it starts a call (user's sign-in token).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import webpush from "npm:web-push@3.6.7";
+import { sendPush } from "./webpush.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 let cfg: Record<string, string> | null = null;
@@ -12,7 +12,6 @@ async function config() {
   const { data, error } = await admin.rpc("push_config");
   if (error) throw error;
   cfg = Object.fromEntries((data as { key: string; value: string }[]).map((r) => [r.key, r.value]));
-  webpush.setVapidDetails(cfg.vapid_subject, cfg.vapid_public, cfg.vapid_private);
   return cfg;
 }
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -20,17 +19,25 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 
 const PREVIEW: Record<string, string> = { image: "📷 صورة", video: "🎬 فيديو", audio: "🎤 رسالة صوتية", doc: "📄 مستند", sticker: "✨ ملصق", snap: "👻 سناب", poll: "📊 استطلاع", contact: "👤 جهة اتصال", location: "📍 موقع", reel: "🎞️ ريل", call: "📞 مكالمة" };
 
+const errors: string[] = [];
 async function sendTo(userIds: string[], payload: Record<string, unknown>, urgent: boolean) {
   if (!userIds.length) return 0;
-  const { data: subs } = await admin.from("push_subscriptions").select("*").in("user_id", userIds);
+  const c = await config();
+  const { data: subs, error } = await admin.from("push_subscriptions").select("*").in("user_id", userIds);
+  if (error) { errors.push("subs: " + error.message); console.error("subs", error); return 0; }
   let sent = 0;
   await Promise.all((subs || []).map(async (s) => {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: urgent ? 60 : 3600, urgency: urgent ? "high" : "normal" });
-      sent++;
+      const r = await sendPush({ endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth }, payload,
+        { subject: c.vapid_subject, pub: c.vapid_public, priv: c.vapid_private }, { ttl: urgent ? 120 : 3600, urgency: urgent ? "high" : "normal" });
+      if (r.ok) { sent++; return; }
+      const t = await r.text().catch(() => "");
+      errors.push(`${r.status} ${new URL(s.endpoint).host} ${t.slice(0, 120)}`);
+      console.error("push rejected", r.status, s.endpoint.slice(0, 40), t.slice(0, 200));
+      if (r.status === 404 || r.status === 410) await admin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
     } catch (e) {
-      const code = (e as { statusCode?: number }).statusCode;
-      if (code === 404 || code === 410) await admin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+      errors.push("send: " + String((e as Error).message || e));
+      console.error("push failed", e);
     }
   }));
   return sent;
@@ -38,6 +45,7 @@ async function sendTo(userIds: string[], payload: Record<string, unknown>, urgen
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  errors.length = 0;
   try {
     const c = await config();
     const body = await req.json();
@@ -60,7 +68,7 @@ Deno.serve(async (req) => {
         kind: ping ? "ping" : "message", chat: body.chat_id, id: body.id,
         title: chat.type === "group" ? `${name} · ${chat.name || "مجموعة"}` : name, body: text,
       }, ping);
-      return json({ ok: true, sent });
+      return json({ ok: true, to: to.length, sent, errors });
     }
 
     // (2) incoming call, from the caller's app
@@ -72,7 +80,7 @@ Deno.serve(async (req) => {
       if (!isContact) return json({ error: "not a contact" }, 403);
       const { data: me } = await admin.from("profiles").select("name").eq("id", u.user.id).maybeSingle();
       const sent = await sendTo([body.to], { kind: "call", from: u.user.id, call: body.id, title: me?.name || "Buddy", body: body.kind === "video" ? "🎥 مكالمة فيديو واردة" : "📞 مكالمة صوتية واردة" }, true);
-      return json({ ok: true, sent });
+      return json({ ok: true, sent, errors });
     }
     return json({ error: "bad request" }, 400);
   } catch (e) {

@@ -1,7 +1,7 @@
 // Buddy service worker
 // · network-first for the app's own files (updates arrive immediately, app still opens offline)
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v10';
+const CACHE = 'buddy-v11';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -28,7 +28,9 @@ self.addEventListener('push', e => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const focused = wins.some(w => w.visibilityState === 'visible' && w.focused);
     // the open app already shows it; iPhone requires every push to show a notification
-    if (focused && !IOS && d.kind !== 'call') { wins.forEach(w => w.postMessage({ buddyPush: d })); return; }
+    // wake any open copy of the app so it fetches the new message at once
+    wins.forEach(w => { try { w.postMessage({ buddyPush: d }); } catch (x) {} });
+    if (focused && !IOS && d.kind !== 'call') return;
     const urgent = d.kind === 'ping' || d.kind === 'call';
     await self.registration.showNotification(d.title || 'Buddy', {
       body: d.body || '',
