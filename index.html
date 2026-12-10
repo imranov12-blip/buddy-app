@@ -197,6 +197,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #hdr img{width:34px;height:34px;border-radius:10px}
 #hdr h2{font-size:22px;margin:0;flex:1;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 #main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px}
+#main.swin-r{animation:swinR .3s cubic-bezier(.2,.8,.2,1)}#main.swin-l{animation:swinL .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes swinR{from{transform:translateX(-42px);opacity:.4}to{transform:none;opacity:1}}@keyframes swinL{from{transform:translateX(42px);opacity:.4}to{transform:none;opacity:1}}
 #nav{flex:none;display:flex;align-items:flex-end;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);position:relative}
 #nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);height:54px;justify-content:center;position:relative}
 #nav button svg{width:24px;height:24px}
@@ -1314,6 +1316,24 @@ function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
  $('#nav').innerHTML=TABS.map(([k,l,ic])=>k==='cam'?`<button class="cam" data-t="cam" aria-label="الكاميرا">${ic}</button>`:`<button data-t="${k}" class="${S.tab===k?'on':''}">${ic}<span>${l}</span>${k==='chats'&&un?`<b class="badge">${un}</b>`:''}</button>`).join('')}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==='cam')return openCam({});S.tab=t;renderNav();render();$('#main').scrollTop=0};
+// SWIPE BETWEEN TABS: chats ↔ reels ↔ camera ↔ stories ↔ my account (follows the reading direction: in Arabic the next tab is to the left)
+function goTab(t,dir){if(t==='cam'){openCam({});return}const m=$('#main');S.tab=t;renderNav();render();m.scrollTop=0;
+ if(dir){m.classList.remove('swin-l','swin-r');void m.offsetWidth;m.classList.add(dir>0?'swin-r':'swin-l');setTimeout(()=>m.classList.remove('swin-l','swin-r'),320)}}
+{const m=$('#main');let sx=0,sy=0,ax=null,dx=0,live=false;
+ const order=()=>TABS.map(t=>t[0]);
+ const hScroll=el=>{for(;el&&el!==m;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}if(el.matches?.('input,textarea,select,[contenteditable=true],.sw,input[type=range],video[controls],audio'))return true}return false};
+ m.addEventListener('touchstart',e=>{live=false;ax=null;dx=0;if(!S.me||e.touches.length!==1||S.open||$('#dial')||hScroll(e.target))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;
+  if(sx<18||sx>innerWidth-18)return; live=true},{passive:true});
+ m.addEventListener('touchmove',e=>{if(!live)return;const t=e.touches[0];const x=t.clientX-sx,y=t.clientY-sy;
+  if(ax==null){if(Math.abs(x)<10&&Math.abs(y)<10)return;ax=Math.abs(x)>Math.abs(y)*1.4?'x':'y';if(ax==='y'){live=false;return}}
+  dx=x;const rtl=document.documentElement.dir==='rtl';const o=order();const i=o.indexOf(S.tab==='friends'?'chats':S.tab);const step=(rtl?dx>0:dx<0)?1:-1;const edge=!o[i+step];
+  m.style.transition='none';m.style.transform=`translateX(${(edge?dx*.18:dx*.45).toFixed(1)}px)`;m.style.opacity=String(1-Math.min(.35,Math.abs(dx)/900))},{passive:true});
+ const end=()=>{if(!live){return}live=false;m.style.transition='transform .22s ease,opacity .22s ease';m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition=''},240);
+  if(ax!=='x'||Math.abs(dx)<70)return;const rtl=document.documentElement.dir==='rtl';const o=order();const i=o.indexOf(S.tab==='friends'?'chats':S.tab);const step=(rtl?dx>0:dx<0)?1:-1;let t=o[i+step];if(!t)return;
+  // the camera sits between reels and stories: it opens on top, and the tab beyond it waits underneath for when you close it
+  if(t==='cam'){const beyond=o[i+2*step];if(beyond&&beyond!==S.tab){S.tab=beyond;renderNav();render();$('#main').scrollTop=0}openCam({});return}
+  try{navigator.vibrate?.(8)}catch(x){}goTab(t,(dx>0)?1:-1)};
+ m.addEventListener('touchend',end,{passive:true});m.addEventListener('touchcancel',()=>{dx=0;end()},{passive:true})}
 function render(){if(!S.me)return;if(typeof dialClose==='function')dialClose();const t=S.tab;const fab=$('#fab');const rl=t==='reels';
  $('#hdr').classList.toggle('hide',rl);$('#main').classList.toggle('rl',rl);if(!rl)stopReels();
  $('#hdrAct').innerHTML=t==='chats'?I.friends:t==='stories'?I.plus:t==='friends'?I.addu:I.key;$('#hdrAct').setAttribute('aria-label',t==='chats'?'الأصدقاء':t==='stories'?'قصة جديدة':'إضافة صديق');
