@@ -657,11 +657,12 @@ audio{max-width:230px;height:40px;display:block}
 .rtop b{font-size:22px}
 .rtop .ib{color:#fff;background:rgba(255,255,255,.18)}
 .reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000;display:flex}
-.rmedia{position:absolute;inset:0;background:#111 center/cover no-repeat}
+.rmedia{position:absolute;inset:0;background:#000 center/contain no-repeat}
 .reel.loading .rmedia::after{content:"";position:absolute;inset:0;margin:auto;width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin 1s linear infinite;z-index:2}
 .reel.needtap .rpause{opacity:1;pointer-events:auto}.reel.needtap .rmedia::after{display:none}
 .reel.stuck .rmedia::after{content:"↻ اضغط لإعادة التحميل";animation:none;width:auto;height:auto;border:0;padding:10px 16px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font:600 14px "Readex Pro",system-ui;display:grid;place-items:center;max-width:70%;max-height:44px;text-align:center}
 .rmedia video,.rmedia canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rmedia video{object-fit:contain;background:#000} /* show the whole video, black bars where the shape differs */
 .reel::after{content:"";position:absolute;inset:auto 0 0 0;height:48%;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
 .rpause{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
 .reel.paused .rpause{opacity:1}
@@ -678,7 +679,7 @@ audio{max-width:230px;height:40px;display:block}
 .burst{position:absolute;z-index:5;transform:translate(-50%,-50%);pointer-events:none;animation:bu .9s ease-out forwards}
 .burst svg{width:110px;height:110px;fill:#F25C54;stroke:#fff;stroke-width:1}
 @keyframes bu{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
-.rprev{height:260px;border-radius:18px;overflow:hidden;background:#000}.rprev video,.rprev img{width:100%;height:100%;object-fit:cover}
+.rprev{height:260px;border-radius:18px;overflow:hidden;background:#000}.rprev video,.rprev img{width:100%;height:100%;object-fit:contain}
 .rcard{display:flex;align-items:center;gap:10px;cursor:pointer;min-width:190px;white-space:normal}
 .rth{position:relative;flex:none}.rth img{width:64px;height:100px;object-fit:cover;border-radius:12px;display:block}
 .rth i{position:absolute;inset:0;display:grid;place-items:center}.rth svg{width:26px;height:26px;fill:#fff;stroke:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
@@ -1450,7 +1451,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.41',APP_BUILT='2026-12-11 10:40';
+const APP_VER='1.0.42',APP_BUILT='2026-12-11 10:50';
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
@@ -2765,7 +2766,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('.reel.needtap,.
  e.stopPropagation();el.classList.remove('stuck','needtap');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(x){}v.remove()}RL.cur=null;activateReel(el)},true);
 function reelVideo(el,r,box){const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.playsInline=true;v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.loop=true;v.preload='auto';if(r.poster)v.poster=r.poster;box.appendChild(v);
    el.classList.add('loading');const ready=()=>el.classList.remove('loading','stuck');v.addEventListener('playing',()=>{ready();el.classList.remove('needtap')});['loadedmetadata','canplay','loadeddata'].forEach(ev=>v.addEventListener(ev,ready));
-   const play=()=>{if(RL.cur!==el)return;v.muted=RL.muted;v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{CLOG.add('reel_play_rejected',{id:r.id,name:er&&er.name,msg:er&&String(er.message||'').slice(0,100)});if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})})};
+   const play=()=>{if(RL.cur!==el)return;v.muted=RL.muted;v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(!(er&&er.name==='AbortError'))CLOG.add('reel_play_rejected',{id:r.id,name:er&&er.name,msg:er&&String(er.message||'').slice(0,100)});if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})})};
    const useStream=async()=>{const u=r.rpath&&navigator.onLine!==false?await CLOUD.reelUrl(r):null;if(u){v.src=u;play();return true}return false};
    const useBlob=async()=>{if(!r.blob)return false;v.src=RL.urls[r.id]||(RL.urls[r.id]=await playableURL(r.blob,'r'+r.id));play();return true};
    let tried=0;v.addEventListener('error',async()=>{if(RL.cur!==el||tried++>1)return;// try the other source once
