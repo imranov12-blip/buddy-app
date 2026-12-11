@@ -1455,7 +1455,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.51',APP_BUILT='2026-12-11 14:00';
+const APP_VER='1.0.52',APP_BUILT='2026-12-11 14:20';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1738,7 +1738,7 @@ const PRES={T:75000,beatT:0,watchT:0,
  async beat(){if(!S.me||this.hidden()||document.visibilityState!=='visible')return;me().lastSeen=Date.now();try{await CLOUD.rput('users',me())}catch(e){}this.send(me().lastSeen)},
  // the other person's status in the open chat, refreshed every 25 s
  async watch(){const c=chatById(S.open);const o=c&&c.type==='dm'&&other(c);if(!o||o.bot||!CLOUD.on||!isU(o.id)||document.visibilityState!=='visible')return;
-  try{const {data}=await CLOUD.sb.from('profiles').select('last_seen').eq('id',o.id).maybeSingle();if(data){const ls2=data.last_seen?Date.parse(data.last_seen):0;if(ls2!==(o.lastSeen||0)){o.lastSeen=ls2;try{await CLOUD.rput('users',o)}catch(e){}if(S.open===c.id)renderChatTop()}}}catch(e){}},
+  try{const {data}=await CLOUD.sb.from('profiles').select('last_seen,name,avatar_ref,status,bio').eq('id',o.id).maybeSingle();if(data){const ls2=data.last_seen?Date.parse(data.last_seen):0;const ch=(data.avatar_ref||null)!==(o.avatar||null)||(data.name&&data.name!==o.name)||(data.status||'')!==(o.status||'')||(data.bio||'')!==(o.bio||'');if(ls2!==(o.lastSeen||0)||ch){o.lastSeen=ls2;if(ch){o.avatar=data.avatar_ref||null;if(data.name)o.name=data.name;o.status=data.status||'';o.bio=data.bio||''}try{await CLOUD.rput('users',o)}catch(e){}if(S.open===c.id)renderChatTop()}}}catch(e){}},
  start(){clearInterval(this.beatT);clearInterval(this.watchT);this.beatT=setInterval(()=>this.beat(),30000);this.watchT=setInterval(()=>{this.watch();const c=chatById(S.open);if(c&&c.type==='dm')renderChatTop()},25000);this.beat()}};
 document.addEventListener('visibilitychange',()=>{if(!S.me)return;if(document.visibilityState==='visible'){PRES.beat();PRES.watch()}else if(!PRES.hidden()){me().lastSeen=Date.now()-PRES.T;PRES.send(me().lastSeen)}});
 addEventListener('pagehide',()=>{if(S.me&&!PRES.hidden())PRES.send(Date.now()-PRES.T)});
@@ -3587,6 +3587,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   finally{$('#aGo').disabled=false;$('#aGo').textContent=goTxt}},
  async oauth(prov){if(!this.sb)return toastMsg('الخادم السحابي غير متاح');const {error}=await this.sb.auth.signInWithOAuth({provider:prov==='apple'?'apple':'google',options:{redirectTo:location.origin+location.pathname}});if(error)toastMsg(error.message)},
  async enter(au,resumed){this.user=au;let p=null;for(let i=0;i<6&&!p;i++){const r=await this.sb.from('profiles').select('*').eq('id',au.id).maybeSingle();p=r.data;if(r.error&&this.netErr(r.error)&&resumed)break;if(!p)await new Promise(r=>setTimeout(r,500))}
+  if(p)this.profSig=[p.name,p.avatar_ref||'',p.status||'',p.bio||'',p.color|0].join('|');
   if(!p){if(resumed){this.retryLater();return}toastMsg('تعذّر تحميل الملف الشخصي من الخادم');return}
   this.on=true;this.applying=true;try{const old=await DB.get('users',au.id);const u=this.userFrom(p,old);u.pin=(await this.sb.rpc('my_pin')).data||u.pin;
    const s=(await this.sb.from('user_settings').select('*').eq('user_id',au.id).maybeSingle()).data;u.settings={...(u.settings||{receipts:true,bbm:false,defTimer:0}),...(s?{receipts:s.receipts,bbm:s.bbm,defTimer:s.def_timer}:{})};if(s&&s.nicknames&&typeof s.nicknames==='object'&&Object.keys(s.nicknames).length)u.settings.nicks=s.nicknames;
@@ -3688,7 +3689,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   this.poll(true);const dead=!this.rtOk||this.chans.some(c=>c.state&&c.state!=='joined');if(dead||away>20000){this.rjn=0;this.listen()}if(away>15000)this.soonPull(800)},
  async listen(){const me=this.user.id;for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.rt={};this.rtOk=false;await this.fresh();
   const P={config:{private:true}};const db=this.sb.channel('db:'+me,P).on('postgres_changes',{event:'*',schema:'public'},pl=>this.onChange(pl).catch(e=>{DIAG.add('rt '+(e&&e.message||e));this.soonPull()})).subscribe(st=>{if(this.chans.includes(db))this.rtStatus('db',st)});
-  const sig=this.sb.channel('sig:'+me,P).on('broadcast',{event:'sig'},({payload})=>{if(!payload||!isU(payload.by))return;if(payload.t==='msg'){const r=payload.row;if(r&&r.sender_id===payload.by&&chatById(r.chat_id)?.members.includes(payload.by))this.onChange({table:'messages',eventType:'INSERT',new:r}).catch(()=>{});return}if(payload.t==='call'&&(payload.from!==payload.by||!isFriend(payload.by)))return;onSignal(payload)}).subscribe(st=>{if(this.chans.includes(sig))this.rtStatus('sig',st)});this.chans.push(db,sig)},
+  const sig=this.sb.channel('sig:'+me,P).on('broadcast',{event:'sig'},({payload})=>{if(!payload||!isU(payload.by))return;if(payload.t==='msg'){const r=payload.row;if(r&&r.sender_id===payload.by&&chatById(r.chat_id)?.members.includes(payload.by))this.onChange({table:'messages',eventType:'INSERT',new:r}).catch(()=>{});return}if(payload.t==='prof'){if(S.users[payload.by])this.fetchUsers([payload.by]).then(()=>{if(S.open)try{renderChatTop()}catch(e){}});return}if(payload.t==='call'&&(payload.from!==payload.by||!isFriend(payload.by)))return;onSignal(payload)}).subscribe(st=>{if(this.chans.includes(sig))this.rtStatus('sig',st)});this.chans.push(db,sig)},
  soonPull(ms=1500){clearTimeout(this.pt);this.pt=setTimeout(()=>this.run(()=>this.pull()),ms)},
  // live change from the server → update just that item (fast, no full reload, no re-render of reels)
  async onChange(pl){const me=this.user.id,t=pl&&pl.table,ev=pl&&(pl.eventType||pl.type),n=pl&&pl.new||{},o=pl&&pl.old||{};
@@ -3785,6 +3786,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   if(s==='users'){
    if(v.id===me){let av=v.avatar||null;if(av&&av.startsWith('data:')){const path=`${me}/av-${Date.now()}`;await this.up('avatars',path,av);av=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;v.avatar=av;this.applying=true;await CLOUD.rput('users',v);this.applying=false}
     chk(await sb.from('profiles').update({name:v.name,status:v.status||null,bio:v.bio||null,avatar_ref:av,color:v.color|0,private:!!v.private,last_seen:v.settings&&v.settings.hideSeen?null:iso(v.lastSeen)}).eq('id',me));
+    {const ps=[v.name,av||'',v.status||'',v.bio||'',v.color|0].join('|');if(this.profSig!==undefined&&ps!==this.profSig)for(const to of S.contacts||[])if(isU(to)&&to!==me)this.bc(to,{t:'prof'});this.profSig=ps}
     const st=v.settings||{};const srow={user_id:me,receipts:st.receipts!==false,bbm:!!st.bbm,def_timer:st.defTimer|0,lang:LANG==='en'?'en':'ar',updated_at:iso()};if(this.nickCol!==false)srow.nicknames=st.nicks||{};let sr=await sb.from('user_settings').upsert(srow);if(sr.error&&srow.nicknames&&/nicknames/.test(sr.error.message||'')){this.nickCol=false;delete srow.nicknames;sr=await sb.from('user_settings').upsert(srow)}chk(sr);
     const diff=async(cur,set,ins,del)=>{cur=new Set([...cur].filter(isU));for(const x of cur)if(!set.has(x)){const r=await ins(x);if(!r.error||r.error.code==='23505'||r.status===409)set.add(x)}for(const x of [...set])if(!cur.has(x)){await del(x);set.delete(x)}};
     await diff(v.follows||[],this.st.fol,x=>sb.from('follows').upsert({follower_id:me,followee_id:x},{onConflict:'follower_id,followee_id',ignoreDuplicates:true}),x=>sb.from('follows').delete().match({follower_id:me,followee_id:x}));
