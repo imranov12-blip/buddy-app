@@ -1455,7 +1455,9 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.46',APP_BUILT='2026-12-11 12:40';// keep version.json on the site in step with APP_VER (the new-version alert reads it)
+const APP_VER='1.0.47',APP_BUILT='2026-12-11 12:55';
+/* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
+const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
 const UPD={v:null,at:0,
  newer(a,b){const p=s=>String(s).split('.').map(n=>+n||0);const x=p(a),y=p(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false},
@@ -1542,7 +1544,7 @@ function renderChats(){if(S.cview==='channels')return renderChannels();const q=S
 $('#main').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='cam')openCam({});else if(a==='open')openChat(b.dataset.c);else if(a==='sv')openStories(b.dataset.u);else if(a==='addStory')storyAddSheet(b);else if(a==='myStory')storyMenu(b);
  else if(a==='dm')ensureDM(b.dataset.u).then(c=>openChat(c.id));else if(a==='addPin')addPinSheet();else if(a==='newGroup')groupSheet();
- else if(a==='copyPin')copy(me().pin,'تم نسخ رمز PIN');else if(a==='addLocal')doAddContact(b.dataset.u);else if(SET[a])SET[a](b)});
+ else if(a==='copyPin')copy(me().pin,'تم نسخ رمز PIN');else if(a==='addLocal')doAddContact(b.dataset.u);else if(SET[a]&&(!['cloud','dbView','stats','export'].includes(a)||ADM()))SET[a](b)});
 
 function renderStories(){const gs=storyGroups();const mine=gs.find(g=>g.uid===me().id);const others=gs.filter(g=>g.uid!==me().id);
  const card=g=>{const l=g.items[g.items.length-1];const u=U(g.uid);return `<button class="sc ${g.unseen?'':'seen'}" data-act="sv" data-u="${g.uid}" style="background-image:url('${l.data}')"><span class="ring ${g.unseen?'new':''}">${av(u,40)}</span><b>${g.uid===me().id?'قصتي':esc(nk(u))}</b><small>${ago(l.ts)}${g.items.length>1?' · '+g.items.length+' قصص':''}${g.uid===me().id?' · '+l.views.length+' مشاهدة':''}</small></button>`};
@@ -1591,10 +1593,11 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
   <button class="set" data-act="defTimer">${I.timer}<div class="mid">المؤقت الافتراضي للدردشات الجديدة<small>${tLabel(s.defTimer||0)}</small></div></button>
  </div>
  <div class="sect">البيانات</div><div class="card" style="padding:0">
+  ${ADM()?`
   <button class="set" data-act="cloud">${I.share||I.grid}<div class="mid">الخادم السحابي (Supabase)<small>${CLOUD.on?'مزامنة سحابية مع Supabase':'وضع محلي — البيانات على هذا الجهاز فقط'}</small></div><span class="cdot ${CLOUD.on?'on':''}"></span></button>
   <button class="set" data-act="dbView">${I.grid}<div class="mid">قاعدة البيانات<small>${STORES.length} جدولاً · الإصدار ${DBV}</small></div></button>
   <button class="set" data-act="stats">${I.shield}<div class="mid">التخزين المحلي<small>${DB.mem?'ذاكرة مؤقتة (لن تُحفظ بعد الإغلاق)':'محفوظة في قاعدة بيانات المتصفح على هذا الجهاز'}</small></div></button>
-  <button class="set" data-act="export">${I.copy}<div class="mid">نسخ بياناتي (JSON)</div></button>
+  <button class="set" data-act="export">${I.copy}<div class="mid">نسخ بياناتي (JSON)</div></button>`:''}
   ${PWA.canOffer()?`<button class="set" data-act="install">${I.plus}<div class="mid">تثبيت التطبيق<small>أضف Buddy إلى الشاشة الرئيسية</small></div></button>`:''}
   ${('Notification' in window&&Notification.permission!=='granted')||(CLOUD.on&&PWA.hosted&&ls.get('buddy_push')!=='1')||(PWA.ios&&!PWA.standalone()&&CLOUD.on)?`<button class="set" data-act="notif">${I.bell}<div class="mid">تنبيهات Ping والرسائل<small>تفعيل الإشعارات</small></div></button>`:''}
   <button class="set" data-act="privacy">${I.shield}<div class="mid">سياسة الخصوصية</div></button>
