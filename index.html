@@ -1455,7 +1455,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.53',APP_BUILT='2026-12-11 14:30';
+const APP_VER='1.0.54',APP_BUILT='2026-12-11 14:40';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1662,7 +1662,7 @@ const QR={raf:0,stream:null,det:null,busy:false,
  svg(text,size){const {n,dark}=this.matrix(text),q=3,W=n+q*2;const eye=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);let d='';
   for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(!dark(r,c)||eye(r,c))continue;const mid=Math.abs(r-n/2+.5)<n*.13&&Math.abs(c-n/2+.5)<n*.13;if(mid)continue;d+=`<rect x="${c+q+.04}" y="${r+q+.04}" width=".92" height=".92" rx=".3"/>`}
   const E=(x,y)=>`<rect x="${x+q+.5}" y="${y+q+.5}" width="6" height="6" rx="1.9" fill="none" stroke="url(#qg)" stroke-width="1"/><rect x="${x+q+2}" y="${y+q+2}" width="3" height="3" rx=".9" fill="url(#qg)"/>`;
-  const lw=n*.24;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${size}" height="${size}" role="img" aria-label="QR"><defs><linearGradient id="qg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${W}"><stop offset="0" stop-color="#2E3A8C"/><stop offset="1" stop-color="#17A398"/></linearGradient></defs><rect width="${W}" height="${W}" rx="${W*.06}" fill="#fff"/><g fill="url(#qg)">${d}</g>${E(0,0)}${E(n-7,0)}${E(0,n-7)}<image href="${ICON}" x="${(W-lw)/2}" y="${(W-lw)/2}" width="${lw}" height="${lw}" clip-path="inset(0 round ${lw*.24}px)"/></svg>`},
+  const lw=n*.24;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${size}" height="${size}" role="img" aria-label="QR" style="fill:none;stroke:none"><defs><linearGradient id="qg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${W}"><stop offset="0" stop-color="#2E3A8C"/><stop offset="1" stop-color="#17A398"/></linearGradient></defs><rect width="${W}" height="${W}" rx="${W*.06}" fill="#fff"/><g fill="url(#qg)">${d}</g>${E(0,0)}${E(n-7,0)}${E(0,n-7)}<image href="${ICON}" x="${(W-lw)/2}" y="${(W-lw)/2}" width="${lw}" height="${lw}" clip-path="inset(0 round ${lw*.24}px)"/></svg>`},
  async png(){const S1=1080,c=document.createElement('canvas');c.width=S1;c.height=1350;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,S1,1350);g.addColorStop(0,'#2E3A8C');g.addColorStop(1,'#17A398');x.fillStyle=g;x.fillRect(0,0,S1,1350);
   x.fillStyle='#fff';x.beginPath();if(x.roundRect)x.roundRect(90,150,900,1080,60);else x.rect(90,150,900,1080);x.fill();
   const img=new Image();await new Promise(r=>{img.onload=r;img.onerror=r;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(this.svg(this.link(),760))});x.drawImage(img,160,200,760,760);
