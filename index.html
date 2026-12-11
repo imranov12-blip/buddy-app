@@ -33,6 +33,9 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.updot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#F2463D;margin-inline-start:7px;vertical-align:middle;animation:updot 1.1s ease-in-out infinite}
+.updot.nav{position:absolute;top:6px;inset-inline-start:calc(50% + 8px);margin:0}
+@keyframes updot{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(242,70,61,.6)}50%{opacity:.25;box-shadow:0 0 0 6px rgba(242,70,61,0)}}
 </style>
 </head>
 <body>
@@ -1452,13 +1455,23 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.45',APP_BUILT='2026-12-11 12:00';
+const APP_VER='1.0.46',APP_BUILT='2026-12-11 12:40';// keep version.json on the site in step with APP_VER (the new-version alert reads it)
+/* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
+const UPD={v:null,at:0,
+ newer(a,b){const p=s=>String(s).split('.').map(n=>+n||0);const x=p(a),y=p(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false},
+ async check(force){if(!force&&Date.now()-this.at<120000)return;this.at=Date.now();if(navigator.onLine===false)return;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();this.set(j&&j.version&&this.newer(j.version,APP_VER)?String(j.version):null)}catch(e){}},
+ set(v){if(v!==this.v){this.v=v;try{if(S.me)renderNav()}catch(e){}const sm=document.querySelector('[data-act=appVer] small');if(sm){const d=sm.querySelector('.updot');if(v&&!d)sm.insertAdjacentHTML('beforeend','<i class="updot"></i>');if(!v&&d)d.remove()}}
+  if(v&&S.me&&ls.get('buddy_upd_told')!==v){ls.set('buddy_upd_told',v);toastMsg(L('يوجد إصدار جديد من Buddy')+' v'+v+' — '+L('اضغط رقم الإصدار في «حسابي» للتحديث'),null,()=>{S.tab='me';renderNav();render()})}},
+ start(){if(!(typeof PWA!=='undefined'&&PWA.hosted))return;this.check(true);setInterval(()=>{if(document.visibilityState==='visible')this.check()},600000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this.check()});addEventListener('online',()=>this.check())}};
+setTimeout(()=>UPD.start(),6000);
 /* Android app (APK): the app opens ?apk=<versionCode>; older 1.1 is known by its android-app referrer, 1.0 by its user agent */
 const APK=(()=>{try{const q=new URLSearchParams(location.search);let v=+q.get('apk')||0;if(!v&&/^android-app:\/\/om\.buddy\.chat/.test(document.referrer))v=2;if(!v&&/BuddyAndroid\//.test(navigator.userAgent))v=1;if(v)sessionStorage.setItem('buddy_apk',v);if(q.has('apk')){q.delete('apk');const qs=q.toString();history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash)}return +sessionStorage.getItem('buddy_apk')||0}catch(e){return 0}})();
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
- $('#nav').innerHTML=TABS.map(([k,l,ic])=>k==='cam'?`<button class="cam" data-t="cam" aria-label="الكاميرا">${ic}</button>`:`<button data-t="${k}" class="${S.tab===k?'on':''}">${ic}<span>${l}</span>${k==='chats'&&un?`<b class="badge">${un}</b>`:''}</button>`).join('')}
+ $('#nav').innerHTML=TABS.map(([k,l,ic])=>k==='cam'?`<button class="cam" data-t="cam" aria-label="الكاميرا">${ic}</button>`:`<button data-t="${k}" class="${S.tab===k?'on':''}">${ic}<span>${l}</span>${k==='chats'&&un?`<b class="badge">${un}</b>`:''}${k==='me'&&UPD.v?'<i class="updot nav"></i>':''}</button>`).join('')}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==='cam')return openCam({});S.tab=t;renderNav();render();$('#main').scrollTop=0};
 // SWIPE BETWEEN TABS: chats ↔ reels ↔ camera ↔ stories ↔ my account (follows the reading direction: in Arabic the next tab is to the left)
 function goTab(t,dir){if(t==='cam'){openCam({});return}const m=$('#main');S.tab=t;renderNav();render();m.scrollTop=0;
@@ -1589,7 +1602,7 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
   ${CLOUD.on?`<button class="set" data-act="delAcc" style="color:var(--danger)">${I.trash}<div class="mid">حذف الحساب</div></button>`:''}
   <button class="set" data-act="logout">${I.out}<div class="mid">تبديل الحساب / تسجيل الخروج</div></button>
   <button class="set" data-act="wipe" style="color:var(--danger)">${I.trash}<div class="mid">مسح جميع البيانات من هذا الجهاز</div></button>
-  <button class="set" data-act="appVer">${I.info}<div class="mid">إصدار التطبيق<small dir="ltr" style="text-align:start">v${APP_VER} · ${APP_BUILT}${APK?' · Android':''}</small></div></button>
+  <button class="set" data-act="appVer">${I.info}<div class="mid">إصدار التطبيق<small dir="ltr" style="text-align:start">v${APP_VER} · ${APP_BUILT}${APK?' · Android':''}${UPD.v?'<i class="updot"></i>':''}</small></div></button>
  </div><p style="text-align:center;color:var(--mut);font-size:13px">Buddy · الإصدار 1.2</p>`}
 const SET={
  avatar:()=>avatarSheet(),
@@ -1609,7 +1622,7 @@ const SET={
  botT:async()=>{const s=me().settings;s.imgBot=!BOT.on();await saveUser(me());render()},
  liteT:()=>{ls.set('buddy_lite',PERF.lite?'0':'1');PERF.apply();render();toastMsg(PERF.lite?'تم تفعيل وضع الأداء السريع ⚡':'تم إيقاف وضع الأداء السريع')},
  appVer:async()=>{toastMsg('جارٍ البحث عن تحديث…');try{const reg=await navigator.serviceWorker?.getRegistration?.();if(reg){await reg.update();if(reg.installing||reg.waiting){toastMsg('يوجد تحديث جديد — جارٍ التثبيت…');setTimeout(()=>location.reload(),1500);return}}
-  const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){toastMsg('يوجد إصدار أحدث v'+m[1]+' — جارٍ التحديث…');setTimeout(()=>location.reload(),1500)}else toastMsg('لديك أحدث إصدار ✓ v'+APP_VER)}catch(e){toastMsg('الإصدار v'+APP_VER)}},
+  const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){toastMsg('يوجد إصدار أحدث v'+m[1]+' — جارٍ التحديث…');setTimeout(()=>location.reload(),1500)}else{UPD.set(null);toastMsg('لديك أحدث إصدار ✓ v'+APP_VER)}}catch(e){toastMsg('الإصدار v'+APP_VER)}},
  wipe:()=>ask('مسح كل البيانات؟','سيتم حذف جميع الحسابات والدردشات والقصص من هذا الجهاز نهائياً.','مسح',async()=>{await DB.clearAll();ls.set('buddy_session',null);await seedBots();logout()})
 };
 
@@ -3226,7 +3239,7 @@ function nickSheet(id){const u=U(id);if(!u)return;const cur=nicks()[id]||'';
  const save=async v=>{v=(v||'').trim().slice(0,40);const s=me().settings||(me().settings={});const n={...(s.nicks||{})};if(!v||v===u.name)delete n[id];else n[id]=v;s.nicks=n;await saveUser(me());closeSheet();
   if(PV.id)renderProfile(PV.id);if(!$('#main').classList.contains('hide'))render();if(S.open){try{renderChatTop()}catch(e){}}toastMsg(v&&v!==u.name?L('تم حفظ اسم الصديق'):L('تمت استعادة الاسم الأصلي'))};
  $('#nkF').onsubmit=e=>{e.preventDefault();save($('#nkI').value)};const r=$('#nkR');if(r)r.onclick=()=>save('')}
-Object.assign(EN,{'اسم المستخدم':'Username','من 3 إلى 30 حرفاً: أحرف إنجليزية صغيرة أو أرقام أو _ أو .':'3 to 30 characters: lowercase English letters, digits, _ or .','اسم المستخدم محجوز، اختر اسماً آخر':'That username is taken, choose another','تعذّر الحفظ — تحقق من الاتصال وحاول مجدداً':'Could not save — check your connection and try again','تم تغيير اسم المستخدم إلى':'Username changed to','تعديل اسم الصديق':"Edit friend's name",'يظهر هذا الاسم لك وحدك في الدردشات وقائمة الأصدقاء. الاسم الأصلي:':'Only you see this name, in chats and your friends list. Original name:','استعادة الاسم الأصلي':'Restore original name','تم حفظ اسم الصديق':"Friend's name saved",'تمت استعادة الاسم الأصلي':'Original name restored'});
+Object.assign(EN,{'يوجد إصدار جديد من Buddy':'A new version of Buddy is out','اضغط رقم الإصدار في «حسابي» للتحديث':'tap the version number in My account to update','اسم المستخدم':'Username','من 3 إلى 30 حرفاً: أحرف إنجليزية صغيرة أو أرقام أو _ أو .':'3 to 30 characters: lowercase English letters, digits, _ or .','اسم المستخدم محجوز، اختر اسماً آخر':'That username is taken, choose another','تعذّر الحفظ — تحقق من الاتصال وحاول مجدداً':'Could not save — check your connection and try again','تم تغيير اسم المستخدم إلى':'Username changed to','تعديل اسم الصديق':"Edit friend's name",'يظهر هذا الاسم لك وحدك في الدردشات وقائمة الأصدقاء. الاسم الأصلي:':'Only you see this name, in chats and your friends list. Original name:','استعادة الاسم الأصلي':'Restore original name','تم حفظ اسم الصديق':"Friend's name saved",'تمت استعادة الاسم الأصلي':'Original name restored'});
 function folList(id,kind){const draw=()=>{const list=kind==='followers'?followersOf(id):followingOf(id).map(U);const extra=kind==='followers'?(U(id).fx||0):(U(id).fy||0);
  sheet(`<h3>${kind==='followers'?'المتابِعون':'يتابع'}</h3>`+(list.length?list.map(u=>`<div class="opt" data-open="${u.id}">${av(u,42)}<span style="flex:1;min-width:0"><span class="nt">${esc(nk(u))}</span><small style="display:block;color:var(--mut)" class="nt">@${esc(u.username||u.name)}</small></span>${fbtn(u.id,1)}</div>`).join(''):'<p class="pad" style="color:var(--mut)">لا يوجد أحد بعد</p>')+(extra?`<p class="pad" style="color:var(--mut);font-size:13px">+${fmtN(extra)} ${kind==='followers'?'متابِع آخر':'حساب آخر'}</p>`:''),
  e=>{const f=e.target.closest('[data-act=fol]');if(f){const u=f.dataset.u;return iFollow(u)||requested(u)?unfollow(u):follow(u)}const o=e.target.closest('[data-open]');if(o){closeSheet();openProfile(o.dataset.open)}})};PV.sheet=()=>{if($('#sheetBack').classList.contains('on'))draw();else PV.sheet=null};draw()}
