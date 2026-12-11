@@ -1,7 +1,7 @@
 // Buddy service worker
 // · network-first for the app's own files (updates arrive immediately, app still opens offline)
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v1.0.50';
+const CACHE = 'buddy-v1.0.51';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './notif-icon.png', './badge.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -53,16 +53,31 @@ self.addEventListener('push', e => {
     wins.forEach(w => { try { w.postMessage({ buddyPush: d }); } catch (x) {} });
     if (focused && !IOS && d.kind !== 'call') return;
     const urgent = d.kind === 'ping' || d.kind === 'call';
-    await self.registration.showNotification(d.title || 'Buddy', {
-      body: d.body || '',
-      icon: 'notif-icon.png',
+    const tag = d.kind === 'call' ? 'call-' + (d.call || '') : (d.chat || 'buddy');
+    // like WhatsApp: one notification per chat. New messages are added to it (newest first, up to 6 lines),
+    // the title shows the chat and how many messages are waiting, and the picture is the sender's or the group's photo.
+    let lines = [String(d.body || '')], n = 1;
+    if (d.kind !== 'call') {
+      try {
+        const old = (await self.registration.getNotifications({ tag }))[0];
+        const od = old && old.data;
+        if (od && od.lines && Date.now() - (od.ts || 0) < 6 * 3600e3) { lines = lines.concat(od.lines).slice(0, 6); n = (od.n || 1) + 1; }
+      } catch (x) {}
+    }
+    const count = n === 2 ? ' (رسالتان)' : n > 2 && n <= 10 ? ` (${n} رسائل)` : n > 10 ? ` (${n} رسالة)` : '';
+    await self.registration.showNotification((d.title || 'Buddy') + count, {
+      body: lines.join('\n'),
+      icon: d.icon || 'notif-icon.png',
       badge: 'badge.png',
-      tag: d.kind === 'call' ? 'call-' + (d.call || '') : (d.chat || 'buddy'),
+      timestamp: d.ts || Date.now(),
+      dir: 'auto',
+      lang: 'ar',
+      tag,
       renotify: true,
       requireInteraction: urgent,
       vibrate: d.kind === 'ping' ? [400, 120, 400, 120, 700] : d.kind === 'call' ? [800, 300, 800, 300, 800] : [200, 80, 200],
       silent: false,
-      data: d,
+      data: { ...d, lines, n, ts: Date.now() },
     });
   })());
 });

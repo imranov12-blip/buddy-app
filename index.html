@@ -1455,7 +1455,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.50',APP_BUILT='2026-12-11 13:15';
+const APP_VER='1.0.51',APP_BUILT='2026-12-11 14:00';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1721,7 +1721,9 @@ function groupSheet(addTo){const ch=addTo?chatById(addTo):null;const cs=S.contac
   await saveChat(g);await sysMsg(g.id,`أنشأت المجموعة «${name}»`);closeSheet();openChat(g.id)})}
 
 /* ---------- CHAT VIEW ---------- */
-function openChat(id){const c=chatById(id);if(!c)return;S.open=id;STICK.on=true;WIN.n=100;S.replyTo=null;$('#chat').classList.remove('hide');$('#replyBar').classList.add('hide');$('#cText').value='';syncComp();renderChatTop();applyChatStyle(id);renderMsgs(true);markReadChat();PRES.watch();
+// opening a chat clears its phone notification, so the next one starts fresh
+function clearNotif(tag){try{navigator.serviceWorker?.getRegistration?.().then(r=>r&&r.getNotifications({tag}).then(ns=>ns.forEach(n=>n.close()))).catch(()=>{})}catch(e){}}
+function openChat(id){const c=chatById(id);if(!c)return;S.open=id;clearNotif(id);STICK.on=true;WIN.n=100;S.replyTo=null;$('#chat').classList.remove('hide');$('#replyBar').classList.add('hide');$('#cText').value='';syncComp();renderChatTop();applyChatStyle(id);renderMsgs(true);markReadChat();PRES.watch();
  const pn=NUDGE.pend[id];if(pn&&Date.now()-pn.ts<15*60e3){delete NUDGE.pend[id];setTimeout(()=>glowMsg(pn.target,pn.glow,true),350)}
  if(c.type!=='channel'&&!ls.get('buddy_nudge_tip')){ls.set('buddy_nudge_tip','1');setTimeout(()=>toastMsg('جديد: اضغط مرتين على رسالتك لتنبيه صديقك 🔔'),900)}}
 function closeChat(){if(typeof STKP!=='undefined')STKP.close(false);S.open=null;$('#chat').classList.add('hide');render();renderNav()}
