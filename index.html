@@ -317,6 +317,7 @@ audio{max-width:230px;height:40px;display:block}
     <button class="ib" id="cVoice" aria-label="مكالمة صوتية" title="مكالمة صوتية"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg></button>
     <button class="ib" id="cMenu" aria-label="المزيد"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
   </div>
+  <div class="top" id="selBar"></div>
   <div id="ephBar" class="hide"></div>
   <div id="msgs"></div>
   <div id="replyBar" class="hide"></div>
@@ -451,6 +452,21 @@ audio{max-width:230px;height:40px;display:block}
 <style>
 #chat .top .ib{width:38px;height:40px}
 #chat .top .ib svg{width:22px;height:22px}
+/* selecting several messages */
+#selBar{display:none}
+#chat.selon>.top:not(#selBar){display:none}
+#chat.selon #selBar{display:flex;animation:selin .18s ease}
+@keyframes selin{from{opacity:0;transform:translateY(-6px)}}
+#selBar .selc{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15;padding-inline-start:4px}
+#selBar .selc b{font-size:19px}
+#selBar .selc small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#selBar .ib.red{color:#E5484D}
+.selon .m{position:relative}
+.selon .m::after{content:'';position:absolute;top:calc(50% - 11px);inset-inline-end:-30px;width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);opacity:.75;transition:background .15s,border-color .15s}
+.selon .m.me::after{inset-inline-end:auto;inset-inline-start:-30px}
+.selon .m.sel::after{opacity:1;border-color:var(--b2);background:var(--b2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat}
+.selon .m .bub{transition:transform .14s ease}
+.selon .m.sel .bub{transform:scale(.965);outline:2.5px solid var(--b2);outline-offset:1px}
 #call{z-index:45;background:radial-gradient(120% 80% at 50% 20%,#1F7FC4 0%,#14406A 45%,#0B1726 100%);color:#fff;align-items:center}
 #callRemote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
 #call.vid #callRemote{display:block}
@@ -1456,7 +1472,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.57',APP_BUILT='2026-12-11 15:55';
+const APP_VER='1.0.58',APP_BUILT='2026-12-11 16:20';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1477,6 +1493,7 @@ function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!
 // Kept in user_settings.notif, so the server follows them too while Buddy is closed.
 const NDEF={on:true,preview:true,tones:true,inapp:true,badge:true,dm:{on:true,vib:'def',snd:true},grp:{on:true,vib:'def',snd:true},call:{on:true,vib:'def',snd:true},ping:{on:true},react:{on:true},quiet:{on:false,from:1380,to:420,calls:true},mute:{}};
 const NVIB={def:[200,80,200],short:[90],long:[400,120,400,120,600],off:[]},NVIBL={def:'افتراضي',short:'قصير',long:'طويل',off:'بدون اهتزاز'};
+I.selc='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>';
 I.bellOff='<svg viewBox="0 0 24 24"><path d="M13.7 21a2 2 0 01-3.4 0"/><path d="M18.6 13.5C18.2 12 18 10.2 18 8a6 6 0 00-9.3-5"/><path d="M6.3 6.3A6 6 0 006 8c0 7-3 9-3 9h14"/><path d="M3 3l18 18"/></svg>';
 const NOTIF={
  get(){const n=(S.me&&S.me.settings&&S.me.settings.notif)||{};const o={...NDEF,...n};for(const k of ['dm','grp','call','ping','react','quiet'])o[k]={...NDEF[k],...(n[k]&&typeof n[k]==='object'?n[k]:{})};o.mute={...(n.mute&&typeof n.mute==='object'?n.mute:{})};return o},
@@ -1803,10 +1820,10 @@ function groupSheet(addTo){const ch=addTo?chatById(addTo):null;const cs=S.contac
 /* ---------- CHAT VIEW ---------- */
 // opening a chat clears its phone notification, so the next one starts fresh
 function clearNotif(tag){try{navigator.serviceWorker?.getRegistration?.().then(r=>r&&r.getNotifications({tag}).then(ns=>ns.forEach(n=>n.close()))).catch(()=>{})}catch(e){}}
-function openChat(id){const c=chatById(id);if(!c)return;S.open=id;clearNotif(id);STICK.on=true;WIN.n=100;S.replyTo=null;$('#chat').classList.remove('hide');$('#replyBar').classList.add('hide');$('#cText').value='';syncComp();renderChatTop();applyChatStyle(id);renderMsgs(true);markReadChat();PRES.watch();
+function openChat(id){const c=chatById(id);if(!c)return;SEL.end();S.open=id;clearNotif(id);STICK.on=true;WIN.n=100;S.replyTo=null;$('#chat').classList.remove('hide');$('#replyBar').classList.add('hide');$('#cText').value='';syncComp();renderChatTop();applyChatStyle(id);renderMsgs(true);markReadChat();PRES.watch();
  const pn=NUDGE.pend[id];if(pn&&Date.now()-pn.ts<15*60e3){delete NUDGE.pend[id];setTimeout(()=>glowMsg(pn.target,pn.glow,true),350)}
  if(c.type!=='channel'&&!ls.get('buddy_nudge_tip')){ls.set('buddy_nudge_tip','1');setTimeout(()=>toastMsg('جديد: اضغط مرتين على رسالتك لتنبيه صديقك 🔔'),900)}}
-function closeChat(){if(typeof STKP!=='undefined')STKP.close(false);S.open=null;$('#chat').classList.add('hide');render();renderNav()}
+function closeChat(){if(typeof STKP!=='undefined')STKP.close(false);SEL.end();S.open=null;$('#chat').classList.add('hide');render();renderNav()}
 $('#cBack').onclick=closeChat;
 /* ---------- PRESENCE: "online" while the app is open, otherwise "last seen …"; either can be hidden ---------- */
 const PRES={T:75000,beatT:0,watchT:0,
@@ -1883,7 +1900,7 @@ function msgHTML(c,m,prev){if(m.type==='nudge')return '';if(m.type==='card')retu
  const rx=Object.values(m.reactions||{});const rxs=[...new Set(rx)];
  const stk=m.type==='sticker'&&!m.deleted;
  const gl=NUDGE.on[m.id]&&NUDGE.on[m.id].until>Date.now()?NUDGE.on[m.id]:null;
- return `<div class="m ${mine?'me':''} ${c.type==='channel'?'ch':''}${GC.last[m.id]?' hasc':''}" data-m="${m.id}"><div class="bub ${stk?'stk':''}${gl?' glow':''}"${gl?` style="--gl:${gl.col}"`:''}>${showName?`<div class="nm" style="color:${NAMECOL[(u?.color||0)%NAMECOL.length]}">${esc(nk(u))}</div>`:''}${rp?`<div class="q"><b>${rp.from===me().id?'أنت':esc(nk(U(rp.from)))}</b>${esc(preview(rp)).slice(0,90)}</div>`:''}${bodyOf(c,m)}<div class="meta">${m.expiresAt?`<span class="exp" data-exp="${m.expiresAt}">⏱${left(m.expiresAt-Date.now())}</span>`:c.ephemeral===-1&&!m.deleted?'<span class="exp">⏱</span>':''}<span>${hm(m.ts)}</span>${c.type==='channel'?`<span class="vw">${I.eye} ${fmtN((m.vw||[]).length+(m.vwx||0))}</span>`:mine&&!m.deleted&&!me().settings.bbm?tick(c,m):''}</div></div>${mine&&!m.deleted&&c.type!=='channel'&&me().settings.bbm?`<div class="bbo">${tick(c,m)}</div>`:''}${rxs.length?`<div class="rx">${rxs.join('')}${rx.length>1?`<small style="color:var(--mut)">${rx.length}</small>`:''}</div>`:''}${GC.last[m.id]?cardBadge(c.cards?.[m.from]):''}</div>`}
+ return `<div class="m ${mine?'me':''} ${c.type==='channel'?'ch':''}${GC.last[m.id]?' hasc':''}${SEL.on&&SEL.ids.has(m.id)?' sel':''}" data-m="${m.id}"><div class="bub ${stk?'stk':''}${gl?' glow':''}"${gl?` style="--gl:${gl.col}"`:''}>${showName?`<div class="nm" style="color:${NAMECOL[(u?.color||0)%NAMECOL.length]}">${esc(nk(u))}</div>`:''}${rp?`<div class="q"><b>${rp.from===me().id?'أنت':esc(nk(U(rp.from)))}</b>${esc(preview(rp)).slice(0,90)}</div>`:''}${bodyOf(c,m)}<div class="meta">${m.expiresAt?`<span class="exp" data-exp="${m.expiresAt}">⏱${left(m.expiresAt-Date.now())}</span>`:c.ephemeral===-1&&!m.deleted?'<span class="exp">⏱</span>':''}<span>${hm(m.ts)}</span>${c.type==='channel'?`<span class="vw">${I.eye} ${fmtN((m.vw||[]).length+(m.vwx||0))}</span>`:mine&&!m.deleted&&!me().settings.bbm?tick(c,m):''}</div></div>${mine&&!m.deleted&&c.type!=='channel'&&me().settings.bbm?`<div class="bbo">${tick(c,m)}</div>`:''}${rxs.length?`<div class="rx">${rxs.join('')}${rx.length>1?`<small style="color:var(--mut)">${rx.length}</small>`:''}</div>`:''}${GC.last[m.id]?cardBadge(c.cards?.[m.from]):''}</div>`}
 // PERFORMANCE MODE: on phones with few cores / little memory (or when chosen), drop blur effects and endless animations
 const PERF={get lite(){const v=ls.get('buddy_lite');if(v==='1')return true;if(v==='0')return false;return this.auto},
  auto:((navigator.hardwareConcurrency||8)<=4)||((navigator.deviceMemory||8)<=3)||!!matchMedia?.('(prefers-reduced-motion: reduce)').matches,
@@ -1892,7 +1909,7 @@ const WIN={n:100,step:100};
 function renderMsgs(toBottom,keepTop){const c=chatById(S.open);if(!c)return;delete RCPT.c[c.id];const box=$('#msgs');const near=STICK.on||box.scrollHeight-box.scrollTop-box.clientHeight<140;const prevH=box.scrollHeight,prevT=box.scrollTop;
  const all=vis(c);const from=Math.max(0,all.length-WIN.n);const a=from?all.slice(from):all;GC.last={};if(c.type==='group'&&c.cards){const seen=new Set();for(let i=a.length-1;i>=0;i--){const m=a[i];const k=c.cards[m.from];if(!seen.has(m.from)&&k&&(k.y>0||k.red)&&m.type!=='sys'&&m.type!=='card'){GC.last[m.id]=1;seen.add(m.from)}}}let h='',lastDay='';a.forEach((m,i)=>{const d=dayKey(m.ts);if(d!==lastDay){h+=`<div class="day">${fmtDay(m.ts)}</div>`;lastDay=d}h+=msgHTML(c,m,a[i-1])});
  if(!a.length)h=`<div class="sys">ابدأ المحادثة 👋</div>`;if(from)h=`<button class="more" data-more="1">⬆ عرض الرسائل الأقدم (${from})</button>`+h;
- box.innerHTML=h;if(keepTop)box.scrollTop=prevT+(box.scrollHeight-prevH);else if(toBottom||near)box.scrollTop=box.scrollHeight}
+ box.innerHTML=h;if(keepTop)box.scrollTop=prevT+(box.scrollHeight-prevH);else if(toBottom||near)box.scrollTop=box.scrollHeight;if(SEL.on)SEL.bar()}
 function moreMsgs(){const c=chatById(S.open);if(!c||WIN.busy)return;if(vis(c).length<=WIN.n)return;WIN.busy=1;WIN.n+=WIN.step;renderMsgs(false,true);setTimeout(()=>WIN.busy=0,150)}
 // stay at the newest message while pictures and videos above it finish loading and grow
 const STICK={on:true};
@@ -2117,10 +2134,10 @@ function chatStyleSheet(id){const c=chatById(id);if(!c)return;
 
 /* message long-press menu */
 let lp=null;const box=$('#msgs');
-box.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b||e.target.closest('audio'))return;const id=b.parentElement.dataset.m;const x=e.clientX,y=e.clientY;lp={t:setTimeout(()=>{lp=null;msgMenu(id)},450),x,y}});
+box.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b||e.target.closest('audio'))return;const id=b.parentElement.dataset.m;const x=e.clientX,y=e.clientY;lp={t:setTimeout(()=>{lp=null;SEL.on?SEL.range(id):msgMenu(id)},450),x,y}});
 box.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>box.addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null}}));
-box.addEventListener('contextmenu',e=>{const b=e.target.closest('.bub');if(!b)return;e.preventDefault();msgMenu(b.parentElement.dataset.m)});
+box.addEventListener('contextmenu',e=>{const b=e.target.closest('.bub');if(!b)return;e.preventDefault();if(SEL.on)return;msgMenu(b.parentElement.dataset.m)});
 {let lt=0,lid=null,lx=0,ly=0;box.addEventListener('click',e=>{const b=e.target.closest('.bub');if(!b||e.target.closest('a,button,audio,video,input,[data-doc],[data-cmsg],[data-cadd],[data-ccopy]'))return;const id=b.parentElement.dataset.m;const now=Date.now();
   if(id===lid&&now-lt<330&&Math.hypot(e.clientX-lx,e.clientY-ly)<30){lid=null;const m=findMsg(id);if(!m||m.deleted)return;e.preventDefault();if(m.from===me().id)nudge(m);else react(id,'❤️');return}lid=id;lt=now;lx=e.clientX;ly=e.clientY},true)}
 box.addEventListener('click',async e=>{const dl=e.target.closest('[data-dl]');if(dl){const m=findMsg(dl.dataset.dl);if(m&&await dlMsg(m,dl)){renderMsgs();if(m.type==='video')openVP(m)}return}
@@ -2130,21 +2147,23 @@ function findMsg(id){return msgsOf(S.open).find(m=>m.id===id)}
 /* ---------- FORWARD ---------- */
 const FWDOK=['text','image','video','audio','doc','sticker','contact','location','reel'];
 const FWDL='<span class="fwdl">↪ مُعاد توجيهها</span>';
-function forwardSheet(m){const sel=new Set();let q='';
+function forwardSheet(m,skipped){const ms=Array.isArray(m)?m:[m];m=ms[0];const many=ms.length>1;const sel=new Set();let q='';
  const list=()=>S.chats.filter(c=>!c.removed&&(c.type!=='channel'||c.owner===me().id)).filter(c=>!q||chatName(c).toLowerCase().includes(q)).sort((a,b)=>(lastOf(b)?.ts||0)-(lastOf(a)?.ts||0));
  const rows=()=>list().map(c=>`<button class="opt" data-c="${c.id}">${chatAv(c,40)}<span style="flex:1;min-width:0" class="nt">${esc(chatName(c))}</span><span class="chk ${sel.has(c.id)?'on':''}"></span></button>`).join('')||'<p class="pad" style="color:var(--mut)">لا توجد نتائج</p>';
- sheet(`<h3>${I.fwd} إعادة توجيه</h3><div class="fwdp">${esc(preview(m)).slice(0,120)}</div><div class="pad" style="padding-top:0"><input class="in" id="fwQ" placeholder="بحث في الدردشات"></div><div id="fwL">${rows()}</div>
+ sheet(`<h3>${I.fwd} إعادة توجيه${many?` ${nMsgs(ms.length)}`:''}</h3><div class="fwdp">${many?ms.slice(0,3).map(x=>esc(preview(x)).slice(0,60)).join('<br>')+(ms.length>3?`<br>… +${ms.length-3}`:''):esc(preview(m)).slice(0,120)}</div>${skipped?`<p class="pad" style="color:var(--mut);font-size:12.5px;margin:0;padding-top:0">سيتم تخطي ${nMsgs(skipped)} لا يمكن توجيهها</p>`:''}<div class="pad" style="padding-top:0"><input class="in" id="fwQ" placeholder="بحث في الدردشات"></div><div id="fwL">${rows()}</div>
   <div class="pad" style="position:sticky;bottom:0;background:var(--card);padding-top:8px"><button class="btn" style="width:100%" data-go="1">${I.send} إرسال</button></div>`,
  async e=>{const c=e.target.closest('[data-c]');if(c){const id=c.dataset.c;sel.has(id)?sel.delete(id):sel.add(id);c.querySelector('.chk').classList.toggle('on');$('#sheet [data-go]').innerHTML=`${I.send} إرسال${sel.size?` (${sel.size})`:''}`;return}
   if(!e.target.closest('[data-go]'))return;if(!sel.size)return toastMsg('اختر دردشة واحدة على الأقل');
-  if(needsDl(m)&&!(await dlMsg(m)))return;closeSheet();
+  for(const x of ms)if(needsDl(x)&&!(await dlMsg(x)))return;closeSheet();
   const SKIP=['id','chatId','from','ts','dlv','read','reactions','replyTo','expiresAt','opened','vw','vwx','deleted','opts','rmedia','live','until'];
-  const o={};for(const [k,v] of Object.entries(m))if(!SKIP.includes(k)&&k[0]!=='_'&&k!=='fwdNew')o[k]=v;if(!m.fwdNew)o.fwd=1;
-  const keep=S.replyTo;S.replyTo=null;for(const id of sel)await sendMsg({...o},id);S.replyTo=keep;
-  toastMsg(m.fwdNew?`تم الإرسال إلى ${sel.size} ${sel.size>1?'دردشات':'دردشة'}`:`تمت إعادة التوجيه إلى ${sel.size} ${sel.size>1?'دردشات':'دردشة'} ↪`)});
+  const outs=ms.map(x=>{const o={};for(const [k,v] of Object.entries(x))if(!SKIP.includes(k)&&k[0]!=='_'&&k!=='fwdNew')o[k]=v;if(!x.fwdNew)o.fwd=1;return o});
+  const keep=S.replyTo;S.replyTo=null;for(const id of sel)for(const o of outs)await sendMsg({...o},id);S.replyTo=keep;
+  const to=`${sel.size} ${sel.size>1?'دردشات':'دردشة'}`;
+  toastMsg(m.fwdNew?`تم الإرسال إلى ${to}`:many?`تمت إعادة توجيه ${nMsgs(ms.length)} إلى ${to} ↪`:`تمت إعادة التوجيه إلى ${to} ↪`)});
  $('#fwQ').oninput=ev=>{q=ev.target.value.trim().toLowerCase();$('#fwL').innerHTML=rows()}}
 function msgMenu(id){const m=findMsg(id);if(!m||m.type==='sys')return;const mine=m.from===me().id;
  sheet(`${m.deleted?'':`<div class="rxrow">${RX.map(r=>`<button data-r="${r}">${r}</button>`).join('')}</div>`}
+ <button class="opt" data-x="sel">${I.selc} تحديد<small style="margin-inline-start:auto;color:var(--mut);font-size:12px">عدة رسائل معاً</small></button>
  ${m.deleted?'':`<button class="opt" data-x="reply">${I.reply} رد</button>`}
  ${!m.deleted&&FWDOK.includes(m.type)&&!(m.type==='location'&&m.live)?`<button class="opt" data-x="fwd">${I.fwd} إعادة توجيه</button>`:''}
  ${m.type==='text'&&!m.deleted?`<button class="opt" data-x="copy">${I.copy} نسخ</button>`:''}
@@ -2153,11 +2172,63 @@ function msgMenu(id){const m=findMsg(id);if(!m||m.type==='sys')return;const mine
  <button class="opt red" data-x="delme">${I.trash} حذف لدي</button>
  ${mine&&!m.deleted?`<button class="opt red" data-x="delall">${I.trash} حذف لدى الجميع</button>`:''}`,
  async e=>{const r=e.target.closest('[data-r]');if(r){closeSheet();return react(id,r.dataset.r)}const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;closeSheet();
+  if(x==='sel')return SEL.start(id);
   if(x==='reply')setReply(m);else if(x==='fwd')forwardSheet(m);else if(x==='copy')copy(m.text,'تم النسخ');
   else if(x==='info'){const c=chatById(S.open);sheet(`<h3>معلومات الرسالة</h3>`+c.members.filter(i=>i!==me().id).map(U).filter(Boolean).map(u=>`<div class="opt">${av(u,36)}<span style="flex:1">${esc(nk(u))}</span><small style="color:var(--mut)">${m.read[u.id]?'قُرئت '+hm(m.read[u.id]):m.dlv[u.id]?'سُلّمت '+hm(m.dlv[u.id]):'أُرسلت'}</small></div>`).join(''))}
   else if(x==='report')reportSheet({type:'msg',id:m.id,user:m.from});
   else if(x==='delme'){await dropMsg(m);renderMsgs()}
-  else if(x==='delall'){m.deleted=true;m.text='';m.data=null;m.blob=null;if(m.type==='location')stopLive(m);m.reactions={};await saveMsg(m);renderMsgs()}})}
+  else if(x==='delall'){await delForAll(m);renderMsgs()}})}
+// delete for everyone: only ever your own messages
+async function delForAll(m){if(m.from!==me().id||m.deleted)return;m.deleted=true;m.text='';m.data=null;m.blob=null;if(m.type==='location')stopLive(m);m.reactions={};await saveMsg(m)}
+const nMsgs=n=>n===1?'رسالة واحدة':n===2?'رسالتين':n<=10?`${n} رسائل`:`${n} رسالة`;
+/* ---------- SELECT: choose several messages, then reply, copy, forward or delete them together ---------- */
+var SEL={on:false,ids:new Set(),anchor:null,skip:0,
+ ok:m=>!!m&&!['sys','card','nudge'].includes(m.type),
+ start(id){const m=findMsg(id);if(!this.ok(m))return;if(typeof STKP!=='undefined')STKP.close(false);this.on=true;this.ids=new Set([id]);this.anchor=id;$('#chat').classList.add('selon');this.paint();this.bar();this.buzz(12);
+  if(!ls.get('buddy_sel_tip')){ls.set('buddy_sel_tip','1');setTimeout(()=>toastMsg('اضغط لتحديد المزيد · اضغط مطولاً لتحديد كل ما بينهما'),400)}},
+ end(){if(!this.on)return;this.on=false;this.ids.clear();this.anchor=null;$('#chat').classList.remove('selon');document.querySelectorAll('#msgs .m.sel').forEach(e=>e.classList.remove('sel'))},
+ buzz(p){try{navigator.vibrate?.(p)}catch(e){}},
+ toggle(id){const m=findMsg(id);if(!this.ok(m))return;this.ids.has(id)?this.ids.delete(id):this.ids.add(id);this.anchor=id;if(!this.ids.size)return this.end();this.buzz(8);this.paint();this.bar()},
+ // long press while selecting: add every message between the last one tapped and this one
+ range(id){const c=chatById(S.open);if(!c)return;const a=vis(c).filter(this.ok);const i=a.findIndex(m=>m.id===this.anchor),j=a.findIndex(m=>m.id===id);this.skip=Date.now();
+  if(i<0||j<0)return this.toggle(id);const [x,y]=i<j?[i,j]:[j,i];const before=this.ids.size;for(let k=x;k<=y;k++)this.ids.add(a[k].id);this.anchor=id;this.buzz([10,40,10]);this.paint();this.bar();
+  const added=this.ids.size-before;if(added>0)toastMsg(`أُضيفت ${nMsgs(added)}`)},
+ paint(){document.querySelectorAll('#msgs .m[data-m]').forEach(e=>e.classList.toggle('sel',this.ids.has(e.dataset.m)))},
+ list(){return msgsOf(S.open).filter(m=>this.ids.has(m.id)&&this.ok(m)).sort((a,b)=>a.ts-b.ts)},
+ copyable:ms=>ms.filter(m=>!m.deleted&&m.type!=='snap'&&typeof m.text==='string'&&m.text.trim()),
+ fwdable:ms=>ms.filter(m=>!m.deleted&&FWDOK.includes(m.type)&&!(m.type==='location'&&m.live)),
+ KIND:{text:'💬',card:'💬',image:'📷',video:'🎥',audio:'🎤',doc:'📄',sticker:'✨',location:'📍',contact:'👤',poll:'📊',reel:'🎞️',snap:'👻',call:'📞'},
+ bar(){const ms=this.list();this.ids=new Set(ms.map(m=>m.id));if(!ms.length)return this.end();const n=ms.length;
+  const cnt={};for(const m of ms){const k=m.deleted?'🚫':this.KIND[m.type]||'•';cnt[k]=(cnt[k]||0)+1}
+  const sum=Object.entries(cnt).map(([k,v])=>`${k} ${v}`).join(' · ');
+  const cp=this.copyable(ms),fw=this.fwdable(ms),rep=n===1&&!ms[0].deleted;
+  $('#selBar').innerHTML=`<button class="ib" data-s="x" aria-label="إلغاء التحديد"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button><div class="selc"><b>${n}</b><small>${sum}</small></div>
+   ${rep?`<button class="ib" data-s="reply" aria-label="رد" title="رد">${I.reply}</button>`:''}${cp.length?`<button class="ib" data-s="copy" aria-label="نسخ" title="نسخ">${I.copy}</button>`:''}${fw.length?`<button class="ib" data-s="fwd" aria-label="إعادة توجيه" title="إعادة توجيه">${I.fwd}</button>`:''}<button class="ib red" data-s="del" aria-label="حذف" title="حذف">${I.trash}</button>`},
+ async act(a){const ms=this.list();if(!ms.length)return this.end();
+  if(a==='x')return this.end();
+  if(a==='reply'){const m=ms[0];this.end();return setReply(m)}
+  if(a==='copy'){const cp=this.copyable(ms);this.end();if(cp.length===1)return copy(cp[0].text,'تم النسخ');
+   // several messages are copied like a chat export: [date, time] name: text
+   const t=cp.map(m=>`[${new Date(m.ts).toLocaleDateString('en-GB')}, ${hm(m.ts)}] ${m.from===me().id?me().name:nk(U(m.from))}: ${m.text}`).join('\n');return copy(t,`تم نسخ ${nMsgs(cp.length)}`)}
+  if(a==='fwd'){const fw=this.fwdable(ms);this.end();return forwardSheet(fw.length>1?fw:fw[0],ms.length-fw.length)}
+  if(a==='del')return this.delSheet(ms)},
+ delSheet(ms){const n=ms.length;const mine=ms.filter(m=>m.from===me().id&&!m.deleted);const allMine=ms.every(m=>m.from===me().id);const others=ms.length-mine.length;
+  sheet(`<h3>حذف ${nMsgs(n)}؟</h3>
+   ${allMine&&mine.length?`<button class="opt red" data-d="all">${I.trash} حذف لدى الجميع</button>`:''}
+   ${!allMine&&mine.length?`<button class="opt red" data-d="mix">${I.trash} حذف رسائلي لدى الجميع<small style="margin-inline-start:auto;color:var(--mut);font-size:12px">${nMsgs(mine.length)} · والباقي لدي فقط</small></button>`:''}
+   <button class="opt red" data-d="me">${I.trash} حذف لدي</button>
+   ${!allMine?`<p class="pad" style="color:var(--mut);font-size:12.5px;margin:0">الحذف لدى الجميع متاح لرسائلك فقط.</p>`:''}
+   <button class="opt" data-d="no">إلغاء</button>`,
+  async e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;closeSheet();if(d==='no')return;this.end();
+   if(d==='all'||d==='mix'){for(const m of mine)await delForAll(m);if(d==='mix')await this.dropMine(ms.filter(m=>!mine.includes(m)));else{renderMsgs();toastMsg(`حُذفت ${nMsgs(mine.length)} لدى الجميع`)}return}
+   await this.dropMine(ms)})},
+ // delete for me, with a few seconds to undo
+ async dropMine(ms){const cid=S.open;const a=msgsOf(cid);for(const m of ms){const i=a.indexOf(m);if(i>=0)a.splice(i,1)}renderMsgs();let undone=false;
+  toastMsg(`حُذفت ${nMsgs(ms.length)} · اضغط هنا للتراجع`,null,()=>{undone=true;const b=msgsOf(cid);for(const m of ms)if(!b.includes(m))b.push(m);b.sort((x,y)=>x.ts-y.ts);if(S.open===cid)renderMsgs();toastMsg('تم التراجع ✓')});
+  setTimeout(async()=>{if(undone)return;for(const m of ms){await DB.del('messages',m.id);bcast({t:'d',id:m.id,chatId:cid})}},3600)}};
+$('#selBar').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)SEL.act(b.dataset.s)});
+// while selecting, a tap on a message adds or removes it (and does nothing else)
+$('#chat').addEventListener('click',e=>{if(!SEL.on||!e.target.closest('#msgs')||e.target.closest('[data-more]'))return;e.preventDefault();e.stopPropagation();if(Date.now()-SEL.skip<700)return;const r=e.target.closest('.m[data-m]');if(r)SEL.toggle(r.dataset.m)},true);
 async function react(id,r){const m=findMsg(id);if(!m||m.deleted||m.type==='sys')return;m.reactions||={};m.reactions[me().id]===r?delete m.reactions[me().id]:m.reactions[me().id]=r;await saveMsg(m);renderMsgs()}
 function setReply(m){S.replyTo=m.id;const rb=$('#replyBar');rb.innerHTML=`<div class="q"><b>${m.from===me().id?'أنت':esc(nk(U(m.from)))}</b>${esc(preview(m)).slice(0,90)}</div><button class="ib" aria-label="إلغاء الرد"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;rb.classList.remove('hide');rb.querySelector('button').onclick=()=>{S.replyTo=null;rb.classList.add('hide')};ta.focus()}
 
@@ -4055,7 +4126,7 @@ const BACK={armed:false,skip:0,
  vis:q=>{const e=$(q);return !!e&&!e.classList.contains('hide')},
  // top layer first
  layers(){return [
-  ['#sheetBack.on',()=>closeSheet()],['#chat.stkon',()=>STKP.close(false)],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#dial',()=>dialClose()],
+  ['#sheetBack.on',()=>closeSheet()],['#chat.selon',()=>SEL.end()],['#chat.stkon',()=>STKP.close(false)],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#dial',()=>dialClose()],
   ['sc',()=>SC.close()],['ed',()=>$('#edX').click()],['cam',()=>$('#camX').click()],['snapV',()=>$('#snapV').onclick&&$('#snapV').onclick()],
   ['vp',()=>closeVP()],['iv',()=>$('#ivX').click()],['sv',()=>closeSV()],['pv',()=>closeProfile()],['chat',()=>closeChat()]]},
  top(){for(const [q,f] of this.layers()){if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))return f}
@@ -4069,6 +4140,7 @@ const BACK={armed:false,skip:0,
 addEventListener('popstate',()=>{if(BACK.skip){BACK.skip--;BACK.armed=false;setTimeout(()=>BACK.sync(),30);return}if(!BACK.armed)return;BACK.armed=false;
  if(BACK.blocked()){return}const f=BACK.top();if(f){try{f()}catch(e){}}setTimeout(()=>BACK.sync(),60)});
 {let q=0;new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;BACK.sync()},40)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}
+Object.assign(EN,{'تحديد':'Select','عدة رسائل معاً':'several at once','إلغاء التحديد':'Cancel selection','حذف لدى الجميع':'Delete for everyone','حذف لدي':'Delete for me','حذف رسائلي لدى الجميع':'Delete my messages for everyone','الحذف لدى الجميع متاح لرسائلك فقط.':'Delete for everyone works only on your own messages.','إلغاء':'Cancel','اضغط لتحديد المزيد · اضغط مطولاً لتحديد كل ما بينهما':'Tap to select more · long-press to select everything in between','تم التراجع ✓':'Undone ✓'});
 Object.assign(EN,{'مستوى الصوت':'Volume','عادي':'Normal','عالٍ':'Loud','عالٍ جداً':'Very loud','تنبيهات Ping والرسائل':'Ping & message alerts','تفعيل الإشعارات':'Enable notifications','تم تفعيل الإشعارات ✓':'Notifications enabled ✓','لم يتم السماح بالإشعارات':'Notifications not allowed','يريد انتباهك':'wants your attention'});
 /* ---------- ERROR REPORTING ---------- */
 const DIAG={log:[],add(t){const line=new Date().toLocaleTimeString('en-GB')+' '+String(t).slice(0,220);this.log.push(line);if(this.log.length>30)this.log.shift();try{ls.set('buddy_diag',JSON.stringify(this.log))}catch(e){}try{CLOG.add('diag',{t:String(t).slice(0,220)})}catch(e){}}};
