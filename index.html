@@ -296,6 +296,13 @@ audio{max-width:230px;height:40px;display:block}
 .del{font-style:italic;color:var(--mut)}
 #replyBar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border-top:1px solid var(--line)}
 #replyBar .q{flex:1;margin:0}
+#replyBar .rqs{flex:1;min-width:0}
+#replyBar .rqh{display:flex;align-items:center;gap:6px;margin-bottom:4px}#replyBar .rqh b{flex:1;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--b2)}#replyBar .rqh svg{width:16px;height:16px}
+#replyBar .rql{display:flex;flex-direction:column;gap:4px;max-height:132px;overflow-y:auto}
+#replyBar .rql .q{position:relative;padding-inline-end:28px;cursor:pointer}#replyBar .rql .q span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#replyBar .rqx{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;background:none;color:var(--mut);display:grid;place-items:center}#replyBar .rqx svg{width:14px;height:14px}
+.q[data-jq]{cursor:pointer}
+.qm{display:flex;flex-direction:column;gap:3px;margin-bottom:5px}.qm>small{display:flex;align-items:center;gap:4px;font-size:11.5px;opacity:.75}.qm>small svg{width:13px;height:13px}.qm .q{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
 #comp{display:flex;align-items:flex-end;gap:4px;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);background:var(--card);border-top:1px solid var(--line)}
 #comp .box{flex:1;display:flex;align-items:flex-end;background:var(--soft);border-radius:22px;padding:0 4px}
 #comp textarea{flex:1;border:0;background:none;resize:none;outline:none;padding:11px 4px;max-height:120px;font-size:16px;line-height:1.4}
@@ -1472,7 +1479,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.58',APP_BUILT='2026-12-11 16:20';
+const APP_VER='1.0.59',APP_BUILT='2026-12-11 16:25';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1820,7 +1827,7 @@ function groupSheet(addTo){const ch=addTo?chatById(addTo):null;const cs=S.contac
 /* ---------- CHAT VIEW ---------- */
 // opening a chat clears its phone notification, so the next one starts fresh
 function clearNotif(tag){try{navigator.serviceWorker?.getRegistration?.().then(r=>r&&r.getNotifications({tag}).then(ns=>ns.forEach(n=>n.close()))).catch(()=>{})}catch(e){}}
-function openChat(id){const c=chatById(id);if(!c)return;SEL.end();S.open=id;clearNotif(id);STICK.on=true;WIN.n=100;S.replyTo=null;$('#chat').classList.remove('hide');$('#replyBar').classList.add('hide');$('#cText').value='';syncComp();renderChatTop();applyChatStyle(id);renderMsgs(true);markReadChat();PRES.watch();
+function openChat(id){const c=chatById(id);if(!c)return;SEL.end();S.open=id;clearNotif(id);STICK.on=true;WIN.n=100;S.replyTo=null;S.replyMany=null;$('#chat').classList.remove('hide');$('#replyBar').classList.add('hide');$('#cText').value='';syncComp();renderChatTop();applyChatStyle(id);renderMsgs(true);markReadChat();PRES.watch();
  const pn=NUDGE.pend[id];if(pn&&Date.now()-pn.ts<15*60e3){delete NUDGE.pend[id];setTimeout(()=>glowMsg(pn.target,pn.glow,true),350)}
  if(c.type!=='channel'&&!ls.get('buddy_nudge_tip')){ls.set('buddy_nudge_tip','1');setTimeout(()=>toastMsg('جديد: اضغط مرتين على رسالتك لتنبيه صديقك 🔔'),900)}}
 function closeChat(){if(typeof STKP!=='undefined')STKP.close(false);SEL.end();S.open=null;$('#chat').classList.add('hide');render();renderNav()}
@@ -1896,11 +1903,11 @@ function bodyOf(c,m){if(m.deleted)return `<span class="del">🚫 ${m.from===me()
  }return ''}
 function msgHTML(c,m,prev){if(m.type==='nudge')return '';if(m.type==='card')return cardNotice(c,m);if(m.type==='sys')return `<div class="sys">${esc(m.text)}</div>`;
  const mine=m.from===me().id;const u=U(m.from);const showName=c.type==='group'&&!mine&&(!prev||prev.from!==m.from||prev.type==='sys');
- const rp=m.replyTo&&msgsOf(c.id).find(x=>x.id===m.replyTo);
+ const rqs=(m.replyMany?.length>1?m.replyMany:m.replyTo?[m.replyTo]:[]).slice(0,MAXRQ).map(id=>msgsOf(c.id).find(x=>x.id===id)).filter(Boolean);const rp=rqs[0];
  const rx=Object.values(m.reactions||{});const rxs=[...new Set(rx)];
  const stk=m.type==='sticker'&&!m.deleted;
  const gl=NUDGE.on[m.id]&&NUDGE.on[m.id].until>Date.now()?NUDGE.on[m.id]:null;
- return `<div class="m ${mine?'me':''} ${c.type==='channel'?'ch':''}${GC.last[m.id]?' hasc':''}${SEL.on&&SEL.ids.has(m.id)?' sel':''}" data-m="${m.id}"><div class="bub ${stk?'stk':''}${gl?' glow':''}"${gl?` style="--gl:${gl.col}"`:''}>${showName?`<div class="nm" style="color:${NAMECOL[(u?.color||0)%NAMECOL.length]}">${esc(nk(u))}</div>`:''}${rp?`<div class="q"><b>${rp.from===me().id?'أنت':esc(nk(U(rp.from)))}</b>${esc(preview(rp)).slice(0,90)}</div>`:''}${bodyOf(c,m)}<div class="meta">${m.expiresAt?`<span class="exp" data-exp="${m.expiresAt}">⏱${left(m.expiresAt-Date.now())}</span>`:c.ephemeral===-1&&!m.deleted?'<span class="exp">⏱</span>':''}<span>${hm(m.ts)}</span>${c.type==='channel'?`<span class="vw">${I.eye} ${fmtN((m.vw||[]).length+(m.vwx||0))}</span>`:mine&&!m.deleted&&!me().settings.bbm?tick(c,m):''}</div></div>${mine&&!m.deleted&&c.type!=='channel'&&me().settings.bbm?`<div class="bbo">${tick(c,m)}</div>`:''}${rxs.length?`<div class="rx">${rxs.join('')}${rx.length>1?`<small style="color:var(--mut)">${rx.length}</small>`:''}</div>`:''}${GC.last[m.id]?cardBadge(c.cards?.[m.from]):''}</div>`}
+ return `<div class="m ${mine?'me':''} ${c.type==='channel'?'ch':''}${GC.last[m.id]?' hasc':''}${SEL.on&&SEL.ids.has(m.id)?' sel':''}" data-m="${m.id}"><div class="bub ${stk?'stk':''}${gl?' glow':''}"${gl?` style="--gl:${gl.col}"`:''}>${showName?`<div class="nm" style="color:${NAMECOL[(u?.color||0)%NAMECOL.length]}">${esc(nk(u))}</div>`:''}${rqs.length>1?`<div class="qm"><small>${I.reply} ردّ على ${nMsgs(rqs.length)}</small>${rqs.map(x=>`<div class="q" data-jq="${x.id}"><b>${qWho(x)}</b>${esc(preview(x)).slice(0,60)}</div>`).join('')}</div>`:rp?`<div class="q" data-jq="${rp.id}"><b>${qWho(rp)}</b>${esc(preview(rp)).slice(0,90)}</div>`:''}${bodyOf(c,m)}<div class="meta">${m.expiresAt?`<span class="exp" data-exp="${m.expiresAt}">⏱${left(m.expiresAt-Date.now())}</span>`:c.ephemeral===-1&&!m.deleted?'<span class="exp">⏱</span>':''}<span>${hm(m.ts)}</span>${c.type==='channel'?`<span class="vw">${I.eye} ${fmtN((m.vw||[]).length+(m.vwx||0))}</span>`:mine&&!m.deleted&&!me().settings.bbm?tick(c,m):''}</div></div>${mine&&!m.deleted&&c.type!=='channel'&&me().settings.bbm?`<div class="bbo">${tick(c,m)}</div>`:''}${rxs.length?`<div class="rx">${rxs.join('')}${rx.length>1?`<small style="color:var(--mut)">${rx.length}</small>`:''}</div>`:''}${GC.last[m.id]?cardBadge(c.cards?.[m.from]):''}</div>`}
 // PERFORMANCE MODE: on phones with few cores / little memory (or when chosen), drop blur effects and endless animations
 const PERF={get lite(){const v=ls.get('buddy_lite');if(v==='1')return true;if(v==='0')return false;return this.auto},
  auto:((navigator.hardwareConcurrency||8)<=4)||((navigator.deviceMemory||8)<=3)||!!matchMedia?.('(prefers-reduced-motion: reduce)').matches,
@@ -1982,7 +1989,7 @@ function chatInfo(){const c=chatById(S.open);if(c.type==='channel')return channe
 function mediaSheet(){const im=msgsOf(S.open).filter(m=>m.type==='image'&&!m.deleted);sheet(`<h3>الوسائط</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 12px">${im.map(m=>`<img src="${m.data}" data-iv="${m.id}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px" alt="">`).join('')||'<p style="color:var(--mut)">لا توجد صور</p>'}</div>`,e=>{const i=e.target.closest('[data-iv]');if(i){closeSheet();showImg(i.src)}})}
 
 async function sendMsg(o,chatId=S.open){const c=chatById(chatId);if(!c)return;
- const m=mk(c.id,me().id,o.type,{...o});if(S.replyTo&&chatId===S.open){m.replyTo=S.replyTo;S.replyTo=null;$('#replyBar').classList.add('hide')}
+ const m=mk(c.id,me().id,o.type,{...o});if(S.replyTo&&chatId===S.open){m.replyTo=S.replyTo;if(S.replyMany?.length>1)m.replyMany=S.replyMany.slice(0,MAXRQ);S.replyTo=null;S.replyMany=null;$('#replyBar').classList.add('hide')}
  if(c.ephemeral>0)m.expiresAt=Date.now()+c.ephemeral*1000;
  // real (non-bot) members get it delivered when they next log in
  await saveMsg(m);noteActivity(c,me().id);if(S.open===c.id)renderMsgs(true);if(!['sys','call'].includes(m.type))NOTIF.tone('out');if(c.type==='channel')chEngage(c,m);else botRespond(c,m);return m}
@@ -2142,7 +2149,7 @@ box.addEventListener('contextmenu',e=>{const b=e.target.closest('.bub');if(!b)re
   if(id===lid&&now-lt<330&&Math.hypot(e.clientX-lx,e.clientY-ly)<30){lid=null;const m=findMsg(id);if(!m||m.deleted)return;e.preventDefault();if(m.from===me().id)nudge(m);else react(id,'❤️');return}lid=id;lt=now;lx=e.clientX;ly=e.clientY},true)}
 box.addEventListener('click',async e=>{const dl=e.target.closest('[data-dl]');if(dl){const m=findMsg(dl.dataset.dl);if(m&&await dlMsg(m,dl)){renderMsgs();if(m.type==='video')openVP(m)}return}
  if(e.target.closest('[data-spd]'))return nextSpeed();const vp=e.target.closest('[data-vp]');if(vp){const m=findMsg(vp.dataset.vp);if(m)openVP(m);return}});
-box.addEventListener('click',e=>{const dc=e.target.closest('[data-doc]');if(dc){const m=findMsg(dc.dataset.doc);if(m)docSheet(m);return}const cm=e.target.closest('[data-cmsg]');if(cm){ensureDM(cm.dataset.cmsg).then(c=>openChat(c.id));return}const ca=e.target.closest('[data-cadd]');if(ca){doAddContact(ca.dataset.cadd).then(()=>renderMsgs());return}const cc=e.target.closest('[data-ccopy]');if(cc)return copy(cc.dataset.ccopy,'تم النسخ');const ls=e.target.closest('[data-lstop]');if(ls){const m=findMsg(ls.dataset.lstop);if(m)stopLive(m);return}const pv=e.target.closest('[data-poll]');if(pv){const m=findMsg(pv.dataset.poll);if(m&&chatById(S.open)?.type!=='channel'||m&&chatById(S.open).members.includes(me().id))votePoll(m,me().id,pv.dataset.o);else toastMsg('تابع القناة لتصلك المنشورات');return}const rr=e.target.closest('[data-reel]');if(rr)return openReel(rr.dataset.reel);const k=e.target.closest('[data-call]');if(k)return startCall(k.dataset.call);const s=e.target.closest('[data-snap]');if(s)return openSnap(s.dataset.snap);const i=e.target.closest('[data-iv]');if(i)showImg(i.src)});
+box.addEventListener('click',e=>{const jq=e.target.closest('[data-jq]');if(jq)return jumpTo(jq.dataset.jq);const dc=e.target.closest('[data-doc]');if(dc){const m=findMsg(dc.dataset.doc);if(m)docSheet(m);return}const cm=e.target.closest('[data-cmsg]');if(cm){ensureDM(cm.dataset.cmsg).then(c=>openChat(c.id));return}const ca=e.target.closest('[data-cadd]');if(ca){doAddContact(ca.dataset.cadd).then(()=>renderMsgs());return}const cc=e.target.closest('[data-ccopy]');if(cc)return copy(cc.dataset.ccopy,'تم النسخ');const ls=e.target.closest('[data-lstop]');if(ls){const m=findMsg(ls.dataset.lstop);if(m)stopLive(m);return}const pv=e.target.closest('[data-poll]');if(pv){const m=findMsg(pv.dataset.poll);if(m&&chatById(S.open)?.type!=='channel'||m&&chatById(S.open).members.includes(me().id))votePoll(m,me().id,pv.dataset.o);else toastMsg('تابع القناة لتصلك المنشورات');return}const rr=e.target.closest('[data-reel]');if(rr)return openReel(rr.dataset.reel);const k=e.target.closest('[data-call]');if(k)return startCall(k.dataset.call);const s=e.target.closest('[data-snap]');if(s)return openSnap(s.dataset.snap);const i=e.target.closest('[data-iv]');if(i)showImg(i.src)});
 function findMsg(id){return msgsOf(S.open).find(m=>m.id===id)}
 /* ---------- FORWARD ---------- */
 const FWDOK=['text','image','video','audio','doc','sticker','contact','location','reel'];
@@ -2155,9 +2162,9 @@ function forwardSheet(m,skipped){const ms=Array.isArray(m)?m:[m];m=ms[0];const m
  async e=>{const c=e.target.closest('[data-c]');if(c){const id=c.dataset.c;sel.has(id)?sel.delete(id):sel.add(id);c.querySelector('.chk').classList.toggle('on');$('#sheet [data-go]').innerHTML=`${I.send} إرسال${sel.size?` (${sel.size})`:''}`;return}
   if(!e.target.closest('[data-go]'))return;if(!sel.size)return toastMsg('اختر دردشة واحدة على الأقل');
   for(const x of ms)if(needsDl(x)&&!(await dlMsg(x)))return;closeSheet();
-  const SKIP=['id','chatId','from','ts','dlv','read','reactions','replyTo','expiresAt','opened','vw','vwx','deleted','opts','rmedia','live','until'];
+  const SKIP=['id','chatId','from','ts','dlv','read','reactions','replyTo','replyMany','expiresAt','opened','vw','vwx','deleted','opts','rmedia','live','until'];
   const outs=ms.map(x=>{const o={};for(const [k,v] of Object.entries(x))if(!SKIP.includes(k)&&k[0]!=='_'&&k!=='fwdNew')o[k]=v;if(!x.fwdNew)o.fwd=1;return o});
-  const keep=S.replyTo;S.replyTo=null;for(const id of sel)for(const o of outs)await sendMsg({...o},id);S.replyTo=keep;
+  const keep=S.replyTo,keepM=S.replyMany;S.replyTo=null;S.replyMany=null;for(const id of sel)for(const o of outs)await sendMsg({...o},id);S.replyTo=keep;S.replyMany=keepM;
   const to=`${sel.size} ${sel.size>1?'دردشات':'دردشة'}`;
   toastMsg(m.fwdNew?`تم الإرسال إلى ${to}`:many?`تمت إعادة توجيه ${nMsgs(ms.length)} إلى ${to} ↪`:`تمت إعادة التوجيه إلى ${to} ↪`)});
  $('#fwQ').oninput=ev=>{q=ev.target.value.trim().toLowerCase();$('#fwL').innerHTML=rows()}}
@@ -2201,12 +2208,12 @@ var SEL={on:false,ids:new Set(),anchor:null,skip:0,
  bar(){const ms=this.list();this.ids=new Set(ms.map(m=>m.id));if(!ms.length)return this.end();const n=ms.length;
   const cnt={};for(const m of ms){const k=m.deleted?'🚫':this.KIND[m.type]||'•';cnt[k]=(cnt[k]||0)+1}
   const sum=Object.entries(cnt).map(([k,v])=>`${k} ${v}`).join(' · ');
-  const cp=this.copyable(ms),fw=this.fwdable(ms),rep=n===1&&!ms[0].deleted;
+  const cp=this.copyable(ms),fw=this.fwdable(ms),rq=ms.filter(m=>!m.deleted),rep=rq.length>0;
   $('#selBar').innerHTML=`<button class="ib" data-s="x" aria-label="إلغاء التحديد"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button><div class="selc"><b>${n}</b><small>${sum}</small></div>
    ${rep?`<button class="ib" data-s="reply" aria-label="رد" title="رد">${I.reply}</button>`:''}${cp.length?`<button class="ib" data-s="copy" aria-label="نسخ" title="نسخ">${I.copy}</button>`:''}${fw.length?`<button class="ib" data-s="fwd" aria-label="إعادة توجيه" title="إعادة توجيه">${I.fwd}</button>`:''}<button class="ib red" data-s="del" aria-label="حذف" title="حذف">${I.trash}</button>`},
  async act(a){const ms=this.list();if(!ms.length)return this.end();
   if(a==='x')return this.end();
-  if(a==='reply'){const m=ms[0];this.end();return setReply(m)}
+  if(a==='reply'){const rq=ms.filter(m=>!m.deleted);this.end();if(rq.length>MAXRQ)toastMsg(`يمكن الرد على ${MAXRQ} رسائل كحد أقصى — أُخذت أول ${MAXRQ}`);return setReply(rq)}
   if(a==='copy'){const cp=this.copyable(ms);this.end();if(cp.length===1)return copy(cp[0].text,'تم النسخ');
    // several messages are copied like a chat export: [date, time] name: text
    const t=cp.map(m=>`[${new Date(m.ts).toLocaleDateString('en-GB')}, ${hm(m.ts)}] ${m.from===me().id?me().name:nk(U(m.from))}: ${m.text}`).join('\n');return copy(t,`تم نسخ ${nMsgs(cp.length)}`)}
@@ -2230,7 +2237,18 @@ $('#selBar').addEventListener('click',e=>{const b=e.target.closest('[data-s]');i
 // while selecting, a tap on a message adds or removes it (and does nothing else)
 $('#chat').addEventListener('click',e=>{if(!SEL.on||!e.target.closest('#msgs')||e.target.closest('[data-more]'))return;e.preventDefault();e.stopPropagation();if(Date.now()-SEL.skip<700)return;const r=e.target.closest('.m[data-m]');if(r)SEL.toggle(r.dataset.m)},true);
 async function react(id,r){const m=findMsg(id);if(!m||m.deleted||m.type==='sys')return;m.reactions||={};m.reactions[me().id]===r?delete m.reactions[me().id]:m.reactions[me().id]=r;await saveMsg(m);renderMsgs()}
-function setReply(m){S.replyTo=m.id;const rb=$('#replyBar');rb.innerHTML=`<div class="q"><b>${m.from===me().id?'أنت':esc(nk(U(m.from)))}</b>${esc(preview(m)).slice(0,90)}</div><button class="ib" aria-label="إلغاء الرد"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;rb.classList.remove('hide');rb.querySelector('button').onclick=()=>{S.replyTo=null;rb.classList.add('hide')};ta.focus()}
+const MAXRQ=10;
+const qWho=m=>m.from===me().id?'أنت':esc(nk(U(m.from)));
+function setReply(m){const ms=(Array.isArray(m)?m:[m]).filter(x=>x&&!x.deleted).sort((a,b)=>a.ts-b.ts).slice(0,MAXRQ);const rb=$('#replyBar');
+ if(!ms.length){S.replyTo=null;S.replyMany=null;rb.classList.add('hide');return}
+ S.replyTo=ms[0].id;S.replyMany=ms.length>1?ms.map(x=>x.id):null;
+ const X='<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+ rb.innerHTML=ms.length===1?`<div class="q"><b>${qWho(ms[0])}</b>${esc(preview(ms[0])).slice(0,90)}</div><button class="ib" data-rx="all" aria-label="إلغاء الرد">${X}</button>`
+  :`<div class="rqs"><div class="rqh"><b>${I.reply} الرد على ${nMsgs(ms.length)}</b><button class="ib" data-rx="all" aria-label="إلغاء الرد">${X}</button></div><div class="rql">${ms.map(x=>`<div class="q" data-rq="${x.id}"><b>${qWho(x)}</b><span>${esc(preview(x)).slice(0,70)}</span><button class="rqx" data-rx="${x.id}" aria-label="إزالة">${X}</button></div>`).join('')}</div></div>`;
+ rb.classList.remove('hide');
+ rb.onclick=e=>{const b=e.target.closest('[data-rx]');if(b){if(b.dataset.rx==='all')return setReply([]);return setReply(ms.filter(x=>x.id!==b.dataset.rx))}const q=e.target.closest('[data-rq]');if(q)jumpTo(q.dataset.rq)};ta.focus()}
+// tapping a quote shows the original message, loading older messages if needed
+function jumpTo(id){if(!glowMsg(id,'#1FA39A',true))toastMsg('الرسالة الأصلية لم تعد متاحة')}
 
 /* voice */
 let rec=null;
@@ -4140,7 +4158,7 @@ const BACK={armed:false,skip:0,
 addEventListener('popstate',()=>{if(BACK.skip){BACK.skip--;BACK.armed=false;setTimeout(()=>BACK.sync(),30);return}if(!BACK.armed)return;BACK.armed=false;
  if(BACK.blocked()){return}const f=BACK.top();if(f){try{f()}catch(e){}}setTimeout(()=>BACK.sync(),60)});
 {let q=0;new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;BACK.sync()},40)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}
-Object.assign(EN,{'تحديد':'Select','عدة رسائل معاً':'several at once','إلغاء التحديد':'Cancel selection','حذف لدى الجميع':'Delete for everyone','حذف لدي':'Delete for me','حذف رسائلي لدى الجميع':'Delete my messages for everyone','الحذف لدى الجميع متاح لرسائلك فقط.':'Delete for everyone works only on your own messages.','إلغاء':'Cancel','اضغط لتحديد المزيد · اضغط مطولاً لتحديد كل ما بينهما':'Tap to select more · long-press to select everything in between','تم التراجع ✓':'Undone ✓'});
+Object.assign(EN,{'الرسالة الأصلية لم تعد متاحة':'The original message is no longer available','إزالة':'Remove','تحديد':'Select','عدة رسائل معاً':'several at once','إلغاء التحديد':'Cancel selection','حذف لدى الجميع':'Delete for everyone','حذف لدي':'Delete for me','حذف رسائلي لدى الجميع':'Delete my messages for everyone','الحذف لدى الجميع متاح لرسائلك فقط.':'Delete for everyone works only on your own messages.','إلغاء':'Cancel','اضغط لتحديد المزيد · اضغط مطولاً لتحديد كل ما بينهما':'Tap to select more · long-press to select everything in between','تم التراجع ✓':'Undone ✓'});
 Object.assign(EN,{'مستوى الصوت':'Volume','عادي':'Normal','عالٍ':'Loud','عالٍ جداً':'Very loud','تنبيهات Ping والرسائل':'Ping & message alerts','تفعيل الإشعارات':'Enable notifications','تم تفعيل الإشعارات ✓':'Notifications enabled ✓','لم يتم السماح بالإشعارات':'Notifications not allowed','يريد انتباهك':'wants your attention'});
 /* ---------- ERROR REPORTING ---------- */
 const DIAG={log:[],add(t){const line=new Date().toLocaleTimeString('en-GB')+' '+String(t).slice(0,220);this.log.push(line);if(this.log.length>30)this.log.shift();try{ls.set('buddy_diag',JSON.stringify(this.log))}catch(e){}try{CLOG.add('diag',{t:String(t).slice(0,220)})}catch(e){}}};
