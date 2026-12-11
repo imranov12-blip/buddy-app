@@ -1,7 +1,7 @@
 // Buddy service worker
 // · network-first for the app's own files (updates arrive immediately, app still opens offline)
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v1.0.55';
+const CACHE = 'buddy-v1.0.56';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './notif-icon.png', './badge.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -42,6 +42,7 @@ self.addEventListener('fetch', e => {
 });
 
 const IOS = /iphone|ipad|ipod/i.test(self.navigator.userAgent || '');
+const VIB = { def: [200, 80, 200], short: [90], long: [400, 120, 400, 120, 600], off: [] };
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Buddy', body: e.data && e.data.text() }; }
@@ -51,7 +52,7 @@ self.addEventListener('push', e => {
     // the open app already shows it; iPhone requires every push to show a notification
     // wake any open copy of the app so it fetches the new message at once
     wins.forEach(w => { try { w.postMessage({ buddyPush: d }); } catch (x) {} });
-    if (focused && !IOS && d.kind !== 'call') return;
+    if (focused && !IOS && d.kind !== 'call' && d.kind !== 'test') return;
     const urgent = d.kind === 'ping' || d.kind === 'call';
     const tag = d.kind === 'call' ? 'call-' + (d.call || '') : (d.chat || 'buddy');
     // like WhatsApp: one notification per chat. New messages are added to it (newest first, up to 6 lines),
@@ -65,7 +66,7 @@ self.addEventListener('push', e => {
       } catch (x) {}
     }
     const count = n === 2 ? ' (رسالتان)' : n > 2 && n <= 10 ? ` (${n} رسائل)` : n > 10 ? ` (${n} رسالة)` : '';
-    await self.registration.showNotification((d.title || 'Buddy') + count, {
+    const opts = {
       body: lines.join('\n'),
       icon: d.icon || 'notif-icon.png',
       badge: 'badge.png',
@@ -77,10 +78,18 @@ self.addEventListener('push', e => {
       requireInteraction: urgent,
       // a button makes Android show the expand arrow (like WhatsApp), so the whole text can be opened or folded
       actions: d.kind === 'call' ? [] : [{ action: 'reply', title: '↩️ رد' }],
-      vibrate: d.kind === 'ping' ? [400, 120, 400, 120, 700] : d.kind === 'call' ? [800, 300, 800, 300, 800] : [200, 80, 200],
-      silent: false,
+      // the user's own choices from Buddy's notification settings: vibration pattern, and silent (no sound, no vibration) for quiet hours or sound off
+      vibrate: (VIB[d.vib] || (d.kind === 'ping' ? [400, 120, 400, 120, 700] : d.kind === 'call' ? [800, 300, 800, 300, 800] : [200, 80, 200])),
+      silent: !!d.silent,
       data: { ...d, lines, n, ts: Date.now() },
-    });
+    };
+    // a silent notification may not carry a vibration pattern (the browser refuses it)
+    if (opts.silent) delete opts.vibrate;
+    await self.registration.showNotification((d.title || 'Buddy') + count, opts);
+    // number on the app icon, where the phone supports it: messages waiting in Buddy's notifications
+    if (d.badge !== false && d.kind !== 'call' && d.kind !== 'test' && self.navigator.setAppBadge) {
+      try { const all = await self.registration.getNotifications(); const t = all.reduce((a, x) => a + ((x.data && x.data.kind !== 'call' && x.data.kind !== 'test' && x.data.n) || 0), 0); if (t) await self.navigator.setAppBadge(t); } catch (x) {}
+    }
   })());
 });
 

@@ -210,6 +210,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #nav .cam svg{width:28px;height:28px}
 .badge{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);background:var(--b2);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px;font-weight:700}
 .sect{font-size:13px;color:var(--mut);padding:14px 16px 6px;font-weight:600}
+.nsec{margin:16px 18px 6px;font-size:13px;font-weight:700;color:var(--mut)}.ncard{margin:0 12px;border-radius:16px;background:var(--soft);overflow:hidden}.ncard>.set:first-child{border-top:0}.dim .ncard,.ncard.dim{opacity:.5}.ntime{width:auto;max-width:120px;padding:6px 10px;flex:none}.nstat{display:flex;align-items:center;gap:12px;margin:0 12px 6px;padding:14px;border-radius:18px;background:rgba(242,92,84,.12)}.nstat.ok{background:rgba(46,184,114,.13)}.nstat>svg{width:24px;height:24px;flex:none;color:#F25C54}.nstat.ok>svg{color:#2EB872}.nstat .mid{flex:1;min-width:0}.nstat small{display:block;color:var(--mut);font-size:12px;line-height:1.5}.nbtn{flex:none;padding:8px 14px;border-radius:12px;background:var(--grad);color:#fff;font-weight:700;font-size:13px}.nbtn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .search{margin:10px 12px 4px;position:relative} .nbar{display:flex;align-items:center;gap:8px;margin:8px 12px 2px;padding:10px 12px;border-radius:16px;background:rgba(242,92,84,.12);color:var(--ink);font-size:13px;line-height:1.5}.nbar svg{width:20px;height:20px;flex:none;color:#F25C54}.nbar span{flex:1}.nbar button{flex:none;font-weight:700;color:var(--b2);padding:6px 8px}.nbar button+button{color:var(--mut);font-size:18px;padding:2px 6px}
 .search input{padding-inline-start:42px;height:44px;border-radius:22px;background:var(--soft);border:0}
 .search svg{position:absolute;inset-inline-start:14px;top:11px;width:20px;height:20px;color:var(--mut)}
@@ -1455,7 +1456,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.55',APP_BUILT='2026-12-11 15:20';
+const APP_VER='1.0.56',APP_BUILT='2026-12-11 15:35';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1472,7 +1473,72 @@ setTimeout(()=>UPD.start(),6000);
 const APK=(()=>{try{const q=new URLSearchParams(location.search);let v=+q.get('apk')||0;if(!v&&/^android-app:\/\/om\.buddy\.chat/.test(document.referrer))v=2;if(!v&&/BuddyAndroid\//.test(navigator.userAgent))v=1;if(v)sessionStorage.setItem('buddy_apk',v);if(q.has('apk')){q.delete('apk');const qs=q.toString();history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash)}return +sessionStorage.getItem('buddy_apk')||0}catch(e){return 0}})();
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
-function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
+// NOTIFICATIONS: the user's own choices (all on/off, per kind, sound, vibration, preview, quiet hours, muted chats, badge, in-app tones).
+// Kept in user_settings.notif, so the server follows them too while Buddy is closed.
+const NDEF={on:true,preview:true,tones:true,inapp:true,badge:true,dm:{on:true,vib:'def',snd:true},grp:{on:true,vib:'def',snd:true},call:{on:true,vib:'def',snd:true},ping:{on:true},react:{on:true},quiet:{on:false,from:1380,to:420,calls:true},mute:{}};
+const NVIB={def:[200,80,200],short:[90],long:[400,120,400,120,600],off:[]},NVIBL={def:'افتراضي',short:'قصير',long:'طويل',off:'بدون اهتزاز'};
+I.bellOff='<svg viewBox="0 0 24 24"><path d="M13.7 21a2 2 0 01-3.4 0"/><path d="M18.6 13.5C18.2 12 18 10.2 18 8a6 6 0 00-9.3-5"/><path d="M6.3 6.3A6 6 0 006 8c0 7-3 9-3 9h14"/><path d="M3 3l18 18"/></svg>';
+const NOTIF={
+ get(){const n=(S.me&&S.me.settings&&S.me.settings.notif)||{};const o={...NDEF,...n};for(const k of ['dm','grp','call','ping','react','quiet'])o[k]={...NDEF[k],...(n[k]&&typeof n[k]==='object'?n[k]:{})};o.mute={...(n.mute&&typeof n.mute==='object'?n.mute:{})};return o},
+ async set(fn){const n=this.get();fn(n);const now=Date.now();for(const [k,v] of Object.entries(n.mute))if(v!==-1&&!(v>now))delete n.mute[k];n.tz=new Date().getTimezoneOffset();
+  S.me.settings={...(S.me.settings||{}),notif:n};await saveUser(S.me);this.badge();try{render()}catch(e){}},
+ muted(id){const v=this.get().mute[id];return v===-1||v>Date.now()},
+ muteLabel(id){const v=this.get().mute[id];if(v===-1)return L('دائماً');if(!(v>Date.now()))return '';try{return L('حتى')+' '+new Date(v).toLocaleString(LANG==='en'?'en':'ar',{weekday:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}},
+ quiet(){const q=this.get().quiet;if(!q.on)return false;const d=new Date(),t=d.getHours()*60+d.getMinutes();return q.from<=q.to?t>=q.from&&t<q.to:t>=q.from||t<q.to},
+ kind(c,m){return m&&(m.type==='ping'||m.type==='nudge')?'ping':c&&c.type==='group'?'grp':'dm'},
+ // should the open app react (banner, tone, Ping sound) to this new message?
+ allow(c,m){try{const n=this.get();return n.on&&!this.muted(c.id)&&n[this.kind(c,m)].on!==false}catch(e){return true}},
+ // short synthesised tones inside the app: a soft two-note chime for a message received, a quick rising blip for one sent
+ tone(kind){try{const n=this.get();if(!n.tones||this.quiet())return;const ac=VOL.ctx();if(!ac)return;const t=ac.currentTime+.01;
+  const notes=kind==='out'?[[0,740,.06,.1],[.05,1110,.08,.08]]:[[0,1046.5,.09,.2],[.1,1568,.16,.16]];
+  for(const [st,f,d,v] of notes){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+st);if(kind==='out')o.frequency.exponentialRampToValueAtTime(f*1.3,t+st+d);
+   g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(v,t+st+.01);g.gain.exponentialRampToValueAtTime(.0001,t+st+d+.14);o.connect(g);g.connect(ac.destination);o.start(t+st);o.stop(t+st+d+.16)}}catch(e){}},
+ // number on the app icon (phones that support it): chats with unread messages, muted chats left out
+ badge(){try{if(!('setAppBadge' in navigator)||!S.me)return;const n=this.get();const un=(S.chats||[]).reduce((a,c)=>a+(unreadOf(c)&&!this.muted(c.id)?1:0),0);
+  if(n.on&&n.badge&&un)navigator.setAppBadge(un).catch(()=>{});else navigator.clearAppBadge().catch(()=>{})}catch(e){}},
+ phoneOn(){return 'Notification' in window&&Notification.permission==='granted'&&ls.get('buddy_push')==='1'},
+ summary(){const n=this.get();if(!this.phoneOn())return L('متوقفة على هذا الهاتف — اضغط للتفعيل');if(!n.on)return L('كل الإشعارات متوقفة');const m=Object.keys(n.mute).filter(k=>this.muted(k)).length;
+  return [L('مفعّلة'),n.quiet.on?L('أوقات الهدوء')+' '+this.hm(n.quiet.from)+'–'+this.hm(n.quiet.to):'',m?m+' '+L('دردشة مكتومة'):''].filter(Boolean).join(' · ')},
+ hm(v){v=((v|0)%1440+1440)%1440;return String(v/60|0).padStart(2,'0')+':'+String(v%60).padStart(2,'0')},
+ async test(){if(!CLOUD.on||!CLOUD.sb)return toastMsg(L('الإشعار التجريبي يحتاج الاتصال بالخادم'));if(!this.phoneOn())return ALERT.askNotify();
+  try{await CLOUD.fresh();const {data,error}=await CLOUD.sb.functions.invoke('push',{body:{type:'test'}});if(error)throw error;
+   if(data&&data.off)return toastMsg(L('الإشعارات متوقفة من إعداداتك، فلم يُرسل شيء'));
+   toastMsg(data&&data.sent?L('أرسلت إشعاراً تجريبياً، سيظهر خلال ثوانٍ'):L('لم يصل الإشعار إلى هذا الهاتف، اضغط «تفعيل» مرة أخرى'));if(!(data&&data.sent))ls.set('buddy_push','0')}catch(e){toastMsg(L('تعذّر إرسال الإشعار التجريبي'))}},
+ muteSheet(id){sheet(`<h3>${I.bellOff} ${L('كتم إشعارات هذه الدردشة')}</h3><p class="pad note" style="margin-top:0">${L('لن تصلك إشعارات منها ولا نغمات، وتبقى الرسائل تصل كالمعتاد.')}</p>`+
+   [[8*3600e3,'8 ساعات'],[7*864e5,'أسبوع'],[-1,'دائماً']].map(([v,t])=>`<button class="opt" data-v="${v}">${I.timer} ${L(t)}</button>`).join(''),
+   async e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=+b.dataset.v;await this.set(n=>{n.mute[id]=v===-1?-1:Date.now()+v});closeSheet();toastMsg(L('كُتمت إشعارات الدردشة'));try{renderChatTop()}catch(x){}})},
+ phoneHelp(){sheet(`<h3>${L('النغمة والضوء والظهور على الشاشة')}</h3><p class="pad" style="line-height:1.8;margin-top:0">${L(PWA.ios
+   ?'على iPhone يختار النظام نغمة الإشعار وشكله. افتح الإعدادات ← الإشعارات ← Buddy، ومنها: الأصوات، واللافتات (مؤقتة أو دائمة)، وعرض المعاينات، وشاشة القفل.'
+   :'على أندرويد يختار الهاتف النغمة والضوء والظهور فوق الشاشة. افتح الإعدادات ← التطبيقات ← Buddy (أو Chrome إن فتحت Buddy من المتصفح) ← الإشعارات، ثم اختر النغمة، وفعّل «الظهور على الشاشة» و«الوميض» إن كان هاتفك يدعمه.')}</p><div class="pad"><button class="btn" data-x="ok">${L('حسناً')}</button></div>`,e=>{if(e.target.closest('[data-x]'))this.open()})},
+ open(keep){const n=this.get(),on=this.phoneOn(),perm='Notification' in window?Notification.permission:'none',bdg='setAppBadge' in navigator;
+  const sw=v=>`<span class="sw ${v?'on':''}"></span>`;
+  const row=(a,ic,t,sub,v)=>`<button class="set" data-n="${a}">${ic}<div class="mid">${L(t)}${sub?`<small>${sub}</small>`:''}</div>${v===undefined?'':sw(v)}</button>`;
+  const kindCard=(k,ic,t,tip)=>`<p class="nsec">${L(t)}</p><div class="ncard ${n.on&&n[k].on?'':'dim'}">${row(k+'.on',ic,'إظهار الإشعارات',L(tip),n[k].on)}${row(k+'.snd',I.bell,'الصوت',L(n[k].snd?'يرن مع الإشعار':'يصل بصمت'),n[k].snd)}${row(k+'.vib',I.bolt,'الاهتزاز',L(NVIBL[n[k].vib]||'افتراضي')+(PWA.ios?' · '+L('على iPhone يحدّده النظام'):''))}</div>`;
+  const muted=Object.keys(n.mute).filter(k=>this.muted(k)).map(chatById).filter(Boolean);
+  const html=`<h3>${I.bell} ${L('الإشعارات')}</h3>
+  <div class="nstat ${on?'ok':''}">${on?I.bell:I.bellOff}<div class="mid"><b>${L(on?'هذا الهاتف يستقبل الإشعارات':'الإشعارات متوقفة على هذا الهاتف')}</b><small>${L(on?'تصلك الرسائل والمكالمات حتى والتطبيق مغلق':perm==='denied'?'محظورة من إعدادات الهاتف — اضغط «تفعيل» لمعرفة الخطوات':'لن تصلك الرسائل والتطبيق مغلق')}</small></div>${on?`<button class="nbtn" data-n="test">${L('تجربة')}</button>`:`<button class="nbtn" data-n="enable">${L('تفعيل')}</button>`}</div>
+  <div class="ncard">${row('on',I.bell,'كل الإشعارات',L(n.on?'مفعّلة':'متوقفة — لن يصلك أي إشعار'),n.on)}${row('preview',I.eye,'عرض نص الرسالة',L(n.preview?'يظهر نص الرسالة في الإشعار':'يظهر «رسالة جديدة» فقط، دون النص'),n.preview)}</div>
+  <div class="${n.on?'':'dim'}">
+  ${kindCard('dm',I.chat,'الرسائل','رسائل الدردشات الفردية')}
+  ${kindCard('grp',I.friends,'المجموعات','رسائل المجموعات')}
+  ${kindCard('call',I.phone||I.bell,'المكالمات','المكالمات الصوتية والمرئية الواردة')}
+  <p class="nsec">${L('التنبيهات والتفاعلات')}</p><div class="ncard">${row('ping.on',I.bolt,'Ping والتنبيه على رسالة',L('عندما يطلب أحد انتباهك'),n.ping.on)}${row('react.on',I.heart||I.bell,'التفاعلات على رسائلي',L('عندما يتفاعل أحد مع رسالتك بإيموجي'),n.react.on)}</div>
+  <p class="nsec">${L('أوقات الهدوء')}</p><div class="ncard">${row('quiet.on',I.moon,'أوقات الهدوء',L(n.quiet.on?'تصل الإشعارات بصمت ودون اهتزاز في هذا الوقت':'كتم الصوت والاهتزاز في ساعات تختارها'),n.quiet.on)}
+   ${n.quiet.on?`<div class="set">${I.timer}<div class="mid">${L('من')}</div><input type="time" class="in ntime" data-q="from" value="${this.hm(n.quiet.from)}"></div><div class="set">${I.timer}<div class="mid">${L('إلى')}</div><input type="time" class="in ntime" data-q="to" value="${this.hm(n.quiet.to)}"></div>${row('quiet.calls',I.phone||I.bell,'السماح بالمكالمات',L('ترنّ المكالمات بصوت حتى في وقت الهدوء'),n.quiet.calls)}`:''}</div>
+  <p class="nsec">${L('داخل التطبيق')}</p><div class="ncard">${row('tones',I.mic,'نغمات المحادثة',L('نغمة قصيرة عند وصول رسالة وعند إرسالها'),n.tones)}${row('inapp',I.chat,'تنبيهات داخل التطبيق',L('شريط أعلى الشاشة عند وصول رسالة لدردشة أخرى'),n.inapp)}${row('badge',I.info,'شارة أيقونة التطبيق',L(bdg?'عدد الدردشات غير المقروءة على الأيقونة':'هاتفك لا يدعم الرقم على الأيقونة، ويظهر بدلاً منه بحسب نظامه'),n.badge)}</div>
+  </div>
+  <p class="nsec">${L('الدردشات المكتومة')}</p><div class="ncard">${muted.length?muted.map(c=>`<div class="set">${chatAv(c,36)}<div class="mid"><span class="nt">${esc(chatName(c))}</span><small>${this.muteLabel(c.id)}</small></div><button class="nbtn alt" data-n="um:${esc(c.id)}">${L('إلغاء الكتم')}</button></div>`).join(''):`<p class="pad note" style="margin:12px 0">${L('لا توجد دردشات مكتومة. لكتم دردشة افتحها، ثم القائمة ⋮ ← كتم الإشعارات.')}</p>`}</div>
+  <p class="nsec">${L('من إعدادات الهاتف')}</p><div class="ncard">${row('phone',I.info,'النغمة والضوء والظهور على الشاشة',L('يحدّدها نظام الهاتف، وهذه خطوات تغييرها'))}</div><div style="height:10px"></div>`;
+  const sh=$('#sheet'),st=keep&&sh?sh.scrollTop:0;
+  sheet(html,async e=>{const b=e.target.closest('[data-n]');if(!b)return;const a=b.dataset.n;
+   if(a==='enable'){closeSheet();return ALERT.askNotify()}
+   if(a==='test')return this.test();if(a==='phone')return this.phoneHelp();
+   if(a.startsWith('um:')){const id=a.slice(3);await this.set(n=>{delete n.mute[id]});return this.open(true)}
+   await this.set(n=>{const [k,f]=a.split('.');if(f==='vib'){const ord=['def','short','long','off'];n[k].vib=ord[(ord.indexOf(n[k].vib)+1)%ord.length];try{const p=NVIB[n[k].vib];if(navigator.vibrate&&p.length)navigator.vibrate(p)}catch(x){}}else if(f)n[k][f]=!n[k][f];else n[a]=!n[a]});
+   if(a==='tones'&&this.get().tones)this.tone('in');this.open(true)});
+  if(st)$('#sheet').scrollTop=st;
+  document.querySelectorAll('#sheet .ntime').forEach(i=>i.onchange=async()=>{const m=/^(\d\d):(\d\d)/.exec(i.value||'');if(!m)return;const v=+m[1]*60+ +m[2];await this.set(n=>{n.quiet[i.dataset.q]=v});toastMsg(L('حُفظ وقت الهدوء'))})}};
+function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);NOTIF.badge();
  $('#nav').innerHTML=TABS.map(([k,l,ic])=>k==='cam'?`<button class="cam" data-t="cam" aria-label="الكاميرا">${ic}</button>`:`<button data-t="${k}" class="${S.tab===k?'on':''}">${ic}<span>${l}</span>${k==='chats'&&un?`<b class="badge">${un}</b>`:''}${k==='me'&&UPD.v?'<i class="updot nav"></i>':''}</button>`).join('')}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==='cam')return openCam({});S.tab=t;renderNav();render();$('#main').scrollTop=0};
 // SWIPE BETWEEN TABS: chats ↔ reels ↔ camera ↔ stories ↔ my account (follows the reading direction: in Arabic the next tab is to the left)
@@ -1539,7 +1605,7 @@ function renderChats(){if(S.cview==='channels')return renderChannels();const q=S
  notifBar()+`<div class="search">${I.search}<input class="in" id="q" placeholder="ابحث في الدردشات" value="${esc(S.q)}"></div><div class="sect">الرسائل</div>`+
  (list.length?'<div class="list">'+list.map(({c,l})=>{const n=unreadOf(c);const typing=S.typing[c.id];const mineL=l&&l.from===me().id;
   const who=l&&c.type==='group'&&l.from!=='sys'?(mineL?'أنت: ':esc(nk(U(l.from)))+': '):(mineL?tick(c,l)+' ':'');
-  return `<button class="row" data-act="open" data-c="${c.id}">${chatAv(c,52)}<div class="mid"><div class="t">${esc(chatName(c))}${strkHTML(c)}${other(c)?.official?' <span class="tag">رسمي</span>':''}${c.ephemeral?`<span title="رسائل مؤقتة" style="color:var(--b3);display:inline-flex">${I.timer.replace('<svg','<svg style="width:15px;height:15px"')}</span>`:''}${c.pinnedTop?`<span style="color:var(--mut);display:inline-flex">${I.pin.replace('<svg','<svg style="width:14px;height:14px"')}</span>`:''}</div>
+  return `<button class="row" data-act="open" data-c="${c.id}">${chatAv(c,52)}<div class="mid"><div class="t">${esc(chatName(c))}${strkHTML(c)}${other(c)?.official?' <span class="tag">رسمي</span>':''}${c.ephemeral?`<span title="رسائل مؤقتة" style="color:var(--b3);display:inline-flex">${I.timer.replace('<svg','<svg style="width:15px;height:15px"')}</span>`:''}${c.pinnedTop?`<span style="color:var(--mut);display:inline-flex">${I.pin.replace('<svg','<svg style="width:14px;height:14px"')}</span>`:''}${NOTIF.muted(c.id)?`<span title="مكتومة" style="color:var(--mut);display:inline-flex">${I.bellOff.replace('<svg','<svg style="width:14px;height:14px"')}</span>`:''}</div>
   <div class="s">${typing?`<span style="color:var(--b2);font-weight:600">${c.type==='group'?esc(nk(U(typing)))+' ':''}يكتب الآن…</span>`:who+esc(preview(l))}</div></div>
   <div class="end ${n?'un':''}"><span>${l?fmtList(l.ts):''}</span>${n?`<span class="n">${n}</span>`:''}</div></button>`}).join('')+'</div>':`<div class="empty">${I.chat}<p>لا توجد نتائج</p></div>`);
  const qi=$('#q');qi.oninput=()=>{S.q=qi.value;const pos=qi.selectionStart;renderChats();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}}
@@ -1576,6 +1642,7 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
   <button class="set" data-act="myQr">${I.qr}<div class="mid">رمز QR الخاص بي<small>ليمسحه أصدقاؤك ويضيفوك فوراً</small></div></button>
   <button class="set" data-act="goFriends">${I.friends}<div class="mid">الأصدقاء<small>${S.contacts.length}</small></div></button>
  </div>
+ <div class="sect">الإشعارات</div><div class="card" style="padding:0"><button class="set" data-act="notifs">${NOTIF.phoneOn()?I.bell:I.bellOff}<div class="mid">الإشعارات<small>${NOTIF.summary()}</small></div>${NOTIF.phoneOn()&&NOTIF.get().on?'':'<i class="updot"></i>'}</button></div>
  <div class="sect">تنزيل الوسائط</div><div class="card" style="padding:0">${[['image','الصور',I.img],['audio','الرسائل الصوتية',I.mic],['video','مقاطع الفيديو',I.video],['doc','المستندات',I.doc]].map(([k,t,ic])=>{const on=(s.autoDl||{})[k]!==false;return `<button class="set" data-act="autoDl" data-k="${k}">${ic}<div class="mid">${t}<small>${on?'تنزيل تلقائي':'تنزيل يدوي — اضغط على الرسالة لتنزيلها'}</small></div><span class="sw ${on?'on':''}"></span></button>`}).join('')}</div>
  <div class="sect">المظهر واللغة</div><div class="card" style="padding:0">
   <button class="set" data-act="botT"><span style="font-size:20px;width:24px;text-align:center">🤖</span><div class="mid">Buddy Bot لتحسين الصور<small>${BOT.on()?'مفعّل — يحسّن الصور الضعيفة فقط':'متوقف'}</small></div><span class="sw ${BOT.on()?'on':''}"></span></button>
@@ -1601,7 +1668,6 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
   <button class="set" data-act="stats">${I.shield}<div class="mid">التخزين المحلي<small>${DB.mem?'ذاكرة مؤقتة (لن تُحفظ بعد الإغلاق)':'محفوظة في قاعدة بيانات المتصفح على هذا الجهاز'}</small></div></button>
   <button class="set" data-act="export">${I.copy}<div class="mid">نسخ بياناتي (JSON)</div></button>`:''}
   ${PWA.canOffer()?`<button class="set" data-act="install">${I.plus}<div class="mid">تثبيت التطبيق<small>أضف Buddy إلى الشاشة الرئيسية</small></div></button>`:''}
-  ${('Notification' in window&&Notification.permission!=='granted')||(CLOUD.on&&PWA.hosted&&ls.get('buddy_push')!=='1')||(PWA.ios&&!PWA.standalone()&&CLOUD.on)?`<button class="set" data-act="notif">${I.bell}<div class="mid">تنبيهات Ping والرسائل<small>تفعيل الإشعارات</small></div></button>`:''}
   <button class="set" data-act="privacy">${I.shield}<div class="mid">سياسة الخصوصية</div></button>
   <button class="set" data-act="terms">${I.doc}<div class="mid">شروط الاستخدام</div></button>
   ${CLOUD.on?`<button class="set" data-act="delAcc" style="color:var(--danger)">${I.trash}<div class="mid">حذف الحساب</div></button>`:''}
@@ -1858,6 +1924,7 @@ $('#cMenu').onclick=()=>{const c=chatById(S.open);if(c.type==='channel')return c
  ${c.type==='dm'?`<button class="opt" data-x="prof">${I.me} عرض الملف الشخصي</button>`:''}<button class="opt" data-x="info">${I.info} معلومات الدردشة</button>
  <button class="opt" data-x="timer">${I.timer} الرسائل المؤقتة<span class="ck" style="font-weight:500">${tLabel(c.ephemeral||0)}</span></button>
  <button class="opt" data-x="pin">${I.pin} ${c.pinnedTop?'إلغاء التثبيت':'تثبيت في الأعلى'}</button>
+ <button class="opt" data-x="mute">${NOTIF.muted(c.id)?I.bell:I.bellOff} ${NOTIF.muted(c.id)?'إلغاء كتم الإشعارات':'كتم الإشعارات'}${NOTIF.muted(c.id)?`<span class="ck" style="font-weight:500">${NOTIF.muteLabel(c.id)}</span>`:''}</button>
  ${c.type==='group'&&isAdm(c)&&!c.removed?`<button class="opt" data-x="add">${I.addu} إضافة أعضاء</button><button class="opt" data-x="ren">${I.edit} تعديل بيانات المجموعة</button>`:''}
  ${c.type==='dm'&&!other(c)?.official?`<button class="opt red" data-x="block">${I.block} ${isBlk(other(c).id)?'إلغاء الحظر':'حظر'}</button>`:''}<button class="opt red" data-x="report">${I.flag} ${c.type==='dm'?'إبلاغ عن المستخدم':'إبلاغ عن المجموعة'}</button>
  <button class="opt red" data-x="clear">${I.trash} مسح المحادثة</button>
@@ -1868,6 +1935,7 @@ $('#cMenu').onclick=()=>{const c=chatById(S.open);if(c.type==='channel')return c
   if(x==='report')return reportSheet(c.type==='dm'?{type:'user',id:other(c).id,user:other(c).id}:{type:'group',id:c.id});
   if(x==='prof'){closeSheet();return openProfile(other(c).id)}
   if(x==='info')return chatInfo();if(x==='timer')return timerSheet();if(x==='add'){if(!isAdm(c))return toastMsg('إضافة الأعضاء للمشرفين فقط');return groupSheet(c.id)}
+  if(x==='mute'){if(NOTIF.muted(c.id)){await NOTIF.set(n=>{delete n.mute[c.id]});closeSheet();return toastMsg('أُلغي كتم الإشعارات')}return NOTIF.muteSheet(c.id)}
   if(x==='pin'){c.pinnedTop=!c.pinnedTop;await saveChat(c);closeSheet();return toastMsg(c.pinnedTop?'تم التثبيت':'تم إلغاء التثبيت')}
   if(x==='ren')return groupInfo(c);
   if(x==='clear')return ask('مسح المحادثة؟','سيتم حذف جميع الرسائل من هذا الجهاز.','مسح',async()=>{for(const m of [...msgsOf(c.id)])await dropMsg(m);renderMsgs()});
@@ -1888,7 +1956,7 @@ async function sendMsg(o,chatId=S.open){const c=chatById(chatId);if(!c)return;
  const m=mk(c.id,me().id,o.type,{...o});if(S.replyTo&&chatId===S.open){m.replyTo=S.replyTo;S.replyTo=null;$('#replyBar').classList.add('hide')}
  if(c.ephemeral>0)m.expiresAt=Date.now()+c.ephemeral*1000;
  // real (non-bot) members get it delivered when they next log in
- await saveMsg(m);noteActivity(c,me().id);if(S.open===c.id)renderMsgs(true);if(c.type==='channel')chEngage(c,m);else botRespond(c,m);return m}
+ await saveMsg(m);noteActivity(c,me().id);if(S.open===c.id)renderMsgs(true);if(!['sys','call'].includes(m.type))NOTIF.tone('out');if(c.type==='channel')chEngage(c,m);else botRespond(c,m);return m}
 
 /* ---------- GROUP ADMINS + YELLOW / RED CARDS ---------- */
 function isAdm(c,u){u=u||me().id;return !!c&&c.type==='group'&&(c.owner===u||c.admin===u||(c.admins||[]).includes(u))}
@@ -2125,7 +2193,7 @@ function botRespond(c,m){if(c.type==='channel')return;const bots=c.members.filte
   setTimeout(()=>{S.typing[c.id]=b;refresh(c.id)},1700);
   setTimeout(async()=>{delete S.typing[c.id];delete c._pending[b];const r=replyFor(b,m);await botMsg(c,b,typeof r==='string'?{type:'text',text:r}:r)},3300+Math.random()*1200)})}
 async function botMsg(c,b,o){if(isBlk(b))return;const m=mk(c.id,b,o.type,{...o});m.dlv[me().id]=Date.now();if(c.ephemeral>0)m.expiresAt=Date.now()+c.ephemeral*1000;await saveMsg(m);noteActivity(c,b);
- if(o.type==='ping')ALERT.ping(b);if(S.open===c.id&&!document.hidden){markReadChat();renderMsgs();if(o.type==='ping')pinged()}else{toastMsg(preview(m),U(b),()=>{closeAll();openChat(c.id)})}
+ const nok=NOTIF.allow(c,m);if(o.type==='ping'&&nok)ALERT.ping(b);if(S.open===c.id&&!document.hidden){markReadChat();renderMsgs();if(o.type==='ping')pinged();else if(nok)NOTIF.tone('in')}else if(nok&&NOTIF.get().inapp){NOTIF.tone('in');toastMsg(preview(m),U(b),()=>{closeAll();openChat(c.id)})}
  refresh(c.id)}
 function pinged(){const ch=$('#chat');ch.classList.remove('shake');void ch.offsetWidth;ch.classList.add('shake')}
 function refresh(cid){if(S.open===cid){renderChatTop();renderMsgs()}if(!$('#main').classList.contains('hide')&&S.tab==='chats'&&!S.open)renderChats();renderNav()}
@@ -2504,7 +2572,7 @@ async function onSync(d){if(!S.me||d.tab===TAB)return;
   if(m.from!==me().id&&m.from!=='sys'&&!m.dlv[me().id]){m.dlv[me().id]=Date.now();await saveMsg(m)}
   if(isNew&&m.type==='nudge'){if(m.from!==me().id&&!hiddenMsg(m))gotNudge(c,m);refresh(c.id);return}
   if(isNew&&m.type==='card')setTimeout(()=>cardFx(c.id,m),60);
-  if(isNew&&m.from!==me().id&&m.from!=='sys'&&!hiddenMsg(m)){if(m.type==='ping')ALERT.ping(m.from);if(S.open===c.id&&!document.hidden){markReadChat();if(m.type==='ping')pinged()}else if(m.type!=='call')toastMsg(preview(m),U(m.from),()=>{closeAll();openChat(c.id)})}
+  if(isNew&&m.from!==me().id&&m.from!=='sys'&&!hiddenMsg(m)){const nok=NOTIF.allow(c,m);if(m.type==='ping'&&nok)ALERT.ping(m.from);if(S.open===c.id&&!document.hidden){markReadChat();if(m.type==='ping')pinged();else if(nok&&m.type!=='call')NOTIF.tone('in')}else if(m.type!=='call'&&nok&&NOTIF.get().inapp){if(!document.hidden&&m.type!=='ping')NOTIF.tone('in');toastMsg(preview(m),U(m.from),()=>{closeAll();openChat(c.id)})}}
   refresh(c.id)}
  else if(d.t==='d'){const a=msgsOf(d.chatId);const i=a.findIndex(x=>x.id===d.id);if(i>=0){a.splice(i,1);refresh(d.chatId)}}
  else if(d.t==='reload'){await loadAll();if(S.open&&!chatById(S.open))closeChat();else if(S.open){renderChatTop();renderMsgs()}else if(!$('#main').classList.contains('hide')&&S.tab!=='reels')render();renderNav()}
@@ -3592,7 +3660,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   if(p)this.profSig=[p.name,p.avatar_ref||'',p.status||'',p.bio||'',p.color|0].join('|');
   if(!p){if(resumed){this.retryLater();return}toastMsg('تعذّر تحميل الملف الشخصي من الخادم');return}
   this.on=true;this.applying=true;try{const old=await DB.get('users',au.id);const u=this.userFrom(p,old);u.pin=(await this.sb.rpc('my_pin')).data||u.pin;
-   const s=(await this.sb.from('user_settings').select('*').eq('user_id',au.id).maybeSingle()).data;u.settings={...(u.settings||{receipts:true,bbm:false,defTimer:0}),...(s?{receipts:s.receipts,bbm:s.bbm,defTimer:s.def_timer}:{})};if(s&&s.nicknames&&typeof s.nicknames==='object'&&Object.keys(s.nicknames).length)u.settings.nicks=s.nicknames;
+   const s=(await this.sb.from('user_settings').select('*').eq('user_id',au.id).maybeSingle()).data;u.settings={...(u.settings||{receipts:true,bbm:false,defTimer:0}),...(s?{receipts:s.receipts,bbm:s.bbm,defTimer:s.def_timer}:{})};if(s&&s.nicknames&&typeof s.nicknames==='object'&&Object.keys(s.nicknames).length)u.settings.nicks=s.nicknames;if(s&&s.notif&&typeof s.notif==='object'&&Object.keys(s.notif).length)u.settings.notif=s.notif;
    u.links=au.app_metadata?.provider&&au.app_metadata.provider!=='email'?{[au.app_metadata.provider==='apple'?'apple':'google']:{sub:au.id,email:au.email}}:u.links;await CLOUD.rput('users',u);S.me=u}finally{this.applying=false}
   if(!resumed)await start(S.me,true);else{S.users[au.id]=S.me;render()}
   this.markLive();this.pushSub(false);if(this._ready){this._ready();this._ready=null}else this.q=this.q||Promise.resolve();
@@ -3789,7 +3857,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    if(v.id===me){let av=v.avatar||null;if(av&&av.startsWith('data:')){const path=`${me}/av-${Date.now()}`;await this.up('avatars',path,av);av=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;v.avatar=av;this.applying=true;await CLOUD.rput('users',v);this.applying=false}
     chk(await sb.from('profiles').update({name:v.name,status:v.status||null,bio:v.bio||null,avatar_ref:av,color:v.color|0,private:!!v.private,last_seen:v.settings&&v.settings.hideSeen?null:iso(v.lastSeen)}).eq('id',me));
     {const ps=[v.name,av||'',v.status||'',v.bio||'',v.color|0].join('|');if(this.profSig!==undefined&&ps!==this.profSig)for(const to of S.contacts||[])if(isU(to)&&to!==me)this.bc(to,{t:'prof'});this.profSig=ps}
-    const st=v.settings||{};const srow={user_id:me,receipts:st.receipts!==false,bbm:!!st.bbm,def_timer:st.defTimer|0,lang:LANG==='en'?'en':'ar',updated_at:iso()};if(this.nickCol!==false)srow.nicknames=st.nicks||{};let sr=await sb.from('user_settings').upsert(srow);if(sr.error&&srow.nicknames&&/nicknames/.test(sr.error.message||'')){this.nickCol=false;delete srow.nicknames;sr=await sb.from('user_settings').upsert(srow)}chk(sr);
+    const st=v.settings||{};const srow={user_id:me,receipts:st.receipts!==false,bbm:!!st.bbm,def_timer:st.defTimer|0,lang:LANG==='en'?'en':'ar',updated_at:iso()};if(this.nickCol!==false)srow.nicknames=st.nicks||{};if(this.notifCol!==false&&st.notif)srow.notif=st.notif;let sr=await sb.from('user_settings').upsert(srow);if(sr.error&&srow.nicknames&&/nicknames/.test(sr.error.message||'')){this.nickCol=false;delete srow.nicknames;sr=await sb.from('user_settings').upsert(srow)}if(sr.error&&srow.notif&&/notif/.test(sr.error.message||'')){this.notifCol=false;delete srow.notif;sr=await sb.from('user_settings').upsert(srow)}chk(sr);
     const diff=async(cur,set,ins,del)=>{cur=new Set([...cur].filter(isU));for(const x of cur)if(!set.has(x)){const r=await ins(x);if(!r.error||r.error.code==='23505'||r.status===409)set.add(x)}for(const x of [...set])if(!cur.has(x)){await del(x);set.delete(x)}};
     await diff(v.follows||[],this.st.fol,x=>sb.from('follows').upsert({follower_id:me,followee_id:x},{onConflict:'follower_id,followee_id',ignoreDuplicates:true}),x=>sb.from('follows').delete().match({follower_id:me,followee_id:x}));
     await diff(Object.keys(v.blocked||{}),this.st.blk,x=>sb.from('blocks').upsert({blocker_id:me,blocked_id:x},{onConflict:'blocker_id,blocked_id',ignoreDuplicates:true}),x=>sb.from('blocks').delete().match({blocker_id:me,blocked_id:x}));
@@ -3952,7 +4020,7 @@ navigator.serviceWorker?.addEventListener?.('message',e=>{const d=e.data||{};if(
 addEventListener('hashchange',()=>{if(/^#(add|reel|chat|reply)=/.test(location.hash))openFromHash()});
 function openFromHash(){const am=location.hash.match(/^#add=([0-9A-Za-z]{8})$/);if(am&&S.me){history.replaceState(null,'',location.pathname);setTimeout(()=>qrFound(am[1].toUpperCase()),500);return}const rm=location.hash.match(/^#reel=(.+)$/);if(rm&&S.me){const id=decodeURIComponent(rm[1]);history.replaceState(null,'',location.pathname);setTimeout(()=>openReel(id),600);return}const m=location.hash.match(/^#(chat|reply)=(.+)$/);if(m&&S.me){const id=decodeURIComponent(m[2]),rep=m[1]==='reply';history.replaceState(null,'',location.pathname);const tryOpen=(n)=>{if(chatById(id)){closeAll();openChat(id);if(rep)setTimeout(()=>{try{$('#cText').focus()}catch(e){}},300)}else if(n<10)setTimeout(()=>tryOpen(n+1),800)};tryOpen(0)}}
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>ALERT.unlock(),{capture:true,passive:true}));
-SET.notif=()=>ALERT.askNotify();SET.nbarHide=()=>{ls.set('buddy_nbar',String(Date.now()+3*864e5));render()};
+SET.notif=()=>ALERT.askNotify();SET.notifs=()=>NOTIF.open();addEventListener('visibilitychange',()=>{if(document.hidden)NOTIF.badge()});SET.nbarHide=()=>{ls.set('buddy_nbar',String(Date.now()+3*864e5));render()};
 // KEYBOARD: fit the app to the part of the screen above the keyboard (iPhone otherwise slides the whole page up and hides the chat bar)
 {const vv=window.visualViewport;if(vv){const R=document.documentElement;let was=false;let base=Math.max(innerHeight,vv.height,R.clientHeight);
  const typing=()=>!!document.activeElement?.matches?.('input,textarea,[contenteditable=true]');
