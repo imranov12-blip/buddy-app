@@ -1,7 +1,7 @@
 // Buddy service worker
 // · network-first for the app's own files (updates arrive immediately, app still opens offline)
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v1.0.52';
+const CACHE = 'buddy-v1.0.53';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './notif-icon.png', './badge.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -75,6 +75,8 @@ self.addEventListener('push', e => {
       tag,
       renotify: true,
       requireInteraction: urgent,
+      // a button makes Android show the expand arrow (like WhatsApp), so the whole text can be opened or folded
+      actions: d.kind === 'call' ? [] : [{ action: 'reply', title: '↩️ رد' }],
       vibrate: d.kind === 'ping' ? [400, 120, 400, 120, 700] : d.kind === 'call' ? [800, 300, 800, 300, 800] : [200, 80, 200],
       silent: false,
       data: { ...d, lines, n, ts: Date.now() },
@@ -92,11 +94,12 @@ self.addEventListener('pushsubscriptionchange', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const d = e.notification.data || {};
-  const hash = d.chat ? '#chat=' + encodeURIComponent(d.chat) : d.kind === 'call' && d.from ? '#call=' + encodeURIComponent(d.from) : '';
+  const reply = e.action === 'reply';
+  const hash = d.chat ? (reply ? '#reply=' : '#chat=') + encodeURIComponent(d.chat) : d.kind === 'call' && d.from ? '#call=' + encodeURIComponent(d.from) : '';
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const w of wins) {
-      if ('focus' in w) { w.postMessage({ buddyOpen: d }); return w.focus(); }
+      if ('focus' in w) { w.postMessage({ buddyOpen: { ...d, reply } }); return w.focus(); }
     }
     return self.clients.openWindow('./' + hash);
   })());
