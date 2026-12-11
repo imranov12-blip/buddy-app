@@ -210,7 +210,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #nav .cam svg{width:28px;height:28px}
 .badge{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);background:var(--b2);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px;font-weight:700}
 .sect{font-size:13px;color:var(--mut);padding:14px 16px 6px;font-weight:600}
-.search{margin:10px 12px 4px;position:relative}
+.search{margin:10px 12px 4px;position:relative} .nbar{display:flex;align-items:center;gap:8px;margin:8px 12px 2px;padding:10px 12px;border-radius:16px;background:rgba(242,92,84,.12);color:var(--ink);font-size:13px;line-height:1.5}.nbar svg{width:20px;height:20px;flex:none;color:#F25C54}.nbar span{flex:1}.nbar button{flex:none;font-weight:700;color:var(--b2);padding:6px 8px}.nbar button+button{color:var(--mut);font-size:18px;padding:2px 6px}
 .search input{padding-inline-start:42px;height:44px;border-radius:22px;background:var(--soft);border:0}
 .search svg{position:absolute;inset-inline-start:14px;top:11px;width:20px;height:20px;color:var(--mut)}
 .row{display:flex;align-items:center;gap:12px;padding:10px 16px;width:100%;text-align:start}
@@ -1455,7 +1455,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.54',APP_BUILT='2026-12-11 14:40';
+const APP_VER='1.0.55',APP_BUILT='2026-12-11 15:20';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1530,11 +1530,13 @@ function preview(m){if(!m)return '';if(m.deleted)return '🚫 تم حذف الر
  if(m.type==='call')return (m.kind==='video'?'🎥 ':'📞 ')+(m.status==='done'?(m.kind==='video'?'مكالمة فيديو':'مكالمة صوتية'):m.from===me().id?'لم يتم الرد':'مكالمة فائتة');
  const p={text:m.text,video:'🎬 فيديو',doc:'📄 '+(m.name||''),contact:'👤 '+(m.name||''),location:m.live?'📍 موقع مباشر':'📍 '+(m.name||'الموقع'),image:m.gif?'🎞️ GIF':'📷 صورة',audio:'🎤 رسالة صوتية',ping:'🔔 PING!!!',snap:'👻 سناب',reel:'🎬 ريل',sticker:m.gid?'🎞️ ملصق GIF':m.sid?'🏷️ ملصق':m.text,poll:'📊 '+(m.q||''),sys:m.text}[m.type]||'';return p}
 function lastOf(c){const a=vis(c);return a[a.length-1]}
+function notifBar(){try{if(!CLOUD.on||!PWA.hosted||!('Notification' in window)||!('PushManager' in window))return '';if(Notification.permission==='granted'&&ls.get('buddy_push')==='1')return '';if(+(ls.get('buddy_nbar')||0)>Date.now())return '';
+  return `<div class="nbar">${I.bell}<span>${L('الإشعارات متوقفة على هذا الهاتف، فلن تصلك الرسائل والتطبيق مغلق')}</span><button data-act="notif">${L('تفعيل')}</button><button data-act="nbarHide" aria-label="×">×</button></div>`}catch(e){return ''}}
 function renderChats(){if(S.cview==='channels')return renderChannels();const q=S.q.trim();
  const list=S.chats.filter(c=>c.type!=='channel').map(c=>({c,l:lastOf(c)})).filter(x=>!q||chatName(x.c).includes(q))
   .sort((a,b)=>(!!b.c.pinnedTop-!!a.c.pinnedTop)||((b.l?.ts||b.c.createdAt)-(a.l?.ts||a.c.createdAt)));
  $('#main').innerHTML=cseg()+stripHTML()+
- `<div class="search">${I.search}<input class="in" id="q" placeholder="ابحث في الدردشات" value="${esc(S.q)}"></div><div class="sect">الرسائل</div>`+
+ notifBar()+`<div class="search">${I.search}<input class="in" id="q" placeholder="ابحث في الدردشات" value="${esc(S.q)}"></div><div class="sect">الرسائل</div>`+
  (list.length?'<div class="list">'+list.map(({c,l})=>{const n=unreadOf(c);const typing=S.typing[c.id];const mineL=l&&l.from===me().id;
   const who=l&&c.type==='group'&&l.from!=='sys'?(mineL?'أنت: ':esc(nk(U(l.from)))+': '):(mineL?tick(c,l)+' ':'');
   return `<button class="row" data-act="open" data-c="${c.id}">${chatAv(c,52)}<div class="mid"><div class="t">${esc(chatName(c))}${strkHTML(c)}${other(c)?.official?' <span class="tag">رسمي</span>':''}${c.ephemeral?`<span title="رسائل مؤقتة" style="color:var(--b3);display:inline-flex">${I.timer.replace('<svg','<svg style="width:15px;height:15px"')}</span>`:''}${c.pinnedTop?`<span style="color:var(--mut);display:inline-flex">${I.pin.replace('<svg','<svg style="width:14px;height:14px"')}</span>`:''}</div>
@@ -3756,8 +3758,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    const rs=new Date((this.rcptTs||Date.now()-60000)-5000).toISOString();this.rcptTs=Date.now();const rq=await this.sb.from('receipts').select('*').in('chat_id',ids.slice(0,150)).or(`delivered_at.gt.${rs},read_at.gt.${rs}`).limit(300);for(const r of rq.data||[])await this.onChange({table:'receipts',eventType:'UPDATE',new:r});if(!force&&(++this.pollN||0)%8===0)this.soonPull(0)}catch(e){}finally{this.polling=0}},
  // PUSH NOTIFICATIONS: subscribe this device so messages, Ping and calls arrive when the app is closed
  async pushSub(ask){try{if(!this.on||!this.sb||!('serviceWorker' in navigator)||!('PushManager' in window)||!PWA.hosted)return 'unsupported';
-   if(Notification.permission!=='granted'){if(!ask)return 'no';const r=await Notification.requestPermission();if(r!=='granted')return 'denied'}
-   this.pushAt=Date.now();const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();const {data:k}=await this.sb.rpc('vapid_public_key');
+   if(Notification.permission!=='granted'){if(!ask){if(this.pushNote!==Notification.permission){this.pushNote=Notification.permission;DIAG.add('push off: permission '+Notification.permission)}return 'no'}const r=await Notification.requestPermission();if(r!=='granted')return 'denied'}
+   this.pushAt=Date.now();const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('service worker not ready')),10000))]);let sub=await reg.pushManager.getSubscription();const {data:k}=await this.sb.rpc('vapid_public_key');
    const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
    // a subscription can die quietly (push service expired it, app data cleared, another account on this phone): detect it and make a fresh one
    if(sub){let stale=false;try{const cur=sub.options&&sub.options.applicationServerKey;if(cur&&k&&b64u(cur)!==k)stale=true}catch(e){}
@@ -3765,7 +3767,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     if(stale){DIAG.add('push: renewing subscription');try{await sub.unsubscribe()}catch(e){}sub=null}}
    if(!sub){if(!k)return 'nokey';const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='.slice(0,(4-k.length%4)%4)),c=>c.charCodeAt(0));sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw})}
    const j=sub.toJSON();const {data:okSave,error}=await this.sb.rpc('save_push_subscription',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,120)});
-   if(error||okSave===false)throw error||new Error('not saved');ls.set('buddy_push','1');ls.set('buddy_push_ep',j.endpoint);return 'ok'}catch(e){DIAG.add('push '+(e.message||e));return 'err'}},
+   if(error||okSave===false)throw error||new Error('not saved');ls.set('buddy_push','1');ls.set('buddy_push_ep',j.endpoint);if(this.pushNote!=='ok'){this.pushNote='ok';DIAG.add('push on')}return 'ok'}catch(e){DIAG.add('push '+(e.message||e));return 'err'}},
  /* ---- call signaling over Realtime broadcast ---- */
  sigOut(o){if(!this.on||!['call','ringing','ans','decline','busy','cancel','end','cam'].includes(o.t))return;const to=o.to||CALL.st?.peer;if(!isU(to))return;
   (async()=>{const payload={...o,by:this.user.id};if(window.__mockSB){const ch=this.peer[to]||(this.peer[to]=this.sb.channel('sig:'+to,{config:{private:true}}));return ch.send({type:'broadcast',event:'sig',payload})}
@@ -3945,12 +3947,12 @@ const ALERT={url:null,el:null,ok:false,
  async notify(from){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const u=U(from);const nd=this.kind==='nudge';const title=nd?'🔔 '+(u?nk(u):'Buddy'):'PING!!! 🔔',body=nd?L('ينبّهك على رسالة'):(u?nk(u)+' ':'')+'يريد انتباهك';
    const reg=await navigator.serviceWorker?.getRegistration?.();if(reg)reg.showNotification(title,{body,tag:'ping',renotify:true,requireInteraction:true,vibrate:[300,100,300,100,500],icon:'notif-icon.png',badge:'badge.png'});else new Notification(title,{body})}catch(e){}},
  async askNotify(){if(!('Notification' in window)||!('PushManager' in window)){return toastMsg(PWA.ios&&!PWA.standalone()?'على iPhone: ثبّت Buddy على الشاشة الرئيسية أولاً (مشاركة ← إضافة إلى الشاشة الرئيسية) ثم فعّل الإشعارات من داخله':'هذا المتصفح لا يدعم الإشعارات')}
-  const r=CLOUD.on?await CLOUD.pushSub(true):await Notification.requestPermission();const ok=r==='ok'||r==='granted';toastMsg(ok?'تم تفعيل الإشعارات ✓ — ستصلك الرسائل وPing والمكالمات والتطبيق مغلق':'لم يتم السماح بالإشعارات');render()}};
+  const r=CLOUD.on?await CLOUD.pushSub(true):await Notification.requestPermission();const ok=r==='ok'||r==='granted';if(!ok&&'Notification' in window&&Notification.permission==='denied'){render();return sheet(`<h3>${L('الإشعارات محظورة على هذا الهاتف')}</h3><p style="padding:0 16px;line-height:1.8">${L(PWA.ios?'افتح الإعدادات ← الإشعارات ← Buddy، وفعّل «السماح بالإشعارات»، ثم ارجع إلى Buddy واضغط «تفعيل» مرة أخرى.':'افتح إعدادات الهاتف ← التطبيقات ← Buddy (أو Chrome إن فتحت Buddy من المتصفح) ← الإشعارات، وفعّلها، ثم ارجع إلى Buddy واضغط «تفعيل» مرة أخرى.')}</p><div class="pad"><button class="btn" data-x="ok">${L('حسناً')}</button></div>`,e=>{if(e.target.closest('[data-x]'))closeSheet()})}toastMsg(ok?'تم تفعيل الإشعارات ✓ — ستصلك الرسائل وPing والمكالمات والتطبيق مغلق':'لم يتم السماح بالإشعارات');render()}};
 navigator.serviceWorker?.addEventListener?.('message',e=>{const d=e.data||{};if(d.buddyPush&&CLOUD.on&&CLOUD.live){CLOUD.poll(true)}const o=d.buddyOpen;if(o&&S.me){if(o.chat&&chatById(o.chat)){closeAll();openChat(o.chat);if(o.reply)setTimeout(()=>{try{$('#cText').focus()}catch(e){}},300)}}});
 addEventListener('hashchange',()=>{if(/^#(add|reel|chat|reply)=/.test(location.hash))openFromHash()});
 function openFromHash(){const am=location.hash.match(/^#add=([0-9A-Za-z]{8})$/);if(am&&S.me){history.replaceState(null,'',location.pathname);setTimeout(()=>qrFound(am[1].toUpperCase()),500);return}const rm=location.hash.match(/^#reel=(.+)$/);if(rm&&S.me){const id=decodeURIComponent(rm[1]);history.replaceState(null,'',location.pathname);setTimeout(()=>openReel(id),600);return}const m=location.hash.match(/^#(chat|reply)=(.+)$/);if(m&&S.me){const id=decodeURIComponent(m[2]),rep=m[1]==='reply';history.replaceState(null,'',location.pathname);const tryOpen=(n)=>{if(chatById(id)){closeAll();openChat(id);if(rep)setTimeout(()=>{try{$('#cText').focus()}catch(e){}},300)}else if(n<10)setTimeout(()=>tryOpen(n+1),800)};tryOpen(0)}}
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>ALERT.unlock(),{capture:true,passive:true}));
-SET.notif=()=>ALERT.askNotify();
+SET.notif=()=>ALERT.askNotify();SET.nbarHide=()=>{ls.set('buddy_nbar',String(Date.now()+3*864e5));render()};
 // KEYBOARD: fit the app to the part of the screen above the keyboard (iPhone otherwise slides the whole page up and hides the chat bar)
 {const vv=window.visualViewport;if(vv){const R=document.documentElement;let was=false;let base=Math.max(innerHeight,vv.height,R.clientHeight);
  const typing=()=>!!document.activeElement?.matches?.('input,textarea,[contenteditable=true]');
