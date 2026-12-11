@@ -1456,7 +1456,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.56',APP_BUILT='2026-12-11 15:35';
+const APP_VER='1.0.57',APP_BUILT='2026-12-11 15:55';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1500,10 +1500,22 @@ const NOTIF={
  summary(){const n=this.get();if(!this.phoneOn())return L('متوقفة على هذا الهاتف — اضغط للتفعيل');if(!n.on)return L('كل الإشعارات متوقفة');const m=Object.keys(n.mute).filter(k=>this.muted(k)).length;
   return [L('مفعّلة'),n.quiet.on?L('أوقات الهدوء')+' '+this.hm(n.quiet.from)+'–'+this.hm(n.quiet.to):'',m?m+' '+L('دردشة مكتومة'):''].filter(Boolean).join(' · ')},
  hm(v){v=((v|0)%1440+1440)%1440;return String(v/60|0).padStart(2,'0')+':'+String(v%60).padStart(2,'0')},
- async test(){if(!CLOUD.on||!CLOUD.sb)return toastMsg(L('الإشعار التجريبي يحتاج الاتصال بالخادم'));if(!this.phoneOn())return ALERT.askNotify();
+ async test(b){if(this.testing)return;if(!CLOUD.on||!CLOUD.sb)return toastMsg(L('الإشعار التجريبي يحتاج الاتصال بالخادم'));if(!this.phoneOn())return ALERT.askNotify();
+  this.testing=true;const lbl=b&&b.textContent;if(b){b.disabled=true;b.textContent=L('جارٍ…')}toastMsg(L('أرسل إشعاراً تجريبياً…'));
   try{await CLOUD.fresh();const {data,error}=await CLOUD.sb.functions.invoke('push',{body:{type:'test'}});if(error)throw error;
+   DIAG.add(('test '+JSON.stringify({s:data&&data.sent,o:data&&data.off,e:((data&&data.errors)||[]).slice(0,2)})).slice(0,220));
    if(data&&data.off)return toastMsg(L('الإشعارات متوقفة من إعداداتك، فلم يُرسل شيء'));
-   toastMsg(data&&data.sent?L('أرسلت إشعاراً تجريبياً، سيظهر خلال ثوانٍ'):L('لم يصل الإشعار إلى هذا الهاتف، اضغط «تفعيل» مرة أخرى'));if(!(data&&data.sent))ls.set('buddy_push','0')}catch(e){toastMsg(L('تعذّر إرسال الإشعار التجريبي'))}},
+   if(!(data&&data.sent)){ls.set('buddy_push','0');return toastMsg(L('لم يصل الإشعار إلى هذا الهاتف، اضغط «تفعيل» مرة أخرى'))}
+   // the server sent it: check that the phone actually shows it (look for up to 8 seconds)
+   const reg=await navigator.serviceWorker?.getRegistration?.();let seen=false;
+   for(let k=0;k<8&&!seen;k++){await new Promise(r=>setTimeout(r,1000));try{seen=!!reg&&(await reg.getNotifications()).some(n=>n.data&&n.data.kind==='test')}catch(e){}}
+   DIAG.add('test shown='+seen+' perm='+(window.Notification?Notification.permission:'-')+' sw='+(navigator.serviceWorker?.controller?'on':'none'));
+   if(seen)return toastMsg(L('وصل الإشعار التجريبي ✓ تجده في شريط الإشعارات'));
+   // it never showed: show one from the app itself, so it is clear whether the phone allows Buddy's notifications at all
+   try{if(reg)await reg.showNotification('Buddy',{body:L('إشعار تجريبي ✓'),tag:'buddy-test',icon:'notif-icon.png',badge:'badge.png',vibrate:[200,80,200],data:{kind:'test'}});DIAG.add('test local ok')}catch(e){DIAG.add('test local '+(e.message||e))}
+   toastMsg(L('أرسل الخادم الإشعار، لكن الهاتف لم يعرضه. عرضت لك واحداً من التطبيق الآن'))}
+  catch(e){DIAG.add('test err '+(e.message||e));toastMsg(L('تعذّر إرسال الإشعار التجريبي'))}
+  finally{this.testing=false;if(b){b.disabled=false;b.textContent=lbl}}},
  muteSheet(id){sheet(`<h3>${I.bellOff} ${L('كتم إشعارات هذه الدردشة')}</h3><p class="pad note" style="margin-top:0">${L('لن تصلك إشعارات منها ولا نغمات، وتبقى الرسائل تصل كالمعتاد.')}</p>`+
    [[8*3600e3,'8 ساعات'],[7*864e5,'أسبوع'],[-1,'دائماً']].map(([v,t])=>`<button class="opt" data-v="${v}">${I.timer} ${L(t)}</button>`).join(''),
    async e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=+b.dataset.v;await this.set(n=>{n.mute[id]=v===-1?-1:Date.now()+v});closeSheet();toastMsg(L('كُتمت إشعارات الدردشة'));try{renderChatTop()}catch(x){}})},
@@ -1532,7 +1544,7 @@ const NOTIF={
   const sh=$('#sheet'),st=keep&&sh?sh.scrollTop:0;
   sheet(html,async e=>{const b=e.target.closest('[data-n]');if(!b)return;const a=b.dataset.n;
    if(a==='enable'){closeSheet();return ALERT.askNotify()}
-   if(a==='test')return this.test();if(a==='phone')return this.phoneHelp();
+   if(a==='test')return this.test(b);if(a==='phone')return this.phoneHelp();
    if(a.startsWith('um:')){const id=a.slice(3);await this.set(n=>{delete n.mute[id]});return this.open(true)}
    await this.set(n=>{const [k,f]=a.split('.');if(f==='vib'){const ord=['def','short','long','off'];n[k].vib=ord[(ord.indexOf(n[k].vib)+1)%ord.length];try{const p=NVIB[n[k].vib];if(navigator.vibrate&&p.length)navigator.vibrate(p)}catch(x){}}else if(f)n[k][f]=!n[k][f];else n[a]=!n[a]});
    if(a==='tones'&&this.get().tones)this.tone('in');this.open(true)});
