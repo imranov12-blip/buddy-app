@@ -1455,7 +1455,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.47',APP_BUILT='2026-12-11 12:55';
+const APP_VER='1.0.48',APP_BUILT='2026-12-11 13:20';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1576,7 +1576,7 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
  </div>
  <div class="sect">تنزيل الوسائط</div><div class="card" style="padding:0">${[['image','الصور',I.img],['audio','الرسائل الصوتية',I.mic],['video','مقاطع الفيديو',I.video],['doc','المستندات',I.doc]].map(([k,t,ic])=>{const on=(s.autoDl||{})[k]!==false;return `<button class="set" data-act="autoDl" data-k="${k}">${ic}<div class="mid">${t}<small>${on?'تنزيل تلقائي':'تنزيل يدوي — اضغط على الرسالة لتنزيلها'}</small></div><span class="sw ${on?'on':''}"></span></button>`}).join('')}</div>
  <div class="sect">المظهر واللغة</div><div class="card" style="padding:0">
-  <button class="set" data-act="botT"><span style="font-size:20px;width:24px;text-align:center">🤖</span><div class="mid">Buddy Bot لتحسين الصور<small>${BOT.on()?'مفعّل':'متوقف'}</small></div><span class="sw ${BOT.on()?'on':''}"></span></button>
+  <button class="set" data-act="botT"><span style="font-size:20px;width:24px;text-align:center">🤖</span><div class="mid">Buddy Bot لتحسين الصور<small>${BOT.on()?L('مفعّل — يحسّن الصور الضعيفة فقط'):L('متوقف')}</small></div><span class="sw ${BOT.on()?'on':''}"></span></button>
   <button class="set" data-act="liteT">${I.bolt}<div class="mid">وضع الأداء السريع<small>${PERF.lite?'مفعّل — مؤثرات أخف وسرعة أعلى':'إيقاف المؤثرات الثقيلة لتسريع الهواتف الأضعف'}${ls.get('buddy_lite')==null&&PERF.auto?' (تلقائي)':''}</small></div><span class="sw ${PERF.lite?'on':''}"></span></button>
   <button class="set" data-act="theme">${dk?I.moon:I.sun}<div class="mid">الوضع الليلي<small>${dk?'مفعّل':'غير مفعّل'}</small></div><span class="sw ${dk?'on':''}"></span></button>
   <div class="set">${I.globe}<div class="mid">اللغة<small>Language</small></div><div class="lseg"><button data-act="lang" data-l="ar" class="${LANG==='ar'?'on':''}">العربية</button><button data-act="lang" data-l="en" class="${LANG==='en'?'on':''}">English</button></div></div>
@@ -1646,6 +1646,10 @@ async function fileToImg(f){const d=await fileToData(f);return new Promise((res,
 function scaleImg(img,max=1280,q=.82,square=false){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;const c=document.createElement('canvas');const x=c.getContext('2d');x.imageSmoothingQuality='high';
  if(square){const s=Math.min(W,H);c.width=c.height=Math.min(max,s);x.drawImage(img,(W-s)/2,(H-s)/2,s,s,0,0,c.width,c.height)}else{const k=Math.min(1,max/Math.max(W,H));c.width=Math.round(W*k);c.height=Math.round(H*k);x.drawImage(img,0,0,c.width,c.height)}
  return c.toDataURL('image/jpeg',q)}
+// PHOTO QUALITY: photos keep the phone camera's own resolution, up to 4096 px on the long side (2560 in fast mode, so weak phones don't run out of memory);
+// Buddy Bot then improves only the photos that fall short (dark, washed out, colour cast, soft, or small)
+const IMGQ={get max(){return PERF.lite?2560:4096},q:.92,min:1280};
+function hiImg(img,q=IMGQ.q){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;const k=Math.min(1,IMGQ.max/Math.max(W,H));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return IMGFMT.webp?c.toDataURL('image/webp',q):c.toDataURL('image/jpeg',q)}
 function closeAll(){stopReels();['#pv','#chat','#cam','#ed','#sv','#snapV','#iv'].forEach(s=>$(s).classList.add('hide'));stopCam();S.open=null;closeSheet()}
 
 /* ---------- FRIENDS / GROUPS ---------- */
@@ -2247,52 +2251,61 @@ $('#camX').onclick=()=>{stopCam();$('#cam').classList.add('hide')};
 /* ---------- BUDDY BOT: a background worker that checks and improves every photo you take or upload ----------
    It runs on this phone (nothing is uploaded for processing): measures light, colour cast, contrast and softness,
    then fixes only what needs fixing. Heavy work happens off the main thread, so the app never freezes. */
-function botProcess(a,W,H,o,blur){const rep=[];const N=W*H;
- // 1) look at the picture
- const hist=new Uint32Array(256);let sr=0,sg=0,sb=0,cn=0,dark=0,bright=0;for(let i=0;i<a.length;i+=16){const r=a[i],g=a[i+1],b=a[i+2];const L=(r*.2126+g*.7152+b*.0722)|0;hist[L]++;
-  if(L>40&&L<220){sr+=r;sg+=g;sb+=b;cn++}if(L<40)dark++;if(L>225)bright++}
- const tot=hist.reduce((s,v)=>s+v,0);let lo=0,hi=255,c=0;for(;lo<255;lo++){c+=hist[lo];if(c>tot*.004)break}c=0;for(;hi>0;hi--){c+=hist[hi];if(c>tot*.004)break}
+function botProcess(a,W,H,o,blur){const rep=[];
+ // 1) look at the picture: light, colour, contrast, saturation and how sharp it looks at phone-screen size (colour cast is judged on the near-grey parts only)
+ const hist=new Uint32Array(256);let sr=0,sg=0,sb=0,cn=0,dark=0,bright=0,sat=0;for(let i=0;i<a.length;i+=16){const r=a[i],g=a[i+1],b=a[i+2];const L=(r*.2126+g*.7152+b*.0722)|0;hist[L]++;
+  const mx=Math.max(r,g,b),s0=mx?(mx-Math.min(r,g,b))/mx:0;sat+=s0;if(L>40&&L<220&&s0<.45){sr+=r;sg+=g;sb+=b;cn++}if(L<40)dark++;if(L>225)bright++}
+ const tot=hist.reduce((s,v)=>s+v,0);sat/=Math.max(1,tot);let lo=0,hi=255,c=0;for(;lo<255;lo++){c+=hist[lo];if(c>tot*.004)break}c=0;for(;hi>0;hi--){c+=hist[hi];if(c>tot*.004)break}
  let mean=0;for(let v=0;v<256;v++)mean+=v*hist[v];mean/=Math.max(1,tot);
- const backlit=o.hdr||(dark/tot>.12&&bright/tot>.06);const lowLight=mean<70;
- // 2) decide
- lo=Math.min(lo,34);hi=Math.max(hi,208);const stretch=255/Math.max(40,hi-lo);if(stretch>1.04)rep.push('contrast');
- let gr=1,gg=1,gb=1;if(cn>200){const ar=sr/cn,ag=sg/cn,ab=sb/cn,avg=(ar+ag+ab)/3;gr=Math.min(1.28,Math.max(.8,avg/ar));gg=Math.min(1.28,Math.max(.8,avg/ag));gb=Math.min(1.28,Math.max(.8,avg/ab));
-  const k=.85;gr=1+(gr-1)*k;gg=1+(gg-1)*k;gb=1+(gb-1)*k;if(Math.max(Math.abs(gr-1),Math.abs(gg-1),Math.abs(gb-1))>.025){rep.push('wb');o.vib=Math.min(o.vib??.2,.08)}}
- const gamma=mean<95?Math.max(.68,Math.log(118/255)/Math.log(Math.max(.08,(mean-lo)*stretch/255))):mean>170?1.12:1;if(Math.abs(gamma-1)>.04)rep.push('light');
- if(backlit)rep.push('hdr');if(lowLight&&blur)rep.push('denoise');
+ // sharpness: at the strong edges, compare the biggest single step with the change across three steps (steps of about 1/640 of the picture);
+ // a crisp edge changes in one step (ratio near 1), a soft one spreads over several (ratio near 1/3). Pictures with too few edges count as fine.
+ const st=Math.max(1,Math.round(Math.max(W,H)/640)),Lp=(x,y)=>{const i=(y*W+x)*4;return a[i]*.2126+a[i+1]*.7152+a[i+2]*.0722};let sw=0,ss=0,ne=0;
+ for(let y=st;y+2*st<H;y+=st*3)for(let x=st;x+2*st<W;x+=st*3)for(let d=0;d<2;d++){const dx=d?0:st,dy=d?st:0;const p0=Lp(x-dx,y-dy),p1=Lp(x,y),p2=Lp(x+dx,y+dy),p3=Lp(x+2*dx,y+2*dy);
+  const big=Math.abs(p3-p0);if(big<28)continue;const one=Math.max(Math.abs(p1-p0),Math.abs(p2-p1),Math.abs(p3-p2));sw+=big;ss+=one;ne++}
+ const crisp=ne<60?1:ss/sw;
+ const force=!!o.hdr;const backlit=force||(dark/tot>.18&&bright/tot>.08);const lowLight=mean<70;const soft=!!o.small||crisp<.55;
+ // 2) decide: change only what falls short of the app's standard; a good camera photo is left exactly as it was taken
+ let stretch=1;if(force||hi-lo<200){lo=Math.min(lo,34);hi=Math.max(hi,208);stretch=255/Math.max(40,hi-lo);if(stretch>1.04)rep.push('contrast');else stretch=1}if(stretch===1)lo=0;
+ let gr=1,gg=1,gb=1;let vib=o.vib??(sat>.06&&sat<.16?.2:0);if(cn>200){const ar=sr/cn,ag=sg/cn,ab=sb/cn,avg=(ar+ag+ab)/3;let r1=Math.min(1.28,Math.max(.8,avg/ar)),g1=Math.min(1.28,Math.max(.8,avg/ag)),b1=Math.min(1.28,Math.max(.8,avg/ab));
+  if(Math.max(Math.abs(r1-1),Math.abs(g1-1),Math.abs(b1-1))>.1){const k=.85;gr=1+(r1-1)*k;gg=1+(g1-1)*k;gb=1+(b1-1)*k;rep.push('wb');vib=Math.min(vib,.08)}}
+ let gamma=mean<85?Math.max(.68,Math.log(118/255)/Math.log(Math.max(.08,(mean-lo)*stretch/255))):mean>185&&lo>60?1.12:1;if(Math.abs(gamma-1)>.04)rep.push('light');else gamma=1;
+ if(backlit)rep.push('hdr');const dn2=lowLight&&!!blur;if(dn2)rep.push('denoise');const shp=!!blur&&!lowLight&&(soft||(force&&o.sharp!=null));if(shp)rep.push('sharp');if(vib>0)rep.push('color');
+ if(!rep.length)return rep;
  const LUT=new Float32Array(256);for(let v=0;v<256;v++){const x=Math.max(0,Math.min(1,(v-lo)*stretch/255));LUT[v]=255*Math.pow(x,gamma)}
  // 3) apply, one pass over the pixels
- const bw=o.bw||0,bh=o.bh||0,base=o.base||null;
+ const bw=o.bw||0,bh=o.bh||0,base=o.base||null;const amt=o.sharp??.3;
  for(let y=0,i=0;y<H;y++){const by=base?Math.min(bh-1,(y*bh/H)|0):0;for(let x=0;x<W;x++,i+=4){
   let r=a[i]*gr,g=a[i+1]*gg,b=a[i+2]*gb;
-  if(blur&&lowLight){const Lq=(r*.2126+g*.7152+b*.0722)/255;const t=Math.max(0,.65-Lq)*.9;r+=(blur[i]-r)*t;g+=(blur[i+1]-g)*t;b+=(blur[i+2]-b)*t}
+  if(dn2){const Lq=(r*.2126+g*.7152+b*.0722)/255;const t=Math.max(0,.65-Lq)*.9;r+=(blur[i]-r)*t;g+=(blur[i+1]-g)*t;b+=(blur[i+2]-b)*t}
   r=LUT[r>255?255:r|0];g=LUT[g>255?255:g|0];b=LUT[b>255?255:b|0];
   if(backlit&&base){const bi=(by*bw+Math.min(bw-1,(x*bw/W)|0))*4;const B=base[bi]*.2126+base[bi+1]*.7152+base[bi+2]*.0722;const Lm=r*.2126+g*.7152+b*.0722;
    let T=B<128?255*Math.pow(B/255,.74):B;if(T>185)T=185+(T-185)*.55;const k=Math.max(0,T+(Lm-B)*1.3)/Math.max(4,Lm);r*=k;g*=k;b*=k}
-  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,vb=1+(o.vib??.2)*(1-sat);const Lm2=r*.2126+g*.7152+b*.0722;r=Lm2+(r-Lm2)*vb;g=Lm2+(g-Lm2)*vb;b=Lm2+(b-Lm2)*vb;
-  if(blur&&!lowLight){const amt=o.sharp??.3;r+=(r-blur[i])*amt;g+=(g-blur[i+1])*amt;b+=(b-blur[i+2])*amt}
+  if(vib>0){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),s1=mx?(mx-mn)/mx:0,vb=1+vib*(1-s1);const Lm2=r*.2126+g*.7152+b*.0722;r=Lm2+(r-Lm2)*vb;g=Lm2+(g-Lm2)*vb;b=Lm2+(b-Lm2)*vb}
+  if(shp){r+=(r-blur[i])*amt;g+=(g-blur[i+1])*amt;b+=(b-blur[i+2])*amt}
   a[i]=r;a[i+1]=g;a[i+2]=b}}
- if(blur&&!lowLight)rep.push('sharp');rep.push('color');return rep}
+ return rep}
 const BOT={w:null,n:0,cb:{},
  on(){const s=me()&&me().settings;return !s||s.imgBot!==false},
  worker(){if(this.w!==null)return this.w;try{if(typeof OffscreenCanvas==='undefined'||!new OffscreenCanvas(1,1).getContext('2d'))throw 0;
   const src=botProcess.toString()+`;self.onmessage=async e=>{const {id,bmp,o}=e.data;try{const W=bmp.width,H=bmp.height;const c=new OffscreenCanvas(W,H);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0);bmp.close&&bmp.close();
    let blur=null;try{if('filter' in x){const c2=new OffscreenCanvas(W,H);const x2=c2.getContext('2d',{willReadFrequently:true});x2.filter='blur(1.3px)';x2.drawImage(c,0,0);blur=x2.getImageData(0,0,W,H).data;if(blur[0]===undefined)blur=null}}catch(er){blur=null}
    if(o.hdrMap){const bw=Math.max(8,W>>5),bh=Math.max(8,H>>5);const c3=new OffscreenCanvas(bw,bh);const x3=c3.getContext('2d');x3.imageSmoothingQuality='high';x3.drawImage(c,0,0,bw,bh);o.base=x3.getImageData(0,0,bw,bh).data;o.bw=bw;o.bh=bh}
-   const d=x.getImageData(0,0,W,H);const rep=botProcess(d.data,W,H,o,blur);x.putImageData(d,0,0);
+   const d=x.getImageData(0,0,W,H);const rep=botProcess(d.data,W,H,o,blur);if(rep.length)x.putImageData(d,0,0);
    const out=o.type?await c.convertToBlob({type:o.type,quality:o.q||.9}):c.transferToImageBitmap();self.postMessage({id,out,rep},o.type?[]:[out])}catch(err){self.postMessage({id,err:String(err&&err.message||err)})}}`;
   const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));w.onmessage=e=>{const f=this.cb[e.data.id];delete this.cb[e.data.id];f&&f(e.data)};w.onerror=()=>{this.w=false};this.w=w}catch(e){this.w=false}return this.w},
  // canvas (camera) → improved canvas; falls back to the main thread when this phone has no background canvas support
  async canvas(cv,o={}){o={...o,hdrMap:!0};const w=this.worker();const W=cv.width,H=cv.height;
   if(w){try{const bmp=await createImageBitmap(cv);const id=++this.n;const r=await new Promise((res,rej)=>{this.cb[id]=res;setTimeout(()=>rej(new Error('bot timeout')),45000);w.postMessage({id,bmp,o},[bmp])});
-   if(r.err)throw new Error(r.err);const x=cv.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(r.out,0,0);r.out.close?.();return r.rep}catch(e){DIAG?.add?.('bot '+(e.message||e))}}
+   if(r.err)throw new Error(r.err);if(r.rep.length){const x=cv.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(r.out,0,0)}r.out.close?.();return r.rep}catch(e){DIAG?.add?.('bot '+(e.message||e))}}
   const x=cv.getContext('2d',{willReadFrequently:true});let blur=null;try{if('filter' in x){const c2=document.createElement('canvas');c2.width=W;c2.height=H;const x2=c2.getContext('2d',{willReadFrequently:true});x2.filter='blur(1.3px)';x2.drawImage(cv,0,0);blur=x2.getImageData(0,0,W,H).data}}catch(e){}
   {const bw=Math.max(8,W>>5),bh=Math.max(8,H>>5);const c3=document.createElement('canvas');c3.width=bw;c3.height=bh;const x3=c3.getContext('2d');x3.drawImage(cv,0,0,bw,bh);o.base=x3.getImageData(0,0,bw,bh).data;o.bw=bw;o.bh=bh}
-  const d=x.getImageData(0,0,W,H);const rep=botProcess(d.data,W,H,o,blur);x.putImageData(d,0,0);return rep},
+  const d=x.getImageData(0,0,W,H);const rep=botProcess(d.data,W,H,o,blur);if(rep.length)x.putImageData(d,0,0);return rep},
  // uploaded photo (data URL) → improved data URL
- async data(url,o={}){const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);
-  const rep=await this.canvas(c,o);return {url:IMGFMT.webp?c.toDataURL('image/webp',.9):c.toDataURL('image/jpeg',.92),rep}},
- say(rep){const M={light:'الإضاءة',wb:'توازن الألوان',contrast:'التباين',hdr:'تفاصيل الظلال',denoise:'إزالة التشويش',sharp:'الحدّة'};const t=[...new Set(rep||[])].filter(k=>M[k]).map(k=>L(M[k]));return t.length?'🤖 '+L('حسّنها Buddy Bot')+': '+t.slice(0,4).join(' · '):''}};
+ async data(url,o={}){const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const W=im.naturalWidth,H=im.naturalHeight,L0=Math.max(W,H);
+  // a small photo (under 1280 px) is enlarged up to twice its size with smooth scaling, then sharpened
+  const up=L0>=160&&L0<IMGQ.min?Math.min(2,IMGQ.min/L0):1;const c=document.createElement('canvas');c.width=Math.round(W*up);c.height=Math.round(H*up);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
+  const rep=await this.canvas(c,{...o,small:up>1});if(up>1)rep.unshift('res');if(!rep.length)return {url,rep};return {url:IMGFMT.webp?c.toDataURL('image/webp',IMGQ.q):c.toDataURL('image/jpeg',IMGQ.q),rep}},
+ say(rep){const M={res:'الدقة',light:'الإضاءة',wb:'توازن الألوان',contrast:'التباين',hdr:'تفاصيل الظلال',denoise:'إزالة التشويش',sharp:'الحدّة'};const t=[...new Set(rep||[])].filter(k=>M[k]).map(k=>L(M[k]));return t.length?'🤖 '+L('حسّنها Buddy Bot')+': '+t.slice(0,4).join(' · '):''}};
 /* ---------- PRO CAMERA: modes, manual controls, smart processing ---------- */
 const PRO={mode:'photo',ai:true,grid:false,timer:0,nr:true,busy:false,caps:{},vals:{},param:'zoom',
  MODES:[['night','ليلي'],['photo','صورة'],['video','فيديو'],['pro','احترافي'],['hdr','HDR']],
@@ -2391,7 +2404,7 @@ function flatten(){const W=ED.W,H=ED.H;const c=document.createElement('canvas');
   if(d.dataset.k==='txt'){x.direction='rtl';x.font=`600 ${fs}px "Readex Pro",system-ui,sans-serif`;const lines=d.textContent.split('\n');const lh=fs*1.25;const bh=lh*lines.length+fs*.7;x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,y-bh/2,W,bh);x.fillStyle='#fff';lines.forEach((l,i)=>x.fillText(l,W/2,y-(lines.length-1)*lh/2+i*lh))}
   else if(d.dataset.k==='img'){const sz=d.dataset.s/100*W;x.drawImage(stkCanvas(d.dataset.sid),d.dataset.x/100*W-sz/2,y-sz/2,sz,sz)}
   else{x.font=`${fs}px ${EF}`;x.fillText(d.textContent,d.dataset.x/100*W,y)}}
- const k=Math.min(1,2560/Math.max(W,H));let cc=c;if(k<1){cc=document.createElement('canvas');cc.width=W*k|0;cc.height=H*k|0;const sx=cc.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(c,0,0,cc.width,cc.height)}
+ const k=Math.min(1,IMGQ.max/Math.max(W,H));let cc=c;if(k<1){cc=document.createElement('canvas');cc.width=W*k|0;cc.height=H*k|0;const sx=cc.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(c,0,0,cc.width,cc.height)}
  return IMGFMT.webp?cc.toDataURL('image/webp',.9):cc.toDataURL('image/jpeg',.93)}
 const IMGFMT={get webp(){if(this._w==null)try{this._w=document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){this._w=false}return this._w}};
 $('#edAct').onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
@@ -2431,11 +2444,11 @@ async function storyAction(x){
  if(x==='vid'){const f=await pickFile('video/*');if(!f)return;if(f.size>45e6)return toastMsg('الفيديو كبير — الحد 45 ميجابايت (حوالي 30 ثانية)');return SC.open({kind:'video',video:f})}
  // photos & videos: choose several at once — each one becomes its own story
  const fs=(await pickFiles('image/*,video/*',true)).slice(0,10);if(!fs.length)return;
- if(fs.length===1&&fs[0].type.startsWith('image/')){const im=await fileToImg(fs[0]);const c=document.createElement('canvas');const d=scaleImg(im,1440,.9);const i2=new Image();i2.onload=()=>{c.width=i2.width;c.height=i2.height;c.getContext('2d').drawImage(i2,0,0);openEditor(c,{})};i2.src=d;return}
+ if(fs.length===1&&fs[0].type.startsWith('image/')){const im=await fileToImg(fs[0]);const c=document.createElement('canvas');let d=hiImg(im,.95);if(BOT.on()){try{d=(await BOT.data(d)).url}catch(e){}}const i2=new Image();i2.onload=()=>{c.width=i2.width;c.height=i2.height;c.getContext('2d').drawImage(i2,0,0);openEditor(c,{})};i2.src=d;return}
  if(fs.length===1){if(fs[0].size>45e6)return toastMsg('الفيديو كبير — الحد 45 ميجابايت (حوالي 30 ثانية)');return SC.open({kind:'video',video:fs[0]})}
  toastMsg(`جارٍ إضافة ${fs.length} قصص…`);let n=0,t0=Date.now();
  for(const f of fs){try{let s;if(f.type.startsWith('video/')){if(f.size>45e6)continue;const poster=await videoPoster(f);const dur=Math.min(30000,Math.max(3000,(await mediaDur(f))*1000||15000));s={kind:'video',video:f,data:poster,dur}}
-   else{const im=await fileToImg(f);let d=scaleImg(im,1440,.88);if(BOT.on()){try{d=(await BOT.data(d)).url}catch(e){}}s={kind:'image',data:d,dur:5000}}
+   else{const im=await fileToImg(f);let d=hiImg(im);if(BOT.on()){try{d=(await BOT.data(d)).url}catch(e){}}s={kind:'image',data:d,dur:5000}}
    if(!s.data)continue;const st={id:uid(),uid:me().id,ts:t0+n,views:[],vt:{},ov:[],bg:0,...s};S.stories.push(st);await DB.put('stories',st);n++}catch(e){}}
  if(!$('#main').classList.contains('hide'))render();toastMsg(n?`تمت إضافة ${n} ${n>2&&n<11?'قصص':'قصة'} إلى قصتي ✨`:'تعذّر إضافة الملفات')}
 // who saw my story: per story, newest first, with the time
@@ -2871,7 +2884,7 @@ async function reelToStory(r){const owner=U(r.uid);if(r.kind==='video'&&!r.blob&
  if(!$('#main').classList.contains('hide')&&S.tab!=='reels')render();toastMsg('تمت إضافة الريل إلى قصتك ✨')}
 const REEL_MAX=50*1048576; // the server's per-file limit
 function reelAddSheet(){sheet(`<h3>ريل جديد</h3><button class="opt" data-x="rec">${I.video} تصوير فيديو</button><button class="opt" data-x="gal">${I.reel} اختيار فيديو من المعرض</button><button class="opt" data-x="img">${I.img} ريل من صورة (حركة تلقائية)</button><p class="pad" style="color:var(--mut);font-size:13px">حتى 90 ثانية · بحد أقصى 50 ميغابايت</p>`,async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;closeSheet();
- if(x==='img'){const f=await pickFile('image/*');if(!f)return;const im=await fileToImg(f);const d=scaleImg(im,1080,.85);return reelCompose({kind:'photo',img:d,preview:d})}
+ if(x==='img'){const f=await pickFile('image/*');if(!f)return;const im=await fileToImg(f);let d=hiImg(im);if(BOT.on()){try{d=(await BOT.data(d)).url}catch(e){}}return reelCompose({kind:'photo',img:d,preview:d})}
  const f=await pickFile('video/*',x==='rec'?'environment':null);if(!f)return;if(f.size>REEL_MAX)return toastMsg('الفيديو أكبر من 50 ميغابايت');
  const url=URL.createObjectURL(f);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
  const ok=await new Promise(res=>{v.onloadeddata=()=>res(true);v.onerror=()=>res(false);setTimeout(()=>res(v.readyState>0),7000)});if(!ok){URL.revokeObjectURL(url);return toastMsg('تعذّر قراءة الفيديو')}
@@ -3087,7 +3100,7 @@ function avatarSheet(){const has=!!me().avatar;
   const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;closeSheet();if(x==='rm'){me().avatar=null;await saveUser(me());bcast({t:'reload'});return render()}
   const f=await pickFile('image/*');if(!f)return;if(f.type==='image/gif'){if(f.size>5e6)return toastMsg('ملف GIF كبير جداً (الحد 5 ميغابايت)');me().avatar=await fileToData(f)}else{const im=await fileToImg(f);me().avatar=scaleImg(im,320,.85,true)}
   await saveUser(me());bcast({t:'reload'});render();toastMsg('تم تحديث الصورة')})}
-Object.assign(EN,{'صورة الملف الشخصي':'Profile photo','صورة أو GIF من جهازك':'Photo or GIF from your device','صور متحركة جاهزة':'Ready-made animated avatars','إزالة الصورة':'Remove photo','ملفات GIF تبقى متحركة في ملفك وفي الدردشات (الحد 5 ميغابايت).':'GIFs stay animated on your profile and in chats (max 5 MB).','ملف GIF كبير جداً (الحد 5 ميغابايت)':'GIF is too large (max 5 MB)','ملف GIF كبير جداً (الحد 8 ميغابايت)':'GIF is too large (max 8 MB)','إرسال GIF من جهازك':'Send a GIF from your device','ملصقات GIF متحركة':'Animated GIF stickers','ملصق GIF':'GIF sticker','اختر ملف GIF':'Choose a GIF file','ملصقات وصور GIF':'GIF stickers & images'});
+Object.assign(EN,{'الدقة':'Resolution','مفعّل — يحسّن الصور الضعيفة فقط':'On — improves weak photos only'});Object.assign(EN,{'صورة الملف الشخصي':'Profile photo','صورة أو GIF من جهازك':'Photo or GIF from your device','صور متحركة جاهزة':'Ready-made animated avatars','إزالة الصورة':'Remove photo','ملفات GIF تبقى متحركة في ملفك وفي الدردشات (الحد 5 ميغابايت).':'GIFs stay animated on your profile and in chats (max 5 MB).','ملف GIF كبير جداً (الحد 5 ميغابايت)':'GIF is too large (max 5 MB)','ملف GIF كبير جداً (الحد 8 ميغابايت)':'GIF is too large (max 8 MB)','إرسال GIF من جهازك':'Send a GIF from your device','ملصقات GIF متحركة':'Animated GIF stickers','ملصق GIF':'GIF sticker','اختر ملف GIF':'Choose a GIF file','ملصقات وصور GIF':'GIF stickers & images'});
 
 /* ---------- ATTACHMENTS: gallery · document · location · contact ---------- */
 Object.assign(I,{mappin:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
@@ -3105,7 +3118,7 @@ function attachSheet(){sheet(`<h3>إرفاق</h3><div class="attg">${ATT.map(([k
 async function gallerySend(){closeSheet();const fs=await pickFiles('image/*,video/*',true);if(!fs.length)return;const items=[];
  for(const f of fs.slice(0,10)){if(f.type.startsWith('video/')){if(f.size>30e6){toastMsg('الفيديو أكبر من 30 ميغابايت');continue}items.push({k:'video',blob:f,url:URL.createObjectURL(f)})}
   else if(f.type==='image/gif'){if(f.size>8e6){toastMsg('ملف GIF كبير جداً (الحد 8 ميغابايت)');continue}const d=await fileToData(f);items.push({k:'gif',data:d,url:d})}
-  else if(f.type.startsWith('image/')){try{const im=await fileToImg(f);const d=scaleImg(im,2560,.9);items.push({k:'img',data:d,url:d,orig:d})}catch(e){}}}
+  else if(f.type.startsWith('image/')){try{const im=await fileToImg(f);const d=hiImg(im);items.push({k:'img',data:d,url:d,orig:d})}catch(e){}}}
  if(!items.length)return;let useBot=BOT.on();let rep=[];
  if(useBot&&items.some(it=>it.k==='img')){for(const it of items)if(it.k==='img'){try{const r=await BOT.data(it.orig);it.bot=r.url;rep.push(...r.rep)}catch(e){}}}
  const pick=()=>{for(const it of items)if(it.k==='img'){it.data=useBot&&it.bot?it.bot:it.orig;it.url=it.data}};pick();
