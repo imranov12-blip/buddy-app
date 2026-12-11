@@ -1450,7 +1450,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.39',APP_BUILT='2026-12-11 04:00';
+const APP_VER='1.0.40',APP_BUILT='2026-12-11 04:10';
 const TABS=[['chats','الدردشات',I.chat],['reels','ريلز',I.reel],['cam','',I.cam],['stories','القصص',I.story],['me','حسابي',I.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);
@@ -2477,9 +2477,24 @@ function ring(dir){stopRing();const beep=()=>{try{AC||=new (window.AudioContext|
   if(dir==='in'){tone(784,0,.35);tone(659,.4,.35);tone(784,.8,.5)}else tone(440,0,1.2)}catch(e){}if(dir==='in')navigator.vibrate?.([500,300,500])};
  beep();ringI=setInterval(beep,dir==='in'?2200:3200)}
 function stopRing(){clearInterval(ringI);ringI=null;try{navigator.vibrate?.(0)}catch(e){}}
-async function getMedia(){const c=CALL.st;try{if(!navigator.mediaDevices?.getUserMedia)throw 0;
+async function getMedia(){const c=CALL.st;try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}try{if(!navigator.mediaDevices?.getUserMedia)throw 0;
  c.local=await navigator.mediaDevices.getUserMedia({audio:HQ.audio,video:c.kind==='video'?HQ.video(c.facing):false});HQ.hint(c.local);
- if(CALL.st!==c){c.local.getTracks().forEach(t=>t.stop());return}$('#callLocal').srcObject=c.local}catch(e){c.local=null;c.noMedia=true}}
+ if(CALL.st!==c){c.local.getTracks().forEach(t=>t.stop());return}$('#callLocal').srcObject=c.local;MIC.watch(c)}catch(e){c.local=null;c.noMedia=true;CLOG.add('call_mic_fail',{name:e&&e.name,msg:String(e&&e.message||'').slice(0,100)})}}
+// keeps the caller's microphone alive: if the phone silences or stops it (another app, a notification, the screen locking), open it again
+const MIC={
+ watch(c){const t=c.local&&c.local.getAudioTracks()[0];if(!t)return CLOG.add('call_mic',{ok:false});let set={};try{set=t.getSettings()}catch(e){}
+  CLOG.add('call_mic',{ok:true,ec:set.echoCancellation,agc:set.autoGainControl,ns:set.noiseSuppression,rate:set.sampleRate,muted:t.muted,state:t.readyState});
+  t.onmute=()=>{CLOG.add('call_mic_muted_by_phone',{});clearTimeout(c.micT);c.micT=setTimeout(()=>{if(CALL.st===c&&t.muted)this.revive(c,'muted')},1500)};
+  t.onunmute=()=>{clearTimeout(c.micT);CLOG.add('call_mic_back',{})};
+  t.onended=()=>{if(CALL.st===c)this.revive(c,'ended')}},
+ async revive(c,why){if(CALL.st!==c||(c.revives=(c.revives||0)+1)>4)return;CLOG.add('call_mic_revive',{why,n:c.revives});
+  try{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+   const ns=await navigator.mediaDevices.getUserMedia({audio:HQ.audio});const nt=ns.getAudioTracks()[0];if(CALL.st!==c){nt.stop();return}HQ.hint(ns);nt.enabled=!c.muted;
+   const old=c.local.getAudioTracks()[0];const snd=c.pc&&c.pc.getSenders().find(x=>x.track&&x.track.kind==='audio'||x===c.aSender);if(snd)await snd.replaceTrack(nt);
+   if(old){c.local.removeTrack(old);try{old.stop()}catch(e){}}c.local.addTrack(nt);this.watch(c);CLOG.add('call_mic_revived',{ok:!!snd})}catch(e){CLOG.add('call_mic_revive_fail',{name:e&&e.name})}},
+ // when the app comes back to the screen during a call, make sure the mic is still live
+ check(){const c=CALL.st;if(!c||!c.local)return;const t=c.local.getAudioTracks()[0];if(!t||t.readyState==='ended'||t.muted)this.revive(c,'resume')}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>MIC.check(),600)});
 function mkPC(){const c=CALL.st;const pc=new RTCPeerConnection({iceServers:CLOUD.ice()});c.local?.getTracks().forEach(t=>pc.addTrack(t,c.local));
  if(!c.local){pc.addTransceiver('audio',{direction:'recvonly'});if(c.kind==='video')pc.addTransceiver('video',{direction:'recvonly'})}
  pc.ontrack=e=>{c.remote=e.streams[0]||new MediaStream([e.track]);$('#callRemote').srcObject=c.remote;$('#callRemote').play?.().catch(()=>{});if(e.track.kind==='audio'&&!c.bot)VOL.attach(c.remote);e.track.onunmute=updateCall;updateCall()};
@@ -2518,9 +2533,14 @@ const HQ={
   const dl=lost-(st.qL||0),dr=recv-(st.qR||0);st.qL=lost;st.qR=recv;const loss=dl+dr>0?dl/(dl+dr):0;
   const q=rtt>400||loss>.08?1:rtt>200||loss>.03?2:3;this.adapt(st,{q,loss,rtt,jit,avail});const el=$('#cQ');if(!el)return;
   el.className='cq q'+q;el.innerHTML=`<i></i><i></i><i></i><b>${st.kind==='video'&&h?(h>=700?'HD ':'')+h+'p':'HD Voice'}</b>`;el.title=Math.round(rtt)+' ms'+(fps?' · '+Math.round(fps)+' fps':'')}};
+async function callLevels(st){if(!st.pc)return;const o={cid:st.id,sec:Math.round((Date.now()-st.t0)/1000)};try{(await st.pc.getStats()).forEach(r=>{
+  if(r.type==='media-source'&&r.kind==='audio'){o.micLvl=+(r.audioLevel||0).toFixed(3)}
+  if(r.type==='outbound-rtp'&&r.kind==='audio'){o.sentKB=Math.round((r.bytesSent||0)/1024)}
+  if(r.type==='inbound-rtp'&&r.kind==='audio'){o.inLvl=+(r.audioLevel||0).toFixed(3);o.recvKB=Math.round((r.bytesReceived||0)/1024);o.conceal=r.concealedSamples&&r.totalSamplesReceived?+(r.concealedSamples/r.totalSamplesReceived).toFixed(3):0}})}catch(e){}
+ const t=st.local&&st.local.getAudioTracks()[0];o.mic=t?(t.readyState==='ended'?'ended':t.muted?'phone-muted':t.enabled?'on':'user-muted'):'none';o.boost=VOL.live;o.gain=+(VOL.auto||1).toFixed(2);o.out=document.visibilityState;CLOG.add('call_levels',o)}
 const plainSD=d=>({type:d.type,sdp:HQ.sdp(d.sdp)});
 async function startCall(kind){const c=chatById(S.open);const o=c&&other(c);if(!o)return;if(CALL.st)return toastMsg('لديك مكالمة جارية');if(o.official)return toastMsg('لا يمكن الاتصال بالحساب الرسمي');if(isBlk(o.id))return toastMsg('لا يمكنك الاتصال بمستخدم محظور');
- const st=CALL.st={id:uid(),peer:o.id,chat:c.id,kind,dir:'out',bot:!!o.bot,state:'dialing',muted:false,camOff:false,facing:'user'};showCall();ring('out');await getMedia();if(CALL.st!==st)return;updateCall();
+ const st=CALL.st={id:uid(),peer:o.id,chat:c.id,kind,dir:'out',bot:!!o.bot,state:'dialing',muted:false,camOff:false,facing:'user'};CLOG.add('call_start',{kind,dir:'out',cid:st.id});showCall();ring('out');await getMedia();if(CALL.st!==st)return;updateCall();
  if(st.bot){st.to=setTimeout(()=>{if(CALL.st!==st)return;st.state='ringing';updateCall();st.to=setTimeout(()=>{if(CALL.st!==st)return;Math.random()<.85?connected():endCall('missed',true)},2600+Math.random()*2000)},900);return}
  try{st.pc=mkPC();const of=await st.pc.createOffer();await st.pc.setLocalDescription(of);await iceDone(st.pc)}catch(e){toastMsg('المتصفح لا يسمح بالمكالمات هنا — افتح ملف Buddy مباشرة');return endCall('failed',true)}
  if(CALL.st!==st)return;const inv={t:'call',id:st.id,from:me().id,to:o.id,kind,sdp:plainSD(st.pc.localDescription)};bcast(inv);CLOUD.callPush(o.id,st.id,kind);
@@ -2539,13 +2559,13 @@ const SIGSEEN=new Set();async function onSignal(d){const st=CALL.st;if(d.t!=='ca
  else if(d.t==='decline')endCall('declined',true);else if(d.t==='busy')endCall('busy',true);
  else if(d.t==='cancel')endCall('missed',true);else if(d.t==='end')endCall('done',true);
  else if(d.t==='cam'){st.remoteCamOff=d.off;updateCall()}}
-async function acceptCall(asVoice){VOL.ctx();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}const st=CALL.st;if(!st||st.state!=='incoming')return;stopRing();clearTimeout(st.to);if(asVoice)st.kind='voice';st.state='connecting';updateCall();await getMedia();if(CALL.st!==st)return;
+async function acceptCall(asVoice){VOL.ctx();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}const st=CALL.st;if(!st||st.state!=='incoming')return;CLOG.add('call_start',{kind:asVoice?'voice':st.kind,dir:'in',cid:st.id});stopRing();clearTimeout(st.to);if(asVoice)st.kind='voice';st.state='connecting';updateCall();await getMedia();if(CALL.st!==st)return;
  if(st.bot)return connected();
  try{st.pc=mkPC();await st.pc.setRemoteDescription(st.offer);const a=await st.pc.createAnswer();await st.pc.setLocalDescription(a);HQ.tune(st.pc);await iceDone(st.pc);if(CALL.st!==st)return;bcast({t:'ans',id:st.id,sdp:plainSD(st.pc.localDescription)});connected()}
  catch(e){toastMsg('تعذّر بدء المكالمة');endCall('failed')}}
-function connected(){const st=CALL.st;if(!st)return;stopRing();clearTimeout(st.to);st.state='active';st.t0=Date.now();updateCall();st.timer=setInterval(()=>{if(CALL.st!==st)return clearInterval(st.timer);$('#cStat').textContent=fmtDur((Date.now()-st.t0)/1000);if(!st.bot&&((Date.now()-st.t0)/1000|0)%2===0)HQ.stats(st);
+function connected(){const st=CALL.st;if(!st)return;stopRing();clearTimeout(st.to);st.state='active';st.t0=Date.now();updateCall();st.timer=setInterval(()=>{if(CALL.st!==st)return clearInterval(st.timer);$('#cStat').textContent=fmtDur((Date.now()-st.t0)/1000);if(!st.bot&&((Date.now()-st.t0)/1000|0)%2===0)HQ.stats(st);if(!st.bot&&((Date.now()-st.t0)/1000|0)%8===3)callLevels(st);
  if(st.bot)$('#call').classList.toggle('speaking',Math.sin(Date.now()/900)>-.2)},1000)}
-async function endCall(status,remote){const st=CALL.st;if(!st)return;CALL.st=null;clearInterval(st.rs);stopRing();clearTimeout(st.to);clearInterval(st.timer);
+async function endCall(status,remote){const st=CALL.st;if(!st)return;CALL.st=null;CLOG.add('call_end',{status,remote:!!remote,dur:st.t0?Math.round((Date.now()-st.t0)/1000):0,cid:st.id,boost:VOL.live,gain:+(VOL.auto||1).toFixed(2)});clearInterval(st.rs);stopRing();clearTimeout(st.to);clearInterval(st.timer);
  if(!remote&&!st.bot)bcast({t:st.state==='active'?'end':st.dir==='out'?'cancel':'decline',id:st.id,to:st.peer});
  try{st.pc?.close()}catch(e){}VOL.detach();try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}st.local?.getTracks().forEach(t=>t.stop());
  const dur=st.t0?Math.round((Date.now()-st.t0)/1000):0;
@@ -3829,13 +3849,16 @@ const VOL={levels:[1,1.9,3],names:['عادي','عالٍ','عالٍ جداً'],id
    const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;hp.Q.value=.7;const pres=ac.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=.9;pres.gain.value=4;const air=ac.createBiquadFilter();air.type='highshelf';air.frequency.value=7500;air.gain.value=-2;
    const g=ac.createGain();g.gain.value=this.levels[this.idx];const lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;
    const an=ac.createAnalyser();an.fftSize=1024;src.connect(hp);hp.connect(pres);pres.connect(air);air.connect(comp);comp.connect(g);g.connect(lim);lim.connect(ac.destination);src.connect(an);
-   this.src=src;this.g=g;this.live=true;el.muted=true;
+   this.src=src;this.g=g;this.live=true;el.muted=true;this.auto=1;
+   // automatic level: measure the caller's voice and lift quiet voices (up to 6x), smoothly, only while they speak
+   const lv=new Float32Array(an.fftSize);clearInterval(this.agcI);this.agcI=setInterval(()=>{if(!this.live||this.src!==src)return clearInterval(this.agcI);an.getFloatTimeDomainData(lv);let sq=0;for(const v of lv)sq+=v*v;const rms=Math.sqrt(sq/lv.length);
+    if(rms<.004)return;const want=Math.max(1,Math.min(6,.1/rms));this.auto+= (want-this.auto)*(want>this.auto?.15:.35);g.gain.setTargetAtTime(this.levels[this.idx]*this.auto,ac.currentTime,.12)},250);
    // safety: if this phone's browser delivers silence to the booster, fall back to normal playback
    const buf=new Float32Array(an.fftSize);let peak=0;const t0=Date.now();const chk=()=>{if(!this.live||this.src!==src)return;an.getFloatTimeDomainData(buf);for(const v of buf)peak=Math.max(peak,Math.abs(v));
     if(ac.state!=='running'){ac.resume?.()}if(Date.now()-t0<6000){if(peak===0)return setTimeout(chk,300);return}if(peak===0){DIAG.add('boost silent → element');this.detach()}};setTimeout(chk,500)}
   catch(e){DIAG.add('boost '+e.message);this.detach()}},
- detach(){try{this.src?.disconnect()}catch(e){}this.src=null;this.g=null;this.live=false;const el=$('#callRemote');if(el){el.muted=false;el.volume=1}},
- cycle(){this.idx=(this.idx+1)%this.levels.length;if(this.g)this.g.gain.setTargetAtTime(this.levels[this.idx],this.ctx().currentTime,.05);ls.set('buddy_vol',String(this.idx));toastMsg('مستوى الصوت: '+this.names[this.idx])}};
+ detach(){clearInterval(this.agcI);try{this.src?.disconnect()}catch(e){}this.src=null;this.g=null;this.live=false;const el=$('#callRemote');if(el){el.muted=false;el.volume=1}},
+ cycle(){this.idx=(this.idx+1)%this.levels.length;if(this.g)this.g.gain.setTargetAtTime(this.levels[this.idx]*(this.auto||1),this.ctx().currentTime,.05);ls.set('buddy_vol',String(this.idx));toastMsg('مستوى الصوت: '+this.names[this.idx])}};
 try{const sv=ls.get('buddy_vol');if(sv!=null&&sv!==''&&/^[0-2]$/.test(String(sv)))VOL.idx=+sv}catch(e){}
 
 const ALERT={url:null,el:null,ok:false,
@@ -3906,7 +3929,7 @@ Object.assign(EN,{'مستوى الصوت':'Volume','عادي':'Normal','عالٍ
 const DIAG={log:[],add(t){const line=new Date().toLocaleTimeString('en-GB')+' '+String(t).slice(0,220);this.log.push(line);if(this.log.length>30)this.log.shift();try{ls.set('buddy_diag',JSON.stringify(this.log))}catch(e){}try{CLOG.add('diag',{t:String(t).slice(0,220)})}catch(e){}}};
 // technical reports (never message text) so problems on a user's phone can be found and fixed
 const CLOG={q:[],n:0,seen:{},T:0,
- add(kind,detail){if(this.n>300)return;const key=kind+JSON.stringify(detail||{}).slice(0,120);if(this.seen[key]&&Date.now()-this.seen[key]<20000)return;this.seen[key]=Date.now();this.n++;
+ add(kind,detail){if(this.n>800)return;const key=kind+JSON.stringify(detail||{}).slice(0,120);if(this.seen[key]&&Date.now()-this.seen[key]<20000)return;this.seen[key]=Date.now();this.n++;
   this.q.push({kind:String(kind).slice(0,40),detail:{...(detail||{}),at:Date.now()},app_ver:typeof APP_VER!=='undefined'?APP_VER:'',ua:navigator.userAgent.slice(0,140)});clearTimeout(this.T);this.T=setTimeout(()=>this.flush(),this.q.length>20?500:6000)},
  async flush(){if(!this.q.length||!CLOUD.on||!CLOUD.sb||!CLOUD.user||!isU(CLOUD.user.id))return;const b=this.q.splice(0,50).map(x=>({...x,user_id:CLOUD.user.id}));try{const {error}=await CLOUD.sb.from('client_logs').insert(b);if(error&&this.q.length<200)this.q.unshift(...b)}catch(e){}}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')CLOG.flush()});
