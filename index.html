@@ -1664,7 +1664,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.74',APP_BUILT='2026-12-12 13:52';
+const APP_VER='1.0.75',APP_BUILT='2026-12-12 15:10';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -4193,8 +4193,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   if(Date.now()-(this.pushAt||0)>600000)this.pushSub(false);
   this.poll(true);const dead=!this.rtOk||this.chans.some(c=>c.state&&c.state!=='joined');if(dead||away>20000){this.rjn=0;this.listen()}if(away>15000)this.soonPull(800)},
  async listen(){const me=this.user.id;for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.rt={};this.rtOk=false;await this.fresh();
-  const P={config:{private:true}};const db=this.sb.channel('db:'+me,P).on('postgres_changes',{event:'*',schema:'public'},pl=>this.onChange(pl).catch(e=>{DIAG.add('rt '+(e&&e.message||e));this.soonPull()})).subscribe(st=>{if(this.chans.includes(db))this.rtStatus('db',st)});
-  const sig=this.sb.channel('sig:'+me,P).on('broadcast',{event:'sig'},({payload})=>{if(!payload||!isU(payload.by))return;if(payload.t==='msg'){const r=payload.row;if(r&&r.sender_id===payload.by&&chatById(r.chat_id)?.members.includes(payload.by))this.onChange({table:'messages',eventType:'INSERT',new:r}).catch(()=>{});return}if(payload.t==='prof'){if(S.users[payload.by])this.fetchUsers([payload.by]).then(()=>{if(S.open)try{renderChatTop()}catch(e){}});return}if(payload.t==='call'&&(payload.from!==payload.by||!isFriend(payload.by)))return;onSignal(payload)}).subscribe(st=>{if(this.chans.includes(sig))this.rtStatus('sig',st)});this.chans.push(db,sig)},
+  const P={config:{private:true}};const db=this.sb.channel('db:'+me,P).on('postgres_changes',{event:'*',schema:'public'},pl=>this.onChange(pl).catch(e=>{DIAG.add('rt '+(e&&e.message||e));this.soonPull()})).subscribe((st,err)=>{if(err)DIAG.add('rt db err '+String(err&&err.message||err).slice(0,120));if(this.chans.includes(db))this.rtStatus('db',st)});
+  const sig=this.sb.channel('sig:'+me,P).on('broadcast',{event:'sig'},({payload})=>{if(!payload||!isU(payload.by))return;if(payload.t==='msg'){const r=payload.row;if(r&&r.sender_id===payload.by&&chatById(r.chat_id)?.members.includes(payload.by))this.onChange({table:'messages',eventType:'INSERT',new:r}).catch(()=>{});return}if(payload.t==='prof'){if(S.users[payload.by])this.fetchUsers([payload.by]).then(()=>{if(S.open)try{renderChatTop()}catch(e){}});return}if(payload.t==='call'&&(payload.from!==payload.by||!isFriend(payload.by)))return;onSignal(payload)}).subscribe((st,err)=>{if(err)DIAG.add('rt sig err '+String(err&&err.message||err).slice(0,120));if(this.chans.includes(sig))this.rtStatus('sig',st)});this.chans.push(db,sig)},
  soonPull(ms=1500){clearTimeout(this.pt);this.pt=setTimeout(()=>this.run(()=>this.pull()),ms)},
  // live change from the server → update just that item (fast, no full reload, no re-render of reels)
  async onChange(pl){const me=this.user.id,t=pl&&pl.table,ev=pl&&(pl.eventType||pl.type),n=pl&&pl.new||{},o=pl&&pl.old||{};
@@ -4255,14 +4255,14 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  async callPush(to,id,kind){if(!this.on||!this.sb||!isU(to)||window.__mockSB)return;try{await this.fresh();await this.sb.functions.invoke('push',{body:{type:'call',to,id,kind}})}catch(e){}},
  // LIVE-CONNECTION MONITOR: if the live channel drops, re-authorise and rejoin; meanwhile poll for new messages every few seconds
  rtStatus(name,status){DIAG.add('rt '+name+' '+status);this.rt||={};this.rt[name]=status;const ok=Object.values(this.rt).every(x=>x==='SUBSCRIBED');
-  if(ok){this.rtOk=true;clearInterval(this.pollT);this.pollT=null;return}
+  if(ok){const was=this.rtOk;this.rtOk=true;this.rjn=0;clearInterval(this.pollT);this.pollT=null;if(was===false)this.poll(true);return}
   if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){this.rtOk=false;if(!this.pollT&&this.on)this.pollT=setInterval(()=>this.poll(),4000);
    clearTimeout(this.rejoinT);this.rejoinT=setTimeout(async()=>{if(!this.on||!this.live||this.rtOk)return;this.listen()},(this.rjn=Math.min(30000,(this.rjn||2000)*2)))}},
  async poll(force){if(!this.on||!this.live||this.polling||document.visibilityState!=='visible')return;this.polling=1;try{if(this.tokExp&&this.tokExp-Date.now()<120000)await this.fresh();
    const ids=S.chats.filter(c=>c.members.every(isU)).map(c=>c.id);if(!ids.length)return;const since=new Date((this.lastMsgTs||Date.now()-60000)-3000).toISOString();
    const {data,error}=await this.sb.from('messages').select('*').in('chat_id',ids.slice(0,150)).gt('created_at',since).order('created_at',{ascending:true}).limit(100);
    if(error&&/jwt|401|expired/i.test((error.message||'')+(error.code||'')))await this.fresh();for(const r of data||[])await this.onChange({table:'messages',eventType:'INSERT',new:r});
-   const rs=new Date((this.rcptTs||Date.now()-60000)-5000).toISOString();this.rcptTs=Date.now();const rq=await this.sb.from('receipts').select('*').in('chat_id',ids.slice(0,150)).or(`delivered_at.gt.${rs},read_at.gt.${rs}`).limit(300);for(const r of rq.data||[])await this.onChange({table:'receipts',eventType:'UPDATE',new:r});if(!force&&(++this.pollN||0)%8===0)this.soonPull(0)}catch(e){}finally{this.polling=0}},
+   const rs=new Date((this.rcptTs||Date.now()-60000)-5000).toISOString();this.rcptTs=Date.now();const rq=await this.sb.from('receipts').select('*').in('chat_id',ids.slice(0,150)).or(`delivered_at.gt.${rs},read_at.gt.${rs}`).limit(300);for(const r of rq.data||[])await this.onChange({table:'receipts',eventType:'UPDATE',new:r});if(!force&&(++this.pollN||0)%30===0)this.soonPull(0)}catch(e){}finally{this.polling=0}},
  // PUSH NOTIFICATIONS: subscribe this device so messages, Ping and calls arrive when the app is closed
  async pushSub(ask){try{if(!this.on||!this.sb||!('serviceWorker' in navigator)||!('PushManager' in window)||!PWA.hosted)return 'unsupported';
    if(Notification.permission!=='granted'){if(!ask){if(this.pushNote!==Notification.permission){this.pushNote=Notification.permission;DIAG.add('push off: permission '+Notification.permission)}return 'no'}const r=await Notification.requestPermission();if(r!=='granted')return 'denied'}
