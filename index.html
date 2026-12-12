@@ -1514,7 +1514,7 @@ const DB={db:null,mem:null,
   await new Promise(res=>{const tx=this.db.transaction([s,...ts],'readonly');const q=tx.objectStore(s).getAll();q.onsuccess=()=>base=q.result;
    for(const t of ts){let qq;try{qq=tx.objectStore(t).index('p').getAll(IDBKeyRange.bound(pre,pre+'\uffff'))}catch(e){qq=tx.objectStore(t).getAll()}qq.onsuccess=()=>{const m=new Map();for(const row of qq.result){if(!row.p||!row.p.startsWith(pre))continue;let a=m.get(row.p);if(!a)m.set(row.p,a=[]);a.push(row)}G[t]=m}}tx.oncomplete=res;tx.onerror=res});
   return base.map(v=>this.hyd(s,v,G))},
- put(s,v){if(this.mem){this.mem[s].set(v.id,structuredClone(v));return Promise.resolve()}
+ put(s,v){if(s==='reels'&&v&&v.rpath&&v.blob){v={...v};delete v.blob}if(this.mem){this.mem[s].set(v.id,structuredClone(v));return Promise.resolve()}
   const rels=REL[s]||[];const base={...v};const rows={};const P=s+':'+v.id;
   for(const r of rels){if(r.strip)r.strip(base,v);else r.fields.forEach(f=>delete base[f]);const out=(r.split(v)||[]).map(x=>({...x,p:P}));(rows[r.t]||=[]).push(...out)}
   for(const k of Object.keys(base))if(k[0]==='_')delete base[k];
@@ -1524,6 +1524,7 @@ const DB={db:null,mem:null,
    tx.oncomplete=()=>res();tx.onabort=tx.onerror=()=>{console.warn(tx.error);if(tx.error&&tx.error.name==='QuotaExceededError')toastMsg('تعذّر الحفظ: مساحة التخزين ممتلئة');res()}}catch(e){console.warn(e);res()}})},
  del(s,id){if(this.mem)return Promise.resolve(this.mem[s].delete(id));const ts=[...new Set((REL[s]||[]).map(r=>r.t))];const P=s+':'+id;
   return new Promise(res=>{try{const tx=this.db.transaction([s,...ts],'readwrite');tx.objectStore(s).delete(id);for(const t of ts){const os=tx.objectStore(t);const q=os.index('p').getAllKeys(P);q.onsuccess=()=>q.result.forEach(k=>os.delete(k))}tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
+ cleanReelBlobs(){if(this.mem||!this.db)return Promise.resolve(0);return new Promise(res=>{let n=0;try{const tx=this.db.transaction(['reels','media'],'readwrite');const q=tx.objectStore('reels').getAll();q.onsuccess=()=>{const ok=new Set(q.result.filter(r=>r.rpath).map(r=>r.id));const c=tx.objectStore('media').index('p').openKeyCursor(IDBKeyRange.bound('reels:','reels:\uffff'));c.onsuccess=()=>{const k=c.result;if(!k)return;const id=String(k.primaryKey);if(id.endsWith('#blob')&&ok.has(k.key.slice(6))){tx.objectStore('media').delete(k.primaryKey);n++}k.continue()}};tx.oncomplete=()=>res(n);tx.onerror=tx.onabort=()=>res(n)}catch(e){res(n)}})},
  async clearAll(){for(const s of STORES){if(this.mem)this.mem[s].clear();else await this.p(o=>o.clear(),s,'readwrite')}},
  async stats(){const out={};for(const t of STORES){out[t]=this.mem?this.mem[t].size:await this.p(o=>o.count(),t,'readonly')}return out},
  async sample(t,n=12){if(this.mem)return [...this.mem[t].values()].slice(0,n);return new Promise(res=>{const a=[];try{const q=this.db.transaction(t,'readonly').objectStore(t).openCursor();q.onsuccess=()=>{const c=q.result;if(c&&a.length<n){a.push(c.value);c.continue()}else res(a)};q.onerror=()=>res(a)}catch(e){res(a)}})},
@@ -1649,10 +1650,10 @@ $('#aDemo').onclick=async()=>{const all=await DB.all('users');let u=all.find(x=>
  if(!u){u={id:'u_demo',name:'عمران',username:'demo',pass:await hash('demo'),pin:genPin(),status:'متاح 💙',avatar:null,color:0,createdAt:Date.now(),lastSeen:Date.now(),settings:{receipts:true,bbm:false,defTimer:0}};await saveUser(u);S.chats=[];S.msgs={};await seedFor(u)}
  start(u,true)};
 
-async function loadAll(){const us=await DB.all('users');if(S.me&&!us.some(u=>u.id===S.me.id)){DIAG.add('loadAll skipped: storage empty');return false}const prevMsgs=S.msgs,prevChats=S.chats;S.users={};const cloudMe=isU(S.me.id);us.forEach(u=>{if(!cloudMe||isU(u.id))S.users[u.id]=u});S.me=S.users[S.me.id];S.me.settings||={receipts:true,bbm:false,defTimer:0};
+async function loadAll(){const us=await DB.all('users');if(S.me&&!us.some(u=>u.id===S.me.id)){DIAG.add('loadAll skipped: storage empty');return false}const prevMsgs=S.msgs,prevChats=S.chats,prevStories=S.stories;S.users={};const cloudMe=isU(S.me.id);us.forEach(u=>{if(!cloudMe||isU(u.id))S.users[u.id]=u});S.me=S.users[S.me.id];S.me.settings||={receipts:true,bbm:false,defTimer:0};
  const allC=await DB.all('chats');S.allCh=allC.filter(c=>c.type==='channel'&&(!cloudMe||isU(c.owner)));S.chats=allC.filter(c=>(c.members.includes(S.me.id)||c.removed&&c.type==='group')&&(!cloudMe||c.members.every(isU)));if(!allC.length&&prevChats&&prevChats.length)S.chats=prevChats;
  S.contacts=(await DB.all('contacts')).filter(c=>c.owner===S.me.id).map(c=>c.other).filter(id=>S.users[id]);
- S.stories=(await DB.all('stories')).filter(s=>Date.now()-s.ts<864e5&&S.users[s.uid]);await loadReels();
+ {const dbS=await DB.all('stories');let L=dbS;if(!dbS.length){const sm=new Map();for(const x of prevStories||[])sm.set(x.id,x);for(const x of Object.values(CLOUD.stm||{}))sm.set(x.id,x);L=[...sm.values()];if(L.length)DIAG.add('stories from memory '+L.length)}S.stories=L.filter(s=>Date.now()-s.ts<864e5&&S.users[s.uid])}await loadReels();
  const ids=new Set([...S.chats.map(c=>c.id),...S.allCh.map(c=>c.id)]);const allM=await DB.all('messages');if(!allM.length&&Object.values(prevMsgs||{}).some(a=>a.length)){DIAG.add('loadAll kept messages: storage empty');S.msgs=prevMsgs;if(!S.chats.length)S.chats=prevChats;return true}S.msgs={};allM.forEach(m=>{if(ids.has(m.chatId))msgsOf(m.chatId).push(m)});
  Object.values(S.msgs).forEach(a=>a.sort((x,y)=>x.ts-y.ts))}
 async function start(u,fresh){S.me=u;ls.set('buddy_session',u.id);if(!isU(u.id)){await ensureBotStories();await ensureBotReels();await ensureBotReposts();await ensureChannels(u)}await loadAll();await ensureStreakSeed();
@@ -1665,7 +1666,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.79',APP_BUILT='2026-12-12 15:05';
+const APP_VER='1.0.80',APP_BUILT='2026-12-12';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2538,7 +2539,7 @@ function refresh(cid){if(S.open===cid){renderChatTop();renderMsgs()}if(!$('#main
 /* ---------- EPHEMERAL TICKER ---------- */
 setInterval(async()=>{if(!S.me)return;const now=Date.now();let touched=new Set();
  for(const c of S.chats)for(const m of [...msgsOf(c.id)])if(m.expiresAt&&m.expiresAt<=now){await dropMsg(m);touched.add(c.id)}
- for(const s of [...S.stories])if(now-s.ts>864e5){S.stories.splice(S.stories.indexOf(s),1);DB.del('stories',s.id)}
+ for(const s of [...S.stories])if(now-s.ts>864e5){S.stories.splice(S.stories.indexOf(s),1);if(CLOUD.stm)delete CLOUD.stm[s.id];DB.del('stories',s.id)}
  touched.forEach(id=>refresh(id));
  document.querySelectorAll('[data-exp]').forEach(e=>e.textContent='⏱'+left(+e.dataset.exp-now))},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.open)markReadChat()});
@@ -2977,7 +2978,7 @@ async function showStory(){const g=SV.g[SV.gi],s=curStory();if(!s)return closeSV
  $('#svHead').innerHTML=`<button class="svbk" id="svX" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="svav" data-svp="1">${av(u,46)}</span><div class="svwho" data-svp="1"><b>${g.uid===me().id?'قصتي':esc(nk(u))}</b><small>${svWhen(s.ts)}</small></div><button class="svdots" id="svMore" aria-label="المزيد"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`;
  $('#svX').onclick=e=>{e.stopPropagation();closeSV()};$('#svX').onpointerdown=e=>e.stopPropagation();const mine=g.uid===me().id;svPick(false);
  $('#svHead').querySelectorAll('[data-svp]').forEach(e=>e.onclick=()=>{if(mine)return;closeSV();setTimeout(()=>openProfile(g.uid),80)});
- $('#svMore').onclick=()=>{const del=async()=>{closeSheet();S.stories=S.stories.filter(x=>x.id!==s.id);await DB.del('stories',s.id);g.items.splice(SV.ii,1);if(!g.items.length)return closeSV();SV.ii=Math.min(SV.ii,g.items.length-1);showStory()};
+ $('#svMore').onclick=()=>{const del=async()=>{closeSheet();S.stories=S.stories.filter(x=>x.id!==s.id);if(CLOUD.stm)delete CLOUD.stm[s.id];await DB.del('stories',s.id);g.items.splice(SV.ii,1);if(!g.items.length)return closeSV();SV.ii=Math.min(SV.ii,g.items.length-1);showStory()};
   sheet(mine?`<h3>قصتي</h3><button class="opt" data-k="views">${I.eye}المشاهدون والتفاعلات</button><button class="opt" data-k="add">${I.plus}إضافة قصة جديدة</button><button class="opt" data-k="del" style="color:var(--danger)">${I.trash}حذف هذه القصة</button>`
    :`<h3>${esc(nk(u))}</h3><button class="opt" data-k="chat">${I.chat}مراسلة ${esc(nk(u))}</button><button class="opt" data-k="prof">${I.eye}عرض الملف الشخصي</button><button class="opt" data-k="rep" style="color:var(--danger)">${I.flag}إبلاغ</button>`,
    async e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;if(k==='del')return del();closeSheet();
@@ -2986,7 +2987,7 @@ async function showStory(){const g=SV.g[SV.gi],s=curStory();if(!s)return closeSV
  const rxm=mine?storyRx(s):{},rxv=Object.values(rxm);
  $('#svFoot').innerHTML=mine?`<button class="svseen" id="svViews">${(s.views||[]).length?`<span class="stack">${s.views.slice(-3).map(U).filter(Boolean).map(u=>av(u,24)).join('')}</span>`:I.eye}<b>${(s.views||[]).length}</b><small>شاهدوها</small>${rxv.length?`<span class="svrxn">${[...new Set(rxv)].slice(0,3).map(rxShow).join('')}<b>${rxv.length}</b></span>`:''}</button>${svLikers(s).filter(u=>!rxm[u]).length?`<button class="svlk" id="svLk" aria-label="الإعجابات">${NOTO.img('❤️')}<b>${svLikers(s).filter(u=>!rxm[u]).length}</b></button>`:''}<span style="flex:1"></span><button class="ib svround" id="svAdd" aria-label="إضافة قصة">${I.plus}</button><button class="ib svround" id="svDel" aria-label="حذف">${I.trash}</button>`
   :`<div class="svpill"><input id="svIn" placeholder="ردّ…" maxlength="200" autocomplete="off"><span class="svq">${['😂','❤️'].map(x=>`<button data-q="${x}" aria-label="تفاعل ${x}">${NOTO.img(x)}</button>`).join('')}<button class="svstk" id="svStk" aria-label="إيموجي وملصقات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button></span><button class="svsend hide" id="svSend" aria-label="إرسال">${I.send}</button></div><button class="svheart ${(s.likes||[]).includes(me().id)?'on':''}" id="svHeart" aria-label="أعجبني"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z"/></svg></button>`;
- if(mine){svLikesFx(s,g);$('#svDel').onclick=async()=>{S.stories=S.stories.filter(x=>x.id!==s.id);await DB.del('stories',s.id);g.items.splice(SV.ii,1);if(!g.items.length)return closeSV();SV.ii=Math.min(SV.ii,g.items.length-1);showStory()};
+ if(mine){svLikesFx(s,g);$('#svDel').onclick=async()=>{S.stories=S.stories.filter(x=>x.id!==s.id);if(CLOUD.stm)delete CLOUD.stm[s.id];await DB.del('stories',s.id);g.items.splice(SV.ii,1);if(!g.items.length)return closeSV();SV.ii=Math.min(SV.ii,g.items.length-1);showStory()};
   $('#svViews').onclick=()=>viewersSheet(g.items,SV.ii);$('#svAdd').onclick=()=>{closeSV();setTimeout(()=>storyMenu($('.strip [data-act=myStory]')||$('#hdrAct')),120)}}
  else{const inp=$('#svIn'),pill=$('#svFoot .svpill');inp.onfocus=()=>{SV.paused=true;svPick(false)};inp.onblur=()=>{if(!SV.pick)SV.paused=false};
   inp.oninput=()=>{const on=!!inp.value.trim();pill.classList.toggle('typing',on);$('#svSend').classList.toggle('hide',!on)};
@@ -4281,8 +4282,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  rurlsLoad(){if(!this.rurls){this.rurls={};try{const o=JSON.parse(ls.get('buddy_rurls')||'{}');for(const k in o)if(o[k].exp>Date.now()+60e3)this.rurls[k]=o[k]}catch(e){}}return this.rurls},
  rurlsSave(){try{const o={};for(const k in this.rurls)if(this.rurls[k].exp>Date.now())o[k]=this.rurls[k];ls.set('buddy_rurls',JSON.stringify(o))}catch(e){}},
  async reelUrl(r){const c=this.rurlsLoad();const k=r.rpath;if(!k)return null;if(c[k]&&c[k].exp>Date.now())return c[k].u;try{const {data}=await this.sb.storage.from('reels').createSignedUrl(k,3600);if(data?.signedUrl){c[k]={u:data.signedUrl,exp:Date.now()+3300e3};this.rurlsSave();return data.signedUrl}}catch(e){}return null},
- fetchReel(id,path){(this.reelQ||=new Set());if(this.reelQ.has(id))return;this.reelQ.add(id);setTimeout(async()=>{try{const b=await this.down('reels',path,'blob');if(!b)return;const r=await DB.get('reels',id);if(!r||r.blob)return;r.blob=b;await CLOUD.rput('reels',r);const i=S.reels.findIndex(x=>x.id===id);if(i>=0)S.reels[i].blob=b}finally{this.reelQ.delete(id)}},400)},
- async reelBlob(r){if(r.blob)return r.blob;if(!r.rpath||!this.sb)return null;const b=await this.down('reels',r.rpath,'blob');if(b){r.blob=b;const d=await DB.get('reels',r.id);if(d){d.blob=b;await CLOUD.rput('reels',d)}}return b},
+ fetchReel(id,path){/* 1.0.80: reels stream from signed links; videos are no longer copied into storage */},
+ async reelBlob(r){if(r.blob)return r.blob;if(!r.rpath||!this.sb)return null;const b=await this.down('reels',r.rpath,'blob');if(b)r.blob=b;return b},
  async down(bucket,path,kind){try{const {data,error}=await this.sb.storage.from(bucket).download(path);if(error||!data)return null;return kind==='blob'?data:await this.toData(data)}catch(e){return null}},
  ts:x=>x?Date.parse(x):undefined,
  /* ---- PULL: server → local ---- */
@@ -4340,7 +4341,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     await CLOUD.rput('messages',m);this.known.msgs.add(r.id);this.sig['m:'+r.id]=this.msgSig(m);if(!old&&r.sender_id&&r.sender_id!==me)newMsgs.push(m)}
    // stories
    const SV=grp(sv,'story_id'),SL=grp(sl||[],'story_id');for(const s of stories){const old=await DB.get('stories',s.id);const mt=s.meta||{};const loc={...(old||{}),id:s.id,uid:s.user_id,ts:this.ts(s.created_at),views:(SV[s.id]||[]).map(x=>x.user_id),vt:Object.fromEntries((SV[s.id]||[]).map(x=>[x.user_id,this.ts(x.viewed_at)])),kind:s.kind||'image',ov:mt.ov||[],bg:mt.bg||0,dur:mt.dur||undefined};if(mt.mname)loc.mname=mt.mname;if(sl){const R=SL[s.id]||[];loc.likes=R.map(x=>x.user_id);loc.lt=Object.fromEntries(R.map(x=>[x.user_id,this.ts(x.created_at)]));loc.lrx=Object.fromEntries(R.filter(x=>x.emoji).map(x=>[x.user_id,x.emoji]));const mine=R.find(x=>x.user_id===me);this.sig['sl:'+s.id]=mine?'L:'+(mine.emoji||''):false;if(mine&&mine.emoji)loc.myrx=mine.emoji}
-    if(!old?.data){loc.data=await this.down('stories',s.media_path,'str');if(!loc.data)continue}if(s.video_path&&!old?.video){loc.video=await this.down('stories',s.video_path,'blob');if(!loc.video)continue}if(s.audio_path&&!old?.audio){loc.audio=await this.down('stories',s.audio_path,'blob')}await CLOUD.rput('stories',loc);this.known.stories.add(s.id);this.sig['s:'+s.id]=loc.views.includes(me)}
+    if(!old?.data){loc.data=await this.down('stories',s.media_path,'str');if(!loc.data)continue}if(s.video_path&&!old?.video){loc.video=await this.down('stories',s.video_path,'blob');if(!loc.video)continue}if(s.audio_path&&!old?.audio){loc.audio=await this.down('stories',s.audio_path,'blob')}await CLOUD.rput('stories',loc);(this.stm||={})[s.id]=loc;this.known.stories.add(s.id);this.sig['s:'+s.id]=loc.views.includes(me)}
    // reels
    const LK=grp(lk,'reel_id'),CM=grp(cm,'reel_id'),RP=grp(rp,'reel_id');
    for(const r of reels){const old=await DB.get('reels',r.id);const loc={...(old||{}),id:r.id,uid:r.user_id,kind:r.kind,scene:r.scene||undefined,caption:r.caption||'',ts:this.ts(r.created_at),views:r.views,poster:r.poster||old?.poster,
@@ -4607,6 +4608,7 @@ const VOL={levels:[1,1.9,3],names:['عادي','عالٍ','عالٍ جداً'],id
   catch(e){DIAG.add('boost '+e.message);this.detach()}},
  detach(){clearInterval(this.agcI);try{this.src?.disconnect()}catch(e){}this.src=null;this.g=null;this.live=false;const el=$('#callRemote');if(el){el.muted=false;el.volume=1}},
  cycle(){this.idx=(this.idx+1)%this.levels.length;if(this.g)this.g.gain.setTargetAtTime(this.levels[this.idx]*(this.auto||1),this.ctx().currentTime,.05);ls.set('buddy_vol',String(this.idx));toastMsg('مستوى الصوت: '+this.names[this.idx])}};
+setTimeout(async()=>{try{if(ls.get('buddy_rbclean')==='1'||!DB.db||DB.mem)return;const n=await DB.cleanReelBlobs();ls.set('buddy_rbclean','1');DIAG.add('reel cache cleared '+n)}catch(e){}},12000);
 try{const sv=ls.get('buddy_vol');if(sv!=null&&sv!==''&&/^[0-2]$/.test(String(sv)))VOL.idx=+sv}catch(e){}
 
 const ALERT={url:null,el:null,ok:false,
