@@ -1666,7 +1666,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.80',APP_BUILT='2026-12-12';
+const APP_VER='1.0.81',APP_BUILT='2026-12-12';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2638,13 +2638,13 @@ $('#camShot').onclick=async()=>{if(CAMREC.justRec){CAMREC.justRec=false;return}i
  const ov=document.createElement('canvas');ov.width=w;ov.height=h;drawOver(ov.getContext('2d'),w,h,performance.now(),LENSES[CAM.lens]);x.drawImage(ov,0,0);
  if(CAM.live)try{navigator.vibrate?.(10)}catch(e){}const flash=$('#cam');flash.style.background='#fff';setTimeout(()=>flash.style.background='',90);stopCam();$('#cam').classList.add('hide');PRO.status(null);openEditor(out,CAM.opts)}finally{PRO.busy=false;PRO.status(null)}};
 $('#camGal').onclick=async()=>useFile(await pickFile('image/*'));
-// VIDEO: hold the shutter to record straight from the camera at full quality (up to 30 s)
-const CAMREC={mr:null,t:0,lp:null,justRec:false,max:30000,
+// VIDEO: hold the shutter to record straight from the camera at full quality (up to 60 s)
+const CAMREC={mr:null,t:0,lp:null,justRec:false,max:60000,
  mime(){const L=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return L.find(t=>window.MediaRecorder?.isTypeSupported?.(t))||''},
  async start(){if(!CAM.live||!CAM.stream||!window.MediaRecorder||this.mr)return;let mic=null;const AC=PRO.nr?{noiseSuppression:true,echoCancellation:true,autoGainControl:true,voiceIsolation:true,sampleRate:48000,channelCount:2}:{noiseSuppression:false,echoCancellation:false,autoGainControl:false,sampleRate:48000,channelCount:{ideal:2},sampleSize:24};
   try{mic=await navigator.mediaDevices.getUserMedia({audio:AC})}catch(e){try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){}}
   const tracks=[...CAM.stream.getVideoTracks(),...(mic?mic.getAudioTracks():[])];const ms=new MediaStream(tracks);const vt=CAM.stream.getVideoTracks()[0].getSettings?.()||{};const px=(vt.width||1280)*(vt.height||720);
-  const mime=this.mime();const fps=vt.frameRate||30;const vbr=Math.round(Math.min(16e6,Math.max(2.5e6,px*fps*.12)));let mr;try{mr=new MediaRecorder(ms,{mimeType:mime||undefined,videoBitsPerSecond:vbr,audioBitsPerSecond:PRO.nr?128000:192000})}catch(e){mr=new MediaRecorder(ms)}
+  const mime=this.mime();const fps=vt.frameRate||30;const vbr=Math.round(Math.min(6e6,Math.max(2.5e6,px*fps*.12)));let mr;try{mr=new MediaRecorder(ms,{mimeType:mime||undefined,videoBitsPerSecond:vbr,audioBitsPerSecond:PRO.nr?128000:192000})}catch(e){mr=new MediaRecorder(ms)}
   const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstop=()=>{if(mic)mic.getTracks().forEach(t=>t.stop());const type=(mr.mimeType||mime||'video/webm').split(';')[0];const blob=new Blob(ch,{type});this.mr=null;this.done(blob)};
   this.mr=mr;this.mic=mic;mr.start(1000);this.t=Date.now();$('#cam').classList.add('rec');$('#camRT').classList.remove('hide');try{navigator.vibrate?.(30)}catch(e){}
   const tick=()=>{if(!this.mr)return;const el=Date.now()-this.t;$('#camRT').textContent='● '+fmtDur(el/1000);$('#camShot').style.setProperty('--p',Math.min(1,el/this.max));if(el>=this.max)return this.stop();requestAnimationFrame(tick)};tick()},
@@ -2850,7 +2850,7 @@ function storyMenu(anchor){closeStoryMenu();const mine=storyGroups().find(g=>g.u
  const m=document.createElement('div');m.id='smenu';
  m.innerHTML=`<div class="smbg"></div><div class="smcard">${mine?`<div class="smtop"><button data-x="view"><span class="smth" style="background-image:url('${items[items.length-1].data}')"></span><span><b>قصتي</b><small>${items.length} ${items.length>1?'قصص':'قصة'} · ${ago(items[items.length-1].ts)}</small></span></button>
    <button data-x="seen" class="smseen">${last.length?`<span class="stack">${last.map(u=>av(u,22)).join('')}</span>`:I.eye}<b>${viewers.size}</b></button></div>`:''}
-  <div class="smlist">${A.map(([k,t,ic,bg],n)=>`<button data-x="${k}" style="--n:${n}"><i style="background:${bg}">${ic}</i><span>${t}</span><em>${{cam:'التقط الآن',gal:'اختر صورة أو أكثر',vid:'حتى 30 ثانية',txt:'خلفيات ملوّنة',mus:'مقطوعات أصلية أو من جهازك'}[k]}</em></button>`).join('')}</div></div>`;
+  <div class="smlist">${A.map(([k,t,ic,bg],n)=>`<button data-x="${k}" style="--n:${n}"><i style="background:${bg}">${ic}</i><span>${t}</span><em>${{cam:'التقط الآن',gal:'اختر صورة أو أكثر',vid:'حتى دقيقة',txt:'خلفيات ملوّنة',mus:'مقطوعات أصلية أو من جهازك'}[k]}</em></button>`).join('')}</div></div>`;
  $('#app').appendChild(m);const card=m.querySelector('.smcard');const ar=$('#app').getBoundingClientRect();const r=(anchor||$('#hdrAct')).getBoundingClientRect();
  const cw=Math.min(ar.width-20,262);card.style.width=cw+'px';let left=(rtl()?r.left:r.right)-ar.left-(rtl()?cw-r.width:r.width);left=Math.max(10,Math.min(ar.width-cw-10,left));
  let top=r.bottom-ar.top+8;const ch=(mine?72:0)+5*54+16;if(top+ch>ar.height-10)top=Math.max(10,r.top-ar.top-8-ch);card.style.left=left+'px';card.style.top=top+'px';
@@ -2862,13 +2862,13 @@ function closeStoryMenu(){const m=$('#smenu');if(!m)return;m.classList.remove('o
 function storyAddSheet(anchor){if(anchor&&anchor.getBoundingClientRect)return storyMenu(anchor);storyMenu($('#hdrAct'))}
 async function storyAction(x){
  if(x==='cam')return openCam({});if(x==='txt')return SC.open({kind:'text',bg:Math.random()*GR.length|0});if(x==='mus')return SC.open({kind:'music',bg:Math.random()*GR.length|0});
- if(x==='vid'){const f=await pickFile('video/*');if(!f)return;if(f.size>45e6)return toastMsg('الفيديو كبير — الحد 45 ميجابايت (حوالي 30 ثانية)');return SC.open({kind:'video',video:f})}
+ if(x==='vid'){const f=await pickFile('video/*');if(!f)return;if(f.size>REEL_MAX)return toastMsg('الفيديو كبير — الحد 50 ميجابايت');return SC.open({kind:'video',video:f})}
  // photos & videos: choose several at once — each one becomes its own story
  const fs=(await pickFiles('image/*,video/*',true)).slice(0,10);if(!fs.length)return;
  if(fs.length===1&&fs[0].type.startsWith('image/')){const im=await fileToImg(fs[0]);const c=document.createElement('canvas');let d=hiImg(im,.95);if(BOT.on()){try{d=(await BOT.data(d)).url}catch(e){}}const i2=new Image();i2.onload=()=>{c.width=i2.width;c.height=i2.height;c.getContext('2d').drawImage(i2,0,0);openEditor(c,{})};i2.src=d;return}
- if(fs.length===1){if(fs[0].size>45e6)return toastMsg('الفيديو كبير — الحد 45 ميجابايت (حوالي 30 ثانية)');return SC.open({kind:'video',video:fs[0]})}
+ if(fs.length===1){if(fs[0].size>REEL_MAX)return toastMsg('الفيديو كبير — الحد 50 ميجابايت');return SC.open({kind:'video',video:fs[0]})}
  toastMsg(`جارٍ إضافة ${fs.length} قصص…`);let n=0,t0=Date.now();
- for(const f of fs){try{let s;if(f.type.startsWith('video/')){if(f.size>45e6)continue;const poster=await videoPoster(f);const dur=Math.min(30000,Math.max(3000,(await mediaDur(f))*1000||15000));s={kind:'video',video:f,data:poster,dur}}
+ for(const f of fs){try{let s;if(f.type.startsWith('video/')){if(f.size>REEL_MAX){toastMsg('فيديو أكبر من 50 ميجابايت لم يُضف');continue}const poster=await videoPoster(f);const dur=Math.min(60000,Math.max(3000,(await mediaDur(f))*1000||15000));s={kind:'video',video:f,data:poster,dur}}
    else{const im=await fileToImg(f);let d=hiImg(im);if(BOT.on()){try{d=(await BOT.data(d)).url}catch(e){}}s={kind:'image',data:d,dur:5000}}
    if(!s.data)continue;const st={id:uid(),uid:me().id,ts:t0+n,views:[],vt:{},ov:[],bg:0,...s};S.stories.push(st);await DB.put('stories',st);n++}catch(e){}}
  if(!$('#main').classList.contains('hide'))render();toastMsg(n?`تمت إضافة ${n} ${n>2&&n<11?'قصص':'قصة'} إلى قصتي ✨`:'تعذّر إضافة الملفات')}
@@ -3533,7 +3533,7 @@ async function downloadReel(id){const r=S.reels.find(x=>x.id===id);if(!r)return;
  catch(e){const m=String(e&&e.message||e);try{rec&&rec.state!=='inactive'&&rec.stop()}catch(_){}if(m!=='cancel'){rsClose();toastMsg(m==='nosrc'?'تعذّر تنزيل هذا الريل، تحقق من الاتصال وأعد المحاولة':'تعذّر حفظ الريل، أعد المحاولة');CLOG.add('reel_save_err',{id:r.id,msg:m.slice(0,120),mime})}}
  finally{try{asrc&&asrc.stop()}catch(e){}if(vid){try{vid.pause();vid.removeAttribute('src');vid.load()}catch(e){}vid.remove()}if(url)URL.revokeObjectURL(url);if(img&&img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);try{ac&&ac.close()}catch(e){}RSAVE.busy=false}}
 async function reelToStory(r){const owner=U(r.uid);if(r.kind==='video'&&!r.blob&&r.rpath){toastMsg('جارٍ تجهيز الريل…');await CLOUD.reelBlob(r)}const tag={t:`🎞️ ريل · ${owner?.name||''}`,x:.5,y:.88,s:.75,r:0,c:'#ffffff',bgs:1,f:0,a:'slide'};
- if(r.kind==='video'&&r.blob){const dur=Math.min(30000,Math.max(3000,(await mediaDur(r.blob))*1000||15000));const poster=r.poster||await videoPoster(r.blob);
+ if(r.kind==='video'&&r.blob){const dur=Math.min(60000,Math.max(3000,(await mediaDur(r.blob))*1000||15000));const poster=r.poster||await videoPoster(r.blob);
   const s={id:uid(),uid:me().id,ts:Date.now(),views:[],vt:{},kind:'video',video:r.blob,data:poster,ov:[tag],bg:0,dur,reel:r.id};S.stories.push(s);await DB.put('stories',s)}
  else{const img=r.img||r.poster;if(!img)return toastMsg('تعذّرت إضافة هذا الريل إلى القصة');const s={id:uid(),uid:me().id,ts:Date.now(),views:[],vt:{},kind:'image',data:img,ov:[tag],bg:0,dur:7000,reel:r.id};S.stories.push(s);await DB.put('stories',s)}
  if(!$('#main').classList.contains('hide')&&S.tab!=='reels')render();toastMsg('تمت إضافة الريل إلى قصتك ✨')}
@@ -4119,7 +4119,7 @@ const SC={st:null,sel:null,
  async publish(){const st=this.st;if(!st||this.busy)return;this.busy=1;try{document.activeElement?.blur?.();st.ov=st.ov.filter(o=>o.t&&o.t.trim());
   if(st.kind==='text'&&!st.ov.length)return toastMsg('اكتب نص القصة');
   let poster=st.data;if(st.video)poster=await videoPoster(st.video);if(!poster)poster=await this.poster(st);
-  let dur=5000;if(st.ov.some(o=>o.a))dur=7000;if(st.audio)dur=15000;if(st.video)dur=Math.min(30000,Math.max(3000,(await mediaDur(st.video))*1000||15000));
+  let dur=5000;if(st.ov.some(o=>o.a))dur=7000;if(st.audio)dur=15000;if(st.video)dur=Math.min(60000,Math.max(3000,(await mediaDur(st.video))*1000||15000));
   const kind=st.video?'video':st.audio&&!st.data?'music':st.data?'image':'text';
   const s={id:uid(),uid:me().id,data:poster,ts:Date.now(),views:[],kind,ov:st.ov,bg:st.bg,dur};
   if(st.video)s.video=st.video;if(st.audio){s.audio=st.audio;s.mname=st.mname}
