@@ -1294,6 +1294,9 @@ html.lite .svpe button{animation:none}
 .nrow .ntx .nq{color:inherit;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrow .nth{flex:none;width:42px;height:56px;border-radius:8px;background:#222 center/cover no-repeat}
 .nsheet{max-height:62vh;overflow:auto}
+.nsect .nsi{width:17px;height:17px;flex:none}
+.nempty{display:flex;align-items:center;gap:10px;padding:14px;color:var(--mut);font-size:13.5px;line-height:1.4}.nempty svg{width:22px;height:22px;flex:none;opacity:.7}
+.rtop .rnb{flex:none}.rtop .rnb svg{width:22px;height:22px}
 .rnb{position:relative}.rnb .nb{position:absolute;top:2px;inset-inline-end:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF3B5C;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;line-height:17px;text-align:center;box-sizing:border-box}
 </style>
 
@@ -1621,7 +1624,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.69',APP_BUILT='2026-12-12 13:04';
+const APP_VER='1.0.70',APP_BUILT='2026-12-12 13:25';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2879,8 +2882,8 @@ const NOTI={seen(k){return +(ls.get('buddy.nseen.'+k+'.'+me().id)||0)},mark(k){l
  row(x,t){const u=U(x.u);const th=x.s?x.s.data:(x.r&&(x.r.poster||x.r.img))||'';const what=x.k==='like'?(x.s?'أُعجب بقصتك':'أُعجب بالريل الخاص بك'):x.k==='cm'?'علّق على الريل الخاص بك':'أعاد نشر الريل الخاص بك';
   const ic=x.k==='like'?NOTO.img('❤️','nic'):x.k==='cm'?'<i class="nic">💬</i>':'<span class="rpi nic"></span>';
   return `<button class="nrow ${x.ts>t?'new':''}" ${x.s?`data-ns="1"`:`data-nr="${x.r.id}"`}><span class="nav">${av(u,40)}${ic}</span><span class="ntx"><b class="nt">${esc(nk(u))}</b> ${what}${x.text?`<small class="nq nt">«${esc(String(x.text).slice(0,80))}»</small>`:''}<small>${ago(x.ts)}</small></span>${th?`<span class="nth" style="background-image:url('${String(th).replace(/'/g,'%27')}')"></span>`:''}</button>`},
- storyBox(){const l=this.story();if(!l.length)return '';const t=this.seen('story');
-  return `<div class="sect nsect">إشعارات القصص${l.some(x=>x.ts>t)?'<i class="ndot"></i>':''}${l.length>3?'<button class="nmore" data-act="nAll">عرض الكل</button>':''}</div><div class="card nlist">${l.slice(0,3).map(x=>this.row(x,t)).join('')}</div>`},
+ storyBox(){const l=this.story();const t=this.seen('story');
+  return `<div class="sect nsect">${I.bell.replace('<svg','<svg class="nsi"')}إشعارات القصص${l.some(x=>x.ts>t)?'<i class="ndot"></i>':''}<button class="nmore" data-act="nAll">عرض الكل</button></div><div class="card nlist">${l.length?l.slice(0,3).map(x=>this.row(x,t)).join(''):`<div class="nempty">${I.bell}<span>لا إعجابات على قصصك بعد. عندما يُعجب أحد بقصتك يظهر هنا.</span></div>`}</div>`},
  open(k){const l=this[k]();const t=this.seen(k);this.mark(k);
   sheet(`<h3>${k==='story'?'إشعارات القصص':'إشعارات الريلز'}</h3><div class="nlist nsheet">${l.length?l.map(x=>this.row(x,t)).join(''):`<div class="empty" style="padding:26px 0">${I.bell}<p>${k==='story'?'لا إعجابات على قصصك بعد':'لا تفاعلات على الريلز الخاصة بك بعد'}</p></div>`}</div>`,e=>{if(this.tap(e))closeSheet()});
   if(k==='reel'){const b=document.querySelector('.rnb .nb');if(b)b.remove()}},
