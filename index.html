@@ -1306,6 +1306,9 @@ html.lite .svpe button{animation:none}
 .rseg2 button.on b{max-width:90px}
 .rseg2 button:not(.on):active{background:rgba(255,255,255,.16)}
 @keyframes rsegPop{0%{transform:scale(.86)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.rseg.rseg2{touch-action:pan-y;transition:transform .18s ease}
+.rseg2.rsegEdge{animation:rsegEdge .3s ease}
+@keyframes rsegEdge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .rnb{position:relative}.rnb .nb{position:absolute;top:2px;inset-inline-end:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF3B5C;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;line-height:17px;text-align:center;box-sizing:border-box}
 </style>
 
@@ -1633,7 +1636,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.71',APP_BUILT='2026-12-12 13:35';
+const APP_VER='1.0.72',APP_BUILT='2026-12-12 13:40';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1737,7 +1740,7 @@ function goTab(t,dir){if(t==='cam'){openCam({});return}const m=$('#main');S.tab=
 {const m=$('#main');let sx=0,sy=0,ax=null,dx=0,live=false;
  const order=()=>TABS.map(t=>t[0]);const cur=()=>{const o=order();return o.indexOf(S.tab==='friends'?'chats':S.tab)};
  const blocked=()=>!S.me||S.open||$('#dial')||['#chat','#cam','#pv','#sv','#ed','#snapV','#iv','#auth'].some(q=>{const e=$(q);return e&&!e.classList.contains('hide')})||document.querySelector('#sheetBack.on,#shs.on,#smenu');
- const hScroll=el=>{for(;el&&el!==m&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}if(el.matches?.('input,textarea,select,[contenteditable=true],input[type=range],video[controls],audio'))return true}return false};
+ const hScroll=el=>{for(;el&&el!==m&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}if(el.matches?.('input,textarea,select,[contenteditable=true],input[type=range],video[controls],audio,.rseg2'))return true}return false};
  const zone=t=>t&&t.closest&&t.closest('#main,#hdr');
  const step=()=>{const rtl=document.documentElement.dir==='rtl';return (rtl?dx>0:dx<0)?1:-1};
  document.addEventListener('touchstart',e=>{live=false;ax=null;dx=0;if(e.touches.length!==1||!zone(e.target)||blocked()||hScroll(e.target))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;
@@ -2899,6 +2902,19 @@ const NOTI={seen(k){return +(ls.get('buddy.nseen.'+k+'.'+me().id)||0)},mark(k){l
  tap(e){const b=e.target.closest('.nrow');if(!b)return false;if(b.dataset.ns){setTimeout(()=>openStories(me().id),60);return true}if(b.dataset.nr){setTimeout(()=>openReel(b.dataset.nr),60);return true}return false}};
 $('#main').addEventListener('click',e=>{if(e.target.closest('.nlist .nrow'))NOTI.tap(e)});
 Object.assign(SET,{nAll:()=>NOTI.open('story'),reelNoti:()=>NOTI.open('reel')});
+// SWIPE ON THE REELS FILTER PILL: a sideways swipe that starts on the pill moves to the next/previous filter (the page swipe ignores the pill) (v1.0.72)
+{const F=['all','fol','rp'];let st=null,eat=0;
+ document.addEventListener('touchstart',e=>{const p=e.target.closest?.('.rseg2');st=null;if(!p||e.touches.length!==1)return;const t=e.touches[0];st={x:t.clientX,y:t.clientY,ax:null,p}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0];if(!t)return;const x=t.clientX-st.x,y=t.clientY-st.y;
+  if(st.ax==null){if(Math.abs(x)<6&&Math.abs(y)<6)return;st.ax=Math.abs(x)>Math.abs(y)?'x':'y'}
+  if(st.ax==='x'){if(e.cancelable)e.preventDefault();st.dx=x;st.p.style.transform=`translateX(${Math.max(-14,Math.min(14,x/4))}px)`}},{passive:false});
+ const end=()=>{if(!st)return;const {p,ax,dx=0}=st;st=null;p.style.transform='';if(ax!=='x'||Math.abs(dx)<28)return;
+  eat=Date.now();const rtl=document.documentElement.dir==='rtl';const d=(rtl?dx>0:dx<0)?1:-1;const i=F.indexOf(RL.filter||'all'),n=i+d;
+  if(n<0||n>=F.length){p.classList.remove('rsegEdge');void p.offsetWidth;p.classList.add('rsegEdge');return}
+  try{navigator.vibrate?.(8)}catch(_){}RL.filter=F[n];render()};
+ document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
+ document.addEventListener('click',e=>{if(Date.now()-eat<450&&e.target.closest?.('.rseg2')){e.stopPropagation();e.preventDefault()}},true)}
+
 function svWhen(ts){if(Date.now()-ts<60000)return 'الآن';return fmtDay(ts)+'، '+hm(ts)}
 const rxShow=v=>String(v).startsWith('gif:')?`<img class="rxg" src="${GURL[String(v).slice(4)]||''}" alt="GIF">`:NOTO.img(v);
 // animated reactions for stories: emoji bounce gently, GIF stickers play
