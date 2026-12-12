@@ -1318,6 +1318,25 @@ html.lite .svpe button{animation:none}
 .rseg2 button.on{color:#fff;gap:4px;padding:0 9px 0 7px;animation:none}
 .rseg2 button.on b{max-width:70px}
 .rseg2 button:not(.on):active{color:#fff}
+/* reels page refresh: slim glass side buttons, poster photo beside the name (v1.0.74) */
+.reel::after{height:42%;background:linear-gradient(transparent,rgba(0,0,0,.18) 30%,rgba(0,0,0,.66))}
+.rside{inset-inline-end:8px;gap:12px;bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.rside button{gap:2px;font-size:10.5px;font-weight:700;letter-spacing:.1px}
+.rside i{width:38px;height:38px;background:rgba(20,24,38,.3);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);transition:transform .15s ease,background .2s}
+.rside button:active i{transform:scale(.88)}
+.rside i svg{width:19px;height:19px;stroke-width:2.2}
+.rside .rp .rpi{width:20px;height:20px}
+.rside .on i{border-color:transparent}
+.rside .rp.on i{box-shadow:none}
+.rinfo{inset-inline-start:12px;inset-inline-end:62px;bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.ruser{display:flex;align-items:center;gap:9px;max-width:100%;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:start;text-shadow:inherit;cursor:pointer}
+.ruser .av{flex:none;border:2px solid #fff;box-shadow:0 0 0 2px rgba(31,163,154,.85),0 2px 8px rgba(0,0,0,.35)}
+.ruser .run{display:flex;flex-direction:column;min-width:0}
+.ruser .run b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ruser .run small{font-size:11.5px;opacity:.8;margin-top:1px}
+.rinfo p{margin:8px 0 4px;font-size:14px;line-height:1.45}
+.rmus{font-size:11.5px;padding:3px 10px;background:rgba(20,24,38,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);margin-top:6px}
+.rrep2{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;opacity:.85;margin-bottom:6px}.rrep2 .rpi{width:13px;height:13px}
 .rnb{position:relative}.rnb .nb{position:absolute;top:2px;inset-inline-end:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF3B5C;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;line-height:17px;text-align:center;box-sizing:border-box}
 </style>
 
@@ -1645,7 +1664,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.73',APP_BUILT='2026-12-12 13:45';
+const APP_VER='1.0.74',APP_BUILT='2026-12-12 13:52';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -3271,14 +3290,14 @@ function reelFeed(){const out=[];for(const r of S.reels){if(isBlk(r.uid)||(me().
  return (RL.filter==='rp'?out.filter(e=>e.by):RL.filter==='fol'?out.filter(e=>iFollow(e.r.uid)||(e.by&&iFollow(e.by))):out).sort((x,y)=>y.ts-x.ts)}
 function reelHTML(e){const r=e.r;const u=U(r.uid);const liked=r.likes.includes(me().id);const mine=r.uid===me().id;const rps=r.reposts||[];const myRp=rps.some(p=>p.uid===me().id);
  return `<section class="reel" data-r="${r.id}"><div class="rmedia" style="background-image:url('${r.poster}')"></div><div class="rpause">${I.play}</div>
- <div class="rside"><button data-act="rprofile" data-u="${r.uid}" class="rav" aria-label="الملف الشخصي">${av(u,46)}</button>
+ <div class="rside">
  <button data-act="rlike" class="${liked?'on':''}" aria-label="إعجاب"><i>${I.heart}</i><span class="rc">${fmtN(r.likes.length)}</span></button>
  <button data-act="rcom" aria-label="التعليقات"><i>${I.chat}</i><span class="rc">${fmtN(r.comments.length)}</span></button>
  <button data-act="rrepost" class="rp ${myRp?'on':''}" aria-label="إعادة نشر"><i><span class="rpi"></span></i><span class="rc">${rps.length?fmtN(rps.length):'إعادة نشر'}</span></button>
  <button data-act="rshare" aria-label="مشاركة"><i>${I.send}</i><span>مشاركة</span></button>
  ${r.kind==='video'?`<button data-act="rmute" aria-label="الصوت"><i>${RL.muted?I.volx:I.vol}</i></button>`:''}
  ${mine?`<button data-act="rdel" aria-label="حذف"><i>${I.trash}</i></button>`:`<button data-act="rmore" aria-label="المزيد"><i>${I.dots}</i></button>`}</div>
- <div class="rinfo">${e.by?`<span class="rrep"><span class="rpi"></span>${e.by===me().id?'أعدت النشر':`أعاد ${esc(nk(U(e.by)))} النشر`}</span>${e.note?`<p class="rnote nt">«${esc(e.note)}»</p>`:''}`:''}<b>${esc(nk(u))}${u?.official?' <span class="tag">رسمي</span>':''}</b><small>${ago(r.ts)} · ${fmtN(r.views)} مشاهدة</small>${r.caption?`<p class="nt">${esc(r.caption)}</p>`:''}<span class="rmus">♪ صوت أصلي · <span class="nt">${esc(nk(u))}</span></span></div></section>`}
+ <div class="rinfo">${e.by&&e.by!==me().id?`<span class="rrep2"><span class="rpi"></span>أعاد ${esc(nk(U(e.by)))} النشر</span>`:''}${e.by&&e.note?`<p class="rnote nt">«${esc(e.note)}»</p>`:''}<button class="ruser" data-act="rprofile" data-u="${r.uid}" aria-label="الملف الشخصي">${av(u,38)}<span class="run"><b>${esc(nk(u))}${u?.official?' <span class="tag">رسمي</span>':''}</b><small>${ago(r.ts)} · ${fmtN(r.views)} مشاهدة</small></span></button>${r.caption?`<p class="nt">${esc(r.caption)}</p>`:''}<span class="rmus">♪ صوت أصلي · <span class="nt">${esc(nk(u))}</span></span></div></section>`}
 function reelsFresh(){toastMsg('🎞️ ريل جديد',null,()=>{RL.goto=S.reels[0]?.id;render()})}
 function renderReels(){stopReels();const list=reelFeed();if(CLOUD.on)CLOUD.signReels(list.map(e=>e.r));const f=RL.filter||'all';
  $('#main').innerHTML=`<div class="rtop"><div><b>ريلز</b><span class="rseg rseg2" role="tablist">${[['all','الكل','<svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>'],['fol','أتابعهم',I.follow],['rp','إعادات','<span class="rpi"></span>']].map(([k,t,ic])=>`<button data-act="rfilter" data-f="${k}" role="tab" aria-selected="${f===k}" aria-label="${k==='rp'?'إعادات النشر':t}" title="${k==='rp'?'إعادات النشر':t}" class="${f===k?'on':''}">${ic}<b>${t}</b></button>`).join('')}</span><button class="ib rnb" data-act="reelNoti" aria-label="إشعارات الريلز">${I.bell}${(n=>n?`<i class="nb">${n>99?'99+':n}</i>`:'')(NOTI.unread('reel'))}</button><button class="ib" data-act="reelAdd" aria-label="ريل جديد">${I.plus}</button></div></div>`+
