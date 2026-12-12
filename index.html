@@ -1297,6 +1297,15 @@ html.lite .svpe button{animation:none}
 .nsect .nsi{width:17px;height:17px;flex:none}
 .nempty{display:flex;align-items:center;gap:10px;padding:14px;color:var(--mut);font-size:13.5px;line-height:1.4}.nempty svg{width:22px;height:22px;flex:none;opacity:.7}
 .rtop .rnb{flex:none}.rtop .rnb svg{width:22px;height:22px}
+/* reels filter: compact pill, icon-only until chosen (v1.0.71) */
+.rseg.rseg2{gap:2px;padding:3px;background:rgba(15,20,35,.38);border:1px solid rgba(255,255,255,.16);box-shadow:0 4px 18px rgba(0,0,0,.18);overflow:visible;flex:none}
+.rseg2 button{display:inline-flex;align-items:center;justify-content:center;gap:0;height:32px;min-width:32px;padding:0 8px;border-radius:99px;color:rgba(255,255,255,.82);font-size:13px;font-weight:700;transition:background .25s,color .25s,gap .25s}
+.rseg2 button svg{width:18px;height:18px;stroke-width:2.2}.rseg2 .rpi{width:18px;height:18px}
+.rseg2 button b{max-width:0;overflow:hidden;white-space:nowrap;font-weight:700;transition:max-width .3s ease}
+.rseg2 button.on{background:var(--grad);color:#fff;gap:6px;padding:0 12px 0 10px;box-shadow:0 3px 12px rgba(31,127,196,.45);animation:rsegPop .32s ease}
+.rseg2 button.on b{max-width:90px}
+.rseg2 button:not(.on):active{background:rgba(255,255,255,.16)}
+@keyframes rsegPop{0%{transform:scale(.86)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 .rnb{position:relative}.rnb .nb{position:absolute;top:2px;inset-inline-end:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF3B5C;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;line-height:17px;text-align:center;box-sizing:border-box}
 </style>
 
@@ -1624,7 +1633,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.70',APP_BUILT='2026-12-12 13:25';
+const APP_VER='1.0.71',APP_BUILT='2026-12-12 13:35';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -3240,7 +3249,7 @@ function reelHTML(e){const r=e.r;const u=U(r.uid);const liked=r.likes.includes(m
  <div class="rinfo">${e.by?`<span class="rrep"><span class="rpi"></span>${e.by===me().id?'أعدت النشر':`أعاد ${esc(nk(U(e.by)))} النشر`}</span>${e.note?`<p class="rnote nt">«${esc(e.note)}»</p>`:''}`:''}<b>${esc(nk(u))}${u?.official?' <span class="tag">رسمي</span>':''}</b><small>${ago(r.ts)} · ${fmtN(r.views)} مشاهدة</small>${r.caption?`<p class="nt">${esc(r.caption)}</p>`:''}<span class="rmus">♪ صوت أصلي · <span class="nt">${esc(nk(u))}</span></span></div></section>`}
 function reelsFresh(){toastMsg('🎞️ ريل جديد',null,()=>{RL.goto=S.reels[0]?.id;render()})}
 function renderReels(){stopReels();const list=reelFeed();if(CLOUD.on)CLOUD.signReels(list.map(e=>e.r));const f=RL.filter||'all';
- $('#main').innerHTML=`<div class="rtop"><div><b>ريلز</b><span class="rseg"><button data-act="rfilter" data-f="all" class="${f==='all'?'on':''}">الكل</button><button data-act="rfilter" data-f="fol" class="${f==='fol'?'on':''}">أتابعهم</button><button data-act="rfilter" data-f="rp" class="${f==='rp'?'on':''}"><span class="rpi"></span>إعادات النشر</button></span><button class="ib rnb" data-act="reelNoti" aria-label="إشعارات الريلز">${I.bell}${(n=>n?`<i class="nb">${n>99?'99+':n}</i>`:'')(NOTI.unread('reel'))}</button><button class="ib" data-act="reelAdd" aria-label="ريل جديد">${I.plus}</button></div></div>`+
+ $('#main').innerHTML=`<div class="rtop"><div><b>ريلز</b><span class="rseg rseg2" role="tablist">${[['all','الكل','<svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>'],['fol','أتابعهم',I.follow],['rp','إعادات','<span class="rpi"></span>']].map(([k,t,ic])=>`<button data-act="rfilter" data-f="${k}" role="tab" aria-selected="${f===k}" aria-label="${k==='rp'?'إعادات النشر':t}" title="${k==='rp'?'إعادات النشر':t}" class="${f===k?'on':''}">${ic}<b>${t}</b></button>`).join('')}</span><button class="ib rnb" data-act="reelNoti" aria-label="إشعارات الريلز">${I.bell}${(n=>n?`<i class="nb">${n>99?'99+':n}</i>`:'')(NOTI.unread('reel'))}</button><button class="ib" data-act="reelAdd" aria-label="ريل جديد">${I.plus}</button></div></div>`+
  (list.length?list.map(reelHTML).join(''):`<section class="reel"><div class="empty" style="color:#fff;margin:auto">${f==='fol'?`${I.follow}<p>لا توجد ريلز ممن تتابعهم</p>`:f==='rp'?'<span class="rpi" style="width:56px;height:56px;color:#1FA39A"></span><p>لا توجد إعادات نشر بعد</p>':`${I.reel}<p>لا توجد ريلز بعد</p><button class="btn" data-act="reelAdd">انشر أول ريل لك</button>`}</div></section>`);
  const main=$('#main');RL.obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6)activateReel(e.target)})},{root:main,threshold:[.6]});
  main.querySelectorAll('.reel[data-r]').forEach(el=>RL.obs.observe(el));
