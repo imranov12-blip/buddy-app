@@ -1,13 +1,18 @@
 // Buddy service worker
-// · network-first for the app's own files (updates arrive immediately, app still opens offline)
+// · the app opens at once from the phone's saved copy, and the newest copy is fetched quietly for the next start
+// · stickers and animated profile pictures are separate files, kept on the phone once downloaded
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v1.0.68';
+const CACHE = 'buddy-v1.0.69';
+const STK_CACHE = 'buddy-stk';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './notif-icon.png', './badge.png'];
+const STK = ["stk/g1.webp", "stk/g2.webp", "stk/g3.webp", "stk/g4.webp", "stk/g5.webp", "stk/g6.webp", "stk/g7.webp", "stk/g8.webp", "stk/g9.webp", "stk/g10.webp", "stk/g11.webp", "stk/g12.webp", "stk/g13.webp", "stk/g14.webp", "stk/g15.webp", "stk/g16.webp", "stk/a1.webp", "stk/a2.webp", "stk/a3.webp", "stk/a4.webp", "stk/a5.webp", "stk/a6.webp", "stk/a7.webp", "stk/a8.webp"];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => caches.open(STK_CACHE).then(c => Promise.all(STK.map(u => c.match(u).then(h => h || c.add(u).catch(() => {}))))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'buddy-vid').map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'buddy-vid' && k !== STK_CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // videos saved on the phone, served with byte ranges (iPhone will not play them from blob: links)
 async function serveVid(req) {
@@ -31,8 +36,28 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (req.url.includes('/android/')) return; // Android app file and its version: always straight from the site
   if (req.url.includes('version.json') || /[?&](v|t)=\d{10,}/.test(req.url)) return; // update checks: straight from the site, never stored
-  // ask the site every time (cache: 'no-cache'): the site lets phones keep a file for 10 minutes, which made a new version arrive late;
-  // an unchanged file still comes back as a tiny 'not modified' answer
+  const url = new URL(req.url);
+  // stickers and animated profile pictures never change under the same name: the phone's copy first
+  if (url.pathname.includes('/stk/')) {
+    e.respondWith(caches.open(STK_CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
+    return;
+  }
+  // the app itself: open at once from the saved copy, and fetch the newest copy in the background for the next start
+  const appUrl = new URL('./index.html', self.registration.scope).href;
+  const home = new URL(self.registration.scope).pathname;
+  const isApp = url.pathname === home || url.pathname === home + 'index.html';
+  if (isApp) {
+    const fresh = fetch(appUrl, { cache: 'no-cache' }).then(res => {
+      if (!res.ok) return res;
+      const copy = res.clone();
+      return caches.open(CACHE).then(c => c.put(appUrl, copy)).then(() => res, () => res);
+    });
+    e.waitUntil(fresh.catch(() => {}));
+    e.respondWith(caches.open(CACHE).then(c => c.match(appUrl)).then(hit => hit || caches.match(appUrl)).then(hit => hit || fresh)
+      .catch(() => caches.match(appUrl)));
+    return;
+  }
+  // other files of the app: the site first (a tiny 'not modified' answer when unchanged), the saved copy when offline
   e.respondWith(
     fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
