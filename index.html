@@ -1464,11 +1464,11 @@ $('#aDemo').onclick=async()=>{const all=await DB.all('users');let u=all.find(x=>
  if(!u){u={id:'u_demo',name:'عمران',username:'demo',pass:await hash('demo'),pin:genPin(),status:'متاح 💙',avatar:null,color:0,createdAt:Date.now(),lastSeen:Date.now(),settings:{receipts:true,bbm:false,defTimer:0}};await saveUser(u);S.chats=[];S.msgs={};await seedFor(u)}
  start(u,true)};
 
-async function loadAll(){const us=await DB.all('users');S.users={};const cloudMe=isU(S.me.id);us.forEach(u=>{if(!cloudMe||isU(u.id))S.users[u.id]=u});S.me=S.users[S.me.id];S.me.settings||={receipts:true,bbm:false,defTimer:0};
- const allC=await DB.all('chats');S.allCh=allC.filter(c=>c.type==='channel'&&(!cloudMe||isU(c.owner)));S.chats=allC.filter(c=>(c.members.includes(S.me.id)||c.removed&&c.type==='group')&&(!cloudMe||c.members.every(isU)));
+async function loadAll(){const us=await DB.all('users');if(S.me&&!us.some(u=>u.id===S.me.id)){DIAG.add('loadAll skipped: storage empty');return false}const prevMsgs=S.msgs,prevChats=S.chats;S.users={};const cloudMe=isU(S.me.id);us.forEach(u=>{if(!cloudMe||isU(u.id))S.users[u.id]=u});S.me=S.users[S.me.id];S.me.settings||={receipts:true,bbm:false,defTimer:0};
+ const allC=await DB.all('chats');S.allCh=allC.filter(c=>c.type==='channel'&&(!cloudMe||isU(c.owner)));S.chats=allC.filter(c=>(c.members.includes(S.me.id)||c.removed&&c.type==='group')&&(!cloudMe||c.members.every(isU)));if(!allC.length&&prevChats&&prevChats.length)S.chats=prevChats;
  S.contacts=(await DB.all('contacts')).filter(c=>c.owner===S.me.id).map(c=>c.other).filter(id=>S.users[id]);
  S.stories=(await DB.all('stories')).filter(s=>Date.now()-s.ts<864e5&&S.users[s.uid]);await loadReels();
- const ids=new Set([...S.chats.map(c=>c.id),...S.allCh.map(c=>c.id)]);S.msgs={};(await DB.all('messages')).forEach(m=>{if(ids.has(m.chatId))msgsOf(m.chatId).push(m)});
+ const ids=new Set([...S.chats.map(c=>c.id),...S.allCh.map(c=>c.id)]);const allM=await DB.all('messages');if(!allM.length&&Object.values(prevMsgs||{}).some(a=>a.length)){DIAG.add('loadAll kept messages: storage empty');S.msgs=prevMsgs;if(!S.chats.length)S.chats=prevChats;return true}S.msgs={};allM.forEach(m=>{if(ids.has(m.chatId))msgsOf(m.chatId).push(m)});
  Object.values(S.msgs).forEach(a=>a.sort((x,y)=>x.ts-y.ts))}
 async function start(u,fresh){S.me=u;ls.set('buddy_session',u.id);await ensureBotStories();await ensureBotReels();await ensureBotReposts();if(!isU(u.id))await ensureChannels(u);await loadAll();await ensureStreakSeed();
  me().lastSeen=Date.now();await saveUser(me());setTimeout(()=>PRES.start(),1500);
@@ -1480,7 +1480,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.60',APP_BUILT='2026-12-11 16:30';
+const APP_VER='1.0.61',APP_BUILT='2026-12-12 11:30';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2317,7 +2317,7 @@ async function openVP(m){let src=m.blob?(PWA.ios?await playableURL(m.blob,'m'+m.
  const el=$('#vp');try{(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el,{navigationUI:'hide'})?.catch?.(()=>{})}catch(e){}}
 let VPM=null;
 function closeVP(){const v=$('#vpV');v.pause();v.removeAttribute('src');v.load();$('#vp').classList.add('hide');VPM=null;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
-$('#vpX').onclick=closeVP;$('#vpV').addEventListener('error',()=>{const v=$('#vpV');CLOG.add('video_error',{code:v.error&&v.error.code,msg:v.error&&String(v.error.message||'').slice(0,120),src:(v.src||'').slice(0,5)})});$('#vpS').onclick=()=>{nextSpeed();$('#vpS').textContent=spdLabel(SPEED)};
+$('#vpX').onclick=closeVP;$('#vpV').addEventListener('error',()=>{const v=$('#vpV');if(v.error&&(v.error.code===3||v.error.code===4))toastMsg('لا يستطيع هاتفك تشغيل هذا الفيديو. نزّله بزر التنزيل وشغّله من المعرض');CLOG.add('video_error',{code:v.error&&v.error.code,msg:v.error&&String(v.error.message||'').slice(0,120),src:(v.src||'').slice(0,5)})});$('#vpS').onclick=()=>{nextSpeed();$('#vpS').textContent=spdLabel(SPEED)};
 $('#vpF').onclick=()=>{const v=$('#vpV'),el=$('#vp');try{if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}catch(e){}};
 $('#vpD').onclick=()=>{if(!VPM)return;const a=document.createElement('a');a.href=$('#vpV').src;a.download='Buddy-video-'+VPM.id+'.mp4';document.body.appendChild(a);a.click();a.remove()};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('#vp').classList.contains('hide')){}});
@@ -2856,7 +2856,7 @@ const EN={
 'الكاميرا والفلاتر':'Camera & filters','صورة من المعرض':'Photo from gallery','قصة نصية':'Text story','بماذا تفكر؟':"What's on your mind?",'نشر القصة':'Post story','اكتب نص القصة':'Write the story text','تم نشر قصتك':'Your story was posted','لا مشاهدات بعد':'No views yet','تم إرسال ردّك':'Reply sent',
 'فلاتر كاميرا':'Camera filters','مكالمات فيديو':'Video calls','قصص 24 ساعة':'24-hour stories',
 'ريل جديد':'New reel','تصوير فيديو':'Record a video','اختيار فيديو من المعرض':'Choose a video from gallery','ريل من صورة (حركة تلقائية)':'Reel from a photo (auto motion)','حتى 90 ثانية':'Up to 90 seconds','بحد أقصى 50 ميغابايت':'max 50 MB','نشر ريل':'Post a reel','اكتب وصفاً… #هاشتاق':'Write a caption… #hashtag','نشر الريل':'Post reel','تم نشر الريل':'Reel posted',
-'الفيديو أكبر من 50 ميغابايت':'Video is larger than 50 MB','لم يُرفع الملف لأنه أكبر من الحد المسموح (50 ميغابايت)':'Not uploaded: the file is larger than the 50 MB limit','تعذّر قراءة الفيديو':"Couldn't read the video",'مدة الريل القصوى 90 ثانية':'Reels can be up to 90 seconds','مشاركة':'Share','مشاركة الريل':'Share reel','تمت مشاركة الريل':'Reel shared','صوت أصلي':'Original audio','كن أول من يعلّق':'Be the first to comment','أضف تعليقاً…':'Add a comment…',
+'الفيديو أكبر من 50 ميغابايت':'Video is larger than 50 MB','لم يُرفع الملف لأنه أكبر من الحد المسموح (50 ميغابايت)':'Not uploaded: the file is larger than the 50 MB limit','لم تصل رسالتك: أضف هذا الشخص إلى جهات الاتصال أولاً':'Your message was not delivered: add this person to your contacts first','لا يستطيع هاتفك تشغيل هذا الفيديو. نزّله بزر التنزيل وشغّله من المعرض':'Your phone cannot play this video. Download it and play it from your gallery','تعذّر قراءة الفيديو':"Couldn't read the video",'مدة الريل القصوى 90 ثانية':'Reels can be up to 90 seconds','مشاركة':'Share','مشاركة الريل':'Share reel','تمت مشاركة الريل':'Reel shared','صوت أصلي':'Original audio','كن أول من يعلّق':'Be the first to comment','أضف تعليقاً…':'Add a comment…',
 'حذف الريل؟':'Delete reel?','سيُحذف الريل نهائياً.':'The reel will be permanently deleted.','أعجبه الريل الخاص بك':'liked your reel','علّق على الريل الخاص بك':'commented on your reel','الريل لم يعد متاحاً':'This reel is no longer available','لا توجد ريلز بعد':'No reels yet','انشر أول ريل لك':'Post your first reel','كتم الصوت':'Mute sound','الصوت':'Sound','الملف الشخصي':'Profile','ليس ضمن أصدقائك':"Not in your friends",
 'ريلز Buddy':'Buddy Reels','إعادة نشر':'Repost','إعادات النشر':'Reposts','إعادات نشر':'Reposts','الكل':'All','إعادة نشر الريل':'Repost reel','إعادة نشر الآن':'Repost now','إعادة نشر مع تعليق':'Repost with a comment','أضف تعليقاً على إعادة النشر (اختياري)':'Add a comment to your repost (optional)','إلغاء إعادة النشر':'Undo repost','أُلغيت إعادة النشر':'Repost removed','تمت إعادة النشر':'Reposted','لا يمكنك إعادة نشر الريل الخاص بك':"You can't repost your own reel",'أعاد نشر الريل الخاص بك':'reposted your reel','لا توجد إعادات نشر بعد':'No reposts yet','أعدت النشر':'You reposted','شارك لحظاتك بفيديو قصير':'Share your moments in short videos','صباح الخير':'Good morning','إرسال رسالة':'Send message'
 };
@@ -3615,17 +3615,17 @@ const SC={st:null,sel:null,
  playAudio(){this.stopAudio();if(!this.st?.audio)return;const a=new Audio(URL.createObjectURL(this.st.audio));a.loop=true;a.play().catch(()=>{});this.aud=a},
  stopAudio(){if(this.aud){this.aud.pause();this.aud=null}},
  /* ---- publish ---- */
- async publish(){const st=this.st;if(!st)return;document.activeElement?.blur?.();st.ov=st.ov.filter(o=>o.t&&o.t.trim());
+ async publish(){const st=this.st;if(!st||this.busy)return;this.busy=1;try{document.activeElement?.blur?.();st.ov=st.ov.filter(o=>o.t&&o.t.trim());
   if(st.kind==='text'&&!st.ov.length)return toastMsg('اكتب نص القصة');
-  let poster=st.data;if(st.video)poster=await videoPoster(st.video);if(!poster)poster=await this.poster();
+  let poster=st.data;if(st.video)poster=await videoPoster(st.video);if(!poster)poster=await this.poster(st);
   let dur=5000;if(st.ov.some(o=>o.a))dur=7000;if(st.audio)dur=15000;if(st.video)dur=Math.min(30000,Math.max(3000,(await mediaDur(st.video))*1000||15000));
   const kind=st.video?'video':st.audio&&!st.data?'music':st.data?'image':'text';
   const s={id:uid(),uid:me().id,data:poster,ts:Date.now(),views:[],kind,ov:st.ov,bg:st.bg,dur};
   if(st.video)s.video=st.video;if(st.audio){s.audio=st.audio;s.mname=st.mname}
-  this.close();S.stories.push(s);await DB.put('stories',s);if(!$('#main').classList.contains('hide'))render();toastMsg('تم نشر قصتك ✨')},
+  this.close();S.stories.push(s);await DB.put('stories',s);if(!$('#main').classList.contains('hide'))render();toastMsg('تم نشر قصتك ✨')}finally{this.busy=0}},
  // small preview image for the stories bar (gradient + first text)
- poster(){const c=document.createElement('canvas');c.width=540;c.height=960;const x=c.getContext('2d');const g=GR[this.st.bg%GR.length];const gr=x.createLinearGradient(0,0,540,960);gr.addColorStop(0,g[0]);gr.addColorStop(1,g[1]);x.fillStyle=gr;x.fillRect(0,0,540,960);
-  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.font='700 44px "Readex Pro",system-ui,sans-serif';const t=this.st.ov[0]?.t||(this.st.mname?'♪ '+this.st.mname:'');if(t)wrap(x,t,270,480,460,58);return c.toDataURL('image/jpeg',.8)}};
+ poster(st=this.st){const c=document.createElement('canvas');c.width=540;c.height=960;const x=c.getContext('2d');const g=GR[(st.bg||0)%GR.length];const gr=x.createLinearGradient(0,0,540,960);gr.addColorStop(0,g[0]);gr.addColorStop(1,g[1]);x.fillStyle=gr;x.fillRect(0,0,540,960);
+  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.font='700 44px "Readex Pro",system-ui,sans-serif';const t=st.ov[0]?.t||(st.mname?'♪ '+st.mname:'');if(t)wrap(x,t,270,480,460,58);return c.toDataURL('image/jpeg',.8)}};
 function mediaDur(blob){return new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(isFinite(v.duration)?v.duration:0);v.onerror=()=>r(0);v.src=URL.createObjectURL(blob);setTimeout(()=>r(0),4000)})}
 // iPhone cannot play a video Blob that was read back from the phone's database (it stays black or hangs);
 // a copy held in memory plays fine. Other phones use the Blob directly.
@@ -3715,7 +3715,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  gone:new Set(JSON.parse(ls.get('buddy_cloud_gone')||'[]')),
  cfg(){if(SUPA.url&&SUPA.key)return SUPA;try{const c=JSON.parse(ls.get('buddy_cloud')||'null');return c&&c.url&&c.key?c:null}catch(e){return null}},
  ice(){if(!this.on)return [];const c=this.cfg()||{};const a=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];if(c.turn&&c.turn.urls)a.push(c.turn);return a},
- run(fn){this.q=this.q.then(fn).catch(e=>{console.warn('cloud',e);DIAG.add('cloud '+(e&&e.message||e));if(/maximum allowed size|payload too large|413/i.test(String(e&&(e.message||e.statusCode)||e)))toastMsg('لم يُرفع الملف لأنه أكبر من الحد المسموح (50 ميغابايت)');this.err=e.message||String(e);if(this.on&&this.netErr(e)){this.live=false;this.retryLater()}});return this.q},
+ run(fn){this.q=this.q.then(fn).catch(e=>{console.warn('cloud',e);DIAG.add('cloud '+(e&&e.message||e));if(/maximum allowed size|payload too large|413/i.test(String(e&&(e.message||e.statusCode)||e)))toastMsg('لم يُرفع الملف لأنه أكبر من الحد المسموح (50 ميغابايت)');if(/NOT_A_CONTACT/.test(String(e&&e.message||e)))toastMsg('لم تصل رسالتك: أضف هذا الشخص إلى جهات الاتصال أولاً');this.err=e.message||String(e);if(this.on&&this.netErr(e)){this.live=false;this.retryLater()}});return this.q},
  storedUser(c){try{const ref=new URL(c.url).hostname.split('.')[0];const keys=['sb-'+ref+'-auth-token','mock_sb_session'];
   for(const k of keys){const v=JSON.parse(localStorage.getItem(k)||'null');const u=v&&(v.user||v.currentSession?.user);if(u&&isU(u.id))return {id:u.id,email:u.email,app_metadata:u.app_metadata||{}}}}catch(e){}return null},
  // Fast resume: open the signed-in account straight from the data on this device, then connect in the background
@@ -3985,7 +3985,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     this.known.msgs.add(v.id);this.sig['m:'+v.id]=JSON.stringify([0,0,'',[],false,false])}
    else if(v.from===me&&v.deleted)await sb.from('messages').update({deleted:true}).eq('id',v.id);
    if(!this.known.msgs.has(v.id))return;const sig=this.msgSig(v);if(this.sig['m:'+v.id]===sig)return;
-   if(v.from!==me&&(v.dlv?.[me]||v.read?.[me]))chk(await sb.from('receipts').upsert({message_id:v.id,user_id:me,chat_id:c.id,delivered_at:iso(v.dlv?.[me]||v.read?.[me]),read_at:v.read?.[me]>0?iso(v.read[me]):null}));
+   if(v.from!==me&&(v.dlv?.[me]||v.read?.[me])&&c.members.includes(me)&&!c.removed){const rr=await sb.from('receipts').upsert({message_id:v.id,user_id:me,chat_id:c.id,delivered_at:iso(v.dlv?.[me]||v.read?.[me]),read_at:v.read?.[me]>0?iso(v.read[me]):null});if(rr.error&&rr.error.code!=='42501')throw rr.error}
    const e=v.reactions?.[me];if(e)chk(await sb.from('reactions').upsert({message_id:v.id,user_id:me,chat_id:c.id,emoji:e}));else await sb.from('reactions').delete().match({message_id:v.id,user_id:me});
    if(v.opts){await sb.from('poll_votes').delete().match({message_id:v.id,user_id:me});const mine=v.opts.filter(o=>(o.v||[]).includes(me));if(mine.length)chk(await sb.from('poll_votes').insert(mine.map(o=>({option_id:v.id+'|'+o.id,message_id:v.id,user_id:me}))))}
    if((v.vw||[]).includes(me))await sb.from('message_views').upsert({message_id:v.id,user_id:me},{ignoreDuplicates:true});
