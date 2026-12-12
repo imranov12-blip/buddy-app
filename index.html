@@ -1664,7 +1664,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.77',APP_BUILT='2026-12-12 14:55';
+const APP_VER='1.0.78',APP_BUILT='2026-12-12 16:40';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2869,7 +2869,7 @@ async function storyAction(x){
  if(!$('#main').classList.contains('hide'))render();toastMsg(n?`تمت إضافة ${n} ${n>2&&n<11?'قصص':'قصة'} إلى قصتي ✨`:'تعذّر إضافة الملفات')}
 // who saw my story: per story, newest first, with the time
 function viewersSheet(items,start){items=items||[];let i=start??items.length-1;SV.paused=true;
- const draw=()=>{const s=items[i];if(!s){closeSheet();return}const vt=s.vt||{};const rx=storyRx(s);const lks=svLikers(s);const list=[...new Set([...(s.views||[]),...lks,...Object.keys(rx)])].map(id=>({u:U(id),t:vt[id]||(s.lt||{})[id]||0,rx:rx[id],lk:lks.includes(id)})).filter(x=>x.u).sort((a,b)=>(b.lk?1:0)-(a.lk?1:0)||(b.rx?1:0)-(a.rx?1:0)||b.t-a.t);const nrx=Object.keys(rx).length;
+ const draw=()=>{const s=items[i];if(!s){closeSheet();return}const vt=s.vt||{};const rx=storyRx(s);const lks=svLikers(s);const list=[...new Set([...(s.views||[]),...lks,...Object.keys(rx)])].map(id=>({u:U(id),t:vt[id]||(s.lt||{})[id]||0,rx:rx[id],lk:lks.includes(id)&&!rx[id]})).filter(x=>x.u).sort((a,b)=>(b.lk?1:0)-(a.lk?1:0)||(b.rx?1:0)-(a.rx?1:0)||b.t-a.t);const nrx=Object.keys(rx).length;
   sheet(`<div class="vwhead">${items.length>1?`<button class="ib" data-v="prev" ${i===0?'disabled':''} aria-label="السابقة">‹</button>`:''}<span class="vwth" style="background-image:url('${s.data}')"></span>
    <div><h3>${I.eye} شاهدها ${list.length}</h3><small>${items.length>1?`القصة ${i+1} من ${items.length} · `:''}${ago(s.ts)}${nrx?` · ${nrx} ${nrx===1?'تفاعل':'تفاعلات'}`:''}</small></div>${items.length>1?`<button class="ib" data-v="next" ${i===items.length-1?'disabled':''} aria-label="التالية">›</button>`:''}</div>`+
    (list.length?list.map(x=>`<div class="opt vwrow">${av(x.u,40)}<div class="mid"><b class="nt">${esc(nk(x.u))}</b><small>${x.t?ago(x.t):''}</small></div>${x.lk?`<span class="vwrx vwlk">${NOTO.img('❤️')}</span>`:''}${x.rx?`<span class="vwrx">${rxShow(x.rx)}</span>`:''}<button class="fb sm ghost" data-dm="${x.u.id}">${I.chat}</button></div>`).join(''):`<div class="empty" style="padding:26px 0">${I.eye}<p>لم يشاهدها أحد بعد</p></div>`),
@@ -2900,27 +2900,28 @@ const MN={on:false,list:[],i:0,picked:{},
  pick(id){const u=U(id),q=this.query();if(!u||!q)return this.close();const ta=$('#cText');const tag='@'+mnTag(u)+' ';ta.value=ta.value.slice(0,q.start)+tag+ta.value.slice(q.end);const p=q.start+tag.length;ta.focus();try{ta.setSelectionRange(p,p)}catch(e){}this.picked[id]=1;this.close();ta.dispatchEvent(new Event('input'))},
  take(text){const c=chatById(S.open);if(!c||c.type!=='group'){this.picked={};return null}const ids=c.members.filter(id=>id!==me().id&&U(id)&&new RegExp('(^|\\s)@'+mnTag(U(id)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![^\\s.,!?؟،:;])').test(text));this.picked={};return ids.length?ids:null}};
 // reactions to a story arrive as DM messages that carry the story id (sid) and the emoji (srx)
-function storyRx(s){const r={};if(!s)return r;for(const c of S.chats){if(c.type!=='dm')continue;for(const m of msgsOf(c.id))if((m.sid===s.id||m.stid===s.id)&&m.srx&&m.from!==me().id&&!m.deleted)r[m.from]=m.srx}return r}
+function storyRx(s){const r={};if(!s)return r;for(const c of S.chats){if(c.type!=='dm')continue;for(const m of msgsOf(c.id))if((m.sid===s.id||m.stid===s.id)&&m.srx&&m.from!==me().id&&!m.deleted)r[m.from]=m.srx}
+ const L=s.lrx||{};for(const u of s.likes||[])if(L[u]&&u!==me().id)r[u]=L[u];return r}
 // a burst of the reaction floating up, with a 3D bounce (emoji or a GIF sticker)
 function srxFly(v){const sv=$('#sv');const gif=String(v).startsWith('gif:');const mk=(cls)=>{const w=document.createElement('div');w.innerHTML=gif?`<img class="${cls}" src="${GURL[v.slice(4)]||''}" alt="">`:NOTO.img(v,cls);const el=w.firstChild;sv.appendChild(el);return el};
  const big=mk('srxfly');setTimeout(()=>big.remove(),1300);if(gif)return;
  for(let i=0;i<9;i++){const p=mk('srxp');p.style.setProperty('--x',(Math.random()*76+12)+'%');p.style.setProperty('--dx',(Math.random()*80-40)+'px');p.style.setProperty('--r',(Math.random()*60-30)+'deg');p.style.setProperty('--s',(.55+Math.random()*.7).toFixed(2));p.style.animationDelay=(Math.random()*.35).toFixed(2)+'s';setTimeout(()=>p.remove(),2200)}}
 // 1.0.68: a story like stays on the story (story_likes), never in the chat
 function svLikers(s){return (s.likes||[]).filter(x=>x!==s.uid&&S.users[x])}
-async function svLike(s){const id=me().id;const on=!(s.likes||[]).includes(id);s.likes=(s.likes||[]).filter(x=>x!==id);s.lt={...(s.lt||{})};
+async function svLike(s){const id=me().id;const on=!(s.likes||[]).includes(id);s.likes=(s.likes||[]).filter(x=>x!==id);s.lt={...(s.lt||{})};s.lrx={...(s.lrx||{})};delete s.lrx[id];if(!on)delete s.myrx;
  if(on){s.likes.push(id);s.lt[id]=Date.now();srxFly('❤️')}else delete s.lt[id];
  const h=$('#svHeart');if(h){h.classList.toggle('on',on);h.classList.add('beat');setTimeout(()=>h.classList.remove('beat'),500)}
- const ls0=S.stories.find(x=>x.id===s.id);if(ls0&&ls0!==s){ls0.likes=s.likes;ls0.lt=s.lt}try{await DB.put('stories',s)}catch(e){}}
+ const ls0=S.stories.find(x=>x.id===s.id);if(ls0&&ls0!==s){ls0.likes=s.likes;ls0.lt=s.lt;ls0.lrx=s.lrx;ls0.myrx=s.myrx}try{await DB.put('stories',s)}catch(e){}}
 function svLikesFx(s,g){const b=$('#svLk');if(!b)return;b.onclick=()=>viewersSheet(g.items,SV.ii);setTimeout(()=>{if(curStory()?.id===s.id&&!$('#sv').classList.contains('hide'))srxFly('❤️')},350)}
 // short notification lists: likes on my stories, likes / comments / reposts on my reels
 const NOTI={seen(k){return +(ls.get('buddy.nseen.'+k+'.'+me().id)||0)},mark(k){ls.set('buddy.nseen.'+k+'.'+me().id,String(Date.now()))},
- story(){const id=me().id,out=[];for(const s of S.stories)if(s.uid===id)for(const u of svLikers(s))out.push({k:'like',u,ts:(s.lt||{})[u]||s.ts,s});return out.sort((a,b)=>b.ts-a.ts)},
+ story(){const id=me().id,out=[];for(const s of S.stories)if(s.uid===id){const rx=storyRx(s);for(const u of svLikers(s))out.push({k:'like',u,ts:(s.lt||{})[u]||s.ts,s,rx:rx[u]})}return out.sort((a,b)=>b.ts-a.ts)},
  reel(){const id=me().id,out=[];for(const r of S.reels||[])if(r.uid===id){for(const u of r.likes||[])if(u!==id&&S.users[u])out.push({k:'like',u,ts:(r.lt||{})[u]||r.ts,r});
    for(const c of r.comments||[])if(c.uid!==id&&S.users[c.uid])out.push({k:'cm',u:c.uid,ts:c.ts,r,text:c.text});for(const q of r.reposts||[])if(q.uid!==id&&S.users[q.uid])out.push({k:'rp',u:q.uid,ts:q.ts,r})}
   return out.filter(x=>!isBlk(x.u)).sort((a,b)=>b.ts-a.ts).slice(0,80)},
  unread(k){const t=this.seen(k);return this[k]().filter(x=>x.ts>t).length},
- row(x,t){const u=U(x.u);const th=x.s?x.s.data:(x.r&&(x.r.poster||x.r.img))||'';const what=x.k==='like'?(x.s?'أُعجب بقصتك':'أُعجب بالريل الخاص بك'):x.k==='cm'?'علّق على الريل الخاص بك':'أعاد نشر الريل الخاص بك';
-  const ic=x.k==='like'?NOTO.img('❤️','nic'):x.k==='cm'?'<i class="nic">💬</i>':'<span class="rpi nic"></span>';
+ row(x,t){const u=U(x.u);const th=x.s?x.s.data:(x.r&&(x.r.poster||x.r.img))||'';const what=x.k==='like'?(x.s?(x.rx?'تفاعل مع قصتك':'أُعجب بقصتك'):'أُعجب بالريل الخاص بك'):x.k==='cm'?'علّق على الريل الخاص بك':'أعاد نشر الريل الخاص بك';
+  const ic=x.k==='like'?(x.rx?(String(x.rx).startsWith('gif:')?`<img class="nic" src="${GURL[String(x.rx).slice(4)]||''}" alt="GIF">`:NOTO.img(x.rx,'nic')):NOTO.img('❤️','nic')):x.k==='cm'?'<i class="nic">💬</i>':'<span class="rpi nic"></span>';
   return `<button class="nrow ${x.ts>t?'new':''}" ${x.s?`data-ns="1"`:`data-nr="${x.r.id}"`}><span class="nav">${av(u,40)}${ic}</span><span class="ntx"><b class="nt">${esc(nk(u))}</b> ${what}${x.text?`<small class="nq nt">«${esc(String(x.text).slice(0,80))}»</small>`:''}<small>${ago(x.ts)}</small></span>${th?`<span class="nth" style="background-image:url('${String(th).replace(/'/g,'%27')}')"></span>`:''}</button>`},
  storyBox(){const l=this.story();const t=this.seen('story');
   return `<div class="sect nsect">${I.bell.replace('<svg','<svg class="nsi"')}إشعارات القصص${l.some(x=>x.ts>t)?'<i class="ndot"></i>':''}<button class="nmore" data-act="nAll">عرض الكل</button></div><div class="card nlist">${l.length?l.slice(0,3).map(x=>this.row(x,t)).join(''):`<div class="nempty">${I.bell}<span>لا إعجابات على قصصك بعد. عندما يُعجب أحد بقصتك يظهر هنا.</span></div>`}</div>`},
@@ -2959,8 +2960,11 @@ function svPick(on,s,g){let P=$('#svPick');if(!on){SV.pick=false;if(P)P.remove()
  P.innerHTML=`<div class="svpt"><button data-pt="emo" class="${tab==='emo'?'on':''}">إيموجي متحرك</button><button data-pt="gif" class="${tab==='gif'?'on':''}">ملصقات GIF</button><button class="svpx" data-pt="x" aria-label="إغلاق">✕</button></div>`+
   (tab==='emo'?`<div class="svpe">${SRXA.map((e,i)=>`<button data-r="${e}" style="animation-delay:${(i%7)*.12}s">${NOTO.img(e)}</button>`).join('')}</div>`:`<div class="svpg">${Object.keys(GURL).map(k=>`<button data-r="gif:${k}" aria-label="${esc(GLAB[k]||'GIF')}"><img src="${GURL[k]}" alt=""></button>`).join('')}</div>`);
  P.onclick=ev=>{const t=ev.target.closest('[data-pt]');if(t){if(t.dataset.pt==='x')return svPick(false);SV.pkTab=t.dataset.pt;return svPick(true,s,g)}const r=ev.target.closest('[data-r]');if(r){svPick(false);svReact(s,g,r.dataset.r)}}}
-async function svReact(s,g,v){if(SV.rxBusy)return;SV.rxBusy=1;try{srxFly(v);s.myrx=v;await DB.put('stories',s);const c=await ensureDM(g.uid);const th=s.data?await thumb(s.data):null;
- const gif=String(v).startsWith('gif:');const o=gif?{type:'sticker',gid:v.slice(4),text:'',srx:v,stid:s.id}:{type:'text',text:v,srx:v,sid:s.id};if(th)o.story=th;await sendMsg(o,c.id);toastMsg('تم إرسال تفاعلك')}catch(e){toastMsg('تعذّر إرسال التفاعل')}finally{SV.rxBusy=0}}
+// 1.0.78: a reaction (emoji, animated emoji or GIF) stays on the story: it is a like that carries the reaction, never a chat message
+async function svReact(s,g,v){if(SV.rxBusy)return;SV.rxBusy=1;try{const id=me().id;srxFly(v);s.myrx=v;
+ s.likes=(s.likes||[]).filter(x=>x!==id);s.likes.push(id);s.lt={...(s.lt||{}),[id]:Date.now()};s.lrx={...(s.lrx||{})};if(v==='❤️')delete s.lrx[id];else s.lrx[id]=v;
+ const h=$('#svHeart');if(h){h.classList.add('on','beat');setTimeout(()=>h.classList.remove('beat'),500)}
+ const ls0=S.stories.find(x=>x.id===s.id);if(ls0&&ls0!==s){ls0.likes=s.likes;ls0.lt=s.lt;ls0.lrx=s.lrx;ls0.myrx=v}await DB.put('stories',s);toastMsg('تم إرسال تفاعلك')}catch(e){toastMsg('تعذّر إرسال التفاعل')}finally{SV.rxBusy=0}}
 function openStories(u){const gs=storyGroups();const gi=gs.findIndex(g=>g.uid===u);if(gi<0)return;SV.g=gs;SV.gi=gi;
  const g=gs[gi];SV.ii=g.uid===me().id?0:Math.max(0,g.items.findIndex(s=>!s.views.includes(me().id)));$('#sv').classList.remove('hide');showStory()}
 function curStory(){return SV.g[SV.gi]?.items[SV.ii]}
@@ -2976,7 +2980,7 @@ async function showStory(){const g=SV.g[SV.gi],s=curStory();if(!s)return closeSV
     if(k==='views')return setTimeout(()=>viewersSheet(g.items,SV.ii),60);if(k==='add'){closeSV();return setTimeout(()=>storyMenu($('.strip [data-act=myStory]')||$('#hdrAct')),120)}
     if(k==='chat'){const c=await ensureDM(g.uid);closeSV();return openChat(c.id)}if(k==='prof'){closeSV();return setTimeout(()=>openProfile(g.uid),80)}if(k==='rep')return setTimeout(()=>reportSheet({type:'user',id:g.uid,user:g.uid}),60)})};
  const rxm=mine?storyRx(s):{},rxv=Object.values(rxm);
- $('#svFoot').innerHTML=mine?`<button class="svseen" id="svViews">${(s.views||[]).length?`<span class="stack">${s.views.slice(-3).map(U).filter(Boolean).map(u=>av(u,24)).join('')}</span>`:I.eye}<b>${(s.views||[]).length}</b><small>شاهدوها</small>${rxv.length?`<span class="svrxn">${[...new Set(rxv)].slice(0,3).map(rxShow).join('')}<b>${rxv.length}</b></span>`:''}</button>${svLikers(s).length?`<button class="svlk" id="svLk" aria-label="الإعجابات">${NOTO.img('❤️')}<b>${svLikers(s).length}</b></button>`:''}<span style="flex:1"></span><button class="ib svround" id="svAdd" aria-label="إضافة قصة">${I.plus}</button><button class="ib svround" id="svDel" aria-label="حذف">${I.trash}</button>`
+ $('#svFoot').innerHTML=mine?`<button class="svseen" id="svViews">${(s.views||[]).length?`<span class="stack">${s.views.slice(-3).map(U).filter(Boolean).map(u=>av(u,24)).join('')}</span>`:I.eye}<b>${(s.views||[]).length}</b><small>شاهدوها</small>${rxv.length?`<span class="svrxn">${[...new Set(rxv)].slice(0,3).map(rxShow).join('')}<b>${rxv.length}</b></span>`:''}</button>${svLikers(s).filter(u=>!rxm[u]).length?`<button class="svlk" id="svLk" aria-label="الإعجابات">${NOTO.img('❤️')}<b>${svLikers(s).filter(u=>!rxm[u]).length}</b></button>`:''}<span style="flex:1"></span><button class="ib svround" id="svAdd" aria-label="إضافة قصة">${I.plus}</button><button class="ib svround" id="svDel" aria-label="حذف">${I.trash}</button>`
   :`<div class="svpill"><input id="svIn" placeholder="ردّ…" maxlength="200" autocomplete="off"><span class="svq">${['😂','❤️'].map(x=>`<button data-q="${x}" aria-label="تفاعل ${x}">${NOTO.img(x)}</button>`).join('')}<button class="svstk" id="svStk" aria-label="إيموجي وملصقات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button></span><button class="svsend hide" id="svSend" aria-label="إرسال">${I.send}</button></div><button class="svheart ${(s.likes||[]).includes(me().id)?'on':''}" id="svHeart" aria-label="أعجبني"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z"/></svg></button>`;
  if(mine){svLikesFx(s,g);$('#svDel').onclick=async()=>{S.stories=S.stories.filter(x=>x.id!==s.id);await DB.del('stories',s.id);g.items.splice(SV.ii,1);if(!g.items.length)return closeSV();SV.ii=Math.min(SV.ii,g.items.length-1);showStory()};
   $('#svViews').onclick=()=>viewersSheet(g.items,SV.ii);$('#svAdd').onclick=()=>{closeSV();setTimeout(()=>storyMenu($('.strip [data-act=myStory]')||$('#hdrAct')),120)}}
@@ -3609,7 +3613,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){LK.hiddenA
 
 /* ---------- BLOCK & REPORT ---------- */
 const isBlk=id=>!!(S.me&&me().blocked&&me().blocked[id]);
-function hiddenMsg(m){const B=me().blocked||{};return (me().hidden||[]).includes(m.id)||(!!B[m.from]&&m.ts>B[m.from])}
+function hiddenMsg(m){const B=me().blocked||{};return !!m.srx||(me().hidden||[]).includes(m.id)||(!!B[m.from]&&m.ts>B[m.from])}
 const vis=c=>msgsOf(c.id).filter(m=>m.type!=='nudge'&&!hiddenMsg(m));
 async function setBlock(id,on){me().blocked||={};if(on)me().blocked[id]=Date.now();else delete me().blocked[id];await saveUser(me());toastMsg(L(on?`تم حظر ${nk(U(id))}`:`تم إلغاء حظر ${nk(U(id))}`));
  if(S.open){renderChatTop();renderMsgs()}if(!$('#main').classList.contains('hide'))render();renderNav()}
@@ -4311,7 +4315,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     await this.getMedia(m,media,old);
     await CLOUD.rput('messages',m);this.known.msgs.add(r.id);this.sig['m:'+r.id]=this.msgSig(m);if(!old&&r.sender_id&&r.sender_id!==me)newMsgs.push(m)}
    // stories
-   const SV=grp(sv,'story_id'),SL=grp(sl||[],'story_id');for(const s of stories){const old=await DB.get('stories',s.id);const mt=s.meta||{};const loc={...(old||{}),id:s.id,uid:s.user_id,ts:this.ts(s.created_at),views:(SV[s.id]||[]).map(x=>x.user_id),vt:Object.fromEntries((SV[s.id]||[]).map(x=>[x.user_id,this.ts(x.viewed_at)])),kind:s.kind||'image',ov:mt.ov||[],bg:mt.bg||0,dur:mt.dur||undefined};if(mt.mname)loc.mname=mt.mname;if(sl){loc.likes=(SL[s.id]||[]).map(x=>x.user_id);loc.lt=Object.fromEntries((SL[s.id]||[]).map(x=>[x.user_id,this.ts(x.created_at)]));this.sig['sl:'+s.id]=loc.likes.includes(me)}
+   const SV=grp(sv,'story_id'),SL=grp(sl||[],'story_id');for(const s of stories){const old=await DB.get('stories',s.id);const mt=s.meta||{};const loc={...(old||{}),id:s.id,uid:s.user_id,ts:this.ts(s.created_at),views:(SV[s.id]||[]).map(x=>x.user_id),vt:Object.fromEntries((SV[s.id]||[]).map(x=>[x.user_id,this.ts(x.viewed_at)])),kind:s.kind||'image',ov:mt.ov||[],bg:mt.bg||0,dur:mt.dur||undefined};if(mt.mname)loc.mname=mt.mname;if(sl){const R=SL[s.id]||[];loc.likes=R.map(x=>x.user_id);loc.lt=Object.fromEntries(R.map(x=>[x.user_id,this.ts(x.created_at)]));loc.lrx=Object.fromEntries(R.filter(x=>x.emoji).map(x=>[x.user_id,x.emoji]));const mine=R.find(x=>x.user_id===me);this.sig['sl:'+s.id]=mine?'L:'+(mine.emoji||''):false;if(mine&&mine.emoji)loc.myrx=mine.emoji}
     if(!old?.data){loc.data=await this.down('stories',s.media_path,'str');if(!loc.data)continue}if(s.video_path&&!old?.video){loc.video=await this.down('stories',s.video_path,'blob');if(!loc.video)continue}if(s.audio_path&&!old?.audio){loc.audio=await this.down('stories',s.audio_path,'blob')}await CLOUD.rput('stories',loc);this.known.stories.add(s.id);this.sig['s:'+s.id]=loc.views.includes(me)}
    // reels
    const LK=grp(lk,'reel_id'),CM=grp(cm,'reel_id'),RP=grp(rp,'reel_id');
@@ -4355,9 +4359,9 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    else if(t==='snap_opens'){m.opened={...(m.opened||{}),[r.user_id]:Date.parse(r.opened_at||new Date())}}
    this.applying=true;try{await CLOUD.rput('messages',m)}finally{this.applying=false}this.sig['m:'+m.id]=this.msgSig(m);return onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud'})}
   if(t==='story_likes'){const r=ev==='DELETE'?o:n;if(!r||!r.story_id||r.user_id===me)return;const st=await DB.get('stories',r.story_id);if(!st)return;
-   st.likes=(st.likes||[]).filter(x=>x!==r.user_id);st.lt={...(st.lt||{})};if(ev==='DELETE')delete st.lt[r.user_id];else{st.likes.push(r.user_id);st.lt[r.user_id]=r.created_at?this.ts(r.created_at):Date.now()}
-   this.applying=true;try{await CLOUD.rput('stories',st)}finally{this.applying=false}const loc=S.stories.find(x=>x.id===st.id);if(loc){loc.likes=st.likes;loc.lt=st.lt}
-   if(ev!=='DELETE'&&st.uid===me){if(!$('#sv').classList.contains('hide')&&curStory()?.id===st.id)srxFly('❤️');else if(S.tab==='stories'&&!$('#main').classList.contains('hide'))render();else{const u=U(r.user_id);if(u)toastMsg(`❤️ ${nk(u)} أُعجب بقصتك`,null,()=>{S.tab='stories';renderNav();render()})}}return}
+   st.likes=(st.likes||[]).filter(x=>x!==r.user_id);st.lt={...(st.lt||{})};st.lrx={...(st.lrx||{})};delete st.lrx[r.user_id];if(ev==='DELETE')delete st.lt[r.user_id];else{st.likes.push(r.user_id);st.lt[r.user_id]=r.created_at?this.ts(r.created_at):Date.now();if(r.emoji)st.lrx[r.user_id]=r.emoji}
+   this.applying=true;try{await CLOUD.rput('stories',st)}finally{this.applying=false}const loc=S.stories.find(x=>x.id===st.id);if(loc){loc.likes=st.likes;loc.lt=st.lt;loc.lrx=st.lrx}
+   if(ev!=='DELETE'&&st.uid===me){const rv=r.emoji||'❤️';if(!$('#sv').classList.contains('hide')&&curStory()?.id===st.id)srxFly(rv);else if(S.tab==='stories'&&!$('#main').classList.contains('hide'))render();else{const u=U(r.user_id);if(u)toastMsg(r.emoji?`${String(rv).startsWith('gif:')?'🎞️':rv} ${nk(u)} تفاعل مع قصتك`:`❤️ ${nk(u)} أُعجب بقصتك`,null,()=>{S.tab='stories';renderNav();render()})}}return}
   // my own likes/comments/reposts/follows coming back: nothing to do
   if(['reel_likes','reel_comments','reposts','story_views'].includes(t)&&(n.user_id||o.user_id)===me)return;
   if(t==='reels'&&ev==='INSERT'&&n.id&&n.user_id!==me&&S.users[n.user_id]&&!(await DB.get('reels',n.id))){
@@ -4470,7 +4474,13 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   if(s==='stories'){if(v.uid===me&&!this.known.stories.has(v.id)&&v.data){const path=`${me}/${v.id}`;await this.up('stories',path,v.data);let vp=null,ap=null;if(v.video){vp=path+'-v';await this.up('stories',vp,v.video)}if(v.audio){ap=path+'-a';await this.up('stories',ap,v.audio)}
    chk(await sb.from('stories').insert({id:v.id,user_id:me,media_path:path,video_path:vp,audio_path:ap,kind:v.kind||'image',meta:{ov:v.ov||[],bg:v.bg||0,mname:v.mname||null,dur:v.dur||null},created_at:iso(v.ts)}));this.known.stories.add(v.id)}
    else if(v.uid!==me&&this.known.stories.has(v.id)&&(v.views||[]).includes(me)&&!this.sig['s:'+v.id]){await sb.from('story_views').upsert({story_id:v.id,user_id:me},{ignoreDuplicates:true});this.sig['s:'+v.id]=true}
-   if(v.uid!==me&&this.known.stories.has(v.id)){const lk=(v.likes||[]).includes(me);if(this.sig['sl:'+v.id]!==lk&&(lk||this.sig['sl:'+v.id]!==undefined)){const q=lk?sb.from('story_likes').upsert({story_id:v.id,user_id:me},{ignoreDuplicates:true}):sb.from('story_likes').delete().match({story_id:v.id,user_id:me});const {error}=await q;if(error)DIAG.add('story like '+(error.message||error));this.sig['sl:'+v.id]=lk}}return}
+   if(v.uid!==me&&this.known.stories.has(v.id)){const lk=(v.likes||[]).includes(me);const em=lk?((v.lrx||{})[me]||''):'';const want=lk?'L:'+(this.noEmo?'':em):false;let was=this.sig['sl:'+v.id];if(was===true)was='L:';
+     if(was!==want&&(lk||was!==undefined)){let error=null;
+      if(!lk)({error}=await sb.from('story_likes').delete().match({story_id:v.id,user_id:me}));
+      else{if(typeof was==='string')({error}=await sb.from('story_likes').delete().match({story_id:v.id,user_id:me}));
+       if(!error){const row={story_id:v.id,user_id:me};if(em&&!this.noEmo)row.emoji=em;({error}=await sb.from('story_likes').upsert(row,{ignoreDuplicates:true}));
+        if(error&&row.emoji&&(error.code==='PGRST204'||error.code==='42703'||/emoji/i.test(error.message||''))){this.noEmo=true;delete row.emoji;({error}=await sb.from('story_likes').upsert(row,{ignoreDuplicates:true}))}}}
+      if(error)DIAG.add('story like '+(error.message||error));else this.sig['sl:'+v.id]=this.noEmo&&lk?'L:':want}}return}
   if(s==='reels'){if(v.uid===me&&!this.known.reels.has(v.id)){const f=v.blob?'blob':v.img?'img':null;let path=null;if(f){path=`${me}/${v.id}`;await this.up('reels',path,v[f])}
     const poster=typeof v.poster==='string'&&v.poster.length<80000?v.poster:null;
     chk(await sb.from('reels').insert({id:v.id,user_id:me,kind:v.kind||(v.blob?'video':'photo'),scene:v.scene||null,caption:v.caption||null,media_path:path,poster,created_at:iso(v.ts)}));this.known.reels.add(v.id);this.sig['r:'+v.id]=this.reelSig({})}
