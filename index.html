@@ -1309,6 +1309,15 @@ html.lite .svpe button{animation:none}
 .rseg.rseg2{touch-action:pan-y;transition:transform .18s ease}
 .rseg2.rsegEdge{animation:rsegEdge .3s ease}
 @keyframes rsegEdge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* reels filter pill, slimmer frosted glass with sliding indicator (v1.0.73) */
+.rseg.rseg2{position:relative;gap:0;padding:2px;height:28px;box-sizing:border-box;align-items:center;background:rgba(18,22,36,.26);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 10px rgba(0,0,0,.16);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}
+.rseg2 .rsl{position:absolute;top:2px;bottom:2px;left:0;right:auto;width:0;border-radius:99px;background:var(--grad);box-shadow:0 2px 8px rgba(31,127,196,.4);transition:transform .32s cubic-bezier(.3,1.3,.5,1),width .32s cubic-bezier(.3,1.3,.5,1);pointer-events:none;z-index:0}
+.rseg2 button{position:relative;z-index:1;height:22px;min-width:24px;padding:0 6px;font-size:11.5px;font-weight:700;letter-spacing:.1px;color:rgba(255,255,255,.78);background:none!important;box-shadow:none!important;transition:color .25s}
+.rseg2 button svg{width:14px;height:14px;stroke-width:2.3}.rseg2 .rpi{width:14px;height:14px}
+.rseg2 button b{transition:none}
+.rseg2 button.on{color:#fff;gap:4px;padding:0 9px 0 7px;animation:none}
+.rseg2 button.on b{max-width:70px}
+.rseg2 button:not(.on):active{color:#fff}
 .rnb{position:relative}.rnb .nb{position:absolute;top:2px;inset-inline-end:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF3B5C;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;line-height:17px;text-align:center;box-sizing:border-box}
 </style>
 
@@ -1636,7 +1645,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.72',APP_BUILT='2026-12-12 13:40';
+const APP_VER='1.0.73',APP_BUILT='2026-12-12 13:45';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2902,6 +2911,13 @@ const NOTI={seen(k){return +(ls.get('buddy.nseen.'+k+'.'+me().id)||0)},mark(k){l
  tap(e){const b=e.target.closest('.nrow');if(!b)return false;if(b.dataset.ns){setTimeout(()=>openStories(me().id),60);return true}if(b.dataset.nr){setTimeout(()=>openReel(b.dataset.nr),60);return true}return false}};
 $('#main').addEventListener('click',e=>{if(e.target.closest('.nlist .nrow'))NOTI.tap(e)});
 Object.assign(SET,{nAll:()=>NOTI.open('story'),reelNoti:()=>NOTI.open('reel')});
+// REELS FILTER PILL: one gradient indicator slides from the old choice to the new one (v1.0.73)
+function rsegInd(){const p=document.querySelector('.rseg2');if(!p)return;const bs=[...p.querySelectorAll('button')],on=p.querySelector('button.on');if(!on)return;
+ let i=p.querySelector('.rsl');if(!i){i=document.createElement('i');i.className='rsl';p.prepend(i)}
+ const put=b=>{i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft}px)`};
+ const prev=RL._pb!=null&&RL._pb!==bs.indexOf(on)?bs[RL._pb]:null;
+ i.style.transition='none';put(prev||on);void i.offsetWidth;i.style.transition='';if(prev)requestAnimationFrame(()=>put(on));RL._pb=bs.indexOf(on)}
+{const _rr=renderReels;renderReels=function(){const r=_rr.apply(this,arguments);try{rsegInd()}catch(_){}return r}}
 // SWIPE ON THE REELS FILTER PILL: a sideways swipe that starts on the pill moves to the next/previous filter (the page swipe ignores the pill) (v1.0.72)
 {const F=['all','fol','rp'];let st=null,eat=0;
  document.addEventListener('touchstart',e=>{const p=e.target.closest?.('.rseg2');st=null;if(!p||e.touches.length!==1)return;const t=e.touches[0];st={x:t.clientX,y:t.clientY,ax:null,p}},{passive:true});
