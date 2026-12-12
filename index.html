@@ -972,6 +972,7 @@ html.lite .bub{box-shadow:none!important}
 .m.me .vnbars i{background:rgba(255,255,255,.42)}.m.me .vnbars i.on{background:#fff}
 .vnmeta{display:flex;align-items:center;justify-content:space-between;gap:6px;direction:ltr;font:600 11.5px/1 system-ui;color:var(--mut)}
 .m.me .vnmeta{color:rgba(255,255,255,.88)}.vnmeta .spd{height:22px;min-width:38px;font-size:11.5px}
+.gfst{display:inline-grid;place-items:center;width:22px;font-size:19px;color:#E8A317}.gfhint{margin:-2px 14px 10px;color:var(--mut);font-size:12px}.stg [data-gf] img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;pointer-events:none}
 .srxb{display:block;font-size:44px;line-height:1.15;margin-top:2px}
 .bub.med{padding:3px!important}.bub.med .mimg{margin:0;max-width:220px;max-height:280px;border-radius:15px}.bub.med .vth{border-radius:15px}.bub.med .mvid{margin:0;max-width:220px;max-height:280px;min-height:120px}
 .bub.med .nm,.bub.med .q,.bub.med .qm,.bub.med>.fwdl,.bub.med .nt{margin-inline:8px}.bub.med .nm{margin-top:4px}.bub.med .q,.bub.med .qm{margin-top:5px;margin-bottom:5px}.bub.med .nt{display:block;padding:5px 0 0}.bub.med .meta{padding:0 8px 3px}
@@ -1664,7 +1665,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.78',APP_BUILT='2026-12-12 16:40';
+const APP_VER='1.0.79',APP_BUILT='2026-12-12 15:05';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2172,9 +2173,9 @@ try{const k=+localStorage.getItem('buddy_kbh');if(k>150)document.documentElement
 const STKP={on:false,
  ICON_EMO:$('#cEmoji').innerHTML,ICON_KB:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8 16h8M10 13h4"/></svg>',
  pick(p){if(p.emoji){const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+p.emoji+ta.value.slice(b);const k=a+p.emoji.length;try{ta.setSelectionRange(k,k)}catch(e){}ta.oninput();return}
-  if(p.gifUp){this.close();return sendGifFile()}if(p.gif)return sendMsg({type:'sticker',gid:p.gif,text:''});p.sticker?sendMsg({type:'sticker',text:p.sticker}):sendMsg({type:'sticker',sid:p.occ,text:''})},
+  if(p.gifUp){this.close();return sendGifFile()}if(p.gfav)return GFAV.send(p.gfav);if(p.gif)return sendMsg({type:'sticker',gid:p.gif,text:''});p.sticker?sendMsg({type:'sticker',text:p.sticker}):sendMsg({type:'sticker',sid:p.occ,text:''})},
  open(){const P=$('#stkP');this.on=true;$('#chat').classList.add('stkon');$('#cEmoji').innerHTML=this.ICON_KB;$('#cEmoji').setAttribute('aria-label','لوحة المفاتيح');
-  stickerSheet(S.stkTab||'emo',p=>this.pick(p),{into:P});P.classList.remove('hide');ta.blur();const m=$('#msgs');requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})},
+  GFAV.load().then(()=>{if(this.on&&(S.stkTab||'emo')==='gif')stickerSheet('gif',p=>this.pick(p),{into:P,fav:1,keep:1})});stickerSheet(S.stkTab||'emo',p=>this.pick(p),{into:P,fav:1});P.classList.remove('hide');ta.blur();const m=$('#msgs');requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})},
  close(focus){if(!this.on)return;this.on=false;$('#stkP').classList.add('hide');$('#chat').classList.remove('stkon');$('#cEmoji').innerHTML=this.ICON_EMO;$('#cEmoji').setAttribute('aria-label','رموز تعبيرية');if(focus)ta.focus()}};
 $('#cEmoji').onclick=()=>STKP.on?STKP.close(true):STKP.open();
 // keep the tab choice and scroll when switching sticker tabs inside the panel
@@ -2395,12 +2396,13 @@ function forwardSheet(m,skipped){const ms=Array.isArray(m)?m:[m];m=ms[0];const m
   const to=`${sel.size} ${sel.size>1?'دردشات':'دردشة'}`;
   toastMsg(m.fwdNew?`تم الإرسال إلى ${to}`:many?`تمت إعادة توجيه ${nMsgs(ms.length)} إلى ${to} ↪`:`تمت إعادة التوجيه إلى ${to} ↪`)});
  $('#fwQ').oninput=ev=>{q=ev.target.value.trim().toLowerCase();$('#fwL').innerHTML=rows()}}
-function msgMenu(id){const m=findMsg(id);if(!m||m.type==='sys')return;const mine=m.from===me().id;
+async function msgMenu(id){const m=findMsg(id);if(!m||m.type==='sys')return;const mine=m.from===me().id;if(GFAV.isGif(m))await GFAV.load();
  sheet(`${m.deleted?'':`<div class="rxrow">${RX.map(r=>`<button data-r="${r}">${r}</button>`).join('')}</div>`}
  <button class="opt" data-x="sel">${I.selc} تحديد<small style="margin-inline-start:auto;color:var(--mut);font-size:12px">عدة رسائل معاً</small></button>
  ${m.deleted?'':`<button class="opt" data-x="reply">${I.reply} رد</button>`}
  ${!m.deleted&&FWDOK.includes(m.type)&&!(m.type==='location'&&m.live)?`<button class="opt" data-x="fwd">${I.fwd} إعادة توجيه</button>`:''}
  ${m.type==='text'&&!m.deleted?`<button class="opt" data-x="copy">${I.copy} نسخ</button>`:''}
+ ${GFAV.isGif(m)?`<button class="opt" data-x="gfav"><span class="gfst">${GFAV.has(GFAV.keyOf(m))?'★':'☆'}</span> ${GFAV.has(GFAV.keyOf(m))?'إزالة من GIF المفضلة':'حفظ في GIF المفضلة'}</button><button class="opt" data-x="gdl">${I.download} حفظ GIF في الهاتف</button>`:''}
  ${mine?`<button class="opt" data-x="info">${I.info} معلومات الرسالة</button>`:''}
  ${!mine&&m.from!=='sys'?`<button class="opt red" data-x="report">${I.flag} إبلاغ</button>`:''}
  <button class="opt red" data-x="delme">${I.trash} حذف لدي</button>
@@ -2408,6 +2410,8 @@ function msgMenu(id){const m=findMsg(id);if(!m||m.type==='sys')return;const mine
  async e=>{const r=e.target.closest('[data-r]');if(r){closeSheet();return react(id,r.dataset.r)}const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;closeSheet();
   if(x==='sel')return SEL.start(id);
   if(x==='reply')setReply(m);else if(x==='fwd')forwardSheet(m);else if(x==='copy')copy(m.text,'تم النسخ');
+  else if(x==='gfav'){const k=GFAV.keyOf(m);if(k&&GFAV.has(k)){await GFAV.remove(k);toastMsg('أُزيل من GIF المفضلة')}else await GFAV.add(m)}
+  else if(x==='gdl')gifToPhone(m);
   else if(x==='info'){const c=chatById(S.open);sheet(`<h3>معلومات الرسالة</h3>`+c.members.filter(i=>i!==me().id).map(U).filter(Boolean).map(u=>`<div class="opt">${av(u,36)}<span style="flex:1">${esc(nk(u))}</span><small style="color:var(--mut)">${m.read[u.id]?'قُرئت '+hm(m.read[u.id]):m.dlv[u.id]?'سُلّمت '+hm(m.dlv[u.id]):'أُرسلت'}</small></div>`).join(''))}
   else if(x==='report')reportSheet({type:'msg',id:m.id,user:m.from});
   else if(x==='delme'){await dropMsg(m);renderMsgs()}
@@ -3708,12 +3712,15 @@ function stkCanvas(id){const s=OCC.find(x=>x.id===id);const c=document.createEle
 const STKD={};const stkImg=id=>STKD[id]||=stkCanvas(id).toDataURL('image/png');
 async function stickerSheet(tab,onPick,opts={}){try{await document.fonts.ready}catch(e){}const mo=new Date().getMonth()+1;
  const packs=PACKS.filter(k=>!(opts.noGif&&k[0]==='gif'));if(opts.noGif&&tab==='gif')tab='om';
- const draw=()=>{let body;if(tab==='gif')body=`<div class="pad" style="margin-bottom:10px"><button class="btn alt" style="width:100%" data-gifup="1"><span class="gifico">GIF</span> إرسال GIF من جهازك</button></div><div class="sect">ملصقات GIF متحركة</div><div class="stg">${Object.keys(GURL).map(k=>`<button data-g="${k}" aria-label="${esc(GLAB[k])}"><img src="${GURL[k]}" alt=""></button>`).join('')}</div>`;else if(tab==='emo'){const rec=EREC.get();let cat=S.emoCat||(rec.length?'rec':'smileys_emotion');if(cat==='rec'&&!rec.length)cat='smileys_emotion';const list=cat==='rec'?rec:(EMOG[cat]||'').split(' ');body=`<div class="ecats">${EMOC.filter(c=>c[0]!=='rec'||rec.length).map(([k,e,l])=>`<button data-ec="${k}" class="${k===cat?'on':''}" aria-label="${l}">${e}</button>`).join('')}</div><div class="sect">${EMOC.find(c=>c[0]===cat)[2]}</div><div class="emo e3d">${list.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`+(cat==='smileys_emotion'||cat==='rec'?`<div class="sect">ملصقات سريعة</div><div class="emo e3d">${STK.map(e=>`<button data-s="${e}">${e}</button>`).join('')}</div>`:'')}
+ const draw=()=>{let body;if(tab==='gif')body=(opts.fav&&GFAV.list&&GFAV.list.length?`<div class="sect">⭐ المفضلة</div><div class="stg">${GFAV.list.map(x=>`<button data-gf="${esc(x.k)}" aria-label="GIF من المفضلة"><img src="${GFAV.src(x)}" alt=""></button>`).join('')}</div><p class="gfhint">اضغط مطولاً على GIF لإزالته من المفضلة</p>`:'')+`<div class="pad" style="margin-bottom:10px"><button class="btn alt" style="width:100%" data-gifup="1"><span class="gifico">GIF</span> إرسال GIF من جهازك</button></div><div class="sect">ملصقات GIF متحركة</div><div class="stg">${Object.keys(GURL).map(k=>`<button data-g="${k}" aria-label="${esc(GLAB[k])}"><img src="${GURL[k]}" alt=""></button>`).join('')}</div>`;else if(tab==='emo'){const rec=EREC.get();let cat=S.emoCat||(rec.length?'rec':'smileys_emotion');if(cat==='rec'&&!rec.length)cat='smileys_emotion';const list=cat==='rec'?rec:(EMOG[cat]||'').split(' ');body=`<div class="ecats">${EMOC.filter(c=>c[0]!=='rec'||rec.length).map(([k,e,l])=>`<button data-ec="${k}" class="${k===cat?'on':''}" aria-label="${l}">${e}</button>`).join('')}</div><div class="sect">${EMOC.find(c=>c[0]===cat)[2]}</div><div class="emo e3d">${list.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`+(cat==='smileys_emotion'||cat==='rec'?`<div class="sect">ملصقات سريعة</div><div class="emo e3d">${STK.map(e=>`<button data-s="${e}">${e}</button>`).join('')}</div>`:'')}
   else{const list=OCC.filter(s=>s.p===tab);const now=list.filter(s=>s.m&&s.m.includes(mo));const cell=s=>`<button data-o="${s.id}" aria-label="${esc(s.t)}"><img src="${stkImg(s.id)}" alt=""></button>`;
    body=(now.length?`<div class="sect">مقترح لهذا الشهر</div><div class="stg">${now.map(cell).join('')}</div>`:'')+`<div class="sect">${{om:'ملصقات عُمانية',gulf:'ملصقات خليجية وإسلامية',world:'ملصقات عالمية'}[tab]}</div><div class="stg">${list.map(cell).join('')}</div>`}
   const html=`<div class="stabs">${packs.map(([k,e,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><span>${e}</span>${l}</button>`).join('')}</div>`+body+(opts.hint?`<p class="pad" style="color:var(--mut);font-size:13px">${opts.hint}</p>`:'');
-  const h=e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;S.stkTab=tab;return draw()}const ec=e.target.closest('[data-ec]');if(ec){S.emoCat=ec.dataset.ec;opts.keep=false;draw();const sb=opts.into?.querySelector('.stkb');if(sb)sb.scrollTop=0;return}const ee=e.target.closest('[data-e]');if(ee){EREC.add(ee.dataset.e);ee.classList.remove('pop');void ee.offsetWidth;ee.classList.add('pop')}if(e.target.closest('[data-gifup]'))return onPick({gifUp:1});const g=e.target.closest('[data-g]');if(g)return onPick({gif:g.dataset.g});const b=e.target.closest('[data-e],[data-s],[data-o]');if(b)onPick(b.dataset.e?{emoji:b.dataset.e}:b.dataset.s?{sticker:b.dataset.s}:{occ:b.dataset.o})};
-  if(opts.into){const st=opts.into.querySelector('.stkb')?.scrollTop||0;opts.into.innerHTML=`<div class="stkb">${html}</div>`;opts.into.onclick=h;if(opts.keep)opts.into.querySelector('.stkb').scrollTop=st}else sheet(html,h)};draw()}
+  const h=e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;S.stkTab=tab;return draw()}const ec=e.target.closest('[data-ec]');if(ec){S.emoCat=ec.dataset.ec;opts.keep=false;draw();const sb=opts.into?.querySelector('.stkb');if(sb)sb.scrollTop=0;return}const ee=e.target.closest('[data-e]');if(ee){EREC.add(ee.dataset.e);ee.classList.remove('pop');void ee.offsetWidth;ee.classList.add('pop')}if(e.target.closest('[data-gifup]'))return onPick({gifUp:1});const gf=e.target.closest('[data-gf]');if(gf){if(opts._lp){opts._lp=0;return}const x=(GFAV.list||[]).find(y=>y.k===gf.dataset.gf);if(x)return onPick({gfav:x});return}const g=e.target.closest('[data-g]');if(g)return onPick({gif:g.dataset.g});const b=e.target.closest('[data-e],[data-s],[data-o]');if(b)onPick(b.dataset.e?{emoji:b.dataset.e}:b.dataset.s?{sticker:b.dataset.s}:{occ:b.dataset.o})};
+  if(opts.into){const st=opts.into.querySelector('.stkb')?.scrollTop||0;opts.into.innerHTML=`<div class="stkb">${html}</div>`;opts.into.onclick=h;const gfRm=k=>ask('إزالة من GIF المفضلة؟','سيبقى في الدردشة، ويختفي من قائمة المفضلة فقط.','إزالة',async()=>{await GFAV.remove(k);opts.keep=true;draw()});
+   opts.into.oncontextmenu=e=>{const gf=e.target.closest('[data-gf]');if(!gf)return;e.preventDefault();if(!opts._lp)gfRm(gf.dataset.gf)};
+   opts.into.onpointerdown=e=>{const gf=e.target.closest('[data-gf]');if(!gf)return;clearTimeout(opts._lt);opts._lp=0;opts._lt=setTimeout(()=>{opts._lp=1;try{navigator.vibrate?.(12)}catch(x){}gfRm(gf.dataset.gf)},550)};
+   opts.into.onpointerup=opts.into.onpointercancel=opts.into.onpointermove=e=>{if(e.type==='pointermove'&&Math.abs(e.movementX||0)+Math.abs(e.movementY||0)<3)return;clearTimeout(opts._lt)};if(opts.keep)opts.into.querySelector('.stkb').scrollTop=st}else sheet(html,h)};draw()}
 
 Object.assign(SET,{
  cview:b=>{S.cview=b.dataset.v;S.q='';render();$('#main').scrollTop=0},newChannel:()=>newChannelSheet(),
@@ -3743,6 +3750,23 @@ const BLOBC={};
 function avSrc(a){if(!a)return '';if(a.startsWith('gif:'))return AURL[a.slice(4)]||'';if(a.length>150000){const k=a.length+':'+a.slice(-48);return BLOBC[k]||=toURL(a)}return a}
 function mediaSrc(m){const d=m.data||'';if(d.length>150000)return BLOBC[m.id]||=toURL(d);return d}
 const isAnim=a=>!!a&&(a.startsWith('gif:')||a.startsWith('data:image/gif'));
+// 1.0.79: save a GIF from a chat to your favourite GIFs (sent again from the GIF tab) or to the phone
+const GFAV={list:null,key:()=>'gfav:'+me().id,
+ async load(){if(this.list&&this.uid===me().id)return this.list;this.uid=me().id;let v=null;try{v=await DB.get('meta',this.key())}catch(e){}this.list=(v&&Array.isArray(v.list))?v.list:[];return this.list},
+ async save(){try{await DB.put('meta',{id:this.key(),list:this.list})}catch(e){toastMsg('تعذّر حفظ المفضلة')}},
+ keyOf(m){if(m.type==='sticker'&&m.gid)return 'g:'+m.gid;if(m.type==='image'&&m.gif&&typeof m.data==='string'&&m.data)return 'd:'+m.data.length+':'+m.data.slice(-40);return null},
+ isGif:m=>!!m&&!m.deleted&&((m.type==='sticker'&&!!m.gid)||(m.type==='image'&&!!m.gif)),
+ has(k){return !!(this.list||[]).find(x=>x.k===k)},
+ async add(m){await this.load();if(m.type==='image'&&needsDl(m)&&!(await dlMsg(m)))return;const k=this.keyOf(m);if(!k)return toastMsg('تعذّر حفظ هذا GIF');
+  if(this.has(k))return toastMsg('هذا GIF في مفضلتك من قبل');if(m.type==='image'&&m.data.length>12e6)return toastMsg('ملف GIF كبير جداً للمفضلة');
+  this.list.unshift(m.type==='sticker'?{k,gid:m.gid,ts:Date.now()}:{k,data:m.data,ts:Date.now()});if(this.list.length>60)this.list.length=60;await this.save();toastMsg('تم حفظ GIF في المفضلة ⭐ تجده في تبويب GIF')},
+ async remove(k){await this.load();this.list=this.list.filter(x=>x.k!==k);await this.save()},
+ src:x=>x.gid?(GURL[x.gid]||''):(x.data&&x.data.length>150000?(BLOBC['gf'+x.k]||=toURL(x.data)):x.data||''),
+ send(x){if(x.gid)return sendMsg({type:'sticker',gid:x.gid,text:''});return sendMsg({type:'image',data:x.data,gif:true})}};
+async function gifToPhone(m){try{let blob,ext;
+  if(m.type==='sticker'&&m.gid){const r=await fetch(GURL[m.gid]);if(!r.ok)throw new Error('fetch');blob=await r.blob();ext=/gif/.test(blob.type)?'gif':'webp'}
+  else{if(needsDl(m)&&!(await dlMsg(m)))return;if(!m.data)throw new Error('nodata');blob=typeof m.data==='string'?dataToBlob(m.data):m.data;ext='gif'}
+  const name=`Buddy-GIF-${new Date().toISOString().slice(0,10)}-${String(m.id).slice(-5)}.${ext}`;await rsDeliver(blob,name)}catch(e){toastMsg('تعذّر حفظ GIF في الهاتف')}}
 async function sendGifFile(){const f=await pickFile('image/gif');if(!f)return;if(f.type!=='image/gif')return toastMsg('اختر ملف GIF');if(f.size>8e6)return toastMsg('ملف GIF كبير جداً (الحد 8 ميغابايت)');sendMsg({type:'image',data:await fileToData(f),gif:true})}
 function avatarSheet(){const has=!!me().avatar;
  sheet(`<h3>صورة الملف الشخصي</h3><button class="opt" data-x="up">${I.img} صورة أو GIF من جهازك</button><div class="sect">صور متحركة جاهزة</div><div class="avg">${Object.keys(AURL).map(k=>`<button data-a="${k}" class="${me().avatar==='gif:'+k?'on':''}" aria-label="GIF"><img src="${AURL[k]}" alt=""></button>`).join('')}</div>${has?`<button class="opt red" data-x="rm">${I.trash} إزالة الصورة</button>`:''}<p class="pad" style="color:var(--mut);font-size:13px">ملفات GIF تبقى متحركة في ملفك وفي الدردشات (الحد 5 ميغابايت).</p>`,
