@@ -1221,6 +1221,7 @@ html.kb #app{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%);max-height:va
 .svbk svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 :root[dir=rtl] .svbk svg{transform:scaleX(-1)}
 .svdots svg{width:24px;height:24px;fill:currentColor;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.svsnd svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .svav{flex:none;border-radius:50%;padding:2px;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.35);line-height:0;cursor:pointer}
 .svav .av{width:46px!important;height:46px!important}
 .svwho{flex:1;min-width:0;cursor:pointer}.svwho b{display:block;font-size:16.5px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1666,7 +1667,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.81',APP_BUILT='2026-12-12';
+const APP_VER='1.0.82',APP_BUILT='2026-12-12';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2975,8 +2976,8 @@ function openStories(u){const gs=storyGroups();const gi=gs.findIndex(g=>g.uid===
 function curStory(){return SV.g[SV.gi]?.items[SV.ii]}
 async function showStory(){const g=SV.g[SV.gi],s=curStory();if(!s)return closeSV();const u=U(g.uid);
  SV.D=SVX.render(s);$('#svBars').innerHTML=g.items.map((x,i)=>`<span><i style="width:${i<SV.ii?100:0}%"></i></span>`).join('');
- $('#svHead').innerHTML=`<button class="svbk" id="svX" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="svav" data-svp="1">${av(u,46)}</span><div class="svwho" data-svp="1"><b>${g.uid===me().id?'قصتي':esc(nk(u))}</b><small>${svWhen(s.ts)}</small></div><button class="svdots" id="svMore" aria-label="المزيد"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`;
- $('#svX').onclick=e=>{e.stopPropagation();closeSV()};$('#svX').onpointerdown=e=>e.stopPropagation();const mine=g.uid===me().id;svPick(false);
+ $('#svHead').innerHTML=`<button class="svbk" id="svX" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="svav" data-svp="1">${av(u,46)}</span><div class="svwho" data-svp="1"><b>${g.uid===me().id?'قصتي':esc(nk(u))}</b><small>${svWhen(s.ts)}</small></div>${(s.kind==='video'&&s.video)||s.audio?`<button class="svdots svsnd" id="svSnd" aria-label="${SVX.muted()?'تشغيل الصوت':'كتم الصوت'}">${SVX.muted()?I.volx:I.vol}</button>`:''}<button class="svdots" id="svMore" aria-label="المزيد"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`;
+ $('#svX').onclick=e=>{e.stopPropagation();closeSV()};$('#svX').onpointerdown=e=>e.stopPropagation();{const sb=$('#svSnd');if(sb){sb.onclick=e=>{e.stopPropagation();SVX.toggleMute()};sb.onpointerdown=e=>e.stopPropagation()}}const mine=g.uid===me().id;svPick(false);
  $('#svHead').querySelectorAll('[data-svp]').forEach(e=>e.onclick=()=>{if(mine)return;closeSV();setTimeout(()=>openProfile(g.uid),80)});
  $('#svMore').onclick=()=>{const del=async()=>{closeSheet();S.stories=S.stories.filter(x=>x.id!==s.id);if(CLOUD.stm)delete CLOUD.stm[s.id];await DB.del('stories',s.id);g.items.splice(SV.ii,1);if(!g.items.length)return closeSV();SV.ii=Math.min(SV.ii,g.items.length-1);showStory()};
   sheet(mine?`<h3>قصتي</h3><button class="opt" data-k="views">${I.eye}المشاهدون والتفاعلات</button><button class="opt" data-k="add">${I.plus}إضافة قصة جديدة</button><button class="opt" data-k="del" style="color:var(--danger)">${I.trash}حذف هذه القصة</button>`
@@ -4187,20 +4188,25 @@ $('#sc').addEventListener('click',async e=>{const st=SC.st;if(!st)return;if(e.ta
 $('#sc').addEventListener('input',e=>{if(e.target.dataset.s==='size'&&SC.sel){SC.sel.s=e.target.value/100;const i=SC.st.ov.indexOf(SC.sel);const d=$(`#scOv .sct[data-i="${i}"]`);if(d)d.style.transform=`translate(-50%,-50%) rotate(${SC.sel.r}deg) scale(${SC.sel.s})`}});
 addEventListener('resize',()=>{if(SC.st)SC.layout()});
 /* ---- story viewer: plays video, music and animated text ---- */
-const SVX={aud:null,vid:null,
- render(s){this.stop();const box=$('#svBox');box.innerHTML='';const a=$('#sv').getBoundingClientRect();let w=Math.min(a.width,a.height*9/16);box.style.width=w+'px';box.style.height=w*16/9+'px';box.style.fontSize=(w*.075)+'px';
+let SVMUTE=false; // story sound off/on, kept while the app is open
+const SVX={aud:null,vid:null,forced:false,
+ muted(){return SVMUTE||this.forced},
+ icon(){const b=$('#svSnd');if(b){b.innerHTML=this.muted()?I.volx:I.vol;b.setAttribute('aria-label',this.muted()?'تشغيل الصوت':'كتم الصوت')}},
+ toggleMute(){if(this.muted()){SVMUTE=false;this.forced=false}else SVMUTE=true;const m=SVMUTE;
+  try{if(this.vid&&!this.aud){this.vid.muted=m;if(!m&&this.vid.paused&&!SV.paused)this.vid.play().catch(()=>{})}if(this.aud){this.aud.muted=m;if(!m&&this.aud.paused&&!SV.paused)this.aud.play().catch(()=>{})}}catch(e){}this.icon();toastMsg(m?'تم كتم صوت القصص':'تم تشغيل صوت القصص')},
+ render(s){this.stop();this.forced=false;const box=$('#svBox');box.innerHTML='';const a=$('#sv').getBoundingClientRect();let w=Math.min(a.width,a.height*9/16);box.style.width=w+'px';box.style.height=w*16/9+'px';box.style.fontSize=(w*.075)+'px';
   const kind=s.kind||'image';const bg=document.createElement('div');bg.className='svbg';
-  if(kind==='video'&&s.video){const v=document.createElement('video');v.className='fit';v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('playsinline','');v.muted=true;if(PWA.ios){this.url=null;playableURL(s.video).then(u=>{if(this.vid===v){this.url=u;v.src=u;v.play().catch(()=>{})}})}else v.src=this.url=URL.createObjectURL(s.video);v.muted=!!s.audio;v.autoplay=true;bg.appendChild(v);this.vid=v;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+  if(kind==='video'&&s.video){const v=document.createElement('video');v.className='fit';v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('playsinline','');v.muted=true;if(PWA.ios){this.url=null;playableURL(s.video).then(u=>{if(this.vid===v){this.url=u;v.src=u;v.play().catch(()=>{})}})}else v.src=this.url=URL.createObjectURL(s.video);v.muted=!!s.audio||SVMUTE;v.autoplay=true;bg.appendChild(v);this.vid=v;v.play().catch(()=>{if(!v.muted&&!s.audio){this.forced=true;this.icon()}v.muted=true;v.play().catch(()=>{})})}
   else if(kind==='text'||kind==='music'){bg.style.background=`linear-gradient(160deg,${GR[(s.bg||0)%GR.length][0]},${GR[(s.bg||0)%GR.length][1]})`}
   else{bg.innerHTML=`<canvas class="blur" width="24" height="42"></canvas><img class="fit" src="${s.data}" decoding="async">`;const im=new Image();im.onload=()=>{try{const c=bg.querySelector('canvas.blur');const k=c.getContext('2d');k.filter='blur(1px)';k.drawImage(im,0,0,24,42)}catch(e){}};im.src=s.data}
   box.appendChild(bg);const ov=document.createElement('div');ov.className='svov';(s.ov||[]).forEach((o,i)=>ov.appendChild(SC.ovEl(o,i,false)));box.appendChild(ov);
   if(s.mname){const m=document.createElement('div');m.className='svmus';m.innerHTML=`<span class="eq"><i></i><i></i><i></i><i></i></span><b class="nt">${esc(s.mname)}</b>`;box.appendChild(m)}
-  if(s.audio){const au=new Audio(this.aurl=URL.createObjectURL(s.audio));au.loop=true;au.play().catch(()=>{});this.aud=au}
+  if(s.audio){const au=new Audio(this.aurl=URL.createObjectURL(s.audio));au.loop=true;au.muted=SVMUTE;au.play().catch(()=>{if(!SVMUTE){this.forced=true;this.icon()}});this.aud=au}
   return s.dur||(kind==='video'?15000:5000)},
  pause(p){try{if(this.vid)p?this.vid.pause():this.vid.play().catch(()=>{});if(this.aud)p?this.aud.pause():this.aud.play().catch(()=>{})}catch(e){}},
  stop(){try{if(this.vid){this.vid.pause();this.vid.removeAttribute('src');this.vid.load()}if(this.aud){this.aud.pause();this.aud.removeAttribute('src')}}catch(e){}
   for(const k of ['url','aurl'])if(this[k]){try{URL.revokeObjectURL(this[k])}catch(e){}this[k]=null}this.vid=null;this.aud=null}};
-Object.assign(EN,{'عريض':'Bold','كلاسيكي':'Classic','خفيف':'Light','مزخرف':'Script','ثابت':'Static','كتابة':'Typewriter','ظهور':'Pop','نبض':'Pulse','قفز':'Bounce','تمايل':'Sway','انزلاق':'Slide','توهّج':'Glow','ألوان':'Rainbow',
+Object.assign(EN,{'كتم الصوت':'Mute','تشغيل الصوت':'Unmute','تم كتم صوت القصص':'Stories muted','تم تشغيل صوت القصص':'Stories sound on','عريض':'Bold','كلاسيكي':'Classic','خفيف':'Light','مزخرف':'Script','ثابت':'Static','كتابة':'Typewriter','ظهور':'Pop','نبض':'Pulse','قفز':'Bounce','تمايل':'Sway','انزلاق':'Slide','توهّج':'Glow','ألوان':'Rainbow',
  'بدون خلفية':'No background','خلفية':'Background','ملصق':'Label','موسيقى للقصة':'Story music','صباح هادئ':'Calm morning','إيقاع عُماني':'Omani rhythm','طاقة':'Energy','مقطوعة أصلية · 12 ث':'Original track · 12s',
  'من ملفات جهازي (MP3 / M4A)':'From my files (MP3 / M4A)','استخدم موسيقى تملك حق نشرها.':'Use music you have the right to share.','نشر القصة':'Share story','صورة':'Photo','فيديو':'Video','نص':'Text','موسيقى':'Music',
  'اضغط لإضافة نص · اسحب للتحريك · بإصبعين للتكبير والتدوير · اسحب للأسفل للحذف':'Tap to add text · drag to move · two fingers to resize & rotate · drag down to delete','جارٍ تجهيز المقطوعة…':'Preparing track…'});
