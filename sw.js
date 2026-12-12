@@ -2,7 +2,7 @@
 // · the app opens at once from the phone's saved copy, and the newest copy is fetched quietly for the next start
 // · stickers and animated profile pictures are separate files, kept on the phone once downloaded
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v1.0.75';
+const CACHE = 'buddy-v1.0.76';
 const STK_CACHE = 'buddy-stk';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './notif-icon.png', './badge.png'];
 const STK = ["stk/g1.webp", "stk/g2.webp", "stk/g3.webp", "stk/g4.webp", "stk/g5.webp", "stk/g6.webp", "stk/g7.webp", "stk/g8.webp", "stk/g9.webp", "stk/g10.webp", "stk/g11.webp", "stk/g12.webp", "stk/g13.webp", "stk/g14.webp", "stk/g15.webp", "stk/g16.webp", "stk/a1.webp", "stk/a2.webp", "stk/a3.webp", "stk/a4.webp", "stk/a5.webp", "stk/a6.webp", "stk/a7.webp", "stk/a8.webp"];
@@ -68,9 +68,18 @@ self.addEventListener('fetch', e => {
 
 const IOS = /iphone|ipad|ipod/i.test(self.navigator.userAgent || '');
 const VIB = { def: [200, 80, 200], short: [90], long: [400, 120, 400, 120, 600], off: [] };
+// public project address and public (anon) key, the same ones the app page uses
+const SB_URL = 'https://vrbdtccuggxenctsowwg.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZyYmR0Y2N1Z2d4ZW5jdHNvd3dnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDIyMzMsImV4cCI6MjExMjQxODIzM30.LG6IKVM8CoXvb0m-cOBgxl7MY6ixOyqtq6CKP_3I_yI';
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Buddy', body: e.data && e.data.text() }; }
+  // the message reached this phone: mark it delivered at once, so the sender sees the grey Buddy receipt even while the app is closed
+  if (d && d.id && (d.kind === 'message' || d.kind === 'ping')) e.waitUntil((async () => {
+    try {
+      const s = await self.registration.pushManager.getSubscription();
+      if (s) await fetch(SB_URL + '/rest/v1/rpc/push_delivered', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_endpoint: s.endpoint, p_ids: [String(d.id)] }) });
+    } catch (x) {}
+  })());
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const focused = wins.some(w => w.visibilityState === 'visible' && w.focused);

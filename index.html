@@ -1664,7 +1664,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.75',APP_BUILT='2026-12-12 15:10';
+const APP_VER='1.0.76',APP_BUILT='2026-12-12 14:20';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -4321,12 +4321,12 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     if(v.opts)chk(await sb.from('poll_options').insert(v.opts.map((o,i)=>({id:v.id+'|'+o.id,message_id:v.id,ord:i,text:o.t}))));
     this.known.msgs.add(v.id);this.sig['m:'+v.id]=JSON.stringify([0,0,'',[],false,false])}
    else if(v.from===me&&v.deleted)await sb.from('messages').update({deleted:true}).eq('id',v.id);
-   if(!this.known.msgs.has(v.id))return;const sig=this.msgSig(v);if(this.sig['m:'+v.id]===sig)return;
-   if(v.from!==me&&(v.dlv?.[me]||v.read?.[me])&&c.members.includes(me)&&!c.removed){const rr=await sb.from('receipts').upsert({message_id:v.id,user_id:me,chat_id:c.id,delivered_at:iso(v.dlv?.[me]||v.read?.[me]),read_at:v.read?.[me]>0?iso(v.read[me]):null});if(rr.error&&rr.error.code!=='42501')throw rr.error}
-   const e=v.reactions?.[me];if(e)chk(await sb.from('reactions').upsert({message_id:v.id,user_id:me,chat_id:c.id,emoji:e}));else await sb.from('reactions').delete().match({message_id:v.id,user_id:me});
-   if(v.opts){await sb.from('poll_votes').delete().match({message_id:v.id,user_id:me});const mine=v.opts.filter(o=>(o.v||[]).includes(me));if(mine.length)chk(await sb.from('poll_votes').insert(mine.map(o=>({option_id:v.id+'|'+o.id,message_id:v.id,user_id:me}))))}
-   if((v.vw||[]).includes(me))await sb.from('message_views').upsert({message_id:v.id,user_id:me},{ignoreDuplicates:true});
-   if((v.opened||{})[me])await sb.from('snap_opens').upsert({message_id:v.id,user_id:me},{ignoreDuplicates:true});
+   if(!this.known.msgs.has(v.id))return;const sig=this.msgSig(v);if(this.sig['m:'+v.id]===sig)return;let P0=null;try{P0=this.sig['m:'+v.id]?JSON.parse(this.sig['m:'+v.id]):null}catch(_){}const N0=JSON.parse(sig),ch=i=>!P0||JSON.stringify(P0[i])!==JSON.stringify(N0[i]);
+   if((ch(0)||ch(1))&&v.from!==me&&(v.dlv?.[me]||v.read?.[me])&&c.members.includes(me)&&!c.removed){const rr=await sb.from('receipts').upsert({message_id:v.id,user_id:me,chat_id:c.id,delivered_at:iso(v.dlv?.[me]||v.read?.[me]),read_at:v.read?.[me]>0?iso(v.read[me]):null});if(rr.error&&rr.error.code!=='42501')throw rr.error}
+   const e=v.reactions?.[me];if(!ch(2)){}else if(e)chk(await sb.from('reactions').upsert({message_id:v.id,user_id:me,chat_id:c.id,emoji:e}));else await sb.from('reactions').delete().match({message_id:v.id,user_id:me});
+   if(v.opts&&ch(3)){await sb.from('poll_votes').delete().match({message_id:v.id,user_id:me});const mine=v.opts.filter(o=>(o.v||[]).includes(me));if(mine.length)chk(await sb.from('poll_votes').insert(mine.map(o=>({option_id:v.id+'|'+o.id,message_id:v.id,user_id:me}))))}
+   if(ch(4)&&(v.vw||[]).includes(me))await sb.from('message_views').upsert({message_id:v.id,user_id:me},{ignoreDuplicates:true});
+   if(ch(5)&&(v.opened||{})[me])await sb.from('snap_opens').upsert({message_id:v.id,user_id:me},{ignoreDuplicates:true});
    this.sig['m:'+v.id]=sig;return}
   if(s==='stories'){if(v.uid===me&&!this.known.stories.has(v.id)&&v.data){const path=`${me}/${v.id}`;await this.up('stories',path,v.data);let vp=null,ap=null;if(v.video){vp=path+'-v';await this.up('stories',vp,v.video)}if(v.audio){ap=path+'-a';await this.up('stories',ap,v.audio)}
    chk(await sb.from('stories').insert({id:v.id,user_id:me,media_path:path,video_path:vp,audio_path:ap,kind:v.kind||'image',meta:{ov:v.ov||[],bg:v.bg||0,mname:v.mname||null,dur:v.dur||null},created_at:iso(v.ts)}));this.known.stories.add(v.id)}
