@@ -460,7 +460,8 @@ audio{max-width:230px;height:40px;display:block}
 #chat .top .ib{width:38px;height:40px}
 #chat .top .ib svg{width:22px;height:22px}
 /* selecting several messages */
-#selBar{display:none}
+/* "#chat .top" shows every top bar, so the selection bar needs a stronger rule to stay hidden outside selection */
+#chat #selBar{display:none}
 #chat.selon>.top:not(#selBar){display:none}
 #chat.selon #selBar{display:flex;animation:selin .18s ease}
 @keyframes selin{from{opacity:0;transform:translateY(-6px)}}
@@ -1479,7 +1480,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.59',APP_BUILT='2026-12-11 16:25';
+const APP_VER='1.0.60',APP_BUILT='2026-12-11 16:30';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2193,7 +2194,7 @@ var SEL={on:false,ids:new Set(),anchor:null,skip:0,
  ok:m=>!!m&&!['sys','card','nudge'].includes(m.type),
  start(id){const m=findMsg(id);if(!this.ok(m))return;if(typeof STKP!=='undefined')STKP.close(false);this.on=true;this.ids=new Set([id]);this.anchor=id;$('#chat').classList.add('selon');this.paint();this.bar();this.buzz(12);
   if(!ls.get('buddy_sel_tip')){ls.set('buddy_sel_tip','1');setTimeout(()=>toastMsg('اضغط لتحديد المزيد · اضغط مطولاً لتحديد كل ما بينهما'),400)}},
- end(){if(!this.on)return;this.on=false;this.ids.clear();this.anchor=null;$('#chat').classList.remove('selon');document.querySelectorAll('#msgs .m.sel').forEach(e=>e.classList.remove('sel'))},
+ end(){if(!this.on)return;this.on=false;this.ids.clear();this.anchor=null;$('#chat').classList.remove('selon');$('#selBar').innerHTML='';document.querySelectorAll('#msgs .m.sel').forEach(e=>e.classList.remove('sel'))},
  buzz(p){try{navigator.vibrate?.(p)}catch(e){}},
  toggle(id){const m=findMsg(id);if(!this.ok(m))return;this.ids.has(id)?this.ids.delete(id):this.ids.add(id);this.anchor=id;if(!this.ids.size)return this.end();this.buzz(8);this.paint();this.bar()},
  // long press while selecting: add every message between the last one tapped and this one
