@@ -1399,6 +1399,34 @@ html.lite .svpe button{animation:none}
 .svnear svg{width:17px;height:17px;stroke:#fff;flex:none}
 .nload{position:absolute;inset:0;display:grid;place-items:center}.nload i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .8s linear infinite}
 #vmap{z-index:35;overflow:hidden}
+.nbc.tr{grid-column:1/-1;background:linear-gradient(135deg,#F2994A,#D6336C);flex-direction:row;align-items:center;gap:12px}.nbc.tr i{margin:0;flex:none}.nbc.tr span{display:flex;flex-direction:column;gap:2px}
+#trc{z-index:35;overflow:hidden;background:#05070c;color:#fff}
+#trc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#trc .trbg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,#22304a,#05070c)}
+#trc .trtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:3}
+#trc .trtop b{font-size:17px;flex:1}#trc .vmx{color:#fff}
+#trc .trbtn{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;font-size:18px;cursor:pointer}#trc .trbtn svg{width:20px;height:20px;stroke:#fff}
+#trL{position:absolute;inset:0;z-index:2;pointer-events:none}
+.trn{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;will-change:transform;transition:opacity .25s}
+.trn.out{opacity:0;pointer-events:none}
+.trn .c{max-width:220px;min-width:120px;padding:11px 13px;border-radius:18px;background:rgba(255,255,255,.9);color:#14202e;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);font-size:14px;line-height:1.45;animation:trfl 4s ease-in-out infinite}
+.trn .c p{margin:0 0 6px;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.trn .c small{display:flex;align-items:center;gap:6px;color:#5b6676;font-size:11.5px}
+.trn.lk .c{min-width:0;padding:8px 12px;background:rgba(20,28,40,.55);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:12.5px}
+.trn.lk .c small{color:rgba(255,255,255,.8)}
+@keyframes trfl{50%{transform:translateY(-6px)}}
+.trar{position:absolute;top:50%;z-index:2;width:34px;height:34px;margin-top:-17px;border-radius:50%;background:rgba(255,255,255,.85);color:#14202e;display:none;place-items:center;font-weight:700}
+.trar.on{display:grid}#trAl{left:8px}#trAr{right:8px}
+.trbot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.trs{text-align:center;font-size:12.5px;opacity:.92;margin-bottom:10px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.trrow{display:flex;gap:10px;align-items:center}.trrow .btn{flex:1;gap:8px}
+.trnc .trn{position:static;transform:none!important;display:block;margin:8px auto}.trnc #trL{overflow-y:auto;padding:90px 16px 150px;pointer-events:auto}
+.trrowi{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#F2994A,#D6336C);flex:none;color:#fff;font-size:18px}
+.trtxt{white-space:pre-wrap;word-break:break-word;font-size:16px;line-height:1.6;margin:4px 16px 10px}
+.trchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.trchips span{font-size:13px;color:var(--mut)}
+.trchips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}.trchips button.on{background:var(--grad);color:#fff;border-color:transparent}
+#trB{height:96px;padding:10px;resize:none}
+
 .vmh{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;border-bottom:1px solid var(--line)}
 .vmh b{font-size:17px}.vmx{width:40px;height:40px;border:0;background:none;color:var(--ink);display:grid;place-items:center;border-radius:12px}
 .vmx svg{width:22px;height:22px}[dir=rtl] .vmx svg{transform:scaleX(-1)}
@@ -1898,7 +1926,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.101',APP_BUILT='2026-12-13';
+const APP_VER='1.0.102',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -4099,7 +4127,7 @@ async function setBlock(id,on){me().blocked||={};if(on)me().blocked[id]=Date.now
  if(S.open){renderChatTop();renderMsgs()}if(!$('#main').classList.contains('hide'))render();renderNav()}
 function blockAsk(id){ask(L(`حظر ${U(id).name}؟`),'لن تصلك رسائله أو مكالماته، ولن ترى قصصه أو البدز الخاصة به. لن يتم إخباره بالحظر.','حظر',()=>setBlock(id,true))}
 const REASONS=['رسائل مزعجة أو احتيال','تحرّش أو تنمّر','محتوى غير لائق','انتحال شخصية','خطاب كراهية أو عنف','معلومات مضللة','أخرى'];
-const RTYPE={msg:'الإبلاغ عن رسالة',user:'الإبلاغ عن مستخدم',reel:'الإبلاغ عن بدز',group:'الإبلاغ عن مجموعة',channel:'الإبلاغ عن قناة'};
+const RTYPE={trace:'الإبلاغ عن أثر',msg:'الإبلاغ عن رسالة',user:'الإبلاغ عن مستخدم',reel:'الإبلاغ عن بدز',group:'الإبلاغ عن مجموعة',channel:'الإبلاغ عن قناة'};
 function reportSheet(t){let reason=null;const canBlk=t.user&&t.user!==me().id&&U(t.user)&&!U(t.user).official&&!isBlk(t.user);let blk=!!canBlk;
  sheet(`<div class="ssoh"><span class="pi rpt">${I.flag}</span><h3>${RTYPE[t.type]}</h3></div><p class="pad note">سيصل البلاغ إلى فريق المراجعة في Buddy دون إخبار الطرف الآخر.${t.type==='msg'||t.type==='reel'?'<br>سيُخفى المحتوى عنك فوراً.':''}</p>`+
  REASONS.map((r,i)=>`<button class="opt" data-r="${i}"><span class="chk"></span>${r}</button>`).join('')+
@@ -4111,7 +4139,7 @@ function reportSheet(t){let reason=null;const canBlk=t.user&&t.user!==me().id&&U
   if(t.type==='msg'||t.type==='reel')(me().hidden||=[]).push(t.id);if(blk&&canBlk)(me().blocked||={})[t.user]=Date.now();await saveUser(me());closeSheet();toastMsg('شكراً لك، تم إرسال البلاغ ✓');
   if(S.open){renderChatTop();renderMsgs()}if(!$('#main').classList.contains('hide'))render();renderNav()})}
 function blockedSheet(){const ids=Object.keys(me().blocked||{}).filter(U);sheet(`<h3>المستخدمون المحظورون</h3>`+(ids.length?ids.map(id=>`<div class="opt">${av(U(id),40)}<span style="flex:1" class="nt">${esc(nk(U(id)))}</span><button class="btn alt" style="height:38px" data-ub="${id}">إلغاء الحظر</button></div>`).join(''):'<p class="pad" style="color:var(--mut)">لا يوجد مستخدمون محظورون</p>'),async e=>{const b=e.target.closest('[data-ub]');if(!b)return;await setBlock(b.dataset.ub,false);blockedSheet()})}
-async function reportsSheet(){const rs=(await DB.all('reports')).filter(r=>r.by===me().id).sort((a,b)=>b.ts-a.ts);const TN={msg:'رسالة',user:'مستخدم',reel:'بدز',group:'مجموعة',channel:'قناة'};
+async function reportsSheet(){const rs=(await DB.all('reports')).filter(r=>r.by===me().id).sort((a,b)=>b.ts-a.ts);const TN={msg:'رسالة',user:'مستخدم',reel:'بدز',group:'مجموعة',channel:'قناة',trace:'أثر'};
  sheet(`<h3>بلاغاتي</h3>`+(rs.length?rs.map(r=>`<div class="opt" style="align-items:flex-start">${I.flag}<div style="flex:1"><b style="font-size:14.5px">${TN[r.type]}</b>${r.user&&U(r.user)?` <span class="nt" style="font-weight:600">· ${esc(nk(U(r.user)))}</span>`:''}<small style="display:block;color:var(--mut)">${esc(r.reason)}</small><small style="display:block;color:var(--mut)">${fmtList(r.ts)}</small></div><span class="tag" style="background:var(--soft);color:var(--b1)">${esc(r.status)}</span></div>`).join(''):'<p class="pad" style="color:var(--mut)">لم ترسل أي بلاغ</p>'))}
 function syncBar(c){const bar=$('#chanBar');let h='';const o=other(c);
  if(c.type==='channel'&&c.owner!==me().id){const f=c.members.includes(me().id);h=f?`<span>${I.mega} أنت تتابع هذه القناة</span><button class="btn alt" data-cb="unf">إلغاء المتابعة</button>`:`<span>تابع القناة لتصلك المنشورات</span><button class="btn" data-cb="fol">تابع</button>`}
@@ -5213,7 +5241,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    if(note!==null&&old[1]===null)await sb.from('reposts').upsert({reel_id:v.id,user_id:me,note:note||null});else if(note===null&&old[1]!==null)await sb.from('reposts').delete().match({reel_id:v.id,user_id:me});
    for(const c of v.comments||[])if(c.uid===me&&!old[2].includes(c.id))await sb.from('reel_comments').insert({id:c.id,reel_id:v.id,user_id:me,text:c.text,created_at:iso(c.ts)});
    this.sig['r:'+v.id]=sig;return}
-  if(s==='reports'&&v.by===me){const T={msg:'msg',user:'user',reel:'reel',group:'group',channel:'channel'};
+  if(s==='reports'&&v.by===me){const T={msg:'msg',user:'user',reel:'reel',group:'group',channel:'channel',trace:'trace'};
    await sb.from('reports').insert({reporter_id:me,type:T[v.type]||'msg',target:String(v.target),target_user:isU(v.user)?v.user:null,reason:v.reason||'other',detail:v.detail||null})}},
  /* ---- explicit RPCs ---- */
  async answer(kind,id,ok){if(!this.on||!isU(id))return 'ok';const sb=this.sb,me=this.user.id;
@@ -5358,7 +5386,7 @@ addEventListener('error',e=>{try{DIAG.add('error '+String(e.message||'').slice(0
 const BACK={depth:0,skip:0,
  vis:q=>{const e=$(q);return !!e&&!e.classList.contains('hide')},
  layers(){return [
-  ['#gmk.on',()=>$('#gmk')?._close?.()],['#sheetBack.on',()=>closeSheet()],['#chat.selon',()=>SEL.end()],['#chat.stkon',()=>STKP.close(false)],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#vmap',()=>VMAP.close()],['#dial',()=>dialClose()],
+  ['#gmk.on',()=>$('#gmk')?._close?.()],['#sheetBack.on',()=>closeSheet()],['#chat.selon',()=>SEL.end()],['#chat.stkon',()=>STKP.close(false)],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#trc',()=>TRC.close()],['#vmap',()=>VMAP.close()],['#dial',()=>dialClose()],
   ['sc',()=>SC.close()],['ed',()=>$('#edX').click()],['cam',()=>$('#camX').click()],['snapV',()=>$('#snapV').onclick&&$('#snapV').onclick()],
   ['vp',()=>closeVP()],['iv',()=>$('#ivX').click()],['sv',()=>closeSV()],['pv',()=>closeProfile()],['chat',()=>closeChat()]]},
  top(){for(const [q,f] of this.layers()){if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))return f}
@@ -5425,7 +5453,7 @@ const NEAR={arm:null,list:[],hide:new Set((()=>{try{return JSON.parse(ls.get('ne
   b.innerHTML=`<i style="background:linear-gradient(135deg,#2BB673,#1F7FC4)">${NEARI}</i><span>${on?nT('لمن حولي ✓','Nearby ✓'):nT('لمن حولي','Nearby')}</span><em>${on?nT('مفعّل للقصة التالية · اضغط للإلغاء','On for your next story · tap to cancel'):nT('انشر القصة التالية في حيّك أيضاً','Also show your next story nearby')}</em>`;
   b.onclick=e=>{e.stopPropagation();closeStoryMenu();if(this.armed()){this.arm=null;return toastMsg(nT('لن تظهر قصتك التالية لمن حولك','Your next story won\'t be shown nearby'))}this.info(()=>setTimeout(()=>storyMenu($('#hdrAct')),180))};
   list.appendChild(b);const card=$('#smenu .smcard'),ar=$('#app').getBoundingClientRect(),r=card.getBoundingClientRect();if(r.bottom>ar.bottom-10)card.style.top=Math.max(10,parseFloat(card.style.top||0)-(r.bottom-ar.bottom+10))+'px'},
- box(){return `<div class="sect">${nT('حولك','Around you')}</div><div class="nbx"><button class="nbc" data-nact="near"><i>${NEARI}</i><b>${nT('قصص الحي','Neighbourhood stories')}</b><small>${nT('قصص قريبة منك اليوم','Stories near you today')}</small></button><button class="nbc vp" data-nact="vmap"><i>${VPI}</i><b>${nT('أصوات على الخريطة','Voices on the map')}</b><small>${nT('اسمع ما تركه أصدقاؤك','Hear what friends left')}</small></button></div>`},
+ box(){return `<div class="sect">${nT('حولك','Around you')}</div><div class="nbx"><button class="nbc" data-nact="near"><i>${NEARI}</i><b>${nT('قصص الحي','Neighbourhood stories')}</b><small>${nT('قصص قريبة منك اليوم','Stories near you today')}</small></button><button class="nbc vp" data-nact="vmap"><i>${VPI}</i><b>${nT('أصوات على الخريطة','Voices on the map')}</b><small>${nT('اسمع ما تركه أصدقاؤك','Hear what friends left')}</small></button><button class="nbc tr" data-nact="trace"><i>${TRI}</i><span><b>${nT('آثاري الرقمية','My digital traces')}</b><small>${nT('ملاحظات عائمة لا تُقرأ إلا في مكانها','Floating notes you can only read on the spot')}</small></span></button></div>`},
  async open(){if(!this.need())return;const T=`<h3>${nT('قصص الحي','Neighbourhood stories')}</h3>`;sheet(T+`<p class="pad note">${nT('جارٍ البحث عن قصص حولك…','Looking for stories around you…')}</p>`);
   let c;try{c=await posLow()}catch(e){return sheet(T+`<p class="pad note">${nT('اسمح لـ Buddy بالوصول إلى موقعك لعرض القصص القريبة. لا يُحفظ موقعك، ونرسل منطقة تقريبية للبحث فقط.','Allow Buddy to use your location to see stories nearby. Your location isn\'t saved; only a rough area is sent for the search.')}</p>`)}
   const {data,error}=await CLOUD.sb.rpc('near_stories',{p_cells:ghCells(c.latitude,c.longitude)});
@@ -5462,7 +5490,7 @@ const NEAR={arm:null,list:[],hide:new Set((()=>{try{return JSON.parse(ls.get('ne
  const _cs=closeSV;closeSV=function(){SV.near=false;return _cs()};
  const _sm=storyMenu;storyMenu=function(a){_sm(a);try{NEAR.menuRow()}catch(e){}};
  const _rs=renderStories;renderStories=function(){_rs();try{const sg=$('#main .sg');if(sg)sg.insertAdjacentHTML('afterend',NEAR.box())}catch(e){}}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nact]');if(!b)return;e.stopPropagation();b.dataset.nact==='near'?NEAR.open():VMAP.open()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nact]');if(!b)return;e.stopPropagation();const k=b.dataset.nact;k==='near'?NEAR.open():k==='trace'?TRC.open():VMAP.open()},true);
 
 const VMAP={el:null,watch:0,pos:null,pins:[],mine:[],last:0,lastP:null,busy:0,ok:false,aud:null,playing:null,lastBg:0,rec:null,
  DIRS:()=>rtl()?['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب']:['north','north-east','east','south-east','south','south-west','west','north-west'],
@@ -5577,6 +5605,146 @@ const VMAP={el:null,watch:0,pos:null,pins:[],mine:[],last:0,lastP:null,busy:0,ok
    this.rec=null;closeSheet();toastMsg(nT('تركت صوتك هنا 🎙️ سيسمعه أصدقاؤك عندما يصلون','Voice note left here 🎙️ Friends will hear it when they arrive'));this.loadMine()}
   catch(e){toastMsg(nT('تعذّر حفظ الصوت، حاول مجدداً','Couldn\'t save the voice note. Try again'))}finally{R.busy=0;if(btn&&this.rec===R)btn.disabled=false}}
 };
+// 1.0.102: آثاري الرقمية. Short notes left at a spot; the text opens only within ~25 m of where it was left.
+// The camera view is a light web "AR": the rear camera plus the compass and GPS bearing place each note in its direction.
+// Coordinates never leave the server for other people's notes; only the accuracy of your fix is logged.
+const TRI='<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M9.5 9.5h5M9.5 12h3"/></svg>';
+const TRC={el:null,watch:0,pos:null,posAt:0,ok:false,pins:[],mine:[],items:[],last:0,lastP:null,busy:0,head:null,pitch:null,nc:false,raf:0,stream:null,acc:0,els:{},key:'',
+ start:VMAP.start,watchOn:VMAP.watchOn,stopW:VMAP.stopW,bestFix:VMAP.bestFix,hav:VMAP.hav,dist:VMAP.dist,DIRS:VMAP.DIRS,
+ R:25,
+ opened:new Set((()=>{try{return JSON.parse(ls.get('trOpen')||'[]')}catch(e){return []}})()),
+ hid:new Set((()=>{try{return JSON.parse(ls.get('trHide')||'[]')}catch(e){return []}})()),
+ keep(k,set){ls.set(k,JSON.stringify([...set].slice(-500)))},
+ pubOn(){return ls.get('trPub')!=='0'},
+ u(p){return p.user_id?(U(p.user_id)||{id:p.user_id,name:p.name||'Buddy',avatar:p.avatar_ref||null,color:p.color||0}):null},
+ who(p){if(p.mine)return nT('أثرك','Your trace');const u=this.u(p);return u?nk(u):nT('شخص مجهول','Someone anonymous')},
+ open(){if(!NEAR.need()||this.el)return;
+  // iPhone asks for motion & orientation access, and only from a tap: ask right away, before anything else
+  const DOE=window.DeviceOrientationEvent;let askP=null;try{if(DOE&&typeof DOE.requestPermission==='function')askP=DOE.requestPermission()}catch(e){}
+  const el=document.createElement('div');el.id='trc';el.className='full';
+  el.innerHTML=`<div class="trbg"></div><video id="trV" playsinline muted autoplay></video>
+  <div class="trtop"><button class="vmx" data-tr="x" aria-label="${nT('رجوع','Back')}"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><b>${nT('آثاري الرقمية','My digital traces')}</b><button class="trbtn" data-tr="list" aria-label="${nT('القائمة','List')}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button></div>
+  <div id="trL"></div><div class="trar" id="trAl">‹</div><div class="trar" id="trAr">›</div>
+  <div class="trbot"><div class="trs" id="trS" role="button">${nT('جارٍ تحديد موقعك…','Finding your location…')}</div><div class="trrow"><button class="btn" data-tr="add">${TRI} ${nT('اترك أثراً هنا','Leave a trace here')}</button></div></div>`;
+  $('#app').appendChild(el);this.el=el;el.onclick=e=>this.click(e);
+  this.head=null;this.pitch=null;this.nc=false;this.items=[];this.key='';this.els={};
+  if(askP)askP.then(r=>{if(!this.el)return;r==='granted'?this.sensOn():this.noComp()}).catch(()=>this.noComp());else this.sensOn();
+  this.camOn();this.start();this.loadMine();
+  this.vis=()=>{if(!this.el)return;if(document.hidden)this.camOff();else this.camOn()};document.addEventListener('visibilitychange',this.vis)},
+ close(){this.stopW();this.camOff();this.sensOff();cancelAnimationFrame(this.raf);this.raf=0;if(this.vis)document.removeEventListener('visibilitychange',this.vis);const e=this.el;this.el=null;if(e)e.remove()},
+ status(t){const s=this.el&&this.el.querySelector('#trS');if(s)s.textContent=t},
+ // camera
+ async camOn(){if(!this.el||this.stream||!navigator.mediaDevices?.getUserMedia)return;try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+   if(!this.el||document.hidden){st.getTracks().forEach(t=>t.stop());return}this.stream=st;const v=this.el.querySelector('#trV');v.srcObject=st;v.play().catch(()=>{})}
+  catch(e){this.camFail=1;try{CLOG.add('trc_cam_err',{n:String(e&&e.name||'')})}catch(_){}}},
+ camOff(){if(this.stream){try{this.stream.getTracks().forEach(t=>t.stop())}catch(e){}}this.stream=null;const v=this.el&&this.el.querySelector('#trV');if(v)v.srcObject=null},
+ // compass: Android gives an absolute alpha/beta/gamma, iPhone gives webkitCompassHeading
+ hdg(a,b,g){const d=Math.PI/180,x=b*d,y=g*d,z=a*d,cX=Math.cos(x),cY=Math.cos(y),cZ=Math.cos(z),sX=Math.sin(x),sY=Math.sin(y),sZ=Math.sin(z);
+  const Vx=-cZ*sY-sZ*sX*cY,Vy=-sZ*sY+cZ*sX*cY;let h=Math.atan(Vx/Vy);if(Vy<0)h+=Math.PI;else if(Vx<0)h+=2*Math.PI;return h*180/Math.PI},
+ onOri(e){if(!this.el)return;let h=null;
+  if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading)){h=e.webkitCompassHeading;const an=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=(h+an+360)%360}
+  else if(e.absolute&&e.alpha!=null&&e.beta!=null&&e.gamma!=null)h=this.hdg(e.alpha,e.beta,e.gamma);
+  if(h==null||isNaN(h))return;if(e.beta!=null)this.pitch=this.pitch==null?e.beta:this.pitch+(e.beta-this.pitch)*.25;
+  if(this.head==null)this.head=h;else{const dd=((h-this.head+540)%360)-180;this.head=(this.head+dd*.2+360)%360}
+  if(this.nc)this.ncOff();if(!this.raf)this.loop()},
+ sensOn(){if(!this.el)return;this.oh=e=>this.onOri(e);window.addEventListener('deviceorientationabsolute',this.oh);window.addEventListener('deviceorientation',this.oh);
+  clearTimeout(this.ct);this.ct=setTimeout(()=>{if(this.el&&this.head==null)this.noComp()},3000)},
+ sensOff(){if(this.oh){window.removeEventListener('deviceorientationabsolute',this.oh);window.removeEventListener('deviceorientation',this.oh)}this.oh=null;clearTimeout(this.ct)},
+ noComp(){if(!this.el||this.nc)return;this.nc=true;this.el.classList.add('trnc');try{CLOG.add('trc_nocompass',{})}catch(e){}this.render();this.sum()},
+ ncOff(){this.nc=false;this.el&&this.el.classList.remove('trnc');this.render()},
+ // location (same steps as the voice map: a quick rough fix, then GPS)
+ got(p,src){if(!this.el)return;const first=!this.ok;const a=Math.round(p.coords.accuracy||0);
+  if(this.pos&&this.posAt&&Date.now()-this.posAt<8000&&a>(this.pos.accuracy||0)*2+20)return;
+  this.ok=true;this.pos=p.coords;this.posAt=Date.now();this.fails=0;clearTimeout(this.rt);this.rt=0;this.acc=a;
+  if(first||Math.abs(a-(this.lastAcc||0))>20){this.lastAcc=a;try{CLOG.add('trc_fix',{src,acc:a})}catch(e){}}
+  if(!this.hi&&!this.rt)this.rt=setTimeout(()=>{this.rt=0;if(this.el)this.watchOn(true)},20000);
+  this.mix();this.sum();this.fetchNow(first)},
+ geoErr(err){if(!this.el)return;const code=err&&err.code||0;this.fails=(this.fails||0)+1;try{CLOG.add('trc_geo_err',{code,hi:!!this.hi,n:this.fails,has:!!this.ok})}catch(e){}
+  if(code===1)return this.status(nT('اسمح لـ Buddy بالوصول إلى موقعك لترى الآثار حولك (من إعدادات الموقع في المتصفح)','Allow Buddy to use your location to see traces around you (in the browser\'s site settings)'));
+  clearTimeout(this.rt);if(this.hi){this.watchOn(false);this.rt=setTimeout(()=>{this.rt=0;if(this.el)this.watchOn(true)},15000)}else this.rt=setTimeout(()=>{this.rt=0;if(this.el)this.watchOn(true)},10000);
+  if(this.ok)return;this.status(code===2?nT('لم يصل الموقع. تأكّد أن «الموقع» مفعّل في الهاتف، أو اضغط هنا لإعادة المحاولة','No location yet. Make sure Location is on, or tap here to try again'):nT('ما زلت أبحث عن موقعك… اضغط هنا لإعادة المحاولة','Still looking for your location… tap here to try again'))},
+ sum(){if(!this.el||!this.ok)return;const a=this.acc;const n=this.items.length,h=this.items.filter(x=>x.here).length;
+  let t=a>40?nT(`موقعك تقريبي (±${a} م) والأثر يُفتح ضمن ${this.R} م. جرّب مكاناً مفتوحاً`,`Your location is rough (±${a} m) and a trace opens within ${this.R} m. Try somewhere open`):nT(`موقعك محدد (±${a} م)`,`Location found (±${a} m)`);
+  t+=' · '+(n?nT(`${n} أثر حولك${h?`، ${h} يمكنك قراءته`:''}`,`${n} around you${h?`, ${h} you can read`:''}`):nT('لا آثار قريبة بعد','No traces nearby yet'));
+  if(this.nc)t+=' · '+nT('البوصلة غير متاحة، فتظهر الآثار كقائمة','No compass, so traces show as a list');this.status(t)},
+ async fetchNow(force){const p=this.pos;if(!p||this.busy)return;const moved=this.lastP?this.hav(this.lastP.latitude,this.lastP.longitude,p.latitude,p.longitude):1e9;if(!force&&Date.now()-this.last<15000&&moved<8)return;
+  this.busy=1;try{const {data,error}=await CLOUD.sb.rpc('traces_near',{p_lat:p.latitude,p_lng:p.longitude,p_public:this.pubOn()});
+   if(error){try{DIAG.add('traces_near '+(error.message||error.code))}catch(e){}return}if(!this.el)return;
+   this.pins=(data||[]).filter(x=>!(x.user_id&&isBlk(x.user_id))&&!this.hid.has(x.id));this.lastP=p;this.last=Date.now();this.mix();this.sum();this.announce()}catch(e){}finally{this.busy=0}},
+ brg(a,b,c,d){const r=Math.PI/180,y=Math.sin((d-b)*r)*Math.cos(c*r),x=Math.cos(a*r)*Math.sin(c*r)-Math.sin(a*r)*Math.cos(c*r)*Math.cos((d-b)*r);return (Math.atan2(y,x)/r+360)%360},
+ // the notes to show: other people's (from the server) and your own close by (worked out here)
+ mix(){const p=this.pos;const own=[];if(p)for(const m of this.mine){const d=this.hav(p.latitude,p.longitude,m.lat,m.lng);if(d>2000)continue;const b=this.brg(p.latitude,p.longitude,m.lat,m.lng);
+   own.push({id:m.id,mine:true,here:d<=this.R,dist_m:d<=this.R?Math.round(d):d<1000?Math.round(d/100)*100:Math.round(d/500)*500,dir:Math.round(b/45)%8,brg:d<=this.R?Math.round(b):null,body:d<=this.R?m.body:null,created_at:m.created_at,audience:m.audience,anon:m.anon})}
+  this.items=[...this.pins,...own].sort((x,y)=>x.dist_m-y.dist_m);this.render()},
+ announce(){let n=0;for(const p of this.pins){if(!p.here||this.opened.has(p.id))continue;this.opened.add(p.id);n++}
+  if(n){this.keep('trOpen',this.opened);try{navigator.vibrate&&navigator.vibrate([50,40,50])}catch(e){}toastMsg(n>1?nT(`فُتحت ${n} آثار في هذا المكان ✨`,`${n} traces opened here ✨`):nT('فُتح أثر في هذا المكان ✨ وجّه الكاميرا حولك','A trace opened here ✨ Look around with the camera'))}},
+ card(p,i){const D=this.DIRS();const w=esc(this.who(p));
+  return p.here?`<div class="trn" data-ti="${i}"><div class="c"><p>${esc(p.body||'')}</p><small>${w} · ${ago(Date.parse(p.created_at))}</small></div></div>`
+   :`<div class="trn lk" data-ti="${i}"><div class="c"><small>🔒 ${w} · ${this.dist(p.dist_m)}${this.nc?' · '+D[p.dir]:''}</small></div></div>`},
+ render(){const L=this.el&&this.el.querySelector('#trL');if(!L)return;const key=this.items.map(x=>x.id+(x.here?'h':'l')+x.dist_m).join(',')+(this.nc?'n':'');if(key===this.key)return;this.key=key;
+  L.innerHTML=this.items.map((p,i)=>this.card(p,i)).join('')+(this.nc&&!this.items.length&&this.ok?`<p class="trs">${nT('لا آثار حولك بعد. كن أول من يترك أثراً هنا.','No traces here yet. Be the first to leave one.')}</p>`:'');
+  this.els={};L.querySelectorAll('[data-ti]').forEach(e=>{this.els[e.dataset.ti]=e});if(!this.nc&&this.head!=null&&!this.raf)this.loop()},
+ loop(){cancelAnimationFrame(this.raf);this.raf=0;if(!this.el||this.nc||this.head==null)return;
+  const W=this.el.clientWidth,H=this.el.clientHeight,hf=W<H?58:80,vf=hf*H/W,cam=this.pitch==null?0:Math.max(-60,Math.min(60,this.pitch-90));let lo=0,ro=0;const slot={};
+  this.items.forEach((p,i)=>{const e=this.els[i];if(!e)return;const b=p.here&&p.brg!=null?p.brg:p.dir*45;const rel=((b-this.head+540)%360)-180;
+   const k=Math.round(b/12);const s=slot[k]=(slot[k]||0)+1;const el=p.here?(s-1)*9:10+(s-1)*6;
+   const x=W/2+rel/(hf/2)*(W/2),y=H/2-(el-cam)/(vf/2)*(H/2);const inV=Math.abs(rel)<hf/2+6&&y>40&&y<H-60;
+   if(!inV&&p.here){rel<0?lo++:ro++}e.classList.toggle('out',!inV);
+   const sc=p.here?Math.max(.8,1.12-(p.dist_m||0)/this.R*.3):.82;e.style.zIndex=p.here?200-Math.round(p.dist_m||0):10;e.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%) scale(${sc.toFixed(2)})`});
+  const al=this.el.querySelector('#trAl'),ar=this.el.querySelector('#trAr');if(al)al.classList.toggle('on',!!lo);if(ar)ar.classList.toggle('on',!!ro);
+  this.raf=requestAnimationFrame(()=>{this.raf=0;this.loop()})},
+ async loadMine(){try{const {data,error}=await CLOUD.sb.from('trace_notes').select('id,lat,lng,body,audience,anon,created_at,expires_at').eq('user_id',CLOUD.user.id).order('created_at',{ascending:false}).limit(100);
+  if(!error){const now=Date.now();this.mine=(data||[]).filter(m=>!m.expires_at||Date.parse(m.expires_at)>now);this.mix()}}catch(e){}},
+ click(e){const t=e.target;const x=t.closest('[data-tr]')?.dataset.tr;
+  if(x==='x')return this.close();if(x==='add')return this.addSheet();if(x==='list')return this.listSheet();if(t.closest('#trS')&&!this.ok)return this.start();
+  const ti=t.closest('[data-ti]');if(ti)return this.view(this.items[+ti.dataset.ti])},
+ view(p){if(!p)return;if(!p.here)return toastMsg(nT(`اقترب أكثر لتقرأه (${this.dist(p.dist_m)} · ${this.DIRS()[p.dir]})`,`Get closer to read it (${this.dist(p.dist_m)} · ${this.DIRS()[p.dir]})`));
+  const u=this.u(p);sheet(`<div class="ssoh">${u&&!p.mine?av(u,40):`<span class="trrowi">${TRI}</span>`}<h3>${esc(this.who(p))}</h3></div><p class="trtxt">${esc(p.body||'')}</p>
+  <p class="pad note">${ago(Date.parse(p.created_at))} · ${p.audience==='public'?nT('يراه الجميع هنا','Anyone here can read it'):nT('لأصدقاء الكاتب','For the writer\'s friends')}</p>
+  ${p.mine?`<button class="opt" data-k="del" style="color:var(--danger)">${I.trash} ${nT('حذف أثري','Delete my trace')}</button>`:`<button class="opt" data-k="hide">${I.eye} ${nT('إخفاء هذا الأثر','Hide this trace')}</button><button class="opt" data-k="rep" style="color:var(--danger)">${I.flag} ${nT('إبلاغ','Report')}</button>`}`,
+  e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;closeSheet();
+   if(k==='del')return setTimeout(()=>this.del(p.id),80);
+   if(k==='hide'){this.hid.add(p.id);this.keep('trHide',this.hid);this.pins=this.pins.filter(z=>z.id!==p.id);this.mix();this.sum();return toastMsg(nT('لن يظهر لك هذا الأثر','You won\'t see this trace'))}
+   if(k==='rep')return setTimeout(()=>reportSheet({type:'trace',id:p.id,user:p.user_id||null}),60)})},
+ del(id){ask(nT('حذف هذا الأثر؟','Delete this trace?'),nT('لن يقرأه أحد بعد الآن.','No one will be able to read it anymore.'),nT('حذف','Delete'),async()=>{const {error}=await CLOUD.sb.from('trace_notes').delete().eq('id',id);
+  if(error)return toastMsg(nT('تعذّر الحذف، حاول مجدداً','Couldn\'t delete. Try again'));this.mine=this.mine.filter(m=>m.id!==id);this.mix();this.sum();toastMsg(nT('حُذف الأثر','Trace deleted'))})},
+ listSheet(){const D=this.DIRS(),p=this.pos;const row=(q,i)=>`<button class="opt" data-li="${i}">${q.mine?`<span class="trrowi">${TRI}</span>`:this.u(q)?av(this.u(q),40):`<span class="trrowi">?</span>`}<div style="flex:1;min-width:0;text-align:start"><b style="display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${q.here?esc(q.body||''):'🔒 '+esc(this.who(q))}</b><small style="display:block;color:var(--mut)">${q.here?esc(this.who(q))+' · '+ago(Date.parse(q.created_at)):this.dist(q.dist_m)+' · '+D[q.dir]}</small></div></button>`;
+  const open=this.items.filter(q=>q.here),lock=this.items.filter(q=>!q.here&&!q.mine);
+  sheet(`<h3>${nT('الآثار حولك','Traces around you')}</h3>
+  <div class="sect">${nT('يمكنك قراءتها الآن','You can read these now')}</div>${open.length?open.map(q=>row(q,this.items.indexOf(q))).join(''):`<p class="pad note">${nT(`لا شيء ضمن ${this.R} م منك.`,`Nothing within ${this.R} m of you.`)}</p>`}
+  <div class="sect">${nT('مقفلة: اذهب إليها لتقرأها','Locked: go there to read them')}</div>${lock.length?lock.map(q=>row(q,this.items.indexOf(q))).join(''):`<p class="pad note">${nT('لا آثار مقفلة حولك.','No locked traces around you.')}</p>`}
+  <div class="sect">${nT('آثاري','My traces')}</div>${this.mine.length?this.mine.map(m=>{const d=p?Math.round(this.hav(p.latitude,p.longitude,m.lat,m.lng)):null;return `<div class="opt"><span class="trrowi">${TRI}</span><div style="flex:1;min-width:0"><b style="display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.body)}</b><small style="display:block;color:var(--mut)">${ago(Date.parse(m.created_at))} · ${m.audience==='public'?nT('للجميع','Anyone'):nT('لأصدقائي','Friends')}${m.anon?' · '+nT('بدون اسمي','anonymous'):''} · ${m.expires_at?nT('يختفي بعد ','gone in ')+left(Date.parse(m.expires_at)-Date.now()):nT('دائم','no end')}${d!=null?' · '+this.dist(d<1000?Math.round(d/10)*10:Math.round(d/100)*100):''}</small></div><button class="vmdel" data-ld="${m.id}" aria-label="${nT('حذف','Delete')}">${I.trash}</button></div>`}).join(''):`<p class="pad note">${nT('لم تترك أي أثر بعد.','You haven\'t left any traces yet.')}</p>`}
+  <button class="set vmal" data-lp><div class="mid"><b>${nT('أظهر آثار من لا أعرفهم','Show traces from people I don\'t know')}</b><small>${nT('آثار جعلها أصحابها للجميع','Traces their writers left for anyone')}</small></div><span class="sw ${this.pubOn()?'on':''}"></span></button>
+  <p class="pad note">${nT(`لا يُقرأ الأثر إلا ضمن ${this.R} متراً من مكانه. من بعيد تظهر المسافة والاتجاه التقريبيان فقط، لا المكان الدقيق. موقعك وأنت في هذه الصفحة لا يُحفظ.`,`A trace can only be read within ${this.R} m of its spot. From further away only a rough distance and direction show, never the exact spot. Your location on this page isn't saved.`)}</p>`,
+  e=>{const t=e.target;const dl=t.closest('[data-ld]');if(dl){closeSheet();return setTimeout(()=>this.del(dl.dataset.ld),80)}
+   const lp=t.closest('[data-lp]');if(lp){ls.set('trPub',this.pubOn()?'0':null);lp.querySelector('.sw').classList.toggle('on',this.pubOn());this.fetchNow(true);return}
+   const li=t.closest('[data-li]');if(li){closeSheet();const q=this.items[+li.dataset.li];return setTimeout(()=>this.view(q),80)}})},
+ addSheet(){const R=this.add={au:'friends',anon:false,ttl:365,busy:0,roughOk:false};
+  sheet(`<div class="ssoh"><span class="trrowi">${TRI}</span><h3>${nT('اترك أثراً هنا','Leave a trace here')}</h3></div>
+  <p class="pad note">${nT(`لا يقرؤه أحد إلا إذا وقف في هذه البقعة (ضمن ${this.R} متراً تقريباً). من بعيد يرون أن هنا أثراً فقط، بلا نص ولا مكان دقيق. إن كنت في بيتك فتذكّر أن من يقرؤه سيعرف أنه هنا.`,`No one can read it unless they stand on this spot (within about ${this.R} m). From further away they only see that a trace is here, with no text and no exact spot. If you're at home, remember whoever reads it will know it's here.`)}</p>
+  <div class="pad"><textarea class="in" id="trB" maxlength="280" placeholder="${nT('اكتب ما تريد أن يجده من يمر من هنا…','Write what you want the next person here to find…')}"></textarea><small id="trCn" style="color:var(--mut)">0/280</small></div>
+  <div class="pad trchips"><span>${nT('من يقرؤه','Who can read it')}</span><button data-au="friends" class="on">${nT('أصدقائي','My friends')}</button><button data-au="public">${nT('الجميع','Anyone')}</button></div>
+  <button class="set vmal hide" id="trAn" data-an><div class="mid"><b>${nT('بدون اسمي','Without my name')}</b><small>${nT('يظهر كاتبه «شخص مجهول»','Shows as «Someone anonymous»')}</small></div><span class="sw"></span></button>
+  <div class="pad trchips"><span>${nT('يبقى','Stays for')}</span><button data-ttl="1">${nT('يوم','1 day')}</button><button data-ttl="7">${nT('أسبوع','1 week')}</button><button data-ttl="30">${nT('شهر','1 month')}</button><button data-ttl="365" class="on">${nT('سنة','1 year')}</button><button data-ttl="0">${nT('دائماً','Always')}</button></div>
+  <div class="pad"><small id="trPS" style="display:block;color:var(--mut);margin-bottom:8px"></small><button class="btn" style="width:100%" data-t="post" disabled>${TRI} ${nT('اتركه هنا','Leave it here')}</button></div>`,
+  e=>{const t=e.target;const au=t.closest('[data-au]');if(au){R.au=au.dataset.au;document.querySelectorAll('#sheet [data-au]').forEach(b=>b.classList.toggle('on',b===au));$('#trAn')?.classList.toggle('hide',R.au!=='public');if(R.au!=='public'){R.anon=false;$('#trAn')?.querySelector('.sw')?.classList.remove('on')}return}
+   if(t.closest('[data-an]')){R.anon=!R.anon;$('#trAn').querySelector('.sw').classList.toggle('on',R.anon);return}
+   const tt=t.closest('[data-ttl]');if(tt){R.ttl=+tt.dataset.ttl;document.querySelectorAll('#sheet [data-ttl]').forEach(b=>b.classList.toggle('on',b===tt));return}
+   if(t.closest('[data-t="post"]'))return this.post()});
+  const ta=$('#trB');if(ta)ta.oninput=()=>{const n=ta.value.trim().length;$('#trCn').textContent=ta.value.length+'/280';const b=document.querySelector('#sheet [data-t="post"]');if(b)b.disabled=!n}},
+ async post(){const R=this.add;if(!R||R.busy)return;const body=(($('#trB')||{}).value||'').trim().slice(0,280);if(!body)return;R.busy=1;const btn=document.querySelector('#sheet [data-t="post"]');if(btn)btn.disabled=true;const ps=$('#trPS');
+  try{if(ps)ps.textContent=nT('جارٍ تحديد البقعة بدقة…','Finding the exact spot…');let c;try{c=await this.bestFix(15000)}catch(e){if(ps)ps.textContent='';return toastMsg(nT('تعذّر تحديد موقعك. شغّل «الموقع» في الهاتف واسمح لـ Buddy باستخدامه','Couldn\'t find your location. Turn on Location and allow Buddy to use it'))}
+   const acc=Math.round(c.accuracy||0);try{CLOG.add('trc_pin_acc',{acc})}catch(e){}
+   if(acc>300){if(ps)ps.textContent='';return toastMsg(nT('دقة الموقع ضعيفة جداً الآن، جرّب في مكان مفتوح','Location is too rough right now. Try somewhere open'))}
+   if(acc>30&&!R.roughOk){R.roughOk=true;if(ps)ps.textContent=nT(`دقة موقعك الآن ±${acc} م، وقد لا يجد الناس الأثر في بقعته. اضغط «اتركه هنا» مرة أخرى للحفظ، أو اخرج لمكان مفتوح.`,`Your location is ±${acc} m right now, so people may not find the trace on its spot. Tap «Leave it here» again to save anyway, or step outside.`);return}
+   if(ps)ps.textContent='';
+   const row={id:'tr_'+uid(),user_id:CLOUD.user.id,lat:Math.round(c.latitude*1e5)/1e5,lng:Math.round(c.longitude*1e5)/1e5,body,audience:R.au,anon:R.au==='public'&&R.anon,expires_at:R.ttl?new Date(Date.now()+R.ttl*864e5).toISOString():null};
+   const {error}=await CLOUD.sb.from('trace_notes').insert(row);
+   if(error){try{DIAG.add('trace_notes insert '+(error.message||error.code))}catch(e){}return toastMsg(/trace_limit/.test(error.message||'')?nT('وصلت إلى حد 20 أثراً في اليوم. جرّب غداً','You\'ve reached 20 traces today. Try tomorrow'):nT('تعذّر حفظ الأثر، حاول مجدداً','Couldn\'t save the trace. Try again'))}
+   this.add=null;closeSheet();toastMsg(nT('تركت أثرك هنا ✨','Trace left here ✨'));this.loadMine()}
+  catch(e){toastMsg(nT('تعذّر حفظ الأثر، حاول مجدداً','Couldn\'t save the trace. Try again'))}finally{R.busy=0;if(btn&&this.add===R)btn.disabled=false}}
+};
+
 setInterval(()=>VMAP.bgCheck(),240000);setTimeout(()=>VMAP.bgCheck(),25000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>VMAP.bgCheck(),4000)});
 
 (async()=>{await DB.open();await seedBots();legalHash();try{if(sessionStorage.getItem('buddy_deleted')){sessionStorage.removeItem('buddy_deleted');toastMsg('تم حذف حسابك نهائياً')}}catch(e){}if(await CLOUD.boot())return;const sid=ls.get('buddy_session');const u=sid&&!isU(sid)&&await DB.get('users',sid);if(u)await start(u);else $('#auth').classList.remove('hide')})();
