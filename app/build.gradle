@@ -6,11 +6,11 @@ android {
   namespace 'om.buddy.chat'
   compileSdk 34
   defaultConfig {
-    applicationId 'om.buddy.chat.beta'
+    applicationId 'om.buddy.chat'
     minSdk 24
     targetSdk 34
-    versionCode 5
-    versionName '2.0-beta1'
+    versionCode 6
+    versionName '2.0'
   }
   buildFeatures { buildConfig true }
   buildTypes { release { minifyEnabled false } }
