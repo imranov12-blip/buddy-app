@@ -1,0 +1,12 @@
+name: android-native-build
+on:
+  push:
+    branches: [android-native]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "sdk=$ANDROID_HOME" ; ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools | head; java -version
