@@ -121,6 +121,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .seg button.on{background:var(--card);color:var(--b1);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 #authForm{width:100%;max-width:360px;display:grid;gap:12px}
 #authErr{color:var(--danger);font-size:14px;min-height:20px;text-align:center}
+.pw{position:relative;display:block}.pw .in{padding-inline-end:52px}.pwEye{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mut)}.pwEye svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pwEye:active{background:var(--soft)}
+.afg{justify-self:start;color:var(--b1);font-weight:600;font-size:14px;padding:4px 2px;margin:-4px 0 -2px;min-height:32px}
+.lkb #lkBio{display:inline-flex;align-items:center;gap:6px}.lkb #lkBio svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
 .feat{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:26px;max-width:380px}
 .feat span{font-size:13px;padding:6px 12px;border-radius:99px;background:var(--soft);color:var(--b1)}
 #aCloud.acl,.acl{background:none;border:0;color:var(--mut);font:inherit;font-size:12.5px;padding:6px;cursor:pointer;justify-self:center}
@@ -228,9 +231,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
   <form id="authForm" autocomplete="off">
     <input class="in hide" id="aName" placeholder="الاسم الظاهر" maxlength="30">
     <input class="in" id="aUser" placeholder="اسم المستخدم" maxlength="24" autocapitalize="off">
-    <input class="in" id="aPass" type="password" placeholder="كلمة المرور" maxlength="40">
+    <span class="pw"><input class="in" id="aPass" type="password" placeholder="كلمة المرور" maxlength="72" autocomplete="current-password"><button class="pwEye" type="button" aria-label="إظهار كلمة المرور"></button></span>
+    <button class="afg" id="aForgot" type="button">نسيت كلمة المرور؟</button>
     <div id="authErr"></div>
     <button class="btn" id="aGo" type="submit">دخول</button>
+    <button class="btn alt hide" id="aBio" type="button"></button>
     <button class="btn alt" id="aDemo" type="button">جرّب الآن بحساب تجريبي</button>
     <button class="acl" id="aCloud" type="button"></button>
     <p class="acons">بالمتابعة فإنك توافق على <a href="#terms" data-legal="terms">شروط الاستخدام</a> و <a href="#privacy" data-legal="privacy">سياسة الخصوصية</a></p>
@@ -561,7 +566,7 @@ audio{max-width:230px;height:40px;display:block}
 <section id="pv" class="full hide"><div class="pvtop"><button class="ib" id="pvBack" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b id="pvUser" class="nt"></b><button class="ib" id="pvMore" aria-label="المزيد"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div><div id="pvBody"></div></section>
 
 <!-- APP LOCK -->
-<section id="lock" class="full hide"><div class="lkin"><img id="lkLogo" alt=""><h2>Buddy</h2><p id="lkMsg"></p><div class="lkd" id="lkDots"><i></i><i></i><i></i><i></i></div><div class="lkp" id="lkPad"></div><div class="lkb"><button id="lkCancel" class="hide">إلغاء</button><button id="lkForgot">نسيت الرمز؟</button></div></div></section>
+<section id="lock" class="full hide"><div class="lkin"><img id="lkLogo" alt=""><h2>Buddy</h2><p id="lkMsg"></p><div class="lkd" id="lkDots"><i></i><i></i><i></i><i></i></div><div class="lkp" id="lkPad"></div><div class="lkb"><button id="lkCancel" class="hide">إلغاء</button><button id="lkBio" class="hide" type="button"></button><button id="lkForgot">نسيت الرمز؟</button></div></div></section>
 
 <!-- SHEET + TOAST -->
 <style>
@@ -2113,8 +2118,84 @@ async function seedFor(u){S.me=u;
 
 /* ---------- AUTH ---------- */
 let regMode=false;
-function setMode(r){regMode=r;$('#tLogin').classList.toggle('on',!r);$('#tReg').classList.toggle('on',r);$('#aName').classList.toggle('hide',!r);$('#aGo').textContent=r?'إنشاء الحساب':'دخول';$('#authErr').textContent=''}
+function setMode(r){regMode=r;$('#tLogin').classList.toggle('on',!r);$('#tReg').classList.toggle('on',r);$('#aName').classList.toggle('hide',!r);$('#aForgot').classList.toggle('hide',r||!sbOn());try{BLOGIN.btn()}catch(e){}pwReset($('#aPass'));$('#aPass').autocomplete=r?'new-password':'current-password';$('#aGo').textContent=r?'إنشاء الحساب':'دخول';$('#authErr').textContent=''}
 $('#tLogin').onclick=()=>setMode(false);$('#tReg').onclick=()=>setMode(true);
+/* ---------- password eye + forgot password (v1.0.117) ---------- */
+const EYE_ON='<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ EYE_OFF='<svg viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0112 20C5 20 1 12 1 12a19.8 19.8 0 015.1-5.9M9.9 4.2A9.7 9.7 0 0112 4c7 0 11 8 11 8a19.6 19.6 0 01-2.2 3.2"/><path d="M14.1 14.1a3 3 0 01-4.2-4.2"/><path d="M1 1l22 22"/></svg>';
+function sbOn(){try{return !!CLOUD.sb}catch(e){return false}}
+function tL(t){try{return L(t)}catch(e){return t}}
+function pwReset(inp){if(!inp)return;inp.type='password';const b=inp.parentElement&&inp.parentElement.querySelector('.pwEye');if(b){b.innerHTML=EYE_ON;b.setAttribute('aria-label',tL('إظهار كلمة المرور'));b.setAttribute('aria-pressed','false')}}
+function pwEyes(root){(root||document).querySelectorAll('.pw').forEach(w=>{const inp=w.querySelector('input'),b=w.querySelector('.pwEye');if(!inp||!b||b.dataset.on)return;b.dataset.on=1;pwReset(inp);
+ b.addEventListener('pointerdown',e=>e.preventDefault());// keep the keyboard open
+ b.onclick=()=>{const show=inp.type==='password';inp.type=show?'text':'password';b.innerHTML=show?EYE_OFF:EYE_ON;b.setAttribute('aria-label',tL(show?'إخفاء كلمة المرور':'إظهار كلمة المرور'));b.setAttribute('aria-pressed',show?'true':'false')}})}
+pwEyes($('#auth'));
+const PWR={pending:0,err:'',cd:0,
+ // read what the e-mail link left in the address before the Supabase client clears it
+ init(){try{const h=location.hash.replace(/^#/,'');if(!h)return;const q=new URLSearchParams(h);
+  if(q.get('type')==='recovery'&&q.get('access_token'))this.pending=1;
+  else if(q.get('error')||q.get('error_code')){const c=q.get('error_code')||'';this.err=c==='otp_expired'?'انتهت صلاحية الرابط أو استُخدم من قبل. اطلب رابطاً جديداً من «نسيت كلمة المرور؟»':'الرابط غير صالح. اطلب رابطاً جديداً من «نسيت كلمة المرور؟»';
+   history.replaceState(history.state,'',location.pathname+location.search);setTimeout(()=>{toastMsg(L(this.err));try{CLOG.add('auth_link_err',{c:c.slice(0,30)})}catch(e){}},1500)}}catch(e){}},
+ forgot(){if(!CLOUD.sb)return toastMsg(L('الخادم السحابي غير متاح'));const v=$('#aUser').value.trim();
+  sheet(`<h3>نسيت كلمة المرور؟</h3><form class="pad" id="fpF" style="display:grid;gap:10px"><p class="note" style="margin:0;color:var(--mut)">اكتب بريدك الإلكتروني وسنرسل لك رابطاً لاختيار كلمة مرور جديدة.</p><input class="in nt" id="fpE" type="email" dir="ltr" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="name@example.com" value="${esc(/@/.test(v)?v:'')}"><small id="fpM" style="color:var(--mut);min-height:18px"></small><button class="btn" id="fpB">أرسل رابط الاستعادة</button></form>`);
+  const f=$('#fpF'),inp=$('#fpE'),msg=(t,bad)=>{const m=$('#fpM');if(m){m.textContent=L(t);m.style.color=bad?'var(--danger)':'var(--mut)'}};setTimeout(()=>inp&&inp.focus(),150);
+  f.onsubmit=async e=>{e.preventDefault();const email=inp.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email))return msg('اكتب بريداً إلكترونياً صحيحاً',1);
+   const left=Math.ceil((this.cd-Date.now())/1000);if(left>0)return msg('انتظر '+left+' ثانية قبل طلب رابط آخر',1);
+   const b=$('#fpB');b.disabled=true;b.textContent=L('جارٍ الإرسال…');
+   try{const {error}=await CLOUD.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    if(error){const m=error.message||'';b.disabled=false;b.textContent=L('أرسل رابط الاستعادة');
+     return msg(CLOUD.netErr(m)?'تعذّر الاتصال بالخادم — تحقق من الإنترنت وحاول مجدداً':/rate limit|over_email_send|too many|security purposes/i.test(m)?'طلبت روابط كثيرة خلال وقت قصير. انتظر قليلاً ثم حاول مرة واحدة، وتحقق من الرسائل غير المرغوب فيها':m,1)}
+    this.cd=Date.now()+60000;try{CLOG.add('pw_reset_req',{})}catch(e){}
+    closeSheet();ask2('تحقق من بريدك 📧','إذا كان '+email+' مسجّلاً في Buddy فسيصلك رابط خلال دقائق. افتحه على هذا الهاتف ثم اختر كلمة مرور جديدة. تحقق أيضاً من الرسائل غير المرغوب فيها.')}
+   catch(err){b.disabled=false;b.textContent=L('أرسل رابط الاستعادة');msg(String(err&&err.message||err),1)}}},
+ // after the link: the Supabase client has signed the person in; ask for the new password
+ maybe(){if(!this.pending||!S.me||!CLOUD.sb)return;if(LK.mode){clearTimeout(this.t);this.t=setTimeout(()=>this.maybe(),1000);return}this.pending=0;this.newPass()},
+ newPass(){sheet(`<h3>اختر كلمة مرور جديدة</h3><form class="pad" id="npF" style="display:grid;gap:10px"><span class="pw"><input class="in" id="npA" type="password" autocomplete="new-password" maxlength="72" placeholder="كلمة المرور الجديدة"><button class="pwEye" type="button" aria-label="إظهار كلمة المرور"></button></span><span class="pw"><input class="in" id="npB" type="password" autocomplete="new-password" maxlength="72" placeholder="أعد كتابة كلمة المرور"><button class="pwEye" type="button" aria-label="إظهار كلمة المرور"></button></span><small id="npM" style="color:var(--mut);min-height:18px">6 أحرف على الأقل</small><button class="btn" id="npS">حفظ كلمة المرور</button></form>`);
+  pwEyes($('#sheet'));setTimeout(()=>{const a=$('#npA');a&&a.focus()},200);
+  const bad=t=>{const m=$('#npM');if(m){m.textContent=L(t);m.style.color='var(--danger)'}const b=$('#npS');if(b){b.disabled=false;b.textContent=L('حفظ كلمة المرور')}};
+  $('#npF').onsubmit=async e=>{e.preventDefault();const a=$('#npA').value,b2=$('#npB').value;if(a.length<6)return bad('كلمة المرور 6 أحرف على الأقل');if(a!==b2)return bad('كلمتا المرور غير متطابقتين');
+   const b=$('#npS');b.disabled=true;b.textContent=L('جارٍ الحفظ…');
+   try{const {error}=await CLOUD.sb.auth.updateUser({password:a});if(error){const m=error.message||'';
+     return bad(/different from the old|same_password|should be different/i.test(m)?'اختر كلمة مرور مختلفة عن القديمة':/weak|at least|characters/i.test(m)?'كلمة المرور ضعيفة — اختر كلمة أطول':/session|jwt|expired|not authenticated/i.test(m)?'انتهت صلاحية الرابط. اطلب رابطاً جديداً من «نسيت كلمة المرور؟»':CLOUD.netErr(m)?'تعذّر الاتصال بالخادم — تحقق من الإنترنت وحاول مجدداً':m)}
+    try{CLOG.add('pw_reset_done',{})}catch(e){}closeSheet();toastMsg(L('تم تغيير كلمة المرور ✓'))}catch(err){bad(String(err&&err.message||err))}}}};
+function ask2(title,body){sheet(`<h3>${esc(L(title))}</h3><div class="pad"><p style="color:var(--mut);margin-top:0">${esc(L(body))}</p><button class="btn" style="width:100%" data-x="ok">حسناً</button></div>`,e=>{if(e.target.closest('[data-x]'))closeSheet()})}
+PWR.init();
+$('#aForgot').onclick=()=>PWR.forgot();
+/* ---------- fingerprint login (Android app, v1.0.117) ---------- */
+const BLOGIN={full:0,busy:0,cb:{},
+ ok(){try{const A=window.BuddyAndroid;return !!(A&&typeof A.bioUnseal==='function'&&typeof A.bioSeal==='function'&&typeof A.bioClear==='function')}catch(e){return false}},
+ info(){try{const v=JSON.parse(ls.get('buddy_biologin')||'null');return v&&v.uid?v:null}catch(e){return null}},
+ sealed(){try{return String(window.BuddyAndroid.bioSealed?window.BuddyAndroid.bioSealed():'yes')==='yes'}catch(e){return false}},
+ on(){return this.ok()&&!!this.info()&&this.sealed()},
+ status(){try{return typeof window.BuddyAndroid.bioSealStatus==='function'?String(window.BuddyAndroid.bioSealStatus()):'ok'}catch(e){return 'ok'}},
+ sealTok(uid,tok){const i=this.info();if(!tok||!i||i.uid!==uid||!this.ok())return;try{const r=String(window.BuddyAndroid.bioSeal(tok));if(r!=='ok')CLOG.add('biologin_seal_err',{r:r.slice(0,40)})}catch(e){}},
+ btn(){const b=$('#aBio');if(!b)return;const on=!regMode&&sbOn()&&this.on();b.classList.toggle('hide',!on);if(on){const i=this.info();b.textContent=tL('الدخول بالبصمة')+(i.label?' · '+i.label:'')}},
+ unseal(title){return new Promise(res=>{const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);let done=0;const fin=(ok,code,sec)=>{if(done)return;done=1;delete this.cb[id];res({ok:!!ok,code:String(code||''),sec:sec?String(sec):''})};this.cb[id]=fin;
+  try{window.BuddyAndroid.bioUnseal(id,tL(title))}catch(e){fin(false,'error')}setTimeout(()=>fin(false,'timeout'),120000)})},
+ off(){try{window.BuddyAndroid&&window.BuddyAndroid.bioClear&&window.BuddyAndroid.bioClear()}catch(e){}ls.set('buddy_biologin',null)},
+ // turn on from settings: seal the current session and check that the fingerprint opens it on this phone
+ async enable(){if(this.busy)return;if(!CLOUD.on||!CLOUD.sb)return toastMsg(L('الدخول بالبصمة متاح للحسابات السحابية'));const st=this.status();
+  if(st==='not_enrolled')return toastMsg(L('أضف بصمة من إعدادات الهاتف أولاً'));if(st!=='ok')return toastMsg(L('هذا الهاتف لا يدعم الدخول بالبصمة'));
+  this.busy=1;BIOM.busy=1;try{const ses=(await CLOUD.sb.auth.getSession()).data?.session;if(!ses)return toastMsg(L('تعذّر تفعيل الدخول بالبصمة'));
+   ls.set('buddy_biologin',JSON.stringify({uid:me().id,label:me().username?'@'+me().username:''}));this.sealTok(me().id,ses.refresh_token);
+   const r=await this.unseal('تأكيد البصمة للدخول إلى Buddy');
+   if(!r.ok){this.off();if(r.code==='none')toastMsg(L('أضف بصمة من إعدادات الهاتف أولاً'));else if(r.code!=='cancel'&&r.code!=='timeout')toastMsg(L('تعذّر تفعيل الدخول بالبصمة'));try{CLOG.add('biologin_on_fail',{c:r.code})}catch(e){}return}
+   toastMsg(L('تم تفعيل الدخول بالبصمة ✓'));try{CLOG.add('biologin_on',{})}catch(e){}render()}
+  finally{this.busy=0;BIOM.busy=0}},
+ toggle(){if(this.info()){this.off();toastMsg(L('تم إيقاف الدخول بالبصمة'));render();return}this.enable()},
+ async login(){if(this.busy||!CLOUD.sb)return;const i=this.info();if(!i)return;this.busy=1;const b=$('#aBio');b.disabled=true;
+  try{const r=await this.unseal('الدخول إلى Buddy');if(!r.ok){if(r.code==='lockout')$('#authErr').textContent=L('محاولات بصمة كثيرة — سجّل الدخول بكلمة المرور');
+    else if(r.code==='invalidated'||r.code==='empty'){this.off();this.btn();$('#authErr').textContent=L('تغيّرت بصمات الهاتف — سجّل الدخول بكلمة المرور مرة واحدة')}
+    else if(r.code!=='cancel'&&r.code!=='timeout')$('#authErr').textContent=L('تعذّر التحقق بالبصمة — سجّل الدخول بكلمة المرور');return}
+   b.textContent=L('جارٍ الدخول…');const {data,error}=await CLOUD.sb.auth.refreshSession({refresh_token:r.sec});
+   if(error||!data||!data.session){const m=String(error&&error.message||'');if(CLOUD.netErr(m)){$('#authErr').textContent=L('تعذّر الاتصال بالخادم — تحقق من الإنترنت وحاول مجدداً');return}
+    this.off();$('#authErr').textContent=L('انتهت صلاحية الدخول بالبصمة — سجّل الدخول بكلمة المرور مرة واحدة');try{CLOG.add('biologin_stale',{m:m.slice(0,60)})}catch(e){}return}
+   try{CLOG.add('biologin_ok',{})}catch(e){}$('#authErr').textContent='';await CLOUD.enter(data.session.user||data.user)}
+  finally{this.busy=0;b.disabled=false;this.btn()}}};
+window.__buddyBioSecret=(id,ok,code,sec)=>{const f=BLOGIN.cb[id];if(f)f(ok===true||ok==='true'||ok===1,code,sec)};
+$('#aBio').onclick=()=>BLOGIN.login();
+
+
 $('#authForm').onsubmit=async e=>{e.preventDefault();const name=$('#aName').value.trim(),user=$('#aUser').value.trim().toLowerCase(),pass=$('#aPass').value;const err=t=>$('#authErr').textContent=t;
  if(CLOUD.sb)return CLOUD.authSubmit(name,user,pass,err);
  if(!/^[a-z0-9_.]{3,24}$/.test(user))return err('اسم المستخدم: 3 أحرف إنجليزية أو أرقام على الأقل');
@@ -2142,10 +2223,10 @@ async function start(u,fresh){S.me=u;ls.set('buddy_session',u.id);if(!isU(u.id))
  $('#auth').classList.add('hide');['#hdr','#main','#nav'].forEach(s=>$(s).classList.remove('hide'));S.tab='chats';S.cview='chats';renderNav();render();try{const t=Math.round(performance.now());setTimeout(()=>{try{CLOG.add('boot',{ms:t,sw:!!navigator.serviceWorker?.controller})}catch(e){}},3000)}catch(e){}if(!fresh&&me().settings.lock)showLock('unlock');setTimeout(openFromHash,400);setTimeout(callFromNotes,1200);setTimeout(notifPrompt,2500);setTimeout(()=>NOTIF.popHint(),9000)}
 function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!('Notification' in window)||Notification.permission!=='default')return;ls.set('buddy_notif_asked','1');
  sheet(`<div class="ssoh"><span class="pi" style="background:var(--grad)">${I.bell}</span><h3>لا تفوّت أي رسالة</h3></div><p class="pad note">فعّل الإشعارات لتصلك الرسائل وPing والمكالمات حتى عندما يكون Buddy مغلقاً.</p><div class="pad" style="display:grid;gap:8px"><button class="btn" data-x="on">تفعيل الإشعارات</button><button class="btn alt" data-x="later">لاحقاً</button></div>`,e=>{const b=e.target.closest('[data-x]');if(!b)return;closeSheet();if(b.dataset.x==='on')ALERT.askNotify()})}
-async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
+async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.115',APP_BUILT='2026-12-13';
+const APP_VER='1.0.117',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2370,8 +2451,9 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
  <div class="sect">الحسابات المرتبطة</div><div class="card" style="padding:0">${lrow('google','linkGoogle')}${lrow('apple','linkApple')}</div>
  <div class="sect">الخصوصية والأمان</div><div class="card" style="padding:0">
   <button class="set" data-act="seenT">${I.eye}<div class="mid">آخر ظهور والاتصال<small>${s.hideSeen?'مخفي — ولن ترى آخر ظهور الآخرين':'يرى أصدقاؤك «متصل الآن» أو آخر ظهور لك'}</small></div><span class="sw ${s.hideSeen?'':'on'}"></span></button>
-  <button class="set" data-act="lockT">${I.lock}<div class="mid">قفل التطبيق<small>${s.lock?'مفعّل':'رمز من 4 أرقام لحماية دردشاتك'}</small></div><span class="sw ${s.lock?'on':''}"></span></button>
-  ${s.lock?`<button class="set" data-act="lockDelay">${I.timer}<div class="mid">القفل التلقائي<small>${lkLabel()}</small></div></button><button class="set" data-act="lockNow">${I.lock}<div class="mid">قفل الآن</div></button>`:''}
+  <button class="set" data-act="lockT">${I.lock}<div class="mid">قفل التطبيق<small>${s.lock?(s.lock.bio?'مفعّل · بالرمز أو البصمة':'مفعّل · بالرمز'):'رمز من 4 أرقام أو البصمة لحماية دردشاتك'}</small></div><span class="sw ${s.lock?'on':''}"></span></button>
+  ${s.lock?`<button class="set" data-act="lockBio"><span class="pi" style="background:none;color:inherit;border:0;width:24px;height:24px;display:inline-flex"><svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><path d="M12 11v3a6 6 0 01-1.2 3.6"/><path d="M8.5 7.5A5 5 0 0117 11v2"/><path d="M5 10a7 7 0 0113.5-2.6"/><path d="M8 12v1.5a9 9 0 01-1.3 4.6"/><path d="M16 15.5a13 13 0 01-1 3.6"/><path d="M3.5 14.5c.4-.9.5-1.8.5-2.5"/></svg></span><div class="mid">الفتح بالبصمة<small>${s.lock.bio?'مفعّل — البصمة أو الوجه، والرمز احتياطي':'افتح Buddy ببصمتك أو وجهك'}</small></div><span class="sw ${s.lock.bio?'on':''}"></span></button><button class="set" data-act="lockDelay">${I.timer}<div class="mid">القفل التلقائي<small>${lkLabel()}</small></div></button><button class="set" data-act="lockNow">${I.lock}<div class="mid">قفل الآن</div></button>`:''}
+  ${BLOGIN.ok()&&CLOUD.on?`<button class="set" data-act="bioLogin">${I.lock}<div class="mid">الدخول بالبصمة<small>${BLOGIN.info()?'مفعّل — بعد تسجيل الخروج تدخل ببصمتك دون كلمة المرور':'ادخل إلى حسابك ببصمتك بعد تسجيل الخروج'}</small></div><span class="sw ${BLOGIN.info()?'on':''}"></span></button>`:''}
   <button class="set" data-act="blockedList">${I.block}<div class="mid">المستخدمون المحظورون<small>${Object.keys(me().blocked||{}).length}</small></div></button>
   <button class="set" data-act="myReports">${I.flag}<div class="mid">بلاغاتي</div></button>
   <button class="set" data-act="tReceipts">${I.eye}<div class="mid">إيصالات القراءة<small>عند الإيقاف لن يرى الآخرون أنك قرأت رسائلهم (في المجموعات تبقى مفعّلة)</small></div><span class="sw ${s.receipts!==false?'on':''}"></span></button>
@@ -3804,6 +3886,8 @@ function miniBtns(){const a=$('#aTheme'),b=$('#aLang');if(a)a.innerHTML=isDark()
 /* ---------- LANGUAGE (Arabic ⇄ English) ---------- */
 let LANG=ls.get('buddy_lang')==='en'?'en':'ar';
 const EN={
+'الدخول بالبصمة':'Sign in with fingerprint','ادخل إلى حسابك ببصمتك بعد تسجيل الخروج':'Get back into your account with your fingerprint after signing out','مفعّل — بعد تسجيل الخروج تدخل ببصمتك دون كلمة المرور':'On — after signing out you can sign in with your fingerprint, no password','الدخول بالبصمة متاح للحسابات السحابية':'Fingerprint sign-in is for cloud accounts','أضف بصمة من إعدادات الهاتف أولاً':'Add a fingerprint in your phone settings first','هذا الهاتف لا يدعم الدخول بالبصمة':'This phone doesn\'t support fingerprint sign-in','تعذّر تفعيل الدخول بالبصمة':'Couldn\'t turn on fingerprint sign-in','تم تفعيل الدخول بالبصمة ✓':'Fingerprint sign-in is on ✓','تم إيقاف الدخول بالبصمة':'Fingerprint sign-in is off','تأكيد البصمة للدخول إلى Buddy':'Confirm your fingerprint to sign in to Buddy','الدخول إلى Buddy':'Sign in to Buddy','محاولات بصمة كثيرة — سجّل الدخول بكلمة المرور':'Too many fingerprint tries — sign in with your password','تغيّرت بصمات الهاتف — سجّل الدخول بكلمة المرور مرة واحدة':'Your phone\'s fingerprints changed — sign in with your password once','تعذّر التحقق بالبصمة — سجّل الدخول بكلمة المرور':'Fingerprint not recognised — sign in with your password','انتهت صلاحية الدخول بالبصمة — سجّل الدخول بكلمة المرور مرة واحدة':'Fingerprint sign-in expired — sign in with your password once',
+'نسيت كلمة المرور؟':'Forgot password?','إظهار كلمة المرور':'Show password','إخفاء كلمة المرور':'Hide password','اكتب بريدك الإلكتروني وسنرسل لك رابطاً لاختيار كلمة مرور جديدة.':'Enter your email and we\'ll send you a link to choose a new password.','أرسل رابط الاستعادة':'Send reset link','جارٍ الإرسال…':'Sending…','تحقق من بريدك 📧':'Check your email 📧','حسناً':'OK','طلبت روابط كثيرة خلال وقت قصير. انتظر قليلاً ثم حاول مرة واحدة، وتحقق من الرسائل غير المرغوب فيها':'Too many links requested. Wait a little, try once, and check your spam folder','اختر كلمة مرور جديدة':'Choose a new password','كلمة المرور الجديدة':'New password','أعد كتابة كلمة المرور':'Repeat the password','6 أحرف على الأقل':'At least 6 characters','حفظ كلمة المرور':'Save password','جارٍ الحفظ…':'Saving…','كلمتا المرور غير متطابقتين':'The passwords don\'t match','اختر كلمة مرور مختلفة عن القديمة':'Choose a password different from the old one','كلمة المرور ضعيفة — اختر كلمة أطول':'Password too weak — choose a longer one','تم تغيير كلمة المرور ✓':'Password changed ✓','انتهت صلاحية الرابط. اطلب رابطاً جديداً من «نسيت كلمة المرور؟»':'The link has expired. Ask for a new one from “Forgot password?”','انتهت صلاحية الرابط أو استُخدم من قبل. اطلب رابطاً جديداً من «نسيت كلمة المرور؟»':'The link has expired or was already used. Ask for a new one from “Forgot password?”','الرابط غير صالح. اطلب رابطاً جديداً من «نسيت كلمة المرور؟»':'The link isn\'t valid. Ask for a new one from “Forgot password?”','البصمة':'Fingerprint','فتح بالبصمة':'Unlock with fingerprint','الفتح بالبصمة':'Fingerprint unlock','افتح Buddy ببصمتك أو وجهك':'Open Buddy with your fingerprint or face','مفعّل — البصمة أو الوجه، والرمز احتياطي':'On — fingerprint or face, PIN as backup','مفعّل · بالرمز أو البصمة':'On · PIN or fingerprint','مفعّل · بالرمز':'On · PIN','رمز من 4 أرقام أو البصمة لحماية دردشاتك':'A 4-digit PIN or fingerprint to protect your chats','الفتح بالبصمة؟':'Unlock with fingerprint?','افتح Buddy ببصمتك أو وجهك بدلاً من كتابة الرمز كل مرة. يبقى الرمز متاحاً دائماً.':'Open Buddy with your fingerprint or face instead of typing the PIN each time. The PIN always stays available.','تفعيل البصمة':'Turn on fingerprint','لاحقاً':'Later','تم تفعيل الفتح بالبصمة ✓':'Fingerprint unlock is on ✓','تم إيقاف الفتح بالبصمة':'Fingerprint unlock is off','أضف بصمة أو وجهاً من إعدادات الهاتف أولاً':'Add a fingerprint or face in your phone settings first','هذا الجهاز أو المتصفح لا يدعم الفتح بالبصمة':'This device or browser doesn\'t support fingerprint unlock','تعذّر تفعيل البصمة':'Couldn\'t turn on fingerprint unlock','محاولات بصمة كثيرة — استخدم الرمز':'Too many fingerprint tries — use your PIN','تعذّر التحقق بالبصمة — استخدم الرمز':'Fingerprint not recognised — use your PIN','تأكيد البصمة لفتح Buddy':'Confirm your fingerprint to open Buddy','افتح Buddy':'Open Buddy',
 'تواصل مع من تحب، ببساطة':'Stay close to the people you love, simply','دردشة، مكالمات، قصص وكاميرا بفلاتر — في تطبيق واحد':'Chats, calls, stories and a filter camera — in one app',
 'تسجيل الدخول':'Sign in','حساب جديد':'New account','الاسم الظاهر':'Display name','اسم المستخدم':'Username','كلمة المرور':'Password','دخول':'Sign in','إنشاء الحساب':'Create account','جرّب الآن بحساب تجريبي':'Try it now with a demo account',
 'المتابعة باستخدام Google':'Continue with Google','المتابعة باستخدام Apple (iCloud)':'Continue with Apple (iCloud)','أو':'or','الاسم':'Name','متابعة':'Continue','اكتب اسمك':'Enter your name','بريد إلكتروني غير صالح':'Invalid email address',
@@ -3964,7 +4048,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('.reel.needtap,.
  if(v&&v.getAttribute('src')){e.stopPropagation();el.classList.remove('needtap','stuck');RL.paused=false;el.classList.remove('paused');if(el.classList.contains('stuck'))try{v.load()}catch(x){}v.muted=RL.muted;const p=v.play();if(p)p.catch(()=>{v.muted=true;RL.muted=true;v.play().catch(()=>el.classList.add('stuck'))});return}
  e.stopPropagation();el.classList.remove('stuck','needtap');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(x){}v.remove()}RL.cur=null;activateReel(el)},true);
 function reelVideo(el,r,box){const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.playsInline=true;v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.loop=true;v.preload='auto';if(r.poster)v.poster=r.poster;box.appendChild(v);
-   el.classList.add('loading');const ready=()=>el.classList.remove('loading','stuck');v.addEventListener('playing',()=>{ready();el.classList.remove('needtap')});['loadedmetadata','canplay','loadeddata'].forEach(ev=>v.addEventListener(ev,ready));
+   el.classList.add('loading');const ready=()=>el.classList.remove('loading','stuck');v.addEventListener('playing',()=>{ready();el.classList.remove('needtap');if(RL.cur===el)setTimeout(()=>reelGo(el),300)});['loadedmetadata','canplay','loadeddata'].forEach(ev=>v.addEventListener(ev,ready));
    const play=()=>{if(RL.cur!==el)return;v.muted=RL.muted;v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(!(er&&er.name==='AbortError'))CLOG.add('reel_play_rejected',{id:r.id,name:er&&er.name,msg:er&&String(er.message||'').slice(0,100)});if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})})};
    const useStream=async()=>{const u=r.rpath&&navigator.onLine!==false?await CLOUD.reelUrl(r):null;if(u){v.src=u;play();return true}return false};
    const useCached=()=>{if(!RV.has(r))return false;v.src=RV.use(r);rep('src_cache');play();return true};
@@ -3998,9 +4082,11 @@ const RV={idx:null,q:[],busy:false,cap:400*1024*1024,
  async room(need){const ix=this.load();let tot=Object.values(ix).reduce((a,e)=>a+(e.b||0),0);const old=Object.keys(ix).sort((a,b)=>(ix[a].ts||0)-(ix[b].ts||0));
   while(tot+need>this.cap&&old.length){const p=old.shift();tot-=ix[p].b||0;await this.drop(p)}
   try{const es=await navigator.storage?.estimate?.();if(es&&es.quota&&es.quota-es.usage<need+150*1024*1024)return false}catch(e){}return true},
- async fetch1(r){const t0=Date.now();try{const u=await CLOUD.reelUrl(r);if(!u)return;const ac=new AbortController();const to=setTimeout(()=>ac.abort(),180000);
+// 1.0.116: after the app connects, download the two newest buds ahead of time
+ idle(){try{if(!this.ok()||this.slow()||!CLOUD.on||!S.me)return;const q=reelFeed().map(e=>e.r).filter(r=>r.kind==='video'&&r.rpath&&!r.blob&&!this.load()[r.rpath]).slice(0,2);(async()=>{for(const r of q){if(this.slow()||(S.tab==='reels'))return;await this.fetch1(r,20*1048576)}})()}catch(e){}},
+ async fetch1(r,max){const t0=Date.now();try{const u=await CLOUD.reelUrl(r);if(!u)return;const ac=new AbortController();const to=setTimeout(()=>ac.abort(),180000);
   const res=await fetch(u,{signal:ac.signal});if(!res.ok||!res.body){clearTimeout(to);return}const len=+res.headers.get('Content-Length')||0;
-  if(len>REEL_MAX||!(await this.room(len||20*1024*1024))){clearTimeout(to);try{ac.abort()}catch(e){}return}
+  if(len>(max||REEL_MAX)||(max&&!len)||!(await this.room(len||20*1024*1024))){clearTimeout(to);try{ac.abort()}catch(e){}return}
   const type=(res.headers.get('Content-Type')||'').startsWith('video/')?res.headers.get('Content-Type'):'video/mp4';const h={'Content-Type':type};if(len)h['Content-Length']=String(len);
   const c=await caches.open('buddy-vid');await c.put(this.url(r.rpath),new Response(res.body,{headers:h}));clearTimeout(to);
   if(len){const hit=await c.match(this.url(r.rpath));const b=hit?(await hit.blob()).size:0;if(b!==len){await c.delete(this.url(r.rpath));CLOG.add('rv_short',{id:r.id,b,len});return}}
@@ -4011,10 +4097,12 @@ setTimeout(()=>RV.sync(),4000);
 function warmNext(el){if(RL.cur!==el)return;const nx=el.nextElementSibling;const main=$('#main');
  main.querySelectorAll('.reel .rmedia video').forEach(v=>{const owner=v.closest('.reel');if(owner!==RL.cur&&owner!==nx){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();owner.classList.remove('loading','stuck')}});
  if(!nx||!nx.matches('.reel[data-r]'))return;const r=S.reels.find(x=>x.id===nx.dataset.r);if(!r||r.kind!=='video')return;const box=nx.querySelector('.rmedia');if(!box||box.querySelector('video'))return;reelVideo(nx,r,box)}
-function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;setTimeout(()=>{if(RL.cur===el)RV.plan(el)},1500);const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
+// 1.0.116: the next bud and the background downloads start only once the bud on screen is playing (or after 4 s), so they no longer slow its start
+function reelGo(el){if(RL.cur!==el||el._went)return;el._went=1;RV.plan(el);warmNext(el)}
+function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;el._went=0;setTimeout(()=>reelGo(el),4000);const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
 if(r.kind==='video'){let v=box.querySelector('video');
-  if(!v){v=reelVideo(el,r,box);setTimeout(()=>warmNext(el),120)}
-  else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});setTimeout(()=>warmNext(el),120)}}
+  if(!v){v=reelVideo(el,r,box)}
+  else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});if(v.readyState>=3)setTimeout(()=>reelGo(el),300)}}
  else{let c=box.querySelector('canvas');if(!c){c=document.createElement('canvas');c.width=PERF.lite?360:540;c.height=PERF.lite?640:960;box.appendChild(c)}if(r.kind==='photo'&&!RL.imgs[r.id]){const i=new Image();i.src=r.img;RL.imgs[r.id]=i}
   const x=c.getContext('2d',{alpha:false});let acc=0,last=performance.now();const step=t=>{if(RL.cur!==el)return;if(!RL.paused)acc+=t-last;last=t;drawReel(x,c.width,c.height,acc,r);RL.raf=requestAnimationFrame(step)};RL.raf=requestAnimationFrame(step)}
  if(!RL.seen.has(r.id)){RL.seen.add(r.id);r.views++;if(CLOUD.on&&isU(r.uid)){if(r.uid!==me().id&&!CLOUD.sig['rv:'+r.id]){CLOUD.sig['rv:'+r.id]=1;CLOUD.sb?.rpc('bump_reel_view',{p_id:r.id}).then(()=>{},()=>{})}}else DB.put('reels',r)}}
@@ -4336,23 +4424,63 @@ async function votePoll(m,u,oid){const o=m.opts.find(x=>x.id===oid);if(!o)return
 const LK={mode:null,buf:'',first:'',fails:0,until:0,hiddenAt:0};
 const LKD=[[0,'فوراً'],[60,'بعد دقيقة'],[300,'بعد 5 دقائق'],[900,'بعد 15 دقيقة']];
 const lkLabel=()=>(LKD.find(x=>x[0]===(me().settings.lock?.delay??60))||LKD[1])[1];
-function showLock(mode){LK.mode=mode;LK.buf='';LK.first='';closeSheet();$('#lock').classList.remove('hide');lkMsg();lkDots()}
-function hideLock(){$('#lock').classList.add('hide');LK.mode=null}
+function showLock(mode){LK.mode=mode;LK.buf='';LK.first='';closeSheet();$('#lock').classList.remove('hide');lkMsg();lkDots();BIOM.onShow()}
+function hideLock(){$('#lock').classList.add('hide');LK.mode=null;LK.hiddenAt=0;$('#lkBio').classList.add('hide')}
 function lkMsg(){$('#lkMsg').textContent=L(LK.mode==='unlock'?'أدخل رمز القفل':LK.mode==='set'?(LK.first?'أعد إدخال الرمز للتأكيد':'اختر رمزاً من 4 أرقام'):'أدخل الرمز الحالي لإيقاف القفل');$('#lkCancel').classList.toggle('hide',LK.mode==='unlock');$('#lkForgot').classList.toggle('hide',LK.mode==='set')}
 function lkDots(){[...$('#lkDots').children].forEach((d,i)=>d.classList.toggle('on',i<LK.buf.length))}
 function lkErr(t){$('#lkMsg').textContent=L(t);const d=$('#lkDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');try{navigator.vibrate?.(120)}catch(e){}LK.buf='';lkDots();setTimeout(()=>{if(LK.mode&&Date.now()>=LK.until)lkMsg()},1600)}
 async function lkKey(k){if(!LK.mode||Date.now()<LK.until)return;if(k==='del'){LK.buf=LK.buf.slice(0,-1);return lkDots()}if(LK.buf.length>=4)return;LK.buf+=k;lkDots();if(LK.buf.length<4)return;
  const pin=LK.buf;await new Promise(r=>setTimeout(r,130));const h=await hash('lock:'+me().id+pin);
  if(LK.mode==='set'){if(!LK.first){LK.first=pin;LK.buf='';lkMsg();return lkDots()}if(pin!==LK.first){LK.first='';lkErr('الرمزان غير متطابقين');return}
-  me().settings.lock={hash:h,delay:60};await saveUser(me());hideLock();toastMsg('تم تفعيل قفل التطبيق 🔒');render();return}
+  me().settings.lock={hash:h,delay:60};await saveUser(me());hideLock();toastMsg('تم تفعيل قفل التطبيق 🔒');render();setTimeout(()=>BIOM.offer(),700);return}
  if(!me().settings.lock||h!==me().settings.lock.hash){if(++LK.fails>=5){LK.fails=0;LK.until=Date.now()+30000;lkErr('محاولات كثيرة — انتظر 30 ثانية')}else lkErr('رمز غير صحيح');return}
  LK.fails=0;if(LK.mode==='off'){delete me().settings.lock;await saveUser(me());hideLock();toastMsg('تم إيقاف قفل التطبيق');render();return}hideLock()}
 $('#lkPad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>k?`<button data-k="${k}" ${k==='del'?'class="x" aria-label="حذف"':''}>${k==='del'?'⌫':k}</button>`:'<span></span>').join('');
 $('#lkPad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)lkKey(b.dataset.k)};
 $('#lkCancel').onclick=hideLock;
-$('#lkForgot').onclick=()=>ask('نسيت رمز القفل؟','سيتم تسجيل خروجك. سجّل الدخول من جديد بكلمة المرور أو حساب Google/iCloud، ثم يمكنك تغيير الرمز من الإعدادات.','تسجيل الخروج',()=>{hideLock();logout()});
+/* fingerprint / face unlock (v1.0.117). The PIN stays the fallback.
+   Android app: window.BuddyAndroid.biometric(reqId,title) shows the system BiometricPrompt and answers with
+   window.__buddyBio(reqId, ok, code)  (code: ok | cancel | lockout | none | error); optional BuddyAndroid.biometricStatus() -> ok | none | not_enrolled.
+   Web: a WebAuthn credential on this device's own authenticator (fingerprint / Face ID / screen lock), user verification required. */
+const BIOM={cb:{},busy:0,
+ nat(){try{return !!(window.BuddyAndroid&&typeof window.BuddyAndroid.biometric==='function')}catch(e){return false}},
+ async avail(){if(this.nat()){try{const st=typeof window.BuddyAndroid.biometricStatus==='function'?String(window.BuddyAndroid.biometricStatus()):'ok';return st==='ok'?'native':(st==='not_enrolled'?'enroll':'')}catch(e){return 'native'}}
+  try{if(window.PublicKeyCredential&&window.isSecureContext&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())return 'webauthn'}catch(e){}return ''},
+ b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ unb64(s){const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))},
+ native(title){return new Promise(res=>{const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);let done=0;const fin=(ok,code)=>{if(done)return;done=1;delete this.cb[id];res({ok:!!ok,code:String(code||'')})};this.cb[id]=fin;
+  try{window.BuddyAndroid.biometric(id,L(title))}catch(e){fin(false,'error')}setTimeout(()=>fin(false,'timeout'),120000)})},
+ async enroll(){const kind=await this.avail();if(kind==='enroll')return {ok:false,code:'none'};if(!kind)return {ok:false,code:'unsupported'};
+  if(kind==='native'){const r=await this.native('تأكيد البصمة لفتح Buddy');return r.ok?{ok:true,bio:{kind:'native'}}:r}
+  try{const cred=await navigator.credentials.create({publicKey:{rp:{name:'Buddy'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'buddy-lock',displayName:'Buddy'},challenge:crypto.getRandomValues(new Uint8Array(32)),
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+   if(!cred)return {ok:false,code:'cancel'};return {ok:true,bio:{kind:'webauthn',id:this.b64(cred.rawId)}}}
+  catch(e){return {ok:false,code:e&&e.name==='NotAllowedError'?'cancel':'error',msg:String(e&&e.message||e)}}},
+ async verify(){const b=me().settings.lock&&me().settings.lock.bio;if(!b)return {ok:false,code:'off'};
+  if(b.kind==='native'){if(!this.nat())return {ok:false,code:'unsupported'};return this.native('افتح Buddy')}
+  try{const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:this.unb64(b.id),transports:['internal','hybrid']}],userVerification:'required',timeout:60000}});
+   const fl=a&&a.response&&a.response.authenticatorData?new Uint8Array(a.response.authenticatorData)[32]:0;return (fl&4)?{ok:true}:{ok:false,code:'nouv'}}
+  catch(e){return {ok:false,code:e&&e.name==='NotAllowedError'?'cancel':'error'}}},
+ // which way this device can open the lock now (the stored kind must still work here)
+ usable(){const b=me()&&me().settings.lock&&me().settings.lock.bio;if(!b)return false;if(b.kind==='native')return this.nat();return !!(window.PublicKeyCredential&&b.id)},
+ btn(){const el=$('#lkBio');el.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 11v3a6 6 0 01-1.2 3.6"/><path d="M8.5 7.5A5 5 0 0117 11v2"/><path d="M5 10a7 7 0 0113.5-2.6"/><path d="M8 12v1.5a9 9 0 01-1.3 4.6"/><path d="M16 15.5a13 13 0 01-1 3.6"/><path d="M3.5 14.5c.4-.9.5-1.8.5-2.5"/></svg>'+esc(L('البصمة'));el.setAttribute('aria-label',L('فتح بالبصمة'))},
+ onShow(){const el=$('#lkBio');const on=LK.mode==='unlock'&&S.me&&this.usable();el.classList.toggle('hide',!on);if(!on)return;this.btn();
+  // the Android app can ask straight away; browsers (Safari above all) want a tap first
+  if(this.nat()||!/iPhone|iPad|Macintosh/.test(navigator.userAgent))setTimeout(()=>{if(LK.mode==='unlock'&&document.visibilityState==='visible')this.unlock(true)},350)},
+ async unlock(auto){if(this.busy||LK.mode!=='unlock')return;this.busy=1;try{const r=await this.verify();if(r.ok&&LK.mode==='unlock'){LK.fails=0;hideLock();return}
+  if(!auto&&r.code==='lockout')lkErr('محاولات بصمة كثيرة — استخدم الرمز');else if(!auto&&r.code!=='cancel'&&r.code!=='timeout')lkErr('تعذّر التحقق بالبصمة — استخدم الرمز')}finally{this.busy=0}},
+ async turnOn(quiet){if(this.busy)return false;this.busy=1;let r;try{r=await this.enroll()}finally{this.busy=0}if(r.ok&&me().settings.lock){me().settings.lock.bio=r.bio;await saveUser(me());toastMsg(L('تم تفعيل الفتح بالبصمة ✓'));try{CLOG.add('lock_bio_on',{k:r.bio.kind})}catch(e){}render();return true}
+  if(r.code==='none')toastMsg(L('أضف بصمة أو وجهاً من إعدادات الهاتف أولاً'));else if(r.code==='unsupported')toastMsg(L('هذا الجهاز أو المتصفح لا يدعم الفتح بالبصمة'));else if(!quiet&&r.code!=='cancel')toastMsg(L('تعذّر تفعيل البصمة'));
+  try{if(r.code!=='cancel')CLOG.add('lock_bio_fail',{c:r.code,m:String(r.msg||'').slice(0,80)})}catch(e){}return false},
+ async toggle(){if(!me().settings.lock)return;if(me().settings.lock.bio){delete me().settings.lock.bio;await saveUser(me());toastMsg(L('تم إيقاف الفتح بالبصمة'));render();return}this.turnOn(false)},
+ async offer(){if(!me().settings.lock||me().settings.lock.bio)return;const k=await this.avail();if(!k)return;
+  sheet(`<div class="ssoh"><span class="pi" style="background:var(--grad)">${I.lock}</span><h3>الفتح بالبصمة؟</h3></div><p class="pad note">افتح Buddy ببصمتك أو وجهك بدلاً من كتابة الرمز كل مرة. يبقى الرمز متاحاً دائماً.</p><div class="pad" style="display:grid;gap:8px"><button class="btn" data-x="on">تفعيل البصمة</button><button class="btn alt" data-x="later">لاحقاً</button></div>`,e=>{const b=e.target.closest('[data-x]');if(!b)return;closeSheet();if(b.dataset.x==='on')this.turnOn(false)})}};
+window.__buddyBio=(id,ok,code)=>{const f=BIOM.cb[id];if(f)f(ok===true||ok==='true'||ok===1,code)};
+$('#lkBio').onclick=()=>BIOM.unlock(false);
+
+$('#lkForgot').onclick=()=>ask('نسيت رمز القفل؟','سيتم تسجيل خروجك. سجّل الدخول من جديد بكلمة المرور أو حساب Google/iCloud، ثم يمكنك تغيير الرمز من الإعدادات.','تسجيل الخروج',()=>{hideLock();BLOGIN.full=1;BLOGIN.off();logout()});
 addEventListener('keydown',e=>{if(!LK.mode)return;if(/^[0-9]$/.test(e.key))lkKey(e.key);else if(e.key==='Backspace')lkKey('del')});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){LK.hiddenAt=Date.now();return}if(S.me&&me().settings.lock&&!LK.mode&&LK.hiddenAt&&Date.now()-LK.hiddenAt>=(me().settings.lock.delay??60)*1000)showLock('unlock')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!BIOM.busy&&!LK.mode)LK.hiddenAt=Date.now();return}if(S.me&&me().settings.lock&&!LK.mode&&LK.hiddenAt&&Date.now()-LK.hiddenAt>=(me().settings.lock.delay??60)*1000)showLock('unlock')});
 
 /* ---------- BLOCK & REPORT ---------- */
 const isBlk=id=>!!(S.me&&me().blocked&&me().blocked[id]);
@@ -4464,7 +4592,7 @@ async function stickerSheet(tab,onPick,opts={}){try{await document.fonts.ready}c
 Object.assign(SET,{
  cview:b=>{S.cview=b.dataset.v;S.q='';render();$('#main').scrollTop=0},newChannel:()=>newChannelSheet(),
  chFollow:b=>{const c=chatById(b.dataset.c);if(c)followCh(c,true)},
- lockT:()=>showLock(me().settings.lock?'off':'set'),lockNow:()=>showLock('unlock'),
+ lockT:()=>showLock(me().settings.lock?'off':'set'),lockNow:()=>showLock('unlock'),lockBio:()=>BIOM.toggle(),bioLogin:()=>BLOGIN.toggle(),
  lockDelay:()=>sheet(`<h3>القفل التلقائي</h3>`+LKD.map(([v,l])=>`<button class="opt" data-v="${v}">${I.timer}${l}${(me().settings.lock?.delay??60)===v?'<span class="ck">✓</span>':''}</button>`).join(''),async e=>{const b=e.target.closest('[data-v]');if(!b)return;me().settings.lock.delay=+b.dataset.v;await saveUser(me());closeSheet();render()}),
  blockedList:()=>blockedSheet(),myReports:()=>reportsSheet(),
  rmore:b=>{const r=S.reels.find(x=>x.id===b.closest('.reel').dataset.r);if(!r)return;sheet(`<h3>البدز</h3><button class="opt" data-x="hide">${I.eye} إخفاء هذا البدز</button>${U(r.uid)?.official?'':`<button class="opt red" data-x="blk">${I.block} حظر الناشر</button>`}<button class="opt red" data-x="rep">${I.flag} الإبلاغ عن البدز</button>`,async e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;
@@ -5004,7 +5132,7 @@ async function deleteAccountSheet(){if(!CLOUD.on)return toastMsg('حذف الح�
    const mine=(await DB.all('messages')).filter(m=>m.from===uid);const paths=[];for(const m of mine)for(const k of Object.keys(m))if(big(m[k]))paths.push(`${m.chatId}/${m.id}-${k}`);
    for(let i=0;i<paths.length;i+=100)await sb.storage.from('media').remove(paths.slice(i,i+100));
    const {error}=await sb.rpc('delete_my_account');if(error)throw error;
-   await CLOUD.signOut();CLOUD.applying=true;await DB.clearAll();ls.set('buddy_session',null);try{sessionStorage.setItem('buddy_deleted','1')}catch(e){}location.reload()}
+   BLOGIN.full=1;BLOGIN.off();await CLOUD.signOut();CLOUD.applying=true;await DB.clearAll();ls.set('buddy_session',null);try{sessionStorage.setItem('buddy_deleted','1')}catch(e){}location.reload()}
   catch(err){btn.disabled=false;btn.textContent='حذف حسابي';toastMsg('تعذّر الحذف: '+(err.message||err))}}}
 function legalHash(){const h=location.hash.slice(1);if(h==='privacy'||h==='terms')legalSheet(h)}
 addEventListener('hashchange',legalHash);
@@ -5189,7 +5317,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
    if(!this.sb){this.sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:this.lock},realtime:{heartbeatIntervalMs:15000,timeout:8000,reconnectAfterMs:t=>[400,1000,2000,4000][t-1]||6000}});
     try{const R=this.sb.realtime,cb=R&&R.stateChangeCallbacks;if(cb){cb.close.push(e=>DIAG.add('rt sock close '+(e&&e.code||'')+' '+String(e&&e.reason||'').slice(0,60)));cb.error.push(()=>DIAG.add('rt sock error'))}}catch(e){}
-    try{this.sb.auth.onAuthStateChange((ev,ses)=>{if(ses?.access_token){this.tok=ses.access_token;this.tokExp=(ses.expires_at||0)*1000;try{this.sb.realtime?.setAuth?.(ses.access_token)}catch(e){}}if(ev==='TOKEN_REFRESHED'&&this.on&&this.live&&!this.rtOk)setTimeout(()=>this.listen(),50)})}catch(e){}}}
+    try{this.sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){PWR.pending=1;setTimeout(()=>PWR.maybe(),600)}if(ses&&ses.refresh_token&&(ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))BLOGIN.sealTok(ses.user&&ses.user.id,ses.refresh_token);if(ses?.access_token){this.tok=ses.access_token;this.tokExp=(ses.expires_at||0)*1000;try{this.sb.realtime?.setAuth?.(ses.access_token)}catch(e){}}if(ev==='TOKEN_REFRESHED'&&this.on&&this.live&&!this.rtOk)setTimeout(()=>this.listen(),50)})}catch(e){}}}
   catch(e){this.sb=null;this.authMode();if(!resumed)toastMsg('الخادم السحابي غير متاح هنا — يعمل التطبيق محلياً');else this.retryLater();return false}
   this.authMode();let session=null,serr=null;try{const r=await this.sb.auth.getSession();session=r.data?.session;serr=r.error}catch(e){serr=e}
   if(session){try{await this.enter(session.user,resumed)}catch(e){if(resumed){this.retryLater();return false}throw e}return this.live||!resumed}
@@ -5198,14 +5326,14 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   const sid=ls.get('buddy_session');if(isU(sid))ls.set('buddy_session',null);return false}
   finally{this.connecting=false}},
  // reconnect quietly: 2s, 5s, 10s, then every 20s; warn only if still offline after ~15s
- retryLater(){if(this.retryPending)return;this.retryPending=1;this.fails=(this.fails||0)+1;if(!this.offSince)this.offSince=Date.now();
-  if(!this.warned&&Date.now()-this.offSince>15000){this.warned=1;toastMsg(navigator.onLine===false?'لا يوجد اتصال بالإنترنت — ستتم المزامنة عند عودته':'جارٍ إعادة الاتصال بالخادم…')}
+ retryLater(){if(this.retryPending)return;this.retryPending=1;this.fails=(this.fails||0)+1;if(document.visibilityState!=='visible')this.offSince=0;else if(!this.offSince)this.offSince=Date.now();
+  if(!this.warned&&this.offSince&&Date.now()-this.offSince>15000){this.warned=1;toastMsg(navigator.onLine===false?'لا يوجد اتصال بالإنترنت — ستتم المزامنة عند عودته':'جارٍ إعادة الاتصال بالخادم…')}
   clearTimeout(this.retryT);const d=[2000,5000,10000][this.fails-1]||20000;this.retryT=setTimeout(()=>{this.retryPending=0;this.tryNow()},d);
-  if(!this.retryOn){this.retryOn=1;addEventListener('online',()=>this.tryNow());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this.tryNow()})}},
+  if(!this.retryOn){this.retryOn=1;addEventListener('online',()=>this.tryNow());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this.tryNow();else{this.offSince=0;this.warned=0}})}},
  tryNow(){if(this.live||!this.on||document.visibilityState!=='visible')return;this.retryPending=0;clearTimeout(this.retryT);const c=this.cfg();if(c)this.connect(c,true)},
- markLive(){const was=this.warned;this.live=true;this.fails=0;this.offSince=0;this.warned=0;this.retryPending=0;clearTimeout(this.retryT);if(this.dirty.size){clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),200)}if(was)toastMsg('عاد الاتصال ✓')},
+ markLive(){if(!RV.idleOn){RV.idleOn=1;setTimeout(()=>RV.idle(),8000)}const was=this.warned;this.live=true;this.fails=0;this.offSince=0;this.warned=0;this.retryPending=0;clearTimeout(this.retryT);if(this.dirty.size){clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),200)}if(was)toastMsg('عاد الاتصال ✓')},
  authMode(){const ok=!!this.sb;const pv=ok?(this.prov||{}):{google:1,apple:1};$('#gBtn').classList.toggle('hide',!pv.google);$('#apBtn').classList.toggle('hide',!pv.apple);const anyP=pv.google||pv.apple;$('.sso').classList.toggle('hide',!anyP);$('.or').classList.toggle('hide',!anyP);$('#aUser').placeholder=ok?'البريد الإلكتروني':'اسم المستخدم';$('#aUser').maxLength=ok?80:24;$('#aUser').type=ok?'email':'text';
-  $('#aDemo').classList.toggle('hide',ok);$('#aCloud').innerHTML=ok?'☁️ متصل بخادم Supabase':this.cfg()?'⚠️ الخادم السحابي غير متاح':'☁️ ربط خادم Supabase'},
+  $('#aDemo').classList.toggle('hide',ok);$('#aForgot').classList.toggle('hide',!ok||regMode);try{BLOGIN.btn()}catch(e){}$('#aCloud').innerHTML=ok?'☁️ متصل بخادم Supabase':this.cfg()?'⚠️ الخادم السحابي غير متاح':'☁️ ربط خادم Supabase'},
  async authSubmit(name,email,pass,err){if(!this.sb)return err('الخادم السحابي غير متاح');if(!/^\S+@\S+\.\S+$/.test(email))return err('اكتب بريداً إلكترونياً صحيحاً');if(pass.length<6)return err('كلمة المرور 6 أحرف على الأقل');
   const ar=m=>this.netErr(m)?'تعذّر الاتصال بالخادم — تحقق من الإنترنت وحاول مجدداً':/Invalid login/i.test(m)?'بيانات الدخول غير صحيحة':/already registered/i.test(m)?'هذا البريد مسجّل مسبقاً':/Email not confirmed/i.test(m)?'أكّد بريدك الإلكتروني أولاً من الرابط الذي وصلك (تحقق من الرسائل غير المرغوب فيها)':/rate limit|over_email_send|too many/i.test(m)?'أُرسلت رسائل تأكيد كثيرة خلال وقت قصير. انتظر ساعة ثم حاول مرة واحدة، وتحقق من بريدك ومن الرسائل غير المرغوب فيها فقد يكون الرابط وصلك':m;
   const goTxt=$('#aGo').textContent;$('#aGo').disabled=true;$('#aGo').textContent=regMode?'جارٍ إنشاء الحساب…':'جارٍ الدخول…';try{
@@ -5221,9 +5349,9 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    const s=(await this.sb.from('user_settings').select('*').eq('user_id',au.id).maybeSingle()).data;u.settings={...(u.settings||{receipts:true,bbm:false,defTimer:0}),...(s?{receipts:s.receipts,bbm:s.bbm,defTimer:s.def_timer}:{})};if(s&&s.nicknames&&typeof s.nicknames==='object'&&Object.keys(s.nicknames).length)u.settings.nicks=s.nicknames;if(s&&s.notif&&typeof s.notif==='object'&&Object.keys(s.notif).length)u.settings.notif=s.notif;
    u.links=au.app_metadata?.provider&&au.app_metadata.provider!=='email'?{[au.app_metadata.provider==='apple'?'apple':'google']:{sub:au.id,email:au.email}}:u.links;await CLOUD.rput('users',u);S.me=u}finally{this.applying=false}
   if(!resumed)await start(S.me,true);else{S.users[au.id]=S.me;render()}
-  this.markLive();this.pushSub(false);if(this._ready){this._ready();this._ready=null}else this.q=this.q||Promise.resolve();
+  this.markLive();setTimeout(()=>PWR.maybe(),700);this.pushSub(false);if(this._ready){this._ready();this._ready=null}else this.q=this.q||Promise.resolve();
   await this.run(()=>this.pull(!resumed));await this.listen();clearInterval(this.presence);this.presence=setInterval(()=>this.run(()=>this.sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',this.user.id)),120000)},
- async signOut(){if(!this.on)return;clearInterval(this.pollT);this.pollT=null;try{const reg=await navigator.serviceWorker?.getRegistration?.();const sub=await reg?.pushManager?.getSubscription();if(sub&&this.sb){await this.sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}this.on=false;this.live=false;this.dirty.clear();clearTimeout(this.ft);clearTimeout(this.retryT);clearInterval(this.presence);for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.peer={};try{await this.sb.auth.signOut({scope:'local'})}catch(e){}},
+ async signOut(){if(!this.on)return;clearInterval(this.pollT);this.pollT=null;try{const reg=await navigator.serviceWorker?.getRegistration?.();const sub=await reg?.pushManager?.getSubscription();if(sub&&this.sb){await this.sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}this.on=false;this.live=false;this.dirty.clear();clearTimeout(this.ft);clearTimeout(this.retryT);clearInterval(this.presence);for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.peer={};const bi=BLOGIN.info();if(!BLOGIN.full&&bi&&this.user&&bi.uid===this.user.id&&BLOGIN.on()){try{const ses=(await this.sb.auth.getSession()).data?.session;if(ses)BLOGIN.sealTok(bi.uid,ses.refresh_token);await this.sb.auth._removeSession()}catch(e){try{await this.sb.auth.signOut({scope:'local'})}catch(e2){}}}else{if(bi&&this.user&&bi.uid===this.user.id)BLOGIN.off();try{await this.sb.auth.signOut({scope:'local'})}catch(e){}}BLOGIN.full=0},
  userFrom(p,old){return {...(old||{}),id:p.id,name:p.name,username:p.username,status:p.status||'',bio:p.bio||'',avatar:p.avatar_ref||null,color:p.color||0,private:!!p.private,
   createdAt:Date.parse(p.created_at),lastSeen:p.last_seen?Date.parse(p.last_seen):0,cloud:1,follows:old?.follows||[],settings:old?.settings}},
  /* ---- helpers ---- */
