@@ -2145,7 +2145,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.113',APP_BUILT='2026-12-13';
+const APP_VER='1.0.114',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -6023,7 +6023,7 @@ const TRC={el:null,watch:0,pos:null,posAt:0,ok:false,pins:[],mine:[],items:[],la
 
 // map of traces: your own at their exact spot; other people's only as a ~200 m area with a count, never the exact spot
 const TMAP={el:null,map:null,f:'all',cells:[],t:0,seq:0,
- async lib(){if(window.L&&L.map)return;if(!document.getElementById('lfcss')){const l=document.createElement('link');l.id='lfcss';l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l)}await loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')},
+ async lib(){if(window.L&&window.L.map)return;if(!document.getElementById('lfcss')){const l=document.createElement('link');l.id='lfcss';l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l)}await loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')},
  async open(){if(this.el)return;const el=document.createElement('div');el.id='trmap';el.className='full';
   el.innerHTML=`<div class="tmh"><button class="vmx" data-m="x" aria-label="${nT('رجوع','Back')}"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><b>${nT('خريطة الآثار','Traces map')}</b></div>
   <div id="tmM"><div class="tmld">${nT('جارٍ تحميل الخريطة…','Loading the map…')}</div></div>
@@ -6033,20 +6033,20 @@ const TMAP={el:null,map:null,f:'all',cells:[],t:0,seq:0,
   try{await this.lib()}catch(e){if(this.el)this.el.querySelector('.tmld').textContent=nT('تعذّر تحميل الخريطة. تأكّد من الاتصال بالإنترنت','Couldn\'t load the map. Check your connection');return}
   if(!this.el)return;const box=el.querySelector('#tmM');box.innerHTML='';
   const p=TRC.pos,m0=TRC.mine[0];const c=p?[p.latitude,p.longitude]:m0?[m0.lat,m0.lng]:[23.588,58.383];
-  const map=this.map=L.map(box,{zoomControl:false,minZoom:3,maxZoom:19,attributionControl:true}).setView(c,15);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  this.lyO=L.layerGroup().addTo(map);this.lyC=L.layerGroup().addTo(map);
-  if(p)L.circleMarker(c,{radius:7,color:'#fff',weight:3,fillColor:'#2F80ED',fillOpacity:1,interactive:false}).addTo(map);
+  const map=this.map=window.L.map(box,{zoomControl:false,minZoom:3,maxZoom:19,attributionControl:true}).setView(c,15);
+  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  this.lyO=window.L.layerGroup().addTo(map);this.lyC=window.L.layerGroup().addTo(map);
+  if(p)window.L.circleMarker(c,{radius:7,color:'#fff',weight:3,fillColor:'#2F80ED',fillOpacity:1,interactive:false}).addTo(map);
   map.on('moveend',()=>{clearTimeout(this.t);this.t=setTimeout(()=>this.load(),350)});
   this.drawMine();this.load();setTimeout(()=>map.invalidateSize(),80)},
  close(){clearTimeout(this.t);if(this.map){try{this.map.remove()}catch(e){}}this.map=null;const e=this.el;this.el=null;if(e)e.remove()},
  click(e){const t=e.target;if(t.closest('[data-m="x"]'))return this.close();
   const f=t.closest('[data-f]');if(f){this.f=f.dataset.f;this.el.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b===f));this.drawMine();this.draw();if(this.f!=='mine')this.load()}},
- icon(cls,html){return L.divIcon({className:'tmi '+cls,html,iconSize:[34,34],iconAnchor:[17,17]})},
+ icon(cls,html){return window.L.divIcon({className:'tmi '+cls,html,iconSize:[34,34],iconAnchor:[17,17]})},
  drawMine(){if(!this.map)return;this.lyO.clearLayers();if(this.f==='fr')return;
-  for(const m of TRC.mine){const k=L.marker([m.lat,m.lng],{icon:this.icon('me',TRI)}).addTo(this.lyO);
+  for(const m of TRC.mine){const k=window.L.marker([m.lat,m.lng],{icon:this.icon('me',TRI)}).addTo(this.lyO);
    k.on('click',()=>sheet(`<div class="ssoh"><span class="trrowi">${TRI}</span><h3>${nT('أثرك','Your trace')}</h3></div><p class="trtxt">${esc(m.body)}</p><p class="pad note">${ago(Date.parse(m.created_at))} · ${TRC.auShort(m)}</p>`))}
-  if(this.f==='mine'&&TRC.mine.length&&!this.fit){this.fit=1;try{this.map.fitBounds(L.latLngBounds(TRC.mine.map(m=>[m.lat,m.lng])).pad(.3),{maxZoom:16})}catch(e){}}},
+  if(this.f==='mine'&&TRC.mine.length&&!this.fit){this.fit=1;try{this.map.fitBounds(window.L.latLngBounds(TRC.mine.map(m=>[m.lat,m.lng])).pad(.3),{maxZoom:16})}catch(e){}}},
  async load(){if(!this.map||this.f==='mine')return this.draw();const b=this.map.getBounds(),s=b.getSouth(),w=b.getWest(),n=b.getNorth(),e=b.getEast();
   if(n-s>1.5||e-w>1.5){this.cells=[];this.draw();return this.note(nT('قرّب الخريطة لترى آثار غيرك','Zoom in to see other people\'s traces'))}
   const q=++this.seq;try{const {data,error}=await CLOUD.sb.rpc('traces_map',{p_s:s,p_w:w,p_n:n,p_e:e});if(q!==this.seq||!this.map)return;
@@ -6055,8 +6055,8 @@ const TMAP={el:null,map:null,f:'all',cells:[],t:0,seq:0,
  note(t){const e=this.el&&this.el.querySelector('#tmN');if(!e)return;e.textContent=t||nT('آثارك في مكانها الدقيق. آثار غيرك تظهر منطقةً بنحو 200 م، ولا تُقرأ إلا ضمن 25 م منها.','Your traces show at their exact spot. Other people\'s show as an area of about 200 m, and open only within 25 m.')},
  draw(){if(!this.map)return;this.lyC.clearLayers();if(this.f==='mine')return;
   for(const c of this.cells){const k=this.f==='fr'?c.nf:c.n;if(!k)continue;const fr=c.nf>0,col=fr?'#8E5CF7':'#F2A93B';
-   L.circle([c.lat,c.lng],{radius:110,color:col,weight:1.5,fillColor:col,fillOpacity:.22,interactive:false}).addTo(this.lyC);
-   const mk=L.marker([c.lat,c.lng],{icon:this.icon(fr?'fr':'pub',`<b>${k}</b>`)}).addTo(this.lyC);
+   window.L.circle([c.lat,c.lng],{radius:110,color:col,weight:1.5,fillColor:col,fillOpacity:.22,interactive:false}).addTo(this.lyC);
+   const mk=window.L.marker([c.lat,c.lng],{icon:this.icon(fr?'fr':'pub',`<b>${k}</b>`)}).addTo(this.lyC);
    mk.on('click',()=>toastMsg(nT(`في هذه المنطقة ${k} ${k>1?'آثار':'أثر'}${fr?` (${c.nf} من أصدقائك أو لك)`:''}. اذهب إليها وافتح «آثاري الرقمية» لتقرأها`,`${k} trace${k>1?'s':''} in this area${fr?` (${c.nf} from friends or for you)`:''}. Go there and open «My digital traces» to read`)))}}
 };
 setInterval(()=>VMAP.bgCheck(),240000);setTimeout(()=>VMAP.bgCheck(),25000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>VMAP.bgCheck(),4000)});
