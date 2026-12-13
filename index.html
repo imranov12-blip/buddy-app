@@ -1668,7 +1668,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.84',APP_BUILT='2026-12-13';
+const APP_VER='1.0.85',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2646,8 +2646,9 @@ const CAMREC={mr:null,t:0,lp:null,justRec:false,max:30000,
  mime(){const L=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return L.find(t=>window.MediaRecorder?.isTypeSupported?.(t))||''},
  async start(){if(!CAM.live||!CAM.stream||!window.MediaRecorder||this.mr)return;let mic=null;const AC=PRO.nr?{noiseSuppression:true,echoCancellation:true,autoGainControl:true,voiceIsolation:true,sampleRate:48000,channelCount:2}:{noiseSuppression:false,echoCancellation:false,autoGainControl:false,sampleRate:48000,channelCount:{ideal:2},sampleSize:24};
   try{mic=await navigator.mediaDevices.getUserMedia({audio:AC})}catch(e){try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){}}
+  try{const vtk=CAM.stream.getVideoTracks()[0];const s0=vtk.getSettings?.()||{};const big=Math.max(s0.width||0,s0.height||0);if(big>1920){const k=1920/big;await vtk.applyConstraints({width:{ideal:Math.round((s0.width||1920)*k)},height:{ideal:Math.round((s0.height||1080)*k)},frameRate:{ideal:30,max:30}});CLOG.add('cam_rec_1080',{from:s0.width+'x'+s0.height})}}catch(e){CLOG.add('cam_rec_1080_fail',{name:e&&e.name})}
   const tracks=[...CAM.stream.getVideoTracks(),...(mic?mic.getAudioTracks():[])];const ms=new MediaStream(tracks);const vt=CAM.stream.getVideoTracks()[0].getSettings?.()||{};const px=(vt.width||1280)*(vt.height||720);
-  const mime=this.mime();const fps=vt.frameRate||30;const vbr=Math.round(Math.min(16e6,Math.max(2.5e6,px*fps*.12)));let mr;try{mr=new MediaRecorder(ms,{mimeType:mime||undefined,videoBitsPerSecond:vbr,audioBitsPerSecond:PRO.nr?128000:192000})}catch(e){mr=new MediaRecorder(ms)}
+  const mime=this.mime();const fps=vt.frameRate||30;const vbr=Math.round(Math.min(8e6,Math.max(2.5e6,px*Math.min(fps,30)*.12)));let mr;try{mr=new MediaRecorder(ms,{mimeType:mime||undefined,videoBitsPerSecond:vbr,audioBitsPerSecond:PRO.nr?128000:192000})}catch(e){mr=new MediaRecorder(ms)}
   const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstop=()=>{if(mic)mic.getTracks().forEach(t=>t.stop());const type=(mr.mimeType||mime||'video/webm').split(';')[0];const blob=new Blob(ch,{type});this.mr=null;this.done(blob)};
   this.mr=mr;this.mic=mic;mr.start(1000);this.t=Date.now();$('#cam').classList.add('rec');$('#camRT').classList.remove('hide');try{navigator.vibrate?.(30)}catch(e){}
   const tick=()=>{if(!this.mr)return;const el=Date.now()-this.t;$('#camRT').textContent='● '+fmtDur(el/1000);$('#camShot').style.setProperty('--p',Math.min(1,el/this.max));if(el>=this.max)return this.stop();requestAnimationFrame(tick)};tick()},
@@ -3003,8 +3004,8 @@ async function showStory(){const g=SV.g[SV.gi],s=curStory();if(!s)return closeSV
   $('#svHeart').onclick=()=>svLike(s)}
  if(!mine&&!s.views.includes(me().id)){s.views.push(me().id);(s.vt||={})[me().id]=Date.now();await DB.put('stories',s)}
  if(mine&&!s.views.length&&Math.random()<.9){/* friends (bots) peek at your story */setTimeout(async()=>{const bs=BOTS.filter(b=>!b.official).map(b=>b.id).filter(()=>Math.random()<.6);bs.forEach(b=>{if(!s.views.includes(b)){s.views.push(b);(s.vt||={})[b]=Date.now()-Math.random()*60000}});await DB.put('stories',s)},4000)}
- SV.t0=performance.now();SV.el=0;SV.paused=false;cancelAnimationFrame(SV.raf);let last=performance.now();
- let wasP=false;const step=t=>{if($('#sv').classList.contains('hide'))return SVX.stop();const pz=SV.paused||$('#sheetBack').classList.contains('on');if(pz!==wasP){SVX.pause(pz);wasP=pz}if(!pz)SV.el+=t-last;last=t;const p=Math.min(1,SV.el/SV.D);const bar=$('#svBars').children[SV.ii]?.firstChild;if(bar)bar.style.width=p*100+'%';if(p>=1)return svNext();SV.raf=requestAnimationFrame(step)};SV.raf=requestAnimationFrame(step)}
+ SV.t0=performance.now();SV.el=0;SV.bw=0;SV.paused=false;cancelAnimationFrame(SV.raf);let last=performance.now();
+ let wasP=false;const step=t=>{if($('#sv').classList.contains('hide'))return SVX.stop();const pz=SV.paused||$('#sheetBack').classList.contains('on');if(pz!==wasP){SVX.pause(pz);wasP=pz}const vv=SVX.vid;const bufg=!pz&&vv&&!vv.ended&&vv.readyState<3&&SV.bw<8000;if(bufg)SV.bw+=t-last;if(!pz&&!bufg)SV.el+=t-last;last=t;const p=Math.min(1,SV.el/SV.D);const bar=$('#svBars').children[SV.ii]?.firstChild;if(bar)bar.style.width=p*100+'%';if(p>=1)return svNext();SV.raf=requestAnimationFrame(step)};SV.raf=requestAnimationFrame(step)}
 function thumb(d){return new Promise(r=>{const i=new Image();i.onload=()=>r(scaleImg(i,200,.7));i.src=d})}
 function svNext(){const g=SV.g[SV.gi];if(SV.ii<g.items.length-1){SV.ii++;showStory()}else if(SV.gi<SV.g.length-1){SV.gi++;const n=SV.g[SV.gi];SV.ii=Math.max(0,n.items.findIndex(s=>!s.views.includes(me().id)));showStory()}else closeSV()}
 function svPrev(){if(SV.ii>0){SV.ii--;showStory()}else if(SV.gi>0){SV.gi--;SV.ii=0;showStory()}else showStory()}
@@ -3339,7 +3340,7 @@ function reelVideo(el,r,box){const v=document.createElement('video');v.setAttrib
    let tried=0;v.addEventListener('error',async()=>{if(RL.cur!==el||tried++>1)return;// try the other source once
      if(!/^https?:/.test(v.src)||v.src.includes('/__vid/')){if(!(await useStream()))el.classList.add('stuck')}else if(!(await (PWA.ios?useDownloaded():useBlob())))el.classList.add('stuck')});
    const rep=(k,d)=>CLOG.add('reel_'+k,{id:r.id,src:(v.src||'').slice(0,5),rs:v.readyState,ns:v.networkState,t:+(v.currentTime||0).toFixed(2),w:v.videoWidth,h:v.videoHeight,...(d||{})});
-   ['loadedmetadata','canplay','playing','stalled','suspend','abort','emptied'].forEach(ev=>v.addEventListener(ev,()=>rep(ev)));v.addEventListener('error',()=>rep('error',{code:v.error&&v.error.code,msg:v.error&&String(v.error.message||'').slice(0,120)}));
+   ['loadedmetadata','canplay','playing','stalled','suspend','abort','emptied'].forEach(ev=>v.addEventListener(ev,()=>rep(ev)));v.addEventListener('waiting',()=>{if(v.currentTime>0.3){el.classList.add('loading');rep('waiting')}});v.addEventListener('error',()=>rep('error',{code:v.error&&v.error.code,msg:v.error&&String(v.error.message||'').slice(0,120)}));
    const useDownloaded=async()=>{let b=r.blob;if(!b&&r.rpath){rep('download');b=await CLOUD.reelBlob(r).catch(()=>null)}if(!b)return false;v.src=RL.urls[r.id]=await playableURL(b,'r'+r.id);rep('src_blob',{bytes:b.size,type:b.type});play();return true};
    (async()=>{const ok=PWA.ios?(await useStream())||(await useDownloaded()):(await useBlob())||(await useStream());rep('start',{ok,ios:PWA.ios});if(!ok)el.classList.add('stuck')})();
    setTimeout(()=>{if(RL.cur===el)rep('check8s',{paused:v.paused,cls:el.className})},8000);
@@ -3566,7 +3567,7 @@ async function storyVideoParts(blob){const d=await mediaDur(blob);
   const vw=vid.videoWidth||720,vh=vid.videoHeight||1280,k=Math.min(1,1920/Math.max(vw,vh),1080/Math.min(vw,vh));const W=Math.round(vw*k/2)*2,H=Math.round(vh*k/2)*2;cv.width=W;cv.height=H;const x=cv.getContext('2d');
   if(ac){dest=ac.createMediaStreamDestination();try{abuf=await ac.decodeAudioData(await blob.arrayBuffer())}catch(e){abuf=null}}
   const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...(dest?dest.stream.getAudioTracks():[])]);
-  const vbr=W*H>=1500000?9e6:W*H>=700000?6e6:4e6;
+  const vbr=W*H>=1500000?6e6:W*H>=700000?4.5e6:3e6;
   for(let i=0;i<n;i++){if(RSAVE.stop)throw new Error('cancel');const a=i*SPLIT.PART,b=Math.min(len,a+SPLIT.PART);
    vid.currentTime=a;await new Promise(ok=>{const f=()=>{vid.removeEventListener('seeked',f);ok()};vid.addEventListener('seeked',f);setTimeout(ok,4000)});
    x.drawImage(vid,0,0,W,H);const poster=splitPoster(cv);
@@ -4649,10 +4650,12 @@ SET.install=()=>PWA.install();
 Object.assign(EN,{'تثبيت التطبيق':'Install the app','أضف Buddy إلى الشاشة الرئيسية':'Add Buddy to your home screen','تثبيت Buddy على iPhone':'Install Buddy on iPhone','تم تثبيت Buddy على جهازك ✓':'Buddy is installed on your device ✓','يمكنك التثبيت لاحقاً من صفحة حسابي':'You can install it later from your profile'});
 
 /* ---------- LOUD & CLEAR: call audio boost + Ping alert that works on every phone ---------- */
-const VOL={levels:[1,1.9,3],names:['عادي','عالٍ','عالٍ جداً'],idx:1,g:null,src:null,el:null,live:false,
+const VOL={levels:[1,1.9,3],names:['عادي','عالٍ','عالٍ جداً'],idx:0,g:null,src:null,el:null,live:false,stream:null,
  ctx(){try{AC||=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume?.()}catch(e){}return AC},
  // remote voice → compressor (evens out quiet/loud parts) → gain (louder) → limiter (no distortion) → speaker
- attach(stream){this.detach();const el=$('#callRemote');el.muted=false;el.volume=1;if(!stream||!stream.getAudioTracks().length)return;
+ attach(stream){this.detach();this.stream=stream;const el=$('#callRemote');el.muted=false;el.volume=1;if(!stream||!stream.getAudioTracks().length)return;
+  // normal level: the phone plays the voice itself (on some Android phones the booster's sound never reached the speaker)
+  if(this.idx===0){try{el.play?.().catch(()=>{})}catch(e){}return}
   const ac=this.ctx();if(!ac||ac.state==='closed')return;
   try{const src=ac.createMediaStreamSource(stream);const comp=ac.createDynamicsCompressor();comp.threshold.value=-30;comp.knee.value=24;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.22;
    const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;hp.Q.value=.7;const pres=ac.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=.9;pres.gain.value=4;const air=ac.createBiquadFilter();air.type='highshelf';air.frequency.value=7500;air.gain.value=-2;
@@ -4667,9 +4670,9 @@ const VOL={levels:[1,1.9,3],names:['عادي','عالٍ','عالٍ جداً'],id
     if(ac.state!=='running'){ac.resume?.()}if(Date.now()-t0<6000){if(peak===0)return setTimeout(chk,300);return}if(peak===0){DIAG.add('boost silent → element');this.detach()}};setTimeout(chk,500)}
   catch(e){DIAG.add('boost '+e.message);this.detach()}},
  detach(){clearInterval(this.agcI);try{this.src?.disconnect()}catch(e){}this.src=null;this.g=null;this.live=false;const el=$('#callRemote');if(el){el.muted=false;el.volume=1}},
- cycle(){this.idx=(this.idx+1)%this.levels.length;if(this.g)this.g.gain.setTargetAtTime(this.levels[this.idx]*(this.auto||1),this.ctx().currentTime,.05);ls.set('buddy_vol',String(this.idx));toastMsg('مستوى الصوت: '+this.names[this.idx])}};
+ cycle(){this.idx=(this.idx+1)%this.levels.length;if(this.idx===0){this.detach();try{$('#callRemote').play?.().catch(()=>{})}catch(e){}}else if(!this.live&&this.stream&&CALL.st)this.attach(this.stream);else if(this.g)this.g.gain.setTargetAtTime(this.levels[this.idx]*(this.auto||1),this.ctx().currentTime,.05);ls.set('buddy_vol2',String(this.idx));toastMsg('مستوى الصوت: '+this.names[this.idx])}};
 setTimeout(async()=>{try{if(ls.get('buddy_rbclean')==='1'||!DB.db||DB.mem)return;const n=await DB.cleanReelBlobs();ls.set('buddy_rbclean','1');DIAG.add('reel cache cleared '+n)}catch(e){}},12000);
-try{const sv=ls.get('buddy_vol');if(sv!=null&&sv!==''&&/^[0-2]$/.test(String(sv)))VOL.idx=+sv}catch(e){}
+try{const sv=ls.get('buddy_vol2');if(sv!=null&&sv!==''&&/^[0-2]$/.test(String(sv)))VOL.idx=+sv}catch(e){}
 
 const ALERT={url:null,el:null,ok:false,
  // a bright 3-note chime, synthesised as a WAV file so it plays through the media channel (not muted by the iPhone silent switch)
