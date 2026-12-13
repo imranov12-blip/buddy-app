@@ -1926,7 +1926,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.103',APP_BUILT='2026-12-13';
+const APP_VER='1.0.104',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -5051,11 +5051,14 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    // messages + per-user state
    const by=(a)=>grp(a,'message_id');const RC=by(rc),RX=by(rx),PO=by(po),PV=by(pv),MV=by(mv),SO=by(so);
    // unchanged messages are skipped: no re-writing 1500 rows to the phone's storage on every sync
-   const memM=new Map();for(const a of Object.values(S.msgs||{}))for(const x of a)memM.set(x.id,x);let same=0;
+   const memM=new Map();for(const a of Object.values(S.msgs||{}))for(const x of a)memM.set(x.id,x);let same=0;const fixR=[];
    for(const r of msgs){if(this.gone.has(r.id))continue;const old=memM.get(r.id)||await DB.get('messages',r.id);const meta=r.meta||{};const media=meta.media||{};delete meta.media;
     const m={...(old||{}),...meta,id:r.id,chatId:r.chat_id,from:r.sender_id||'sys',type:r.type,ts:this.ts(r.created_at),text:r.body??meta.text,dlv:{},read:{},reactions:{}};
     if(r.reply_to)m.replyTo=r.reply_to;if(r.expires_at)m.expiresAt=this.ts(r.expires_at);if(r.deleted)m.deleted=true;
     for(const x of RC[r.id]||[]){if(x.delivered_at)m.dlv[x.user_id]=this.ts(x.delivered_at);if(x.read_at&&this.ts(x.read_at)>946684800000)m.read[x.user_id]=this.ts(x.read_at)}
+    // 1.0.104: a read (or delivered) mark made on this phone that never reached the server (app closed or offline before it uploaded)
+    // used to be kept here and then counted as already sent, so the sender's receipt never changed colour. Send it again.
+    {const srv=(RC[r.id]||[]).find(x=>x.user_id===me),lr=old&&old.read&&old.read[me],ld=old&&old.dlv&&old.dlv[me];if(r.sender_id&&r.sender_id!==me&&((lr>0&&!(srv&&srv.read_at))||((ld||lr)&&!srv)))fixR.push(r.id)}
     if(old&&old.read&&old.read[me]&&!m.read[me])m.read[me]=old.read[me];if(old&&old.dlv&&old.dlv[me]&&!m.dlv[me])m.dlv[me]=old.dlv[me];
     for(const x of RX[r.id]||[])m.reactions[x.user_id]=x.emoji;
     if(PO[r.id]){m.opts=PO[r.id].sort((a,b)=>a.ord-b.ord).map(o=>({id:o.id.split('|').pop(),t:o.text,v:(PV[r.id]||[]).filter(v=>v.option_id===o.id).map(v=>v.user_id)}))}
@@ -5063,6 +5066,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     if(old&&this.fullSig(old)===this.fullSig(m)&&Object.keys(media).every(f=>old[f]!=null||(old.rmedia&&old.rmedia[f]))){for(const f of Object.keys(media))if(old[f]!=null)m[f]=old[f];if(old.rmedia)m.rmedia=old.rmedia;this.known.msgs.add(r.id);this.sig['m:'+r.id]=this.msgSig(m);same++;continue}
     await this.getMedia(m,media,old);
     await CLOUD.rput('messages',m);this.known.msgs.add(r.id);this.sig['m:'+r.id]=this.msgSig(m);if(!old&&r.sender_id&&r.sender_id!==me)newMsgs.push(m)}
+   if(fixR.length){try{CLOG.add('rcpt_resend',{n:fixR.length})}catch(e){}for(const id of fixR.slice(0,200)){const v=await DB.get('messages',id);if(!v)continue;delete this.sig['m:'+id];try{await this.push('messages',v)}catch(e){this.qErr(e)}}}
    // stories
    const SV=grp(sv,'story_id'),SL=grp(sl||[],'story_id');for(const s of stories){const old=await DB.get('stories',s.id);const mt=s.meta||{};const loc={...(old||{}),id:s.id,uid:s.user_id,ts:this.ts(s.created_at),views:(SV[s.id]||[]).map(x=>x.user_id),vt:Object.fromEntries((SV[s.id]||[]).map(x=>[x.user_id,this.ts(x.viewed_at)])),kind:s.kind||'image',ov:mt.ov||[],bg:mt.bg||0,dur:mt.dur||undefined};if(mt.mname)loc.mname=mt.mname;if(sl){const R=SL[s.id]||[];loc.likes=R.map(x=>x.user_id);loc.lt=Object.fromEntries(R.map(x=>[x.user_id,this.ts(x.created_at)]));loc.lrx=Object.fromEntries(R.filter(x=>x.emoji).map(x=>[x.user_id,x.emoji]));const mine=R.find(x=>x.user_id===me);this.sig['sl:'+s.id]=mine?'L:'+(mine.emoji||''):false;if(mine&&mine.emoji)loc.myrx=mine.emoji}
     if(!old?.data){loc.data=await this.down('stories',s.media_path,'str');if(!loc.data)continue}if(s.video_path&&!old?.video){loc.video=await this.down('stories',s.video_path,'blob');if(!loc.video)continue}if(s.audio_path&&!old?.audio){loc.audio=await this.down('stories',s.audio_path,'blob')}await CLOUD.rput('stories',loc);(this.stm||={})[s.id]=loc;this.known.stories.add(s.id);this.sig['s:'+s.id]=loc.views.includes(me)}
