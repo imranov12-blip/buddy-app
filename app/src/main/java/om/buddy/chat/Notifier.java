@@ -17,7 +17,7 @@ import java.util.Arrays;
 
 /** The phone's own notifications: messages (pop-up) and incoming calls (full screen, rings until answered). */
 final class Notifier {
-  static final String CH_MSG = "msgs_v1", CH_CALL = "calls_v1", CH_ONGOING = "ongoing_v1";
+  static final String CH_MSG = "msgs_v2", CH_CALL = "calls_v1", CH_ONGOING = "ongoing_v1";
   static final int CALL_ID = 4242;
   static String ringingCall, ringingFrom;
 
@@ -28,6 +28,9 @@ final class Notifier {
     m.enableVibration(true);
     m.setVibrationPattern(new long[]{0, 200, 80, 200});
     m.setShowBadge(true);
+    // shown on the lock screen too (Xiaomi hides a channel's notifications there unless it says so); replaces msgs_v1
+    m.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+    nm.deleteNotificationChannel("msgs_v1");
     NotificationChannel k = new NotificationChannel(CH_CALL, "المكالمات الواردة", NotificationManager.IMPORTANCE_HIGH);
     k.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE), new AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
@@ -63,10 +66,10 @@ final class Notifier {
   }
 
   /** A new message, Ping or note: pops up on screen. Skipped while Buddy is open, which shows it itself. */
-  static void message(Context c, JSONObject d) {
+  static String message(Context c, JSONObject d) {
     String kind = d.optString("kind", "");
     // the test notification from Buddy's settings is always shown, so the user sees that it works
-    if (MainActivity.foreground && !"test".equals(kind)) return;
+    if (MainActivity.foreground && !"test".equals(kind)) return "app-open";
     String chat = d.optString("chat", "");
     String title = d.optString("title", "Buddy");
     String body = d.optString("body", "");
@@ -76,12 +79,14 @@ final class Notifier {
     PendingIntent open = PendingIntent.getActivity(c, tag.hashCode(), appIntent(c, hash, null, null), PI);
     Notification.Builder b = builder(c, CH_MSG).setContentTitle(title).setContentText(body)
         .setStyle(new Notification.BigTextStyle().bigText(body)).setAutoCancel(true).setContentIntent(open)
-        .setCategory(Notification.CATEGORY_MESSAGE).setWhen(System.currentTimeMillis()).setShowWhen(true);
+        .setCategory(Notification.CATEGORY_MESSAGE).setWhen(System.currentTimeMillis()).setShowWhen(true)
+        .setVisibility(Notification.VISIBILITY_PUBLIC);
     if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
     Notification n = b.build();
     if (ping) n.flags |= Notification.FLAG_INSISTENT;
     c.getSystemService(NotificationManager.class).notify(tag, 1, n);
     c.getSharedPreferences("buddy", Context.MODE_PRIVATE).edit().putLong("shown_" + kind, System.currentTimeMillis()).apply();
+    return "shown";
   }
 
   /** An incoming call: full screen over the lock screen, ringing until answered, declined or 45 seconds pass. */
