@@ -66,6 +66,16 @@ final class Bridge {
 
   @JavascriptInterface public String fcmToken() { return Fcm.token(app); }
 
+  @JavascriptInterface public boolean notificationsOn() { return Notifier.enabled(app); }
+
+  /** Asks Android for permission to show notifications (Android 13 and later). */
+  @JavascriptInterface public void askNotifications() { main.post(a::askNotifications); }
+
+  /** Whether the phone showed a notification of this kind at or after this time (milliseconds). */
+  @JavascriptInterface public boolean shownSince(String kind, double since) {
+    return app.getSharedPreferences("buddy", Context.MODE_PRIVATE).getLong("shown_" + kind, 0) >= (long) since;
+  }
+
   @JavascriptInterface public void openSettings(String what) { main.post(() -> a.openSettings(what)); }
 
   @JavascriptInterface public void toast(String s) { main.post(() -> Toast.makeText(app, s, Toast.LENGTH_SHORT).show()); }

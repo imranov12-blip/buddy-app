@@ -99,18 +99,78 @@
     return ac.apply(this, arguments);
   };
 
-  // 5. Firebase: tell Buddy's server where to send notifications for this phone (also when the app is closed)
-  var savedFor = null;
-  function saveToken() {
+  // 5. Firebase: the web page's "notifications" switch, permission and test button work with the phone's own notifications,
+  //    and Buddy's server is told where to send notifications for this phone (also when the app is closed).
+  var EP = 'https://native.buddy.invalid/fcm/';
+  function on() { try { return !!B.notificationsOn() } catch (e) { return false } }
+  function lsGet(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
+  try {
+    if (!('Notification' in window)) {
+      var N = function (title, o) {
+        o = o || {}; var d = o.data || {};
+        try { B.notify(J({ title: title, body: o.body || '', kind: d.kind || 'note', chat: d.chat || '', tag: o.tag || '' })) } catch (e) { }
+      };
+      Object.defineProperty(N, 'permission', { get: function () { return on() ? 'granted' : (lsGet('bn_notif_asked') ? 'denied' : 'default') } });
+      N.requestPermission = function (cb) {
+        return new Promise(function (res) {
+          if (on()) { res('granted'); return }
+          var first = !lsGet('bn_notif_asked'); lsSet('bn_notif_asked', '1');
+          if (first) try { B.askNotifications() } catch (e) { } else try { B.openSettings('notifications') } catch (e) { }
+          var n = 0, t = setInterval(function () {
+            if (on() || ++n > 60) { clearInterval(t); var r = on() ? 'granted' : 'denied'; if (cb) try { cb(r) } catch (e) { } res(r) }
+          }, 500);
+        });
+      };
+      window.Notification = N;
+    }
+    if (!('PushManager' in window)) window.PushManager = function () { };
+    // the settings page's test checks that the phone showed the notification
+    if (window.ServiceWorkerRegistration) ServiceWorkerRegistration.prototype.getNotifications = function () {
+      var list = []; try { if (B.shownSince('test', Date.now() - 20000)) list.push({ data: { kind: 'test' }, close: function () { } }) } catch (e) { }
+      return Promise.resolve(list);
+    };
+  } catch (e) { }
+
+  function token() {
+    return new Promise(function (res) {
+      var n = 0; (function look() {
+        var t = window.BuddyNativeFcm || (function () { try { return B.fcmToken() } catch (e) { return '' } })();
+        if (t || ++n > 20) res(t || ''); else setTimeout(look, 500);
+      })();
+    });
+  }
+  var nativeSub = async function (ask) {
     try {
-      var tok = window.BuddyNativeFcm || B.fcmToken(); if (!tok) return;
+      if (!this.on || !this.sb) return 'unsupported';
+      if (!on()) {
+        if (!ask) { lsSet('buddy_push', '0'); return 'no' }
+        var r = await Notification.requestPermission(); if (r !== 'granted') return 'denied';
+      }
+      var tok = await token(); if (!tok) return 'err';
       window.BuddyNativeFcm = tok;
-      if (typeof CLOUD === 'undefined' || !CLOUD.on || !CLOUD.sb) return;
-      var who = myId(); if (!who || savedFor === tok + who) return;
-      CLOUD.sb.rpc('save_push_subscription', { p_endpoint: 'fcm:' + tok, p_p256dh: 'fcm', p_auth: 'fcm', p_ua: 'BuddyNative' })
-        .then(function (r) { if (r && !r.error) savedFor = tok + who });
+      var ep = EP + tok, saved = lsGet('buddy_push_ep') === ep && lsGet('buddy_push') === '1';
+      if (saved && !ask) {
+        var h = await this.sb.rpc('has_push_subscription', { p_endpoint: ep });
+        if (!h.error && h.data === true) return 'ok';
+      }
+      var v = ''; try { v = JSON.parse(B.info()).version || '' } catch (e) { }
+      var s = await this.sb.rpc('save_push_subscription', { p_endpoint: ep, p_p256dh: 'fcm', p_auth: 'fcm', p_ua: 'BuddyNative ' + v });
+      if (s.error || s.data === false) return 'err';
+      lsSet('buddy_push', '1'); lsSet('buddy_push_ep', ep);
+      return 'ok';
+    } catch (e) { return 'err' }
+  };
+  var lastTok = null, lastTry = 0;
+  function hookCloud() {
+    try {
+      if (typeof CLOUD === 'undefined' || !CLOUD.sb || !CLOUD.on) return;
+      if (CLOUD.pushSub !== nativeSub) CLOUD.pushSub = nativeSub;
+      var t = window.BuddyNativeFcm || B.fcmToken();
+      // register this phone on its own once the user is signed in and Android allows notifications
+      if (t && on() && (t !== lastTok || (lsGet('buddy_push') !== '1' && Date.now() - lastTry > 30000))) { lastTok = t; lastTry = Date.now(); CLOUD.pushSub(false) }
     } catch (e) { }
   }
-  addEventListener('buddy-native-fcm', saveToken);
-  setInterval(saveToken, 15000); setTimeout(saveToken, 3000);
+  addEventListener('buddy-native-fcm', function () { lastTok = null; hookCloud() });
+  setInterval(hookCloud, 5000); setTimeout(hookCloud, 1500);
 })();

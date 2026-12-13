@@ -64,11 +64,13 @@ final class Notifier {
 
   /** A new message, Ping or note: pops up on screen. Skipped while Buddy is open, which shows it itself. */
   static void message(Context c, JSONObject d) {
-    if (MainActivity.foreground) return;
+    String kind = d.optString("kind", "");
+    // the test notification from Buddy's settings is always shown, so the user sees that it works
+    if (MainActivity.foreground && !"test".equals(kind)) return;
     String chat = d.optString("chat", "");
     String title = d.optString("title", "Buddy");
     String body = d.optString("body", "");
-    boolean ping = "ping".equals(d.optString("kind"));
+    boolean ping = "ping".equals(kind);
     String hash = chat.isEmpty() ? null : "#chat=" + Uri.encode(chat);
     String tag = chat.isEmpty() ? d.optString("tag", "buddy") : chat;
     PendingIntent open = PendingIntent.getActivity(c, tag.hashCode(), appIntent(c, hash, null, null), PI);
@@ -79,6 +81,7 @@ final class Notifier {
     Notification n = b.build();
     if (ping) n.flags |= Notification.FLAG_INSISTENT;
     c.getSystemService(NotificationManager.class).notify(tag, 1, n);
+    c.getSharedPreferences("buddy", Context.MODE_PRIVATE).edit().putLong("shown_" + kind, System.currentTimeMillis()).apply();
   }
 
   /** An incoming call: full screen over the lock screen, ringing until answered, declined or 45 seconds pass. */
