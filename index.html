@@ -1688,7 +1688,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.86',APP_BUILT='2026-12-13';
+const APP_VER='1.0.87',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -3873,17 +3873,18 @@ function gmkOpen(f,cid){$('#gmk')?.remove();const url=URL.createObjectURL(f);con
   if(b.dataset.snd){st.snd=+b.dataset.snd;d.querySelectorAll('[data-snd]').forEach(x=>x.classList.toggle('on',x===b));v.muted=!st.snd;if(st.snd){SPLIT.unlock();v.play().catch(()=>{})}return}
   if(b.dataset.sq){st.sq=+b.dataset.sq;d.querySelectorAll('[data-sq]').forEach(x=>x.classList.toggle('on',x===b));d.querySelector('.gmkp').classList.toggle('sq',!!st.sq);return}
   const x=b.dataset.x;if(x==='x')return close();
-  if(x==='go'&&!GMK.busy){SPLIT.unlock();const o={a:st.a,len:st.len,snd:st.snd,sq:st.sq,t:st.t,file:f};close();await gmkBuild(o,cid)}})}
+  if(x==='go'&&!GMK.busy){SPLIT.unlock();const o={a:st.a,len:st.len,snd:st.snd,sq:st.sq,t:st.t,file:f};v.ontimeupdate=v.onended=v.onerror=null;try{v.pause()}catch(e){}v.muted=true;
+   try{await gmkBuild(o,cid,v.readyState>=2&&!v.error?v:null)}finally{close()}}})}
 function gmkSeeked(v){return new Promise(ok=>{const f=()=>{v.removeEventListener('seeked',f);ok()};v.addEventListener('seeked',f);setTimeout(ok,4000)})}
 function gmkDraw(x,vid,g,t){x.drawImage(vid,g.sx,g.sy,g.sw,g.sh,0,0,g.W,g.H);if(!t)return;
  let fs=Math.round(g.W*.13);x.font=`800 ${fs}px "Readex Pro",system-ui,sans-serif`;while(fs>10&&x.measureText(t).width>g.W*.92){fs--;x.font=`800 ${fs}px "Readex Pro",system-ui,sans-serif`}
  x.textAlign='center';x.textBaseline='bottom';x.lineJoin='round';x.lineWidth=Math.max(3,fs*.18);x.strokeStyle='#000';x.strokeText(t,g.W/2,g.H-fs*.3);x.fillStyle='#fff';x.fillText(t,g.W/2,g.H-fs*.3)}
-async function gmkBuild(o,cid){GMK.busy=true;const cv=document.createElement('canvas');const ui=rsUI(cv);
+async function gmkBuild(o,cid,pre){GMK.busy=true;const cv=document.createElement('canvas');const ui=rsUI(cv);
  {const el=$('#rsv');if(el){el.querySelector('.rsvl').textContent='جارٍ صنع الملصق…';el.querySelector('.rsvh').textContent='أبقِ Buddy مفتوحاً حتى ينتهي';el.querySelector('.rsvp').style.aspectRatio='1'}}
- RSAVE.stop=false;let vid=null,url=null;const t0=performance.now();
- try{url=URL.createObjectURL(o.file);vid=document.createElement('video');vid.muted=true;vid.defaultMuted=true;vid.setAttribute('muted','');vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';
+ RSAVE.stop=false;let vid=null,url=null,own=false;const t0=performance.now();
+ try{if(pre){vid=pre;vid.loop=false}else{own=true;gmkFree();url=URL.createObjectURL(o.file);vid=document.createElement('video');vid.muted=true;vid.defaultMuted=true;vid.setAttribute('muted','');vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';
   vid.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(vid);vid.src=url;
-  await new Promise((ok,no)=>{vid.onloadeddata=ok;vid.onerror=()=>no(new Error('load'));setTimeout(()=>no(new Error('timeout')),25000)});
+  await new Promise((ok,no)=>{vid.onloadeddata=ok;vid.onerror=()=>no(new Error('load '+(vid.error?vid.error.code+' '+(vid.error.message||''):'')));setTimeout(()=>no(new Error('timeout')),25000)})}
   const vw=vid.videoWidth||480,vh=vid.videoHeight||480;
   const geo=max=>{let sx=0,sy=0,sw=vw,sh=vh;if(o.sq){const m=Math.min(vw,vh);sx=(vw-m)/2;sy=(vh-m)/2;sw=sh=m}const k=Math.min(1,max/Math.max(sw,sh));return {sx,sy,sw,sh,W:Math.max(2,Math.round(sw*k/2)*2),H:Math.max(2,Math.round(sh*k/2)*2)}};
   const D=isFinite(vid.duration)&&vid.duration>0?vid.duration:o.a+o.len;const a=Math.min(o.a,Math.max(0,D-.3)),b=Math.min(a+o.len,D);
@@ -3893,8 +3894,10 @@ async function gmkBuild(o,cid){GMK.busy=true;const cv=document.createElement('ca
   else msg=await sendMsg({type:'image',data:await fileToData(res.blob),gif:true,gstk:1},cid);
   CLOG.add('gif_make',{snd:o.snd?(res.snd?1:'lost'):0,kb:Math.round(res.blob.size/1024),s:Math.round((performance.now()-t0)/1000),w:res.w,h:res.h,n:res.n||0,len:+(b-a).toFixed(1)});
   if(msg){GFAV.pvNext=res.pv||null;await GFAV.add(msg)}}
- catch(e){const m=String(e&&e.message||e);if(m==='cancel')toastMsg('تم إلغاء صنع الملصق');else{CLOG.add('gif_make_err',{msg:m.slice(0,120),snd:o.snd});toastMsg('تعذّر صنع الملصق، أعد المحاولة')}}
- finally{GMK.busy=false;rsClose();if(vid){try{vid.pause();vid.removeAttribute('src');vid.load()}catch(e){}vid.remove()}if(url)URL.revokeObjectURL(url)}}
+ catch(e){const m=String(e&&e.message||e);if(m==='cancel')toastMsg('تم إلغاء صنع الملصق');else{CLOG.add('gif_make_err',{msg:m.slice(0,120),snd:o.snd,pre:!!pre,mime:o.file.type||'',mb:+(o.file.size/1048576).toFixed(1)});toastMsg(/^load|timeout/.test(m)?'تعذّر على الهاتف قراءة هذا الفيديو، جرّب فيديو آخر':'تعذّر صنع الملصق، أعد المحاولة')}}
+ finally{GMK.busy=false;rsClose();if(vid){try{vid.pause()}catch(e){}if(own){try{vid.removeAttribute('src');vid.load()}catch(e){}vid.remove()}}if(url)URL.revokeObjectURL(url)}}
+// let go of buds videos held in the background, so the phone has a free video decoder
+function gmkFree(){document.querySelectorAll('.reel .rmedia video').forEach(v=>{const r=v.closest('.reel');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();if(r)r.classList.remove('loading','stuck')});try{RL.cur=null}catch(e){}}
 // without sound: catch the frames while the clip plays, then write a real looping GIF
 async function gmkGif(vid,o,geo,a,b,cv,ui){
  for(const [max,fps] of [[320,10],[240,8],[200,7]]){const g=geo(max);cv.width=g.W;cv.height=g.H;const x=cv.getContext('2d',{willReadFrequently:true});const frames=[],times=[];let pv=null;
