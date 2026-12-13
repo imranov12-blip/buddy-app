@@ -2124,7 +2124,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.111',APP_BUILT='2026-12-13';
+const APP_VER='1.0.112',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -3698,7 +3698,8 @@ async function startCall(kind){const c=chatById(S.open);const o=c&&other(c);if(!
  const st=CALL.st={id:uid(),peer:o.id,chat:c.id,kind,dir:'out',bot:!!o.bot,state:'dialing',muted:false,camOff:false,facing:'user'};CLOG.add('call_start',{kind,dir:'out',cid:st.id});showCall();ring('out');await getMedia();if(CALL.st!==st)return;updateCall();
  if(st.bot){st.to=setTimeout(()=>{if(CALL.st!==st)return;st.state='ringing';updateCall();st.to=setTimeout(()=>{if(CALL.st!==st)return;Math.random()<.85?connected():endCall('missed',true)},2600+Math.random()*2000)},900);return}
  try{st.pc=mkPC();const of=await st.pc.createOffer();await st.pc.setLocalDescription(of);await iceDone(st.pc)}catch(e){toastMsg('المتصفح لا يسمح بالمكالمات هنا — افتح ملف Buddy مباشرة');return endCall('failed',true)}
- if(CALL.st!==st)return;const inv={t:'call',id:st.id,from:me().id,to:o.id,kind,sdp:plainSD(st.pc.localDescription)};bcast(inv);CLOUD.callPush(o.id,st.id,kind);
+ if(CALL.st!==st)return;const inv={t:'call',id:st.id,from:me().id,to:o.id,kind,sdp:plainSD(st.pc.localDescription)};bcast(inv);CLOUD.callPush(o.id,st.id,kind).then(r=>{if(CALL.st!==st||!r||r.sent!==0)return;CLOG.add('call_nopush',{cid:st.id,off:!!r.off});
+  setTimeout(()=>{if(CALL.st===st&&st.state==='dialing'){st.unreach=1;updateCall()}},7000)});
  st.rs=setInterval(()=>{if(CALL.st!==st||st.state==='active'){clearInterval(st.rs);return}CLOUD.sigOut(inv)},4000);
  st.to=setTimeout(()=>{clearInterval(st.rs);if(CALL.st===st&&st.state!=='active'){bcast({t:'cancel',id:st.id,to:st.peer});endCall('missed',true)}},45000)}
 function botCall(b,kind){if(CALL.st||!S.me||isBlk(b))return;const c=S.chats.find(x=>x.type==='dm'&&x.members.includes(b));if(!c)return;
@@ -3749,7 +3750,7 @@ function updateCall(){const st=CALL.st;if(!st)return;const u=U(st.peer);const v=
  $('#cAv').innerHTML=av(u,126);$('#cName').textContent=u?.name||'';
  const lbl=v?'مكالمة فيديو':'مكالمة صوتية';
  $('#cStat').textContent=st.state==='active'?fmtDur((Date.now()-st.t0)/1000):{dialing:'جارٍ الاتصال…',ringing:'يرن…',incoming:(v?'🎥 ':'📞 ')+lbl+' واردة',connecting:'جارٍ الاتصال…'}[st.state];
- $('#cNote').textContent=st.bot?'مكالمة تجريبية مع حساب افتراضي':st.noMedia&&st.state!=='incoming'?(v?'الكاميرا/الميكروفون غير متاحين في هذه الصفحة':'الميكروفون غير متاح في هذه الصفحة'):st.remoteCamOff&&st.state==='active'?'أوقف الطرف الآخر الكاميرا':(st.state==='active'?'🔒 اتصال مباشر بين المتصفحين':'');
+ $('#cNote').textContent=st.bot?'مكالمة تجريبية مع حساب افتراضي':st.unreach&&st.state==='dialing'?nT('هاتف الطرف الآخر لا يستقبل إشعارات Buddy الآن، فلن ترن المكالمة إلا إذا كان Buddy مفتوحاً عنده','The other phone isn\'t getting Buddy notifications right now, so the call only rings if Buddy is open there'):st.noMedia&&st.state!=='incoming'?(v?'الكاميرا/الميكروفون غير متاحين في هذه الصفحة':'الميكروفون غير متاح في هذه الصفحة'):st.remoteCamOff&&st.state==='active'?'أوقف الطرف الآخر الكاميرا':(st.state==='active'?'🔒 اتصال مباشر بين المتصفحين':'');
  const remoteVid=v&&!st.bot&&st.remote&&st.remote.getVideoTracks().length&&!st.remoteCamOff&&st.state==='active';
  const localVid=v&&st.local&&st.local.getVideoTracks().length&&!st.camOff&&st.state!=='incoming';
  const cl=$('#call').classList;cl.toggle('vid',!!remoteVid);cl.toggle('lv',!!localVid);cl.toggle('act',st.state==='active');$('#callLocal').classList.toggle('mir',st.facing==='user');
@@ -5357,7 +5358,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   const tok=(await this.fresh())?.access_token;if(!tok)return;const c=this.cfg();
   try{await fetch(c.url+'/realtime/v1/api/broadcast',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({messages:[{topic:'sig:'+to,event:'sig',payload,private:true}]})})}catch(e){}},
  async readTimer(ids){if(!this.on||!this.sb)return;try{await this.sb.rpc('start_read_timer',{p_ids:ids})}catch(e){}},
- async callPush(to,id,kind){if(!this.on||!this.sb||!isU(to)||window.__mockSB)return;try{await this.fresh();await this.sb.functions.invoke('push',{body:{type:'call',to,id,kind}})}catch(e){}},
+ async callPush(to,id,kind){if(!this.on||!this.sb||!isU(to)||window.__mockSB)return null;try{await this.fresh();const {data}=await this.sb.functions.invoke('push',{body:{type:'call',to,id,kind}});return data||null}catch(e){return null}},
  // LIVE-CONNECTION MONITOR: if the live channel drops, re-authorise and rejoin; meanwhile poll for new messages every few seconds
  rtStatus(name,status){DIAG.add('rt '+name+' '+status);this.rt||={};this.rt[name]=status;const ok=Object.values(this.rt).every(x=>x==='SUBSCRIBED');
   if(ok){const was=this.rtOk;this.rtOk=true;this.rjn=0;clearInterval(this.pollT);this.pollT=null;if(was===false)this.poll(true);return}
@@ -5379,7 +5380,10 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     if(stale){DIAG.add('push: renewing subscription');try{await sub.unsubscribe()}catch(e){}sub=null}}
    if(!sub){if(!k)return 'nokey';const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='.slice(0,(4-k.length%4)%4)),c=>c.charCodeAt(0));sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw})}
    const j=sub.toJSON();const {data:okSave,error}=await this.sb.rpc('save_push_subscription',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,120)});
-   if(error||okSave===false)throw error||new Error('not saved');ls.set('buddy_push','1');ls.set('buddy_push_ep',j.endpoint);if(this.pushNote!=='ok'){this.pushNote='ok';DIAG.add('push on')}return 'ok'}catch(e){DIAG.add('push '+(e.message||e));return 'err'}},
+   if(error||okSave===false)throw error||new Error('not saved');ls.set('buddy_push','1');ls.set('buddy_push_ep',j.endpoint);this.pfN=0;if(this.pushNote!=='ok'){this.pushNote='ok';DIAG.add('push on')}return 'ok'}catch(e){DIAG.add('push '+(e.message||e));if(/push service|Registration failed/i.test(String(e&&e.message||e)))this.pushFail();return 'err'}},
+ // 1.0.112: the phone's push service refused to register (seen on Android after signing out and in again): retry a few times, and tell the person once
+ pushFail(){this.pfN=(this.pfN||0)+1;clearTimeout(this.pfT);const w=[20,60,180,600][this.pfN-1];if(w)this.pfT=setTimeout(()=>{if(this.on){this.pushAt=0;this.pushSub(false)}},w*1000);
+  if(!this.pfShown){this.pfShown=1;setTimeout(()=>{try{toastMsg(nT('الإشعارات لا تعمل على هذا الهاتف الآن، فلن تصلك المكالمات والرسائل وBuddy مغلق. أعد تشغيل الهاتف ثم افتح Buddy','Notifications aren\'t working on this phone right now, so calls and messages won\'t reach you while Buddy is closed. Restart the phone, then open Buddy'))}catch(e){}},2500)}},
  /* ---- call signaling over Realtime broadcast ---- */
  sigOut(o){if(!this.on||!['call','ringing','ans','decline','busy','cancel','end','cam'].includes(o.t))return;const to=o.to||CALL.st?.peer;if(!isU(to))return;
   (async()=>{const payload={...o,by:this.user.id};if(window.__mockSB){const ch=this.peer[to]||(this.peer[to]=this.sb.channel('sig:'+to,{config:{private:true}}));return ch.send({type:'broadcast',event:'sig',payload})}
