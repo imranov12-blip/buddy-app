@@ -71,6 +71,11 @@ final class Bridge {
   /** Says in a dialog why notifications could not be turned on (reason: perm, token or server). */
   @JavascriptInterface public void explainNotifications(String reason, String detail) { main.post(() -> a.explainNotifications(reason, detail)); }
 
+  /** App lock: the phone's fingerprint check. The answer comes back as window.__buddyBio(reqId, ok, code). */
+  @JavascriptInterface public void biometric(String reqId, String title) { main.post(() -> Bio.ask(a, reqId == null ? "" : reqId, title)); }
+  /** ok | none | not_enrolled */
+  @JavascriptInterface public String biometricStatus() { try { return Bio.status(a); } catch (Exception e) { return "none"; } }
+
   @JavascriptInterface public boolean notificationsOn() { return Notifier.enabled(app); }
 
   /** Asks Android for permission to show notifications (Android 13 and later). */
