@@ -37,6 +37,26 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .updot.nav{position:absolute;top:6px;inset-inline-start:calc(50% + 8px);margin:0}
 @keyframes updot{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(242,70,61,.6)}50%{opacity:.25;box-shadow:0 0 0 6px rgba(242,70,61,0)}}
 .svseek{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:rgba(0,0,0,.5);color:#fff;font:600 17px/1 system-ui;padding:10px 16px;border-radius:22px;pointer-events:none;z-index:9;animation:svsk .65s ease forwards}@keyframes svsk{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
+/* 1.0.86 own GIF stickers */
+.gstkimg,.vstkv{width:160px;height:160px;object-fit:contain;display:block;border-radius:12px}
+.vstk{position:relative;display:block;width:160px;height:160px;cursor:pointer}
+.vssnd{position:absolute;bottom:6px;inset-inline-end:6px;width:30px;height:30px;border-radius:50%;background:rgba(10,17,28,.62);color:#fff;display:grid;place-items:center;font-style:normal}
+.vssnd svg,.gfv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.stg button{position:relative}
+.gfv{position:absolute;bottom:8px;inset-inline-end:8px;width:24px;height:24px;border-radius:50%;background:rgba(10,17,28,.62);color:#fff;display:grid;place-items:center;font-style:normal;font-size:10px}
+.gmk{position:fixed;inset:0;z-index:8900;background:var(--bg);display:flex;justify-content:center;overflow-y:auto;opacity:0;transition:opacity .2s}.gmk.on{opacity:1}
+.gmkc{width:min(440px,100%);padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:10px}
+.gmkh{display:flex;align-items:center;justify-content:space-between}.gmkh b{font-size:17px}.gmkh .ib{font-size:26px;width:40px;height:40px;line-height:1}
+.gmkp{position:relative;width:min(280px,70vw);aspect-ratio:1;margin:0 auto;border-radius:18px;overflow:hidden;background:#000;flex:none}
+.gmkp video{width:100%;height:100%;object-fit:contain;display:block}.gmkp.sq video{object-fit:cover}
+.gmkt{position:absolute;left:4%;right:4%;bottom:3%;text-align:center;color:#fff;font:800 clamp(16px,6vw,30px)/1.15 "Readex Pro",system-ui,sans-serif;-webkit-text-stroke:1.2px #000;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.5);pointer-events:none;word-break:break-word}
+.gmkl{font-size:13px;color:var(--mut);display:flex;justify-content:space-between}
+.gmkr{width:100%;accent-color:var(--b1)}
+.gmkch{display:flex;gap:8px}.gmkch button{flex:1;padding:9px 6px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;border:1.5px solid transparent}
+.gmkch button.on{border-color:var(--b1);color:var(--b1);font-weight:700}
+.gmkch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.gmkn{color:var(--mut);font-size:12px;text-align:center}
+.gmkgo{width:100%}
 </style>
 </head>
 <body>
@@ -1668,7 +1688,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.85',APP_BUILT='2026-12-13';
+const APP_VER='1.0.86',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -1819,7 +1839,7 @@ function stripHTML(){const gs=storyGroups();const mine=gs.find(g=>g.uid===me().i
 /* ---------- CHATS TAB ---------- */
 function preview(m){if(!m)return '';if(m.deleted)return '🚫 تم حذف الرسالة';if(m.type==='card')return m.text||'';
  if(m.type==='call')return (m.kind==='video'?'🎥 ':'📞 ')+(m.status==='done'?(m.kind==='video'?'مكالمة فيديو':'مكالمة صوتية'):m.from===me().id?'لم يتم الرد':'مكالمة فائتة');
- const p={text:m.srx?m.srx+' تفاعل مع قصة':(S.me&&(m.mentions||[]).includes(S.me.id)&&m.from!==S.me.id?'@ ':'')+(m.text||''),video:'🎬 فيديو',doc:'📄 '+(m.name||''),contact:'👤 '+(m.name||''),location:m.live?'📍 موقع مباشر':'📍 '+(m.name||'الموقع'),image:m.gif?'🎞️ GIF':'📷 صورة',audio:'🎤 رسالة صوتية',ping:'🔔 PING!!!',snap:m.kind==='video'?'👻 فيديو مؤقت':m.kind==='audio'?'👻 رسالة صوتية مؤقتة':'👻 سناب',reel:'🎬 بدز',sticker:m.srx?'🎞️ تفاعل مع قصة':m.gid?'🎞️ ملصق GIF':m.sid?'🏷️ ملصق':m.text,poll:'📊 '+(m.q||''),sys:m.text}[m.type]||'';return p}
+ const p={text:m.srx?m.srx+' تفاعل مع قصة':(S.me&&(m.mentions||[]).includes(S.me.id)&&m.from!==S.me.id?'@ ':'')+(m.text||''),video:m.vstk?'🎞️ ملصق GIF':'🎬 فيديو',doc:'📄 '+(m.name||''),contact:'👤 '+(m.name||''),location:m.live?'📍 موقع مباشر':'📍 '+(m.name||'الموقع'),image:m.gstk?'🎞️ ملصق GIF':m.gif?'🎞️ GIF':'📷 صورة',audio:'🎤 رسالة صوتية',ping:'🔔 PING!!!',snap:m.kind==='video'?'👻 فيديو مؤقت':m.kind==='audio'?'👻 رسالة صوتية مؤقتة':'👻 سناب',reel:'🎬 بدز',sticker:m.srx?'🎞️ تفاعل مع قصة':m.gid?'🎞️ ملصق GIF':m.sid?'🏷️ ملصق':m.text,poll:'📊 '+(m.q||''),sys:m.text}[m.type]||'';return p}
 function lastOf(c){const a=vis(c);return a[a.length-1]}
 function notifBar(){try{if(!CLOUD.on||!PWA.hosted||!('Notification' in window)||!('PushManager' in window))return '';if(Notification.permission==='granted'&&ls.get('buddy_push')==='1')return '';if(+(ls.get('buddy_nbar')||0)>Date.now())return '';
   return `<div class="nbar">${I.bell}<span>${L('الإشعارات متوقفة على هذا الهاتف، فلن تصلك الرسائل والتطبيق مغلق')}</span><button data-act="notif">${L('تفعيل')}</button><button data-act="nbarHide" aria-label="×">×</button></div>`}catch(e){return ''}}
@@ -2089,12 +2109,12 @@ document.addEventListener('play',e=>{const t=e.target;if(!t||!t.matches)return;i
 ['timeupdate','loadedmetadata','durationchange'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches('.vn audio'))VN.sync(t)},true));
 function bodyOf(c,m){if(m.deleted)return `<span class="del">🚫 ${m.from===me().id?'حذفت هذه الرسالة':'تم حذف هذه الرسالة'}</span>`;
  if(needsDl(m)&&['image','audio','video','doc'].includes(m.type))return (m.fwd?FWDL:'')+dlBox(m);
- const fw=m.fwd?FWDL:'';if(['video','doc','contact','location'].includes(m.type))return fw+attBody(c,m);
+ const fw=m.fwd?FWDL:'';if(m.type==='video'&&m.vstk)return fw+vstkHTML(m);if(['video','doc','contact','location'].includes(m.type))return fw+attBody(c,m);
  switch(m.type){
   case 'text':if(m.srx)return (m.story?`<img class="mimg" src="${m.story}" style="max-width:90px;max-height:140px" alt="">`:'')+`<div class="q" style="margin-top:4px"><b>${m.from===me().id?'تفاعلك مع القصة':'تفاعل مع قصتك'}</b></div><span class="srxb">${NOTO.img(m.srx)}</span>`;
    if(!m.story&&!m.fwd&&!(m.mentions||[]).length){const j=emoOnly(m.text);if(j)return `<span class="jemw n${j.length}">${j.map(e=>NOTO.img(e)).join('')}</span>`}
    return fw+(m.story?`<img class="mimg" src="${m.story}" style="max-width:90px;max-height:140px" alt=""><div class="q" style="margin-top:4px"><b>ردّ على قصة</b></div>`:'')+`<span class="nt">${mnText(m)}</span>`;
-  case 'image':return fw+`<span class="gifw"><img class="mimg" data-iv="${m.id}" src="${mediaSrc(m)}" alt="صورة">${m.gif?'<b class="gifb">GIF</b>':''}</span>${m.text?`<span class="nt">${esc(m.text)}</span>`:''}`;
+  case 'image':if(m.gstk&&m.data)return fw+`<img class="gstkimg" data-iv="${m.id}" src="${mediaSrc(m)}" alt="GIF">`;return fw+`<span class="gifw"><img class="mimg" data-iv="${m.id}" src="${mediaSrc(m)}" alt="صورة">${m.gif?'<b class="gifb">GIF</b>':''}</span>${m.text?`<span class="nt">${esc(m.text)}</span>`:''}`;
   case 'audio':return fw+vnHTML(m);
   case 'ping':return `<span class="ping">PING!!!</span>`;
   case 'call':{const mine=m.from===me().id,ok=m.status==='done';const lbl=m.kind==='video'?'مكالمة فيديو':'مكالمة صوتية';
@@ -2116,7 +2136,7 @@ function msgHTML(c,m,prev){if(m.type==='nudge')return '';if(m.type==='card')retu
  const mine=m.from===me().id;const u=U(m.from);const showName=c.type==='group'&&!mine&&(!prev||prev.from!==m.from||prev.type==='sys');
  const rqs=(m.replyMany?.length>1?m.replyMany:m.replyTo?[m.replyTo]:[]).slice(0,MAXRQ).map(id=>msgsOf(c.id).find(x=>x.id===id)).filter(Boolean);const rp=rqs[0];
  const rx=Object.values(m.reactions||{});const rxs=[...new Set(rx)];
- const jem=m.type==='text'&&!m.deleted&&!m.story&&!m.srx&&!m.fwd&&!(m.mentions||[]).length&&!!emoOnly(m.text);const stk=(m.type==='sticker'&&!m.deleted)||jem;const med=(m.type==='image'||m.type==='video')&&!m.deleted&&!needsDl(m);const ovl=med&&!(m.text&&m.text.trim());const mnMe=!mine&&(m.mentions||[]).includes(me().id);
+ const jem=m.type==='text'&&!m.deleted&&!m.story&&!m.srx&&!m.fwd&&!(m.mentions||[]).length&&!!emoOnly(m.text);const xs=!m.deleted&&!needsDl(m)&&((m.type==='video'&&!!m.vstk)||(m.type==='image'&&!!m.gstk));const stk=(m.type==='sticker'&&!m.deleted)||jem||xs;const med=(m.type==='image'||m.type==='video')&&!m.deleted&&!needsDl(m)&&!xs;const ovl=med&&!(m.text&&m.text.trim());const mnMe=!mine&&(m.mentions||[]).includes(me().id);
  const gl=NUDGE.on[m.id]&&NUDGE.on[m.id].until>Date.now()?NUDGE.on[m.id]:null;
  return `<div class="m ${mine?'me':''} ${c.type==='channel'?'ch':''}${mnMe?' mnme':''}${GC.last[m.id]?' hasc':''}${SEL.on&&SEL.ids.has(m.id)?' sel':''}" data-m="${m.id}"><div class="bub ${stk?'stk':''}${med?' med':''}${ovl?' ov':''}${gl?' glow':''}"${gl?` style="--gl:${gl.col}"`:''}>${showName?`<div class="nm" style="color:${NAMECOL[(u?.color||0)%NAMECOL.length]}">${esc(nk(u))}</div>`:''}${rqs.length>1?`<div class="qm"><small>${I.reply} ردّ على ${nMsgs(rqs.length)}</small>${rqs.map(x=>`<div class="q" data-jq="${x.id}"><b>${qWho(x)}</b>${esc(preview(x)).slice(0,60)}</div>`).join('')}</div>`:rp?`<div class="q" data-jq="${rp.id}"><b>${qWho(rp)}</b>${esc(preview(rp)).slice(0,90)}</div>`:''}${bodyOf(c,m)}<div class="meta">${m.expiresAt?`<span class="exp" data-exp="${m.expiresAt}">⏱${left(m.expiresAt-Date.now())}</span>`:c.ephemeral===-1&&!m.deleted?'<span class="exp">⏱</span>':''}<span>${hm(m.ts)}</span>${c.type==='channel'?`<span class="vw">${I.eye} ${fmtN((m.vw||[]).length+(m.vwx||0))}</span>`:mine&&!m.deleted&&!me().settings.bbm?tick(c,m):''}</div>${mine&&!m.deleted&&c.type!=='channel'&&me().settings.bbm?tick(c,m,1):''}</div>${rxs.length?`<div class="rx">${rxs.map(e=>NOTO.img(e)).join('')}${rx.length>1?`<small style="color:var(--mut)">${rx.length}</small>`:''}</div>`:''}${GC.last[m.id]?cardBadge(c.cards?.[m.from]):''}</div>`}
 // PERFORMANCE MODE: on phones with few cores / little memory (or when chosen), drop blur effects and endless animations
@@ -2128,7 +2148,7 @@ function renderMsgs(toBottom,keepTop){const c=chatById(S.open);if(!c)return;dele
  const all=vis(c);const from=Math.max(0,all.length-WIN.n);const a=from?all.slice(from):all;GC.last={};if(c.type==='group'&&c.cards){const seen=new Set();for(let i=a.length-1;i>=0;i--){const m=a[i];const k=c.cards[m.from];if(!seen.has(m.from)&&k&&(k.y>0||k.red)&&m.type!=='sys'&&m.type!=='card'){GC.last[m.id]=1;seen.add(m.from)}}}let h='',lastDay='';a.forEach((m,i)=>{const d=dayKey(m.ts);if(d!==lastDay){h+=`<div class="day">${fmtDay(m.ts)}</div>`;lastDay=d}h+=msgHTML(c,m,a[i-1])});
  if(!a.length)h=`<div class="sys">ابدأ المحادثة 👋</div>`;if(from)h=`<button class="more" data-more="1">⬆ عرض الرسائل الأقدم (${from})</button>`+h;
  if(!keepTop&&box._h===h&&box._cid===c.id){if(toBottom){STICK.on=true;box.scrollTop=box.scrollHeight}if(SEL.on)SEL.bar();return}
- box.innerHTML=h;box._h=h;box._cid=c.id;MSZ.apply(box);if(keepTop)box.scrollTop=prevT+(box.scrollHeight-prevH);else if(toBottom||near){STICK.on=true;box.scrollTop=box.scrollHeight;stickNow()}if(SEL.on)SEL.bar()}
+ box.innerHTML=h;box._h=h;box._cid=c.id;MSZ.apply(box);vstkHyd(box);if(keepTop)box.scrollTop=prevT+(box.scrollHeight-prevH);else if(toBottom||near){STICK.on=true;box.scrollTop=box.scrollHeight;stickNow()}if(SEL.on)SEL.bar()}
 function moreMsgs(){const c=chatById(S.open);if(!c||WIN.busy)return;if(vis(c).length<=WIN.n)return;WIN.busy=1;WIN.n+=WIN.step;renderMsgs(false,true);setTimeout(()=>WIN.busy=0,150)}
 // stay at the newest message while pictures and videos above it finish loading and grow.
 // Only a real finger/mouse/keyboard scroll may unstick or load older messages; scrolls caused by
@@ -2177,7 +2197,7 @@ try{const k=+localStorage.getItem('buddy_kbh');if(k>150)document.documentElement
 const STKP={on:false,
  ICON_EMO:$('#cEmoji').innerHTML,ICON_KB:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8 16h8M10 13h4"/></svg>',
  pick(p){if(p.emoji){const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+p.emoji+ta.value.slice(b);const k=a+p.emoji.length;try{ta.setSelectionRange(k,k)}catch(e){}ta.oninput();return}
-  if(p.gifUp){this.close();return sendGifFile()}if(p.gfav)return GFAV.send(p.gfav);if(p.gif)return sendMsg({type:'sticker',gid:p.gif,text:''});p.sticker?sendMsg({type:'sticker',text:p.sticker}):sendMsg({type:'sticker',sid:p.occ,text:''})},
+  if(p.gifUp){this.close();return sendGifFile()}if(p.gifMk){const cid=S.open;this.close();return gifMake(cid)}if(p.gfav)return GFAV.send(p.gfav);if(p.gif)return sendMsg({type:'sticker',gid:p.gif,text:''});p.sticker?sendMsg({type:'sticker',text:p.sticker}):sendMsg({type:'sticker',sid:p.occ,text:''})},
  open(){const P=$('#stkP');this.on=true;$('#chat').classList.add('stkon');$('#cEmoji').innerHTML=this.ICON_KB;$('#cEmoji').setAttribute('aria-label','لوحة المفاتيح');
   GFAV.load().then(()=>{if(this.on&&(S.stkTab||'emo')==='gif')stickerSheet('gif',p=>this.pick(p),{into:P,fav:1,keep:1})});stickerSheet(S.stkTab||'emo',p=>this.pick(p),{into:P,fav:1});P.classList.remove('hide');ta.blur();const m=$('#msgs');requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})},
  close(focus){if(!this.on)return;this.on=false;$('#stkP').classList.add('hide');$('#chat').classList.remove('stkon');$('#cEmoji').innerHTML=this.ICON_EMO;$('#cEmoji').setAttribute('aria-label','رموز تعبيرية');if(focus)ta.focus()}};
@@ -3764,11 +3784,11 @@ function stkCanvas(id){const s=OCC.find(x=>x.id===id);const c=document.createEle
 const STKD={};const stkImg=id=>STKD[id]||=stkCanvas(id).toDataURL('image/png');
 async function stickerSheet(tab,onPick,opts={}){try{await document.fonts.ready}catch(e){}const mo=new Date().getMonth()+1;
  const packs=PACKS.filter(k=>!(opts.noGif&&k[0]==='gif'));if(opts.noGif&&tab==='gif')tab='om';
- const draw=()=>{let body;if(tab==='gif')body=(opts.fav&&GFAV.list&&GFAV.list.length?`<div class="sect">⭐ المفضلة</div><div class="stg">${GFAV.list.map(x=>`<button data-gf="${esc(x.k)}" aria-label="GIF من المفضلة"><img src="${GFAV.src(x)}" alt=""></button>`).join('')}</div><p class="gfhint">اضغط مطولاً على GIF لإزالته من المفضلة</p>`:'')+`<div class="pad" style="margin-bottom:10px"><button class="btn alt" style="width:100%" data-gifup="1"><span class="gifico">GIF</span> إرسال GIF من جهازك</button></div><div class="sect">ملصقات GIF متحركة</div><div class="stg">${Object.keys(GURL).map(k=>`<button data-g="${k}" aria-label="${esc(GLAB[k])}"><img src="${GURL[k]}" alt=""></button>`).join('')}</div>`;else if(tab==='emo'){const rec=EREC.get();let cat=S.emoCat||(rec.length?'rec':'smileys_emotion');if(cat==='rec'&&!rec.length)cat='smileys_emotion';const list=cat==='rec'?rec:(EMOG[cat]||'').split(' ');body=`<div class="ecats">${EMOC.filter(c=>c[0]!=='rec'||rec.length).map(([k,e,l])=>`<button data-ec="${k}" class="${k===cat?'on':''}" aria-label="${l}">${e}</button>`).join('')}</div><div class="sect">${EMOC.find(c=>c[0]===cat)[2]}</div><div class="emo e3d">${list.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`+(cat==='smileys_emotion'||cat==='rec'?`<div class="sect">ملصقات سريعة</div><div class="emo e3d">${STK.map(e=>`<button data-s="${e}">${e}</button>`).join('')}</div>`:'')}
+ const draw=()=>{let body;if(tab==='gif')body=(opts.fav&&GFAV.list&&GFAV.list.length?`<div class="sect">⭐ المفضلة</div><div class="stg">${GFAV.list.map(x=>`<button data-gf="${esc(x.k)}" aria-label="GIF من المفضلة"><img src="${GFAV.src(x)}" alt="">${x.vb?`<i class="gfv">${x.snd?I.vol:'▶'}</i>`:''}</button>`).join('')}</div><p class="gfhint">اضغط مطولاً على GIF لإزالته من المفضلة</p>`:'')+`<div class="pad" style="margin-bottom:10px"><button class="btn alt" style="width:100%" data-gifup="1"><span class="gifico">GIF</span> إرسال GIF من جهازك</button>${opts.fav?`<button class="btn alt" style="width:100%;margin-top:8px" data-gifmk="1"><span class="gifico">✨</span> صنع ملصق GIF من فيديو</button>`:''}</div><div class="sect">ملصقات GIF متحركة</div><div class="stg">${Object.keys(GURL).map(k=>`<button data-g="${k}" aria-label="${esc(GLAB[k])}"><img src="${GURL[k]}" alt=""></button>`).join('')}</div>`;else if(tab==='emo'){const rec=EREC.get();let cat=S.emoCat||(rec.length?'rec':'smileys_emotion');if(cat==='rec'&&!rec.length)cat='smileys_emotion';const list=cat==='rec'?rec:(EMOG[cat]||'').split(' ');body=`<div class="ecats">${EMOC.filter(c=>c[0]!=='rec'||rec.length).map(([k,e,l])=>`<button data-ec="${k}" class="${k===cat?'on':''}" aria-label="${l}">${e}</button>`).join('')}</div><div class="sect">${EMOC.find(c=>c[0]===cat)[2]}</div><div class="emo e3d">${list.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`+(cat==='smileys_emotion'||cat==='rec'?`<div class="sect">ملصقات سريعة</div><div class="emo e3d">${STK.map(e=>`<button data-s="${e}">${e}</button>`).join('')}</div>`:'')}
   else{const list=OCC.filter(s=>s.p===tab);const now=list.filter(s=>s.m&&s.m.includes(mo));const cell=s=>`<button data-o="${s.id}" aria-label="${esc(s.t)}"><img src="${stkImg(s.id)}" alt=""></button>`;
    body=(now.length?`<div class="sect">مقترح لهذا الشهر</div><div class="stg">${now.map(cell).join('')}</div>`:'')+`<div class="sect">${{om:'ملصقات عُمانية',gulf:'ملصقات خليجية وإسلامية',world:'ملصقات عالمية'}[tab]}</div><div class="stg">${list.map(cell).join('')}</div>`}
   const html=`<div class="stabs">${packs.map(([k,e,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><span>${e}</span>${l}</button>`).join('')}</div>`+body+(opts.hint?`<p class="pad" style="color:var(--mut);font-size:13px">${opts.hint}</p>`:'');
-  const h=e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;S.stkTab=tab;return draw()}const ec=e.target.closest('[data-ec]');if(ec){S.emoCat=ec.dataset.ec;opts.keep=false;draw();const sb=opts.into?.querySelector('.stkb');if(sb)sb.scrollTop=0;return}const ee=e.target.closest('[data-e]');if(ee){EREC.add(ee.dataset.e);ee.classList.remove('pop');void ee.offsetWidth;ee.classList.add('pop')}if(e.target.closest('[data-gifup]'))return onPick({gifUp:1});const gf=e.target.closest('[data-gf]');if(gf){if(opts._lp){opts._lp=0;return}const x=(GFAV.list||[]).find(y=>y.k===gf.dataset.gf);if(x)return onPick({gfav:x});return}const g=e.target.closest('[data-g]');if(g)return onPick({gif:g.dataset.g});const b=e.target.closest('[data-e],[data-s],[data-o]');if(b)onPick(b.dataset.e?{emoji:b.dataset.e}:b.dataset.s?{sticker:b.dataset.s}:{occ:b.dataset.o})};
+  const h=e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;S.stkTab=tab;return draw()}const ec=e.target.closest('[data-ec]');if(ec){S.emoCat=ec.dataset.ec;opts.keep=false;draw();const sb=opts.into?.querySelector('.stkb');if(sb)sb.scrollTop=0;return}const ee=e.target.closest('[data-e]');if(ee){EREC.add(ee.dataset.e);ee.classList.remove('pop');void ee.offsetWidth;ee.classList.add('pop')}if(e.target.closest('[data-gifup]'))return onPick({gifUp:1});if(e.target.closest('[data-gifmk]'))return onPick({gifMk:1});const gf=e.target.closest('[data-gf]');if(gf){if(opts._lp){opts._lp=0;return}const x=(GFAV.list||[]).find(y=>y.k===gf.dataset.gf);if(x)return onPick({gfav:x});return}const g=e.target.closest('[data-g]');if(g)return onPick({gif:g.dataset.g});const b=e.target.closest('[data-e],[data-s],[data-o]');if(b)onPick(b.dataset.e?{emoji:b.dataset.e}:b.dataset.s?{sticker:b.dataset.s}:{occ:b.dataset.o})};
   if(opts.into){const st=opts.into.querySelector('.stkb')?.scrollTop||0;opts.into.innerHTML=`<div class="stkb">${html}</div>`;opts.into.onclick=h;const gfRm=k=>ask('إزالة من GIF المفضلة؟','سيبقى في الدردشة، ويختفي من قائمة المفضلة فقط.','إزالة',async()=>{await GFAV.remove(k);opts.keep=true;draw()});
    opts.into.oncontextmenu=e=>{const gf=e.target.closest('[data-gf]');if(!gf)return;e.preventDefault();if(!opts._lp)gfRm(gf.dataset.gf)};
    opts.into.onpointerdown=e=>{const gf=e.target.closest('[data-gf]');if(!gf)return;clearTimeout(opts._lt);opts._lp=0;opts._lt=setTimeout(()=>{opts._lp=1;try{navigator.vibrate?.(12)}catch(x){}gfRm(gf.dataset.gf)},550)};
@@ -3806,20 +3826,144 @@ const isAnim=a=>!!a&&(a.startsWith('gif:')||a.startsWith('data:image/gif'));
 const GFAV={list:null,key:()=>'gfav:'+me().id,
  async load(){if(this.list&&this.uid===me().id)return this.list;this.uid=me().id;let v=null;try{v=await DB.get('meta',this.key())}catch(e){}this.list=(v&&Array.isArray(v.list))?v.list:[];return this.list},
  async save(){try{await DB.put('meta',{id:this.key(),list:this.list})}catch(e){toastMsg('تعذّر حفظ المفضلة')}},
- keyOf(m){if(m.type==='sticker'&&m.gid)return 'g:'+m.gid;if(m.type==='image'&&m.gif&&typeof m.data==='string'&&m.data)return 'd:'+m.data.length+':'+m.data.slice(-40);return null},
- isGif:m=>!!m&&!m.deleted&&((m.type==='sticker'&&!!m.gid)||(m.type==='image'&&!!m.gif)),
+ keyOf(m){if(m.type==='sticker'&&m.gid)return 'g:'+m.gid;if(m.type==='image'&&m.gif&&typeof m.data==='string'&&m.data)return 'd:'+m.data.length+':'+m.data.slice(-40);if(m.type==='video'&&m.vstk&&m.blob)return 'v:'+m.blob.size+':'+String(m.id).slice(-8);return null},
+ isGif:m=>!!m&&!m.deleted&&((m.type==='sticker'&&!!m.gid)||(m.type==='image'&&!!m.gif)||(m.type==='video'&&!!m.vstk)),
  has(k){return !!(this.list||[]).find(x=>x.k===k)},
- async add(m){await this.load();if(m.type==='image'&&needsDl(m)&&!(await dlMsg(m)))return;const k=this.keyOf(m);if(!k)return toastMsg('تعذّر حفظ هذا GIF');
-  if(this.has(k))return toastMsg('هذا GIF في مفضلتك من قبل');if(m.type==='image'&&m.data.length>12e6)return toastMsg('ملف GIF كبير جداً للمفضلة');
-  this.list.unshift(m.type==='sticker'?{k,gid:m.gid,ts:Date.now()}:{k,data:m.data,ts:Date.now()});if(this.list.length>60)this.list.length=60;await this.save();toastMsg('تم حفظ GIF في المفضلة ⭐ تجده في تبويب GIF')},
+ async add(m){await this.load();if((m.type==='image'||m.type==='video')&&needsDl(m)&&!(await dlMsg(m)))return;const k=this.keyOf(m);if(!k)return toastMsg('تعذّر حفظ هذا GIF');
+  if(this.has(k))return toastMsg('هذا GIF في مفضلتك من قبل');if((m.type==='image'&&m.data.length>12e6)||(m.type==='video'&&m.blob.size>12e6))return toastMsg('ملف GIF كبير جداً للمفضلة');
+  let pv=this.pvNext||null;this.pvNext=null;if(m.type==='video'&&!pv){try{pv=await videoPoster(m.blob)}catch(e){}}
+  this.list.unshift(m.type==='sticker'?{k,gid:m.gid,ts:Date.now()}:m.type==='video'?{k,vb:m.blob,snd:!!m.snd,pv,ts:Date.now()}:{k,data:m.data,gs:m.gstk?1:0,ts:Date.now()});if(this.list.length>60)this.list.length=60;await this.save();toastMsg('تم حفظ GIF في المفضلة ⭐ تجده في تبويب GIF')},
  async remove(k){await this.load();this.list=this.list.filter(x=>x.k!==k);await this.save()},
- src:x=>x.gid?(GURL[x.gid]||''):(x.data&&x.data.length>150000?(BLOBC['gf'+x.k]||=toURL(x.data)):x.data||''),
- send(x){if(x.gid)return sendMsg({type:'sticker',gid:x.gid,text:''});return sendMsg({type:'image',data:x.data,gif:true})}};
+ src:x=>x.vb?(x.pv||''):x.gid?(GURL[x.gid]||''):(x.data&&x.data.length>150000?(BLOBC['gf'+x.k]||=toURL(x.data)):x.data||''),
+ send(x){if(x.gid)return sendMsg({type:'sticker',gid:x.gid,text:''});if(x.vb)return sendMsg({type:'video',blob:x.vb,mime:x.vb.type,text:'',vstk:1,snd:x.snd?1:0});return sendMsg(x.gs?{type:'image',data:x.data,gif:true,gstk:1}:{type:'image',data:x.data,gif:true})}};
 async function gifToPhone(m){try{let blob,ext;
   if(m.type==='sticker'&&m.gid){const r=await fetch(GURL[m.gid]);if(!r.ok)throw new Error('fetch');blob=await r.blob();ext=/gif/.test(blob.type)?'gif':'webp'}
+  else if(m.type==='video'){if(needsDl(m)&&!(await dlMsg(m)))return;if(!m.blob)throw new Error('nodata');blob=m.blob;ext=/mp4/.test(blob.type)?'mp4':'webm'}
   else{if(needsDl(m)&&!(await dlMsg(m)))return;if(!m.data)throw new Error('nodata');blob=typeof m.data==='string'?dataToBlob(m.data):m.data;ext='gif'}
   const name=`Buddy-GIF-${new Date().toISOString().slice(0,10)}-${String(m.id).slice(-5)}.${ext}`;await rsDeliver(blob,name)}catch(e){toastMsg('تعذّر حفظ GIF في الهاتف')}}
 async function sendGifFile(){const f=await pickFile('image/gif');if(!f)return;if(f.type!=='image/gif')return toastMsg('اختر ملف GIF');if(f.size>8e6)return toastMsg('ملف GIF كبير جداً (الحد 8 ميغابايت)');sendMsg({type:'image',data:await fileToData(f),gif:true})}
+// 1.0.86: make your own GIF sticker from a video. Without sound it becomes a real GIF file;
+// with sound it becomes a short looping video sticker whose sound plays with a tap.
+const GMK={busy:false};
+async function gifMake(cid){cid=cid||S.open;SPLIT.unlock();const f=await pickFile('video/*');if(!f)return;
+ if(f.type&&!/^video\//.test(f.type))return toastMsg('اختر فيديو');if(f.size>SPLIT.IN_MAX)return toastMsg('الفيديو كبير جداً — الحد 200 ميجابايت');gmkOpen(f,cid)}
+function gmkOpen(f,cid){$('#gmk')?.remove();const url=URL.createObjectURL(f);const st={a:0,len:3,snd:0,sq:1,t:'',dur:0};
+ const d=document.createElement('div');d.id='gmk';d.className='gmk';
+ d.innerHTML=`<div class="gmkc"><div class="gmkh"><button class="ib" data-x="x" aria-label="إغلاق">×</button><b>ملصق GIF جديد</b><span style="width:40px"></span></div>
+ <div class="gmkp sq"><video playsinline muted preload="auto" src="${url}"></video><span class="gmkt"></span></div>
+ <label class="gmkl"><span>البداية</span><small class="gmka">0.0 ث</small></label><input type="range" class="gmkr" min="0" max="0" step="0.1" value="0">
+ <div class="gmkl"><span>المدة</span></div><div class="gmkch">${[2,3,4,5,6].map(n=>`<button data-len="${n}" class="${n===3?'on':''}">${n} ث</button>`).join('')}</div>
+ <div class="gmkch"><button data-snd="0" class="on">${I.volx} بدون صوت</button><button data-snd="1">${I.vol} بصوت</button></div>
+ <div class="gmkch"><button data-sq="1" class="on">مربع</button><button data-sq="0">كامل</button></div>
+ <input class="in gmki" maxlength="40" placeholder="نص على الملصق (اختياري)">
+ <small class="gmkn">بدون صوت يصبح ملف GIF. بصوت يصبح فيديو قصيراً يتكرر، ويُشغَّل صوته بلمسة.</small>
+ <button class="btn gmkgo" data-x="go">إرسال الملصق</button></div>`;
+ document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+ const v=d.querySelector('video'),r=d.querySelector('.gmkr'),tx=d.querySelector('.gmkt'),inp=d.querySelector('.gmki'),lab=d.querySelector('.gmka');let gone=false;
+ const close=()=>{if(gone)return;gone=true;d.classList.remove('on');setTimeout(()=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}URL.revokeObjectURL(url);d.remove()},250)};d._close=close;
+ const fix=()=>{const mx=Math.max(0,st.dur-st.len);r.max=mx.toFixed(1);if(st.a>mx)st.a=mx;r.value=st.a;lab.textContent=st.a.toFixed(1)+' ث'};
+ const seek=()=>{try{v.currentTime=st.a}catch(e){}v.play().catch(()=>{})};
+ v.onloadedmetadata=()=>{st.dur=isFinite(v.duration)?v.duration:0;if(st.dur&&st.dur<st.len)st.len=Math.max(.5,Math.floor(st.dur*10)/10);fix();seek()};
+ v.ontimeupdate=()=>{if(v.currentTime>=st.a+st.len||v.currentTime<st.a-.3||v.ended)seek()};v.onended=seek;
+ v.onerror=()=>{toastMsg('تعذّر فتح هذا الفيديو');close()};
+ r.oninput=()=>{st.a=+r.value;lab.textContent=st.a.toFixed(1)+' ث';try{v.currentTime=st.a}catch(e){}};r.onchange=seek;
+ inp.oninput=()=>{st.t=inp.value.trim();tx.textContent=st.t};
+ d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!d.contains(b))return;
+  if(b.dataset.len){st.len=st.dur?Math.min(+b.dataset.len,st.dur):+b.dataset.len;d.querySelectorAll('[data-len]').forEach(x=>x.classList.toggle('on',x===b));fix();seek();return}
+  if(b.dataset.snd){st.snd=+b.dataset.snd;d.querySelectorAll('[data-snd]').forEach(x=>x.classList.toggle('on',x===b));v.muted=!st.snd;if(st.snd){SPLIT.unlock();v.play().catch(()=>{})}return}
+  if(b.dataset.sq){st.sq=+b.dataset.sq;d.querySelectorAll('[data-sq]').forEach(x=>x.classList.toggle('on',x===b));d.querySelector('.gmkp').classList.toggle('sq',!!st.sq);return}
+  const x=b.dataset.x;if(x==='x')return close();
+  if(x==='go'&&!GMK.busy){SPLIT.unlock();const o={a:st.a,len:st.len,snd:st.snd,sq:st.sq,t:st.t,file:f};close();await gmkBuild(o,cid)}})}
+function gmkSeeked(v){return new Promise(ok=>{const f=()=>{v.removeEventListener('seeked',f);ok()};v.addEventListener('seeked',f);setTimeout(ok,4000)})}
+function gmkDraw(x,vid,g,t){x.drawImage(vid,g.sx,g.sy,g.sw,g.sh,0,0,g.W,g.H);if(!t)return;
+ let fs=Math.round(g.W*.13);x.font=`800 ${fs}px "Readex Pro",system-ui,sans-serif`;while(fs>10&&x.measureText(t).width>g.W*.92){fs--;x.font=`800 ${fs}px "Readex Pro",system-ui,sans-serif`}
+ x.textAlign='center';x.textBaseline='bottom';x.lineJoin='round';x.lineWidth=Math.max(3,fs*.18);x.strokeStyle='#000';x.strokeText(t,g.W/2,g.H-fs*.3);x.fillStyle='#fff';x.fillText(t,g.W/2,g.H-fs*.3)}
+async function gmkBuild(o,cid){GMK.busy=true;const cv=document.createElement('canvas');const ui=rsUI(cv);
+ {const el=$('#rsv');if(el){el.querySelector('.rsvl').textContent='جارٍ صنع الملصق…';el.querySelector('.rsvh').textContent='أبقِ Buddy مفتوحاً حتى ينتهي';el.querySelector('.rsvp').style.aspectRatio='1'}}
+ RSAVE.stop=false;let vid=null,url=null;const t0=performance.now();
+ try{url=URL.createObjectURL(o.file);vid=document.createElement('video');vid.muted=true;vid.defaultMuted=true;vid.setAttribute('muted','');vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';
+  vid.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(vid);vid.src=url;
+  await new Promise((ok,no)=>{vid.onloadeddata=ok;vid.onerror=()=>no(new Error('load'));setTimeout(()=>no(new Error('timeout')),25000)});
+  const vw=vid.videoWidth||480,vh=vid.videoHeight||480;
+  const geo=max=>{let sx=0,sy=0,sw=vw,sh=vh;if(o.sq){const m=Math.min(vw,vh);sx=(vw-m)/2;sy=(vh-m)/2;sw=sh=m}const k=Math.min(1,max/Math.max(sw,sh));return {sx,sy,sw,sh,W:Math.max(2,Math.round(sw*k/2)*2),H:Math.max(2,Math.round(sh*k/2)*2)}};
+  const D=isFinite(vid.duration)&&vid.duration>0?vid.duration:o.a+o.len;const a=Math.min(o.a,Math.max(0,D-.3)),b=Math.min(a+o.len,D);
+  const res=o.snd?await gmkVideo(vid,o,geo(480),a,b,cv,ui):await gmkGif(vid,o,geo,a,b,cv,ui);if(!res)return;
+  rsClose();let msg;
+  if(o.snd)msg=await sendMsg({type:'video',blob:res.blob,mime:res.blob.type,text:'',vstk:1,snd:res.snd?1:0},cid);
+  else msg=await sendMsg({type:'image',data:await fileToData(res.blob),gif:true,gstk:1},cid);
+  CLOG.add('gif_make',{snd:o.snd?(res.snd?1:'lost'):0,kb:Math.round(res.blob.size/1024),s:Math.round((performance.now()-t0)/1000),w:res.w,h:res.h,n:res.n||0,len:+(b-a).toFixed(1)});
+  if(msg){GFAV.pvNext=res.pv||null;await GFAV.add(msg)}}
+ catch(e){const m=String(e&&e.message||e);if(m==='cancel')toastMsg('تم إلغاء صنع الملصق');else{CLOG.add('gif_make_err',{msg:m.slice(0,120),snd:o.snd});toastMsg('تعذّر صنع الملصق، أعد المحاولة')}}
+ finally{GMK.busy=false;rsClose();if(vid){try{vid.pause();vid.removeAttribute('src');vid.load()}catch(e){}vid.remove()}if(url)URL.revokeObjectURL(url)}}
+// without sound: catch the frames while the clip plays, then write a real looping GIF
+async function gmkGif(vid,o,geo,a,b,cv,ui){
+ for(const [max,fps] of [[320,10],[240,8],[200,7]]){const g=geo(max);cv.width=g.W;cv.height=g.H;const x=cv.getContext('2d',{willReadFrequently:true});const frames=[],times=[];let pv=null;
+  vid.currentTime=a;await gmkSeeked(vid);await vid.play();const until=performance.now()+(b-a+8)*1000,want=Math.ceil((b-a)*fps)+1;
+  await new Promise((ok,no)=>{let last=-1;const step=()=>{if(RSAVE.stop)return no(new Error('cancel'));const t=vid.currentTime,end=t>=b-.02||vid.ended||performance.now()>until;
+    if(last<0||t-last>=1/fps-.004||end){gmkDraw(x,vid,g,o.t);frames.push(x.getImageData(0,0,g.W,g.H).data);times.push(t);last=t;if(!pv)pv=cv.toDataURL('image/jpeg',.7);const p=Math.min(1,Math.max(0,(t-a)/(b-a)));ui.set(.4*p,`جارٍ صنع الملصق… ${Math.round(40*p)}%`)}
+    if(end||frames.length>=want)return ok();requestAnimationFrame(step)};requestAnimationFrame(step)});
+  vid.pause();if(!frames.length)throw new Error('noframes');
+  const delays=times.map((t,i)=>Math.max(2,Math.round(((i+1<times.length?times[i+1]:Math.min(b,t+1/fps))-t)*100)||Math.round(100/fps)));
+  const blob=await gifEncode(frames,g.W,g.H,delays,p=>ui.set(.4+.6*p,`جارٍ صنع الملصق… ${Math.round(40+60*p)}%`));
+  if(blob.size<=8e6)return {blob,w:g.W,h:g.H,n:frames.length,pv}}
+ toastMsg('الملصق كبير جداً، اختر مدة أقصر');return null}
+// with sound: re-record the clip as a small video with its own sound
+async function gmkVideo(vid,o,g,a,b,cv,ui){const mime=rsMime();if(mime===null){toastMsg('هذا الجهاز لا يدعم الملصق بصوت، جرّب «بدون صوت»');return null}
+ cv.width=g.W;cv.height=g.H;const x=cv.getContext('2d');const ac=SPLIT.ac&&SPLIT.ac.state!=='closed'?SPLIT.ac:null;let dest=null,abuf=null,asrc=null,rec=null;
+ if(ac){dest=ac.createMediaStreamDestination();if(o.file.size<=120*1048576){try{abuf=await ac.decodeAudioData(await o.file.arrayBuffer())}catch(e){abuf=null}}}
+ const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...(dest&&abuf?dest.stream.getAudioTracks():[])]);
+ vid.currentTime=a;await gmkSeeked(vid);gmkDraw(x,vid,g,o.t);const pv=cv.toDataURL('image/jpeg',.7);
+ const opts={videoBitsPerSecond:1.5e6,audioBitsPerSecond:96000};if(mime)opts.mimeType=mime;rec=new MediaRecorder(stream,opts);const ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const stopped=new Promise(ok=>rec.onstop=ok);
+ try{rec.start(500);await vid.play();if(abuf){asrc=ac.createBufferSource();asrc.buffer=abuf;asrc.connect(dest);asrc.start(0,Math.min(vid.currentTime,abuf.duration-.01))}
+  const until=performance.now()+(b-a+8)*1000;
+  await new Promise((ok,no)=>{const fr=()=>{if(RSAVE.stop)return no(new Error('cancel'));gmkDraw(x,vid,g,o.t);const t=vid.currentTime;const p=Math.min(1,Math.max(0,(t-a)/(b-a)));ui.set(p,`جارٍ صنع الملصق… ${Math.round(p*100)}%`);if(t>=b-.03||vid.ended||performance.now()>until)return ok();requestAnimationFrame(fr)};requestAnimationFrame(fr)})}
+ finally{vid.pause();try{asrc&&asrc.stop()}catch(e){}if(rec&&rec.state!=='inactive')rec.stop()}
+ await stopped;const blob=new Blob(ch,{type:(mime||'video/webm').split(';')[0]});if(!blob.size)throw new Error('empty');
+ if(!abuf)toastMsg('تعذّر قراءة صوت الفيديو، فأُرسل الملصق بدون صوت');
+ return {blob,snd:!!abuf,w:g.W,h:g.H,pv}}
+// GIF89a writer: one shared 256-colour palette (median cut over a sample of all frames),
+// light ordered dithering, LZW per frame, loops forever
+const GLZW={tab:null,gen:null,g:0};
+function gifLZW(ind){if(!GLZW.tab){GLZW.tab=new Int32Array(1<<20);GLZW.gen=new Int32Array(1<<20)}const T=GLZW.tab,G=GLZW.gen;
+ const N=ind.length,raw=new Uint8Array(Math.ceil(N*1.6)+64);let p=0,cur=0,sh=0,size=9,next=258,g=++GLZW.g;
+ const emit=c=>{cur|=c<<sh;sh+=size;while(sh>=8){raw[p++]=cur&255;cur>>>=8;sh-=8}};
+ emit(256);let code=ind[0];
+ for(let i=1;i<N;i++){const k=ind[i],key=code<<8|k;if(G[key]===g){code=T[key];continue}
+  emit(code);if(next===4096){emit(256);next=258;size=9;g=++GLZW.g}else{if(next>=(1<<size))size++;G[key]=g;T[key]=next++}code=k}
+ emit(code);emit(257);if(sh>0)raw[p++]=cur&255;return raw.subarray(0,p)}
+function gifPalette(frames,N){const total=N*frames.length,step=Math.max(1,Math.floor(total/60000));const smp=[];
+ frames.forEach((f,fi)=>{for(let i=(fi*7)%step;i<N;i+=step){const j=i*4;smp.push(f[j]<<16|f[j+1]<<8|f[j+2])}});
+ const boxes=[smp];
+ while(boxes.length<256){let bi=-1,bs=0,bc=0;
+  for(let k=0;k<boxes.length;k++){const bx=boxes[k];if(bx.length<2)continue;let r0=255,r1=0,g0=255,g1=0,b0=255,b1=0;
+   for(let q=0;q<bx.length;q++){const v=bx[q],r=v>>16,gg=v>>8&255,bb=v&255;if(r<r0)r0=r;if(r>r1)r1=r;if(gg<g0)g0=gg;if(gg>g1)g1=gg;if(bb<b0)b0=bb;if(bb>b1)b1=bb}
+   const rr=r1-r0,gr=g1-g0,br=b1-b0,mx=Math.max(rr,gr,br),sc=mx*Math.sqrt(bx.length);if(sc>bs){bs=sc;bi=k;bc=mx===gr?8:mx===rr?16:0}}
+  if(bi<0||bs===0)break;const bx=boxes[bi];bx.sort((p,q)=>((p>>bc)&255)-((q>>bc)&255));const h=bx.length>>1;boxes.splice(bi,1,bx.slice(0,h),bx.slice(h))}
+ const pal=new Uint8Array(768);boxes.forEach((bx,k)=>{let r=0,g=0,b=0;for(const v of bx){r+=v>>16;g+=v>>8&255;b+=v&255}const n=bx.length||1;pal[k*3]=Math.round(r/n);pal[k*3+1]=Math.round(g/n);pal[k*3+2]=Math.round(b/n)});
+ return {pal,n:Math.max(1,boxes.length)}}
+async function gifEncode(frames,W,H,delays,prog){const N=W*H;const {pal,n:np}=gifPalette(frames,N);
+ const lut=new Int16Array(32768).fill(-1);const near=key=>{const r=(key>>10)<<3|4,g=((key>>5)&31)<<3|4,b=(key&31)<<3|4;let best=0,bd=1e9;
+  for(let k=0;k<np;k++){const dr=pal[k*3]-r,dg=pal[k*3+1]-g,db=pal[k*3+2]-b,dd=2*dr*dr+4*dg*dg+3*db*db;if(dd<bd){bd=dd;best=k}}return best};
+ const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v-7.5)*1.5);const cl=v=>v<0?0:v>255?255:v;
+ const le=n=>[n&255,n>>8&255];const parts=[new Uint8Array([71,73,70,56,57,97,...le(W),...le(H),0xF7,0,0]),pal,
+  new Uint8Array([0x21,0xFF,0x0B,78,69,84,83,67,65,80,69,50,46,48,3,1,0,0,0])];
+ const idx=new Uint8Array(N);
+ for(let fi=0;fi<frames.length;fi++){if(RSAVE.stop)throw new Error('cancel');const f=frames[fi];
+  for(let y=0,i=0;y<H;y++){const row=(y&3)*4;for(let x=0;x<W;x++,i++){const o=BY[row+(x&3)],j=i*4;
+   const key=(cl(f[j]+o)>>3)<<10|(cl(f[j+1]+o)>>3)<<5|(cl(f[j+2]+o)>>3);let c=lut[key];if(c<0)c=lut[key]=near(key);idx[i]=c}}
+  const raw=gifLZW(idx);const sb=new Uint8Array(raw.length+Math.ceil(raw.length/255)+1);let q=0;
+  for(let p=0;p<raw.length;p+=255){const n=Math.min(255,raw.length-p);sb[q++]=n;sb.set(raw.subarray(p,p+n),q);q+=n}sb[q++]=0;
+  parts.push(new Uint8Array([0x21,0xF9,4,4,...le(delays[fi]||10),0,0,0x2C,0,0,0,0,...le(W),...le(H),0,8]),sb.subarray(0,q));
+  frames[fi]=null;prog&&prog((fi+1)/frames.length);await new Promise(r=>setTimeout(r,0))}
+ parts.push(new Uint8Array([0x3B]));return new Blob(parts,{type:'image/gif'})}
+// in the chat: a sticker with sound loops silently; a tap plays its sound (one at a time)
+function vstkHTML(m){return `<span class="vstk" data-vs="${m.id}"><video class="vstkv" ${PWA.ios?`data-vsk="${m.id}"`:`src="${blobSrc(m)}"`} autoplay loop muted playsinline preload="auto"></video>${m.snd?`<i class="vssnd">${I.volx}</i>`:''}</span>`}
+function vstkHyd(box){if(!PWA.ios)return;box.querySelectorAll('video[data-vsk]').forEach(async v=>{const m=findMsg(v.dataset.vsk);v.removeAttribute('data-vsk');if(!m||!m.blob)return;const u=await playableURL(m.blob,'vs'+m.id);if(u){v.src=u;v.play().catch(()=>{})}})}
+$('#msgs').addEventListener('click',e=>{const s=e.target.closest('[data-vs]');if(!s||SEL.on)return;const v=s.querySelector('video');if(!v)return;const m=findMsg(s.dataset.vs);
+ if(!m||!m.snd){if(v.paused)v.play().catch(()=>{});return}
+ const on=v.muted;document.querySelectorAll('#msgs .vstk').forEach(o=>{if(o===s)return;const ov=o.querySelector('video');if(ov)ov.muted=true;const oi=o.querySelector('.vssnd');if(oi)oi.innerHTML=I.volx});
+ v.muted=!on;if(on){try{v.currentTime=0}catch(x){}v.play().catch(()=>{})}const i=s.querySelector('.vssnd');if(i)i.innerHTML=on?I.vol:I.volx});
+Object.assign(EN,{'صنع ملصق GIF من فيديو':'Make a GIF sticker from a video','ملصق GIF جديد':'New GIF sticker','البداية':'Start','المدة':'Length','بدون صوت':'No sound','بصوت':'With sound','مربع':'Square','كامل':'Full','نص على الملصق (اختياري)':'Text on the sticker (optional)','إرسال الملصق':'Send sticker','بدون صوت يصبح ملف GIF. بصوت يصبح فيديو قصيراً يتكرر، ويُشغَّل صوته بلمسة.':'Without sound it becomes a GIF. With sound it becomes a short looping video; tap it to hear the sound.','جارٍ صنع الملصق…':'Making the sticker…','أبقِ Buddy مفتوحاً حتى ينتهي':'Keep Buddy open until it finishes','تم إلغاء صنع الملصق':'Sticker cancelled','تعذّر صنع الملصق، أعد المحاولة':"Couldn't make the sticker, try again",'الملصق كبير جداً، اختر مدة أقصر':'The sticker is too large, choose a shorter length','هذا الجهاز لا يدعم الملصق بصوت، جرّب «بدون صوت»':"This device can't make stickers with sound, try “No sound”",'تعذّر قراءة صوت الفيديو، فأُرسل الملصق بدون صوت':"Couldn't read the video's sound, so the sticker was sent without sound",'تعذّر فتح هذا الفيديو':"Couldn't open this video",'اختر فيديو':'Choose a video','ملصق GIF':'GIF sticker'});
 function avatarSheet(){const has=!!me().avatar;
  sheet(`<h3>صورة الملف الشخصي</h3><button class="opt" data-x="up">${I.img} صورة أو GIF من جهازك</button><div class="sect">صور متحركة جاهزة</div><div class="avg">${Object.keys(AURL).map(k=>`<button data-a="${k}" class="${me().avatar==='gif:'+k?'on':''}" aria-label="GIF"><img src="${AURL[k]}" alt=""></button>`).join('')}</div>${has?`<button class="opt red" data-x="rm">${I.trash} إزالة الصورة</button>`:''}<p class="pad" style="color:var(--mut);font-size:13px">ملفات GIF تبقى متحركة في ملفك وفي الدردشات (الحد 5 ميغابايت).</p>`,
  async e=>{const a=e.target.closest('[data-a]');if(a){me().avatar='gif:'+a.dataset.a;await saveUser(me());bcast({t:'reload'});closeSheet();render();return toastMsg('تم تحديث الصورة')}
@@ -4722,7 +4866,7 @@ addEventListener('error',e=>{try{DIAG.add('error '+String(e.message||'').slice(0
 const BACK={depth:0,skip:0,
  vis:q=>{const e=$(q);return !!e&&!e.classList.contains('hide')},
  layers(){return [
-  ['#sheetBack.on',()=>closeSheet()],['#chat.selon',()=>SEL.end()],['#chat.stkon',()=>STKP.close(false)],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#dial',()=>dialClose()],
+  ['#gmk.on',()=>$('#gmk')?._close?.()],['#sheetBack.on',()=>closeSheet()],['#chat.selon',()=>SEL.end()],['#chat.stkon',()=>STKP.close(false)],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#dial',()=>dialClose()],
   ['sc',()=>SC.close()],['ed',()=>$('#edX').click()],['cam',()=>$('#camX').click()],['snapV',()=>$('#snapV').onclick&&$('#snapV').onclick()],
   ['vp',()=>closeVP()],['iv',()=>$('#ivX').click()],['sv',()=>closeSV()],['pv',()=>closeProfile()],['chat',()=>closeChat()]]},
  top(){for(const [q,f] of this.layers()){if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))return f}
