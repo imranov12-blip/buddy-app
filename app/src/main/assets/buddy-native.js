@@ -3,6 +3,12 @@
   if (window.__buddyNative) return; window.__buddyNative = 1;
   var B = window.BuddyAndroid; if (!B) return;
   document.documentElement.classList.add('buddy-native');
+  // Buddy's banner at the top shows its whole text (up to 4 lines) instead of cutting it off after one line
+  try {
+    var st = document.createElement('style');
+    st.textContent = 'html.buddy-native #toast span{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;line-height:1.45}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) { }
   function J(o) { try { return JSON.stringify(o) } catch (e) { return '{}' } }
   function hidden() { return document.visibilityState !== 'visible' }
   var PREVIEW = { image: '📷 صورة', video: '🎬 فيديو', audio: '🎤 رسالة صوتية', doc: '📄 مستند', sticker: '✨ ملصق', snap: '👻 سناب', poll: '📊 استطلاع', contact: '👤 جهة اتصال', location: '📍 موقع', reel: '🎞️ ريل', ping: '🔔 PING!!! يريد انتباهك', nudge: '🔔 ينبّهك على رسالة' };
@@ -151,9 +157,15 @@
       try { Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', { configurable: true, get: function () { return PM } }) } catch (e) { }
     }
     // the settings page's test checks that the phone showed the notification
+    // (each look waits up to 3 seconds, so a test that takes a little longer to arrive still counts)
     if (window.ServiceWorkerRegistration) ServiceWorkerRegistration.prototype.getNotifications = function () {
-      var list = []; try { if (B.shownSince('test', Date.now() - 20000)) list.push({ data: { kind: 'test' }, close: function () { } }) } catch (e) { }
-      return Promise.resolve(list);
+      var since = Date.now() - 30000;
+      return new Promise(function (res) {
+        var n = 0; (function look() {
+          var ok = false; try { ok = B.shownSince('test', since) } catch (e) { }
+          if (ok) res([{ data: { kind: 'test' }, close: function () { } }]); else if (++n > 6) res([]); else setTimeout(look, 500);
+        })();
+      });
     };
   } catch (e) { }
 
