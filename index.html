@@ -1756,7 +1756,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.90',APP_BUILT='2026-12-13';
+const APP_VER='1.0.91',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -3447,8 +3447,8 @@ function warmNext(el){if(RL.cur!==el)return;const nx=el.nextElementSibling;const
  if(!nx||!nx.matches('.reel[data-r]'))return;const r=S.reels.find(x=>x.id===nx.dataset.r);if(!r||r.kind!=='video')return;const box=nx.querySelector('.rmedia');if(!box||box.querySelector('video'))return;reelVideo(nx,r,box)}
 function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
 if(r.kind==='video'){let v=box.querySelector('video');
-  if(!v){v=reelVideo(el,r,box);setTimeout(()=>warmNext(el),300)}
-  else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});setTimeout(()=>warmNext(el),300)}}
+  if(!v){v=reelVideo(el,r,box);setTimeout(()=>warmNext(el),120)}
+  else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});setTimeout(()=>warmNext(el),120)}}
  else{let c=box.querySelector('canvas');if(!c){c=document.createElement('canvas');c.width=PERF.lite?360:540;c.height=PERF.lite?640:960;box.appendChild(c)}if(r.kind==='photo'&&!RL.imgs[r.id]){const i=new Image();i.src=r.img;RL.imgs[r.id]=i}
   const x=c.getContext('2d',{alpha:false});let acc=0,last=performance.now();const step=t=>{if(RL.cur!==el)return;if(!RL.paused)acc+=t-last;last=t;drawReel(x,c.width,c.height,acc,r);RL.raf=requestAnimationFrame(step)};RL.raf=requestAnimationFrame(step)}
  if(!RL.seen.has(r.id)){RL.seen.add(r.id);r.views++;if(CLOUD.on&&isU(r.uid)){if(r.uid!==me().id&&!CLOUD.sig['rv:'+r.id]){CLOUD.sig['rv:'+r.id]=1;CLOUD.sb?.rpc('bump_reel_view',{p_id:r.id}).then(()=>{},()=>{})}}else DB.put('reels',r)}}
@@ -3685,6 +3685,29 @@ async function reelToStory(r){SPLIT.unlock();const owner=U(r.uid);if(r.kind==='v
  else{const img=r.img||r.poster;if(!img)return toastMsg('تعذّرت إضافة هذا البدز إلى القصة');const s={id:uid(),uid:me().id,ts:Date.now(),views:[],vt:{},kind:'image',data:img,ov:[tag],bg:0,dur:7000,reel:r.id};S.stories.push(s);await DB.put('stories',s)}
  if(!$('#main').classList.contains('hide')&&S.tab!=='reels')render();toastMsg('تمت إضافة البدز إلى قصتك ✨')}
 const REEL_MAX=50*1048576; // the server's per-file limit
+// 1.0.91: a large reel video is re-recorded once at 720p (about 2.5 Mbit/s) before it goes up, so it uploads faster and starts at once for friends
+const LITE={MIN:12*1048576};
+async function reelLite(blob){let d=0,mime=null;try{if(!blob||blob.size<LITE.MIN||RSAVE.busy)return blob;mime=rsMime();if(!mime||!/^video\/mp4/.test(mime))return blob;
+  const ac=SPLIT.ac&&SPLIT.ac.state!=='closed'?SPLIT.ac:null;if(!ac)return blob;d=await mediaDur(blob);if(!(d>.5)||d>95)return blob}catch(e){return blob}
+ RSAVE.busy=true;RSAVE.stop=false;const ac=SPLIT.ac;const cv=document.createElement('canvas');const ui=rsUI(cv);
+ {const o=$('#rsv');if(o){o.querySelector('.rsvl').textContent='جارٍ تجهيز البدز للنشر…';o.querySelector('.rsvh').textContent='نصغّر حجم الفيديو ليصل أسرع · أبقِ Buddy مفتوحاً';const cb=o.querySelector('[data-x="cancel"]');if(cb)cb.textContent='انشر بدون تصغير'}}
+ let vid=null,url=null,abuf=null,asrc=null,rec=null;const t0=performance.now();
+ try{url=URL.createObjectURL(blob);vid=document.createElement('video');vid.muted=true;vid.defaultMuted=true;vid.setAttribute('muted','');vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';
+  vid.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(vid);vid.src=url;
+  await new Promise((ok,no)=>{vid.onloadeddata=ok;vid.onerror=()=>no(new Error('load'));setTimeout(()=>no(new Error('timeout')),25000)});
+  const vw=vid.videoWidth||720,vh=vid.videoHeight||1280,k=Math.min(1,1280/Math.max(vw,vh),720/Math.min(vw,vh));const W=Math.round(vw*k/2)*2,H=Math.round(vh*k/2)*2;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  try{abuf=await ac.decodeAudioData(await blob.arrayBuffer())}catch(e){abuf=null}if(!abuf)throw new Error('noaudio');if(RSAVE.stop)throw new Error('cancel');
+  const dest=ac.createMediaStreamDestination();const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:W*H>=700000?2.5e6:1.6e6,audioBitsPerSecond:128000});const ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const stopped=new Promise(ok=>rec.onstop=ok);
+  x.drawImage(vid,0,0,W,H);rec.start(1000);await vid.play();asrc=ac.createBufferSource();asrc.buffer=abuf;asrc.connect(dest);asrc.start(0,Math.min(vid.currentTime,abuf.duration-.01));
+  await new Promise((ok,no)=>{const frame=()=>{if(RSAVE.stop)return no(new Error('cancel'));x.drawImage(vid,0,0,W,H);const tt=vid.currentTime,p=Math.min(1,tt/d);ui.set(p,`جارٍ تجهيز البدز للنشر… ${Math.round(p*100)}%`);
+    if(tt>=d-.03||vid.ended)return ok();requestAnimationFrame(frame)};requestAnimationFrame(frame)});
+  vid.pause();try{asrc.stop()}catch(e){}asrc=null;rec.stop();await stopped;rec=null;
+  const out=new Blob(ch,{type:mime.split(';')[0]});
+  CLOG.add('reel_lite',{mb:+(blob.size/1048576).toFixed(1),out:+(out.size/1048576).toFixed(1),s:Math.round((performance.now()-t0)/1000),w:W,h:H,len:Math.round(d)});rsClose();
+  return out.size>200000&&out.size<blob.size*.8?out:blob}
+ catch(e){const m=String(e&&e.message||e);try{rec&&rec.state!=='inactive'&&rec.stop()}catch(_){}rsClose();if(m!=='cancel')CLOG.add('reel_lite_err',{msg:m.slice(0,120),mime,len:Math.round(d)});return blob}
+ finally{try{asrc&&asrc.stop()}catch(e){}if(vid){try{vid.pause();vid.removeAttribute('src');vid.load()}catch(e){}vid.remove()}if(url)URL.revokeObjectURL(url);RSAVE.busy=false}}
 function reelAddSheet(){sheet(`<h3>بدز جديد</h3><button class="opt" data-x="rec">${I.video} تصوير فيديو</button><button class="opt" data-x="gal">${I.reel} اختيار فيديو من المعرض</button><button class="opt" data-x="img">${I.img} بدز من صورة (حركة تلقائية)</button><p class="pad" style="color:var(--mut);font-size:13px">حتى 90 ثانية · بحد أقصى 50 ميغابايت</p>`,async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;closeSheet();
  if(x==='img'){const f=await pickFile('image/*');if(!f)return;const im=await fileToImg(f);let d=hiImg(im);if(BOT.on()){try{d=(await BOT.data(d)).url}catch(e){}}return reelCompose({kind:'photo',img:d,preview:d})}
  const f=await pickFile('video/*',x==='rec'?'environment':null);if(!f)return;if(f.size>REEL_MAX)return toastMsg('الفيديو أكبر من 50 ميغابايت');
@@ -3693,9 +3716,9 @@ function reelAddSheet(){sheet(`<h3>بدز جديد</h3><button class="opt" data-
  if(v.duration>91){URL.revokeObjectURL(url);return toastMsg('مدة البدز القصوى 90 ثانية')}
  let poster='';try{v.currentTime=Math.min(.5,(v.duration||1)/2);await new Promise(r=>{v.onseeked=r;setTimeout(r,1500)});const c=document.createElement('canvas');const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight));c.width=v.videoWidth*k|0;c.height=v.videoHeight*k|0;c.getContext('2d').drawImage(v,0,0,c.width,c.height);poster=c.toDataURL('image/jpeg',.72)}catch(e){}
  reelCompose({kind:'video',blob:f,poster,url})})}
-function reelCompose(o){sheet(`<h3>نشر بدز</h3><div class="pad"><div class="rprev">${o.kind==='video'?`<video src="${o.url}" autoplay muted loop playsinline></video>`:`<img src="${o.preview}" alt="">`}</div><textarea class="in" id="rcT" style="height:80px;padding:12px;margin:12px 0" maxlength="200" placeholder="اكتب وصفاً… #هاشتاق"></textarea><button class="btn" style="width:100%" data-go="1">${I.send} نشر البدز</button></div>`,async e=>{if(!e.target.closest('[data-go]'))return;
+function reelCompose(o){sheet(`<h3>نشر بدز</h3><div class="pad"><div class="rprev">${o.kind==='video'?`<video src="${o.url}" autoplay muted loop playsinline></video>`:`<img src="${o.preview}" alt="">`}</div><textarea class="in" id="rcT" style="height:80px;padding:12px;margin:12px 0" maxlength="200" placeholder="اكتب وصفاً… #هاشتاق"></textarea><button class="btn" style="width:100%" data-go="1">${I.send} نشر البدز</button></div>`,async e=>{if(!e.target.closest('[data-go]'))return;if(o.kind==='video')SPLIT.unlock();
  const r={id:'r_'+uid(),uid:me().id,kind:o.kind,caption:$('#rcT').value.trim(),ts:Date.now(),likes:[],comments:[],views:0};
- if(o.kind==='video'){r.blob=o.blob;r.poster=o.poster||animPoster({scene:'promo'})}else{r.img=o.img;const i=new Image();await new Promise(res=>{i.onload=res;i.src=o.img});r.poster=scaleImg(i,480,.75)}
+ if(o.kind==='video'){r.blob=await reelLite(o.blob);r.poster=o.poster||animPoster({scene:'promo'})}else{r.img=o.img;const i=new Image();await new Promise(res=>{i.onload=res;i.src=o.img});r.poster=scaleImg(i,480,.75)}
  closeSheet();await DB.put('reels',r);S.reels.unshift(r);bcast({t:'reels'});S.tab='reels';renderNav();render();$('#main').scrollTop=0;toastMsg('تم نشر البدز 🎬');botsEngage(r)})}
 async function saveReel(r){await DB.put('reels',r);bcast({t:'reels'})}
 function repostSheet(id){const r=S.reels.find(x=>x.id===id);if(!r)return;if(r.uid===me().id)return toastMsg('لا يمكنك إعادة نشر البدز الخاص بك');r.reposts||=[];const mine=r.reposts.find(p=>p.uid===me().id);
@@ -4576,13 +4599,16 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  gone:new Set(JSON.parse(ls.get('buddy_cloud_gone')||'[]')),
  cfg(){if(SUPA.url&&SUPA.key)return SUPA;try{const c=JSON.parse(ls.get('buddy_cloud')||'null');return c&&c.url&&c.key?c:null}catch(e){return null}},
  ice(){if(!this.on)return [];const c=this.cfg()||{};const a=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];if(c.turn&&c.turn.urls)a.push(c.turn);return a},
- run(fn){this.q=this.q.then(fn).catch(e=>{console.warn('cloud',e);DIAG.add('cloud '+(e&&e.message||e));if(/maximum allowed size|payload too large|413/i.test(String(e&&(e.message||e.statusCode)||e)))toastMsg('لم يُرفع الملف لأنه أكبر من الحد المسموح (50 ميغابايت)');if(/NOT_A_CONTACT/.test(String(e&&e.message||e)))toastMsg('لم تصل رسالتك: أضف هذا الشخص إلى جهات الاتصال أولاً');this.err=e.message||String(e);if(this.on&&this.netErr(e)){this.live=false;this.retryLater()}});return this.q},
+ // 1.0.91: big story and reel uploads go in their own lane, so a message sent meanwhile goes out at once
+ runSlow(fn){const base=this.qs||this.q||Promise.resolve();this.qs=base.then(fn).catch(e=>this.qErr(e));return this.qs},
+ run(fn){this.q=this.q.then(fn).catch(e=>this.qErr(e));return this.q},
+ qErr(e){{console.warn('cloud',e);DIAG.add('cloud '+(e&&e.message||e));if(/maximum allowed size|payload too large|413/i.test(String(e&&(e.message||e.statusCode)||e)))toastMsg('لم يُرفع الملف لأنه أكبر من الحد المسموح (50 ميغابايت)');if(/NOT_A_CONTACT/.test(String(e&&e.message||e)))toastMsg('لم تصل رسالتك: أضف هذا الشخص إلى جهات الاتصال أولاً');this.err=e.message||String(e);if(this.on&&this.netErr(e)){this.live=false;this.retryLater()}}},
  storedUser(c){try{const ref=new URL(c.url).hostname.split('.')[0];const keys=['sb-'+ref+'-auth-token','mock_sb_session'];
   for(const k of keys){const v=JSON.parse(localStorage.getItem(k)||'null');const u=v&&(v.user||v.currentSession?.user);if(u&&isU(u.id))return {id:u.id,email:u.email,app_metadata:u.app_metadata||{}}}}catch(e){}return null},
  // Fast resume: open the signed-in account straight from the data on this device, then connect in the background
  async boot(){const c=this.cfg();if(!c)return false;
   const tok=this.storedUser(c);const local=tok&&await DB.get('users',tok.id);
-  if(local){this.user=tok;this.on=true;this.q=new Promise(r=>this._ready=r);await start(local,false);this.connect(c,true);return true}
+  if(local){this.user=tok;this.on=true;this.q=new Promise(r=>this._ready=r);this.qs=null;await start(local,false);this.connect(c,true);return true}
   $('#auth').classList.remove('hide');return this.connect(c,false)},
  locks:{},
  async lock(name,timeout,fn){const L=CLOUD.locks;const prev=L[name]||Promise.resolve();let rel;const mine=new Promise(r=>rel=r);L[name]=prev.then(()=>mine);
@@ -4594,6 +4620,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     if(!resumed){this.sb=null;this.authMode();if(!this.retryOn){this.retryOn=1;addEventListener('online',()=>{if(!S.me)this.connect(c,false)})}return false}}}else this.prov={google:false,apple:false};
   try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
    if(!this.sb){this.sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:this.lock}});
+    try{const R=this.sb.realtime,cb=R&&R.stateChangeCallbacks;if(cb){cb.close.push(e=>DIAG.add('rt sock close '+(e&&e.code||'')+' '+String(e&&e.reason||'').slice(0,60)));cb.error.push(()=>DIAG.add('rt sock error'))}}catch(e){}
     try{this.sb.auth.onAuthStateChange((ev,ses)=>{if(ses?.access_token){this.tok=ses.access_token;this.tokExp=(ses.expires_at||0)*1000;try{this.sb.realtime?.setAuth?.(ses.access_token)}catch(e){}}if(ev==='TOKEN_REFRESHED'&&this.on&&this.live&&!this.rtOk)setTimeout(()=>this.listen(),50)})}catch(e){}}}
   catch(e){this.sb=null;this.authMode();if(!resumed)toastMsg('الخادم السحابي غير متاح هنا — يعمل التطبيق محلياً');else this.retryLater();return false}
   this.authMode();let session=null,serr=null;try{const r=await this.sb.auth.getSession();session=r.data?.session;serr=r.error}catch(e){serr=e}
@@ -4722,7 +4749,10 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  async resume(away){if(!this.on||!this.sb||!this.user)return;await this.fresh();if(!this.live){this.tryNow();return}
   if(Date.now()-(this.pushAt||0)>600000)this.pushSub(false);
   this.poll(true);const dead=!this.rtOk||this.chans.some(c=>c.state&&c.state!=='joined');if(dead||away>20000){this.rjn=0;this.listen()}if(away>15000)this.soonPull(800)},
- async listen(){const me=this.user.id;for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.rt={};this.rtOk=false;await this.fresh();
+ // 1.0.91: one rejoin at a time; two at once joined the same channel twice, the server dropped one, and the drop started the cycle again
+ listen(){if(this.listening)return this.listening;this.listening=this.listen1().finally(()=>{this.listening=null});return this.listening},
+ async listen1(){const me=this.user.id;const old=this.chans;this.chans=[];this.rt={};this.rtOk=false;
+  if(old.length)await Promise.race([Promise.all(old.map(c=>{try{return this.sb.removeChannel(c).catch(()=>{})}catch(e){return null}})),new Promise(r=>setTimeout(r,2000))]);await this.fresh();
   const P={config:{private:true}};const db=this.sb.channel('db:'+me,P).on('postgres_changes',{event:'*',schema:'public'},pl=>this.onChange(pl).catch(e=>{DIAG.add('rt '+(e&&e.message||e));this.soonPull()})).subscribe((st,err)=>{if(err)DIAG.add('rt db err '+String(err&&err.message||err).slice(0,120));if(this.chans.includes(db))this.rtStatus('db',st)});
   const sig=this.sb.channel('sig:'+me,P).on('broadcast',{event:'sig'},({payload})=>{if(!payload||!isU(payload.by))return;if(payload.t==='msg'){const r=payload.row;if(r&&r.sender_id===payload.by&&chatById(r.chat_id)?.members.includes(payload.by))this.onChange({table:'messages',eventType:'INSERT',new:r}).catch(()=>{});return}if(payload.t==='prof'){if(S.users[payload.by])this.fetchUsers([payload.by]).then(()=>{if(S.open)try{renderChatTop()}catch(e){}});return}if(payload.t==='call'&&(payload.from!==payload.by||!isFriend(payload.by)))return;onSignal(payload)}).subscribe((st,err)=>{if(err)DIAG.add('rt sig err '+String(err&&err.message||err).slice(0,120));if(this.chans.includes(sig))this.rtStatus('sig',st)});this.chans.push(db,sig)},
  soonPull(ms=1500){clearTimeout(this.pt);this.pt=setTimeout(()=>this.run(()=>this.pull()),ms)},
@@ -4786,7 +4816,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  // LIVE-CONNECTION MONITOR: if the live channel drops, re-authorise and rejoin; meanwhile poll for new messages every few seconds
  rtStatus(name,status){DIAG.add('rt '+name+' '+status);this.rt||={};this.rt[name]=status;const ok=Object.values(this.rt).every(x=>x==='SUBSCRIBED');
   if(ok){const was=this.rtOk;this.rtOk=true;this.rjn=0;clearInterval(this.pollT);this.pollT=null;if(was===false)this.poll(true);return}
-  if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){this.rtOk=false;if(!this.pollT&&this.on)this.pollT=setInterval(()=>this.poll(),4000);
+  if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){this.rtOk=false;if(!this.pollT&&this.on){this.pollT=setInterval(()=>this.poll(),2500);setTimeout(()=>this.poll(),400)}
    clearTimeout(this.rejoinT);this.rejoinT=setTimeout(async()=>{if(!this.on||!this.live||this.rtOk)return;this.listen()},(this.rjn=Math.min(30000,(this.rjn||2000)*2)))}},
  async poll(force){if(!this.on||!this.live||this.polling||document.visibilityState!=='visible')return;this.polling=1;try{if(this.tokExp&&this.tokExp-Date.now()<120000)await this.fresh();
    const ids=S.chats.filter(c=>c.members.every(isU)).map(c=>c.id);if(!ids.length)return;const since=new Date((this.lastMsgTs||Date.now()-60000)-3000).toISOString();
@@ -4815,7 +4845,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  onDel(s,id,v){if(!this.on)return;const me=this.user.id;
   if(s==='messages'){this.gone.add(id);ls.set('buddy_cloud_gone',JSON.stringify([...this.gone].slice(-3000)));if(v&&v.from===me&&this.known.msgs.has(id))this.run(()=>this.sb.from('messages').delete().eq('id',id))}
   if(s==='stories'&&this.known.stories.has(id))this.run(()=>this.sb.from('stories').delete().eq('id',id).eq('user_id',me))},
- flush(){const items=[...this.dirty.values()];this.dirty.clear();for(const [s,v] of items)this.run(async()=>{try{await this.push(s,v)}catch(e){
+ flush(){const items=[...this.dirty.values()];this.dirty.clear();for(const [s,v] of items)(s==='stories'||s==='reels'?this.runSlow:this.run).call(this,async()=>{try{await this.push(s,v)}catch(e){
    if(this.netErr(e)){const k=s+'|'+v.id;if(!this.dirty.has(k))this.dirty.set(k,[s,v]);clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),this.live?4000:15000);this.live=false;this.retryLater()}else throw e}})},
  chatOK(c){return c&&(c.members||[]).length&&c.members.every(isU)&&(c.type!=='channel'||isU(c.owner))},
  fullSig(m){const k=o=>JSON.stringify(Object.keys(o||{}).sort().map(x=>[x,o[x]?1:0]));return [m.text||'',m.deleted?1:0,m.expiresAt||0,k(m.dlv),k(m.read),JSON.stringify(Object.entries(m.reactions||{}).sort()),JSON.stringify((m.opts||[]).map(o=>[o.id,(o.v||[]).length])),(m.vw||[]).length,k(m.opened),m.replyTo||''].join('|')},
