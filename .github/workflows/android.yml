@@ -20,7 +20,7 @@ jobs:
           unzip -q /tmp/g.zip -d /tmp
           set +e
           for try in 1 2 3; do
-            /tmp/gradle-8.9/bin/gradle --no-daemon --console=plain :app:assembleRelease > ../build.log 2>&1
+            /tmp/gradle-8.9/bin/gradle --no-daemon --console=plain :app:assembleBetaRelease > ../build.log 2>&1
             code=$?
             [ $code = 0 ] && break
             grep -q "429\|Could not resolve\|Could not GET" ../build.log || break
@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p out
           cp build.log out/ || true
-          A=src/app/build/outputs/apk/release/app-release-unsigned.apk
+          A=src/app/build/outputs/apk/beta/release/app-beta-release-unsigned.apk
           if [ -f "$A" ]; then "$ANDROID_HOME/build-tools/34.0.0/zipalign" -p -f 4 "$A" out/buddy-native-unsigned.apk; fi
           echo "${GITHUB_SHA}" > out/source-commit.txt
           cd out

@@ -99,6 +99,18 @@
     return ac.apply(this, arguments);
   };
 
-  // 5. Firebase token (used once the server sends native notifications)
-  try { var tok = B.fcmToken(); if (tok) window.BuddyNativeFcm = tok } catch (e) { }
+  // 5. Firebase: tell Buddy's server where to send notifications for this phone (also when the app is closed)
+  var savedFor = null;
+  function saveToken() {
+    try {
+      var tok = window.BuddyNativeFcm || B.fcmToken(); if (!tok) return;
+      window.BuddyNativeFcm = tok;
+      if (typeof CLOUD === 'undefined' || !CLOUD.on || !CLOUD.sb) return;
+      var who = myId(); if (!who || savedFor === tok + who) return;
+      CLOUD.sb.rpc('save_push_subscription', { p_endpoint: 'fcm:' + tok, p_p256dh: 'fcm', p_auth: 'fcm', p_ua: 'BuddyNative' })
+        .then(function (r) { if (r && !r.error) savedFor = tok + who });
+    } catch (e) { }
+  }
+  addEventListener('buddy-native-fcm', saveToken);
+  setInterval(saveToken, 15000); setTimeout(saveToken, 3000);
 })();

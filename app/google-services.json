@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "627641402183",
+    "project_id": "buddy87",
+    "storage_bucket": "buddy87.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:627641402183:android:0faa10f3b81b7c67cc4262",
+        "android_client_info": {
+          "package_name": "om.buddy.chat.beta"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9GrRPgtBCPbKFDNae2W5nTyxwHqqAFg0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
