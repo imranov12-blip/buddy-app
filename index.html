@@ -1926,7 +1926,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.102',APP_BUILT='2026-12-13';
+const APP_VER='1.0.103',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2060,12 +2060,12 @@ function goTab(t,dir){if(t==='cam'){openCam({});return}const m=$('#main');S.tab=
  document.addEventListener('touchend',end,{passive:true,capture:true});document.addEventListener('touchcancel',end,{passive:true,capture:true})}
 function render(){if(!S.me)return;if(typeof dialClose==='function')dialClose();const t=S.tab;const fab=$('#fab');const rl=t==='reels';
  $('#hdr').classList.toggle('hide',rl);$('#main').classList.toggle('rl',rl);if(!rl)stopReels();
- $('#hdrAct').innerHTML=t==='chats'?I.friends:t==='stories'?I.plus:t==='friends'?I.addu:I.key;$('#hdrAct').setAttribute('aria-label',t==='chats'?'الأصدقاء':t==='stories'?'قصة جديدة':'إضافة صديق');
+ $('#hdrAct').innerHTML=t==='chats'?I.friends:t==='stories'?I.plus:t==='friends'?I.addu:I.qr;$('#hdrAct').setAttribute('aria-label',t==='chats'?'الأصدقاء':t==='stories'?'قصة جديدة':t==='friends'?'إضافة صديق':'رمز QR وإضافة صديق');
  fab.classList.toggle('hide',t!=='chats'||S.cview==='channels');fab.innerHTML=I.plus;
  const h=new Date().getHours();$('#hdrSub').textContent=t==='chats'?(h<12?'صباح الخير، ':'مساء الخير، ')+me().name.split(' ')[0]:'Buddy';
  $('#hdrTitle').textContent={chats:'Buddy',stories:'القصص',friends:'الأصدقاء',me:'حسابي',reels:'بدز'}[t];
  if(t==='reels')renderReels();else if(t==='chats')renderChats();else if(t==='stories')renderStories();else if(t==='friends')renderFriends();else renderMe()}
-$('#hdrAct').onclick=()=>{if(S.tab==='chats'){S.tab='friends';renderNav();render()}else if(S.tab==='stories')storyAddSheet();else addPinSheet()};
+$('#hdrAct').onclick=()=>{if(S.tab==='chats'){S.tab='friends';renderNav();render()}else if(S.tab==='stories')storyAddSheet();else if(S.tab==='me')qrSheet('mine');else addPinSheet()};
 const DIAL=[['chat','محادثة',I.chat||I.plus,'var(--grad)'],['cam','كاميرا',I.cam,'linear-gradient(135deg,#1C7BC0,#29A3D8)'],['story','قصة',I.story,'linear-gradient(135deg,#5A3E9E,#1F7FC4)'],['group','مجموعة',I.group,'linear-gradient(135deg,#1FA39A,#2BB673)'],['pin','إضافة PIN',I.key,'linear-gradient(135deg,#2E3A4B,#1F7FC4)']];
 function dialOpen(){if($('#dial'))return dialClose();const d=document.createElement('div');d.id='dial';
  d.innerHTML=`<div class="dbg"></div><div class="dlist">${DIAL.map(([k,t,ic,bg],n)=>`<button data-d="${k}" style="--n:${DIAL.length-1-n}"><span>${t}</span><i style="background:${bg}">${ic}</i></button>`).join('')}</div>`;
@@ -2245,11 +2245,13 @@ const QR={raf:0,stream:null,det:null,busy:false,
 function qrSheet(tab='mine'){QR.stop();const mine=tab==='mine';
  sheet(`<div class="qrs"><div class="qrseg"><button data-q="mine" class="${mine?'on':''}">${I.qr} رمزي</button><button data-q="scan" class="${mine?'':'on'}">${I.scan} مسح رمز</button></div>
   ${mine?`<div class="qrcard"><div class="qrwho">${av(me(),44)}<span><b class="nt">${esc(me().name)}</b><small>@${esc(me().username||'')} · PIN ${me().pin}</small></span></div><div class="qrimg">${QR.svg(QR.link(),236)}</div><p>${L('يمسح صديقك هذا الرمز من Buddy أو من كاميرا هاتفه ليضيفك فوراً')}</p></div>
-   <div class="qract"><button data-q="share">${I.share||'<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>'}<span>مشاركة</span></button><button data-q="save">${I.img}<span>حفظ الصورة</span></button><button data-q="link">${I.copy}<span>نسخ الرابط</span></button></div>`
+   <div class="qract"><button data-q="share">${I.share||'<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>'}<span>مشاركة</span></button><button data-q="save">${I.img}<span>حفظ الصورة</span></button><button data-q="link">${I.copy}<span>نسخ الرابط</span></button></div>
+   <div class="sect">طرق إضافة الأصدقاء</div>${[['scan','مسح رمز QR','امسح رمز صديقك بالكاميرا',I.scan],['pin','عبر رمز PIN','أدخل رمز صديقك',I.key],['quick','الإضافة السريعة','اقتراحات وبحث',I.bolt],['nfc','عن قرب NFC','المس هاتف صديقك',I.nfc],['follow','المتابعة','تابع ما يعجبك',I.follow]].map(([k,t,d,ic])=>`<button class="opt" data-q="am:${k}">${ic}<span>${t}<small style="display:block;color:var(--mut);font-size:13px">${d}</small></span></button>`).join('')}`
   :`<div class="qrcam" id="qrBox"><video id="qrV" playsinline muted autoplay></video><i class="qrc tl"></i><i class="qrc tr"></i><i class="qrc bl"></i><i class="qrc br"></i><b class="qrline"></b></div><p class="qrmsg" id="qrM">${L('جارٍ تشغيل الكاميرا…')}</p>
    <div class="qract"><label>${I.img}<span>من الصور</span><input type="file" accept="image/*" id="qrF" hidden></label><button data-q="pin">${I.key}<span>إدخال PIN</span></button><button data-q="mine">${I.qr}<span>رمزي</span></button></div>`}</div>`,
  async e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=b.dataset.q;
   if(q==='mine'||q==='scan')return qrSheet(q);if(q==='pin'){QR.stop();return addPinSheet()}
+  if(q.startsWith('am:')){const k=q.slice(3);if(k==='scan')return qrSheet('scan');if(k==='pin')return addPinSheet();closeSheet();return setTimeout(()=>({quick:quickAddSheet,nfc:nfcSheet,follow:discoverSheet})[k](),60)}
   if(q==='link')return copy(QR.link(),'تم نسخ رابط الإضافة');
   if(q==='share'||q==='save'){const blob=await QR.png();const f=new File([blob],`Buddy-${me().pin}.png`,{type:'image/png'});
    if(q==='share'&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'Buddy',text:L('أضفني على Buddy')+' '+QR.link()})}catch(er){}return}
