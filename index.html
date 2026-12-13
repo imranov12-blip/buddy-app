@@ -1892,13 +1892,13 @@ async function start(u,fresh){S.me=u;ls.set('buddy_session',u.id);if(!isU(u.id))
  me().lastSeen=Date.now();await saveUser(me());setTimeout(()=>PRES.start(),1500);
  // mark everything addressed to me as delivered
  for(const c of S.chats)for(const m of msgsOf(c.id))if(m.from!==me().id&&m.from!=='sys'&&!m.dlv[me().id]){m.dlv[me().id]=Date.now();await saveMsg(m)}
- $('#auth').classList.add('hide');['#hdr','#main','#nav'].forEach(s=>$(s).classList.remove('hide'));S.tab='chats';S.cview='chats';renderNav();render();try{const t=Math.round(performance.now());setTimeout(()=>{try{CLOG.add('boot',{ms:t,sw:!!navigator.serviceWorker?.controller})}catch(e){}},3000)}catch(e){}if(!fresh&&me().settings.lock)showLock('unlock');setTimeout(openFromHash,400);setTimeout(notifPrompt,2500)}
+ $('#auth').classList.add('hide');['#hdr','#main','#nav'].forEach(s=>$(s).classList.remove('hide'));S.tab='chats';S.cview='chats';renderNav();render();try{const t=Math.round(performance.now());setTimeout(()=>{try{CLOG.add('boot',{ms:t,sw:!!navigator.serviceWorker?.controller})}catch(e){}},3000)}catch(e){}if(!fresh&&me().settings.lock)showLock('unlock');setTimeout(openFromHash,400);setTimeout(callFromNotes,1200);setTimeout(notifPrompt,2500)}
 function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!('Notification' in window)||Notification.permission!=='default')return;ls.set('buddy_notif_asked','1');
  sheet(`<div class="ssoh"><span class="pi" style="background:var(--grad)">${I.bell}</span><h3>لا تفوّت أي رسالة</h3></div><p class="pad note">فعّل الإشعارات لتصلك الرسائل وPing والمكالمات حتى عندما يكون Buddy مغلقاً.</p><div class="pad" style="display:grid;gap:8px"><button class="btn" data-x="on">تفعيل الإشعارات</button><button class="btn alt" data-x="later">لاحقاً</button></div>`,e=>{const b=e.target.closest('[data-x]');if(!b)return;closeSheet();if(b.dataset.x==='on')ALERT.askNotify()})}
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.98',APP_BUILT='2026-12-13';
+const APP_VER='1.0.99',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -3466,8 +3466,21 @@ async function startCall(kind){const c=chatById(S.open);const o=c&&other(c);if(!
 function botCall(b,kind){if(CALL.st||!S.me||isBlk(b))return;const c=S.chats.find(x=>x.type==='dm'&&x.members.includes(b));if(!c)return;
  const st=CALL.st={id:uid(),peer:b,chat:c.id,kind,dir:'in',bot:true,state:'incoming',muted:false,camOff:false,facing:'user'};showCall();ring('in');
  st.to=setTimeout(()=>{if(CALL.st===st&&st.state==='incoming')endCall('missed',true)},25000)}
+// 1.0.99: a call push reaches the phone even when the live connection is asleep. Show the call screen from the push at once,
+// wake the live connection, and take the caller's offer when its next resend arrives (the caller resends every 4 seconds).
+function pushCall(d,tap){if(!S.me||!d||!isU(d.from)||!d.call)return;const age=Math.max(0,Date.now()-(+d.ts||Date.now()));if(age>40000)return;
+ const st=CALL.st;if(st){if(st.id===d.call&&tap&&st.state==='incoming')showCall();return}if(isBlk(d.from))return;
+ (async()=>{await ensureDM(d.from);if(CALL.st)return;const kind=d.media==='video'||/فيديو|🎥/.test(String(d.body||''))?'video':'voice';
+  const n=CALL.st={id:String(d.call),peer:d.from,chat:dmId(me().id,d.from),kind,dir:'in',bot:false,state:'incoming',offer:null,fromPush:true,muted:false,camOff:false,facing:'user'};
+  CLOG.add('call_in_push',{cid:n.id,tap:!!tap,age,hidden:document.hidden});showCall();ring('in');
+  n.to=setTimeout(()=>{if(CALL.st===n&&n.state==='incoming')endCall('missed',true)},Math.max(8000,40000-age));
+  try{CLOUD.resume(0)}catch(e){}})()}
+// the call notifications Buddy shows on the phone: read them when the app opens, and clear one once the call is answered or over
+async function callNotes(){try{const r=await navigator.serviceWorker?.getRegistration();return r?await r.getNotifications():[]}catch(e){return[]}}
+async function callFromNotes(){if(!S.me||CALL.st)return;const ns=await callNotes();for(const n of ns){const d=n.data||{};if(d.kind==='call'&&Date.now()-(+d.ts||0)<40000){pushCall(d,true);return}}}
+async function closeCallNote(id){if(!id)return;const ns=await callNotes();ns.forEach(n=>{if(n.tag==='call-'+id)try{n.close()}catch(e){}})}
 const SIGSEEN=new Set();async function onSignal(d){const st=CALL.st;if(d.t!=='cam'){const k=d.id+':'+d.t;if(SIGSEEN.has(k))return;SIGSEEN.add(k)}
- if(d.t==='call'){if(d.to!==me().id)return;if(st||isBlk(d.from)){bcast({t:'busy',id:d.id,to:d.from});return}
+ if(d.t==='call'){if(d.to!==me().id)return;if(st&&st.fromPush&&st.id===d.id&&!st.offer){st.offer=d.sdp;if(st.state==='incoming'){st.kind=d.kind;updateCall()}CLOG.add('call_offer_late',{cid:d.id,state:st.state});bcast({t:'ringing',id:d.id,to:d.from});st.offerWait?.();return}if(st||isBlk(d.from)){bcast({t:'busy',id:d.id,to:d.from});return}
   await ensureDM(d.from);const n=CALL.st={id:d.id,peer:d.from,chat:dmId(me().id,d.from),kind:d.kind,dir:'in',bot:false,state:'incoming',offer:d.sdp,muted:false,camOff:false,facing:'user'};
   showCall();ring('in');bcast({t:'ringing',id:d.id,to:d.from});n.to=setTimeout(()=>{if(CALL.st===n&&n.state==='incoming')endCall('missed',true)},31000);return}
  if(!st||st.id!==d.id)return;
@@ -3476,13 +3489,14 @@ const SIGSEEN=new Set();async function onSignal(d){const st=CALL.st;if(d.t!=='ca
  else if(d.t==='decline')endCall('declined',true);else if(d.t==='busy')endCall('busy',true);
  else if(d.t==='cancel')endCall('missed',true);else if(d.t==='end')endCall('done',true);
  else if(d.t==='cam'){st.remoteCamOff=d.off;updateCall()}}
-async function acceptCall(asVoice){VOL.ctx();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}const st=CALL.st;if(!st||st.state!=='incoming')return;CLOG.add('call_start',{kind:asVoice?'voice':st.kind,dir:'in',cid:st.id});stopRing();clearTimeout(st.to);if(asVoice)st.kind='voice';st.state='connecting';updateCall();await getMedia();if(CALL.st!==st)return;
+async function acceptCall(asVoice){VOL.ctx();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}const st=CALL.st;if(!st||st.state!=='incoming')return;CLOG.add('call_start',{kind:asVoice?'voice':st.kind,dir:'in',cid:st.id});stopRing();clearTimeout(st.to);if(asVoice)st.kind='voice';st.state='connecting';updateCall();await getMedia();if(CALL.st!==st)return;closeCallNote(st.id);
  if(st.bot)return connected();
+ if(!st.offer){try{CLOUD.resume(0)}catch(e){}await new Promise(r=>{st.offerWait=r;setTimeout(r,15000)});st.offerWait=null;if(CALL.st!==st)return;if(!st.offer){CLOG.add('call_no_offer',{cid:st.id});toastMsg('تعذّر الاتصال، أعد الاتصال بالمتصل');return endCall('failed')}}
  try{st.pc=mkPC();await st.pc.setRemoteDescription(st.offer);const a=await st.pc.createAnswer();await st.pc.setLocalDescription(a);HQ.tune(st.pc);await iceDone(st.pc);if(CALL.st!==st)return;bcast({t:'ans',id:st.id,sdp:plainSD(st.pc.localDescription)});connected()}
  catch(e){toastMsg('تعذّر بدء المكالمة');endCall('failed')}}
 function connected(){const st=CALL.st;if(!st)return;stopRing();clearTimeout(st.to);st.state='active';st.t0=Date.now();updateCall();st.timer=setInterval(()=>{if(CALL.st!==st)return clearInterval(st.timer);$('#cStat').textContent=fmtDur((Date.now()-st.t0)/1000);if(!st.bot&&((Date.now()-st.t0)/1000|0)%2===0)HQ.stats(st);if(!st.bot&&((Date.now()-st.t0)/1000|0)%8===3)callLevels(st);
  if(st.bot)$('#call').classList.toggle('speaking',Math.sin(Date.now()/900)>-.2)},1000)}
-async function endCall(status,remote){const st=CALL.st;if(!st)return;CALL.st=null;CLOG.add('call_end',{status,remote:!!remote,dur:st.t0?Math.round((Date.now()-st.t0)/1000):0,cid:st.id,boost:VOL.live,gain:+(VOL.auto||1).toFixed(2)});clearInterval(st.rs);stopRing();clearTimeout(st.to);clearInterval(st.timer);
+async function endCall(status,remote){const st=CALL.st;if(!st)return;CALL.st=null;if(st.dir==='in')closeCallNote(st.id);CLOG.add('call_end',{status,remote:!!remote,dur:st.t0?Math.round((Date.now()-st.t0)/1000):0,cid:st.id,boost:VOL.live,gain:+(VOL.auto||1).toFixed(2)});clearInterval(st.rs);stopRing();clearTimeout(st.to);clearInterval(st.timer);
  if(!remote&&!st.bot)bcast({t:st.state==='active'?'end':st.dir==='out'?'cancel':'decline',id:st.id,to:st.peer});
  try{st.pc?.close()}catch(e){}VOL.detach();try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}st.local?.getTracks().forEach(t=>t.stop());
  const dur=st.t0?Math.round((Date.now()-st.t0)/1000):0;
@@ -5234,7 +5248,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  DB.put=function(s,v){const r=_put(s,v);if(CLOUD.on)CLOUD.onPut(s,v);return r};
  DB.del=async function(s,id){if(CLOUD.on){const v=s==='messages'?await DB.get('messages',id):null;CLOUD.onDel(s,id,v)}return _del(s,id)}}
 SET.cloud=()=>CLOUD.sheet();if(window.__mockSB)window.__CLOUD=CLOUD;window.__T={DB:()=>DB,S:()=>S,G:()=>({groupAct,isAdm,sendMsg,GC,NUDGE,swVideoURL})};
-{let hiddenAt=0;const back=()=>{const away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;CLOUD.resume(away)};
+{let hiddenAt=0;const back=()=>{const away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;CLOUD.resume(away);callFromNotes()};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}back()});
  addEventListener('pageshow',e=>{if(e.persisted){hiddenAt=hiddenAt||Date.now()-30000;back()}});addEventListener('online',()=>{if(CLOUD.live)CLOUD.resume(30000)});
  // keep the token fresh while the app is open (background timers can be throttled)
@@ -5311,9 +5325,9 @@ const ALERT={url:null,el:null,ok:false,
    const reg=await navigator.serviceWorker?.getRegistration?.();if(reg)reg.showNotification(title,{body,tag:'ping',renotify:true,requireInteraction:true,vibrate:[300,100,300,100,500],icon:'notif-icon.png',badge:'badge.png'});else new Notification(title,{body})}catch(e){}},
  async askNotify(){if(!('Notification' in window)||!('PushManager' in window)){return toastMsg(PWA.ios&&!PWA.standalone()?'على iPhone: ثبّت Buddy على الشاشة الرئيسية أولاً (مشاركة ← إضافة إلى الشاشة الرئيسية) ثم فعّل الإشعارات من داخله':'هذا المتصفح لا يدعم الإشعارات')}
   const r=CLOUD.on?await CLOUD.pushSub(true):await Notification.requestPermission();const ok=r==='ok'||r==='granted';if(!ok&&'Notification' in window&&Notification.permission==='denied'){render();return sheet(`<h3>${L('الإشعارات محظورة على هذا الهاتف')}</h3><p style="padding:0 16px;line-height:1.8">${L(PWA.ios?'افتح الإعدادات ← الإشعارات ← Buddy، وفعّل «السماح بالإشعارات»، ثم ارجع إلى Buddy واضغط «تفعيل» مرة أخرى.':'افتح إعدادات الهاتف ← التطبيقات ← Buddy (أو Chrome إن فتحت Buddy من المتصفح) ← الإشعارات، وفعّلها، ثم ارجع إلى Buddy واضغط «تفعيل» مرة أخرى.')}</p><div class="pad"><button class="btn" data-x="ok">${L('حسناً')}</button></div>`,e=>{if(e.target.closest('[data-x]'))closeSheet()})}toastMsg(ok?'تم تفعيل الإشعارات ✓ — ستصلك الرسائل وPing والمكالمات والتطبيق مغلق':'لم يتم السماح بالإشعارات');render()}};
-navigator.serviceWorker?.addEventListener?.('message',e=>{const d=e.data||{};if(d.buddyPush&&CLOUD.on&&CLOUD.live){CLOUD.poll(true)}const o=d.buddyOpen;if(o&&S.me){if(o.chat&&chatById(o.chat)){closeAll();openChat(o.chat);if(o.reply)setTimeout(()=>{try{$('#cText').focus()}catch(e){}},300)}}});
-addEventListener('hashchange',()=>{if(/^#(add|reel|chat|reply)=/.test(location.hash))openFromHash()});
-function openFromHash(){const am=location.hash.match(/^#add=([0-9A-Za-z]{8})$/);if(am&&S.me){history.replaceState(null,'',location.pathname);setTimeout(()=>qrFound(am[1].toUpperCase()),500);return}const rm=location.hash.match(/^#reel=(.+)$/);if(rm&&S.me){const id=decodeURIComponent(rm[1]);history.replaceState(null,'',location.pathname);setTimeout(()=>openReel(id),600);return}const m=location.hash.match(/^#(chat|reply)=(.+)$/);if(m&&S.me){const id=decodeURIComponent(m[2]),rep=m[1]==='reply';history.replaceState(null,'',location.pathname);const tryOpen=(n)=>{if(chatById(id)){closeAll();openChat(id);if(rep)setTimeout(()=>{try{$('#cText').focus()}catch(e){}},300)}else if(n<10)setTimeout(()=>tryOpen(n+1),800)};tryOpen(0)}}
+navigator.serviceWorker?.addEventListener?.('message',e=>{const d=e.data||{};if(d.buddyPush&&d.buddyPush.kind==='call'){pushCall(d.buddyPush,false);return}if(d.buddyPush&&CLOUD.on&&CLOUD.live){CLOUD.poll(true)}const o=d.buddyOpen;if(o&&o.kind==='call'){pushCall(o,true);return}if(o&&S.me){if(o.chat&&chatById(o.chat)){closeAll();openChat(o.chat);if(o.reply)setTimeout(()=>{try{$('#cText').focus()}catch(e){}},300)}}});
+addEventListener('hashchange',()=>{if(/^#(add|reel|chat|reply|call)=/.test(location.hash))openFromHash()});
+function openFromHash(){const cm=location.hash.match(/^#call=([0-9a-f-]{36})~([0-9A-Za-z_-]{1,40})~(\d{1,15})~([01])$/);if(cm&&S.me){history.replaceState(null,'',location.pathname);pushCall({from:cm[1],call:cm[2],ts:+cm[3],media:cm[4]==='1'?'video':'voice'},true);return}const am=location.hash.match(/^#add=([0-9A-Za-z]{8})$/);if(am&&S.me){history.replaceState(null,'',location.pathname);setTimeout(()=>qrFound(am[1].toUpperCase()),500);return}const rm=location.hash.match(/^#reel=(.+)$/);if(rm&&S.me){const id=decodeURIComponent(rm[1]);history.replaceState(null,'',location.pathname);setTimeout(()=>openReel(id),600);return}const m=location.hash.match(/^#(chat|reply)=(.+)$/);if(m&&S.me){const id=decodeURIComponent(m[2]),rep=m[1]==='reply';history.replaceState(null,'',location.pathname);const tryOpen=(n)=>{if(chatById(id)){closeAll();openChat(id);if(rep)setTimeout(()=>{try{$('#cText').focus()}catch(e){}},300)}else if(n<10)setTimeout(()=>tryOpen(n+1),800)};tryOpen(0)}}
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>ALERT.unlock(),{capture:true,passive:true}));
 SET.notif=()=>ALERT.askNotify();SET.notifs=()=>NOTIF.open();addEventListener('visibilitychange',()=>{if(document.hidden)NOTIF.badge()});SET.nbarHide=()=>{ls.set('buddy_nbar',String(Date.now()+3*864e5));render()};
 // KEYBOARD: fit the app to the part of the screen above the keyboard (iPhone otherwise slides the whole page up and hides the chat bar)

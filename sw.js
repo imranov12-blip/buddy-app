@@ -2,7 +2,7 @@
 // · the app opens at once from the phone's saved copy, and the newest copy is fetched quietly for the next start
 // · stickers and animated profile pictures are separate files, kept on the phone once downloaded
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v1.0.98';
+const CACHE = 'buddy-v1.0.99';
 const STK_CACHE = 'buddy-stk';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './notif-icon.png', './badge.png'];
 const STK = ["stk/g1.webp", "stk/g2.webp", "stk/g3.webp", "stk/g4.webp", "stk/g5.webp", "stk/g6.webp", "stk/g7.webp", "stk/g8.webp", "stk/g9.webp", "stk/g10.webp", "stk/g11.webp", "stk/g12.webp", "stk/g13.webp", "stk/g14.webp", "stk/g15.webp", "stk/g16.webp", "stk/a1.webp", "stk/a2.webp", "stk/a3.webp", "stk/a4.webp", "stk/a5.webp", "stk/a6.webp", "stk/a7.webp", "stk/a8.webp"];
@@ -86,7 +86,8 @@ self.addEventListener('push', e => {
     // the open app already shows it; iPhone requires every push to show a notification
     // wake any open copy of the app so it fetches the new message at once
     wins.forEach(w => { try { w.postMessage({ buddyPush: d }); } catch (x) {} });
-    if (focused && !IOS && d.kind !== 'call' && d.kind !== 'test') return;
+    // 1.0.99: an open app shows the incoming call screen itself from this push, so no notification on top of it
+    if (focused && !IOS && d.kind !== 'test') return;
     const urgent = d.kind === 'ping' || d.kind === 'call';
     const tag = d.kind === 'call' ? 'call-' + (d.call || '') : (d.chat || 'buddy');
     // like WhatsApp: one notification per chat. New messages are added to it (newest first, up to 6 lines),
@@ -138,7 +139,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const d = e.notification.data || {};
   const reply = e.action === 'reply';
-  const hash = d.chat ? (reply ? '#reply=' : '#chat=') + encodeURIComponent(d.chat) : d.kind === 'call' && d.from ? '#call=' + encodeURIComponent(d.from) : '';
+  const hash = d.chat ? (reply ? '#reply=' : '#chat=') + encodeURIComponent(d.chat) : d.kind === 'call' && d.from ? '#call=' + [d.from, d.call || '', d.ts || Date.now(), /فيديو|🎥/.test(String(d.body || '')) ? 1 : 0].map(x => encodeURIComponent(String(x))).join('~') : '';
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const w of wins) {
