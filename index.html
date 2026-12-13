@@ -2145,7 +2145,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.114',APP_BUILT='2026-12-13';
+const APP_VER='1.0.115',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -3719,19 +3719,19 @@ async function startCall(kind){const c=chatById(S.open);const o=c&&other(c);if(!
  const st=CALL.st={id:uid(),peer:o.id,chat:c.id,kind,dir:'out',bot:!!o.bot,state:'dialing',muted:false,camOff:false,facing:'user'};CLOG.add('call_start',{kind,dir:'out',cid:st.id});showCall();ring('out');await getMedia();if(CALL.st!==st)return;updateCall();
  if(st.bot){st.to=setTimeout(()=>{if(CALL.st!==st)return;st.state='ringing';updateCall();st.to=setTimeout(()=>{if(CALL.st!==st)return;Math.random()<.85?connected():endCall('missed',true)},2600+Math.random()*2000)},900);return}
  try{st.pc=mkPC();const of=await st.pc.createOffer();await st.pc.setLocalDescription(of);await iceDone(st.pc)}catch(e){toastMsg('المتصفح لا يسمح بالمكالمات هنا — افتح ملف Buddy مباشرة');return endCall('failed',true)}
- if(CALL.st!==st)return;const inv={t:'call',id:st.id,from:me().id,to:o.id,kind,sdp:plainSD(st.pc.localDescription)};bcast(inv);CLOUD.callPush(o.id,st.id,kind).then(r=>{if(CALL.st!==st||!r||r.sent!==0)return;CLOG.add('call_nopush',{cid:st.id,off:!!r.off});
+ if(CALL.st!==st)return;const inv={t:'call',id:st.id,from:me().id,to:o.id,kind,ts:Date.now(),sdp:plainSD(st.pc.localDescription)};bcast(inv);CLOUD.callPush(o.id,st.id,kind).then(r=>{if(CALL.st!==st||!r||r.sent!==0)return;CLOG.add('call_nopush',{cid:st.id,off:!!r.off});
   setTimeout(()=>{if(CALL.st===st&&st.state==='dialing'){st.unreach=1;updateCall()}},7000)});
  st.rs=setInterval(()=>{if(CALL.st!==st||st.state==='active'){clearInterval(st.rs);return}CLOUD.sigOut(inv)},4000);
- st.to=setTimeout(()=>{clearInterval(st.rs);if(CALL.st===st&&st.state!=='active'){bcast({t:'cancel',id:st.id,to:st.peer});endCall('missed',true)}},45000)}
+ st.to=setTimeout(()=>{clearInterval(st.rs);if(CALL.st===st&&st.state!=='active'){bcast({t:'cancel',id:st.id,to:st.peer});try{CLOUD.callEndPush(st.peer)}catch(e){}endCall('missed',true)}},45000)}
 function botCall(b,kind){if(CALL.st||!S.me||isBlk(b))return;const c=S.chats.find(x=>x.type==='dm'&&x.members.includes(b));if(!c)return;
  const st=CALL.st={id:uid(),peer:b,chat:c.id,kind,dir:'in',bot:true,state:'incoming',muted:false,camOff:false,facing:'user'};showCall();ring('in');
  st.to=setTimeout(()=>{if(CALL.st===st&&st.state==='incoming')endCall('missed',true)},25000)}
 // 1.0.99: a call push reaches the phone even when the live connection is asleep. Show the call screen from the push at once,
 // wake the live connection, and take the caller's offer when its next resend arrives (the caller resends every 4 seconds).
 function pushCall(d,tap){if(!S.me||!d||!isU(d.from)||!d.call)return;const age=Math.max(0,Date.now()-(+d.ts||Date.now()));if(age>40000)return;
- const st=CALL.st;if(st){if(st.id===d.call&&tap&&st.state==='incoming')showCall();return}if(isBlk(d.from))return;
+ const st=CALL.st;if(st){if(st.id===d.call&&tap&&st.state==='incoming')showCall();return}if(isBlk(d.from))return;if((CALLDONE[d.from]||0)>(+d.ts||Date.now())-3000){CLOG.add('call_push_stale',{cid:d.call});closeCallNote(d.call);return}
  (async()=>{await ensureDM(d.from);if(CALL.st)return;const kind=d.media==='video'||/فيديو|🎥/.test(String(d.body||''))?'video':'voice';
-  const n=CALL.st={id:String(d.call),peer:d.from,chat:dmId(me().id,d.from),kind,dir:'in',bot:false,state:'incoming',offer:null,fromPush:true,muted:false,camOff:false,facing:'user'};
+  const n=CALL.st={id:String(d.call),peer:d.from,chat:dmId(me().id,d.from),kind,dir:'in',bot:false,state:'incoming',offer:null,fromPush:true,tIn:Date.now(),muted:false,camOff:false,facing:'user'};
   CLOG.add('call_in_push',{cid:n.id,tap:!!tap,age,hidden:document.hidden});showCall();ring('in');
   n.to=setTimeout(()=>{if(CALL.st===n&&n.state==='incoming')endCall('missed',true)},Math.max(8000,40000-age));
   try{CLOUD.resume(0)}catch(e){}})()}
@@ -3739,9 +3739,14 @@ function pushCall(d,tap){if(!S.me||!d||!isU(d.from)||!d.call)return;const age=Ma
 async function callNotes(){try{const r=await navigator.serviceWorker?.getRegistration();return r?await r.getNotifications():[]}catch(e){return[]}}
 async function callFromNotes(){if(!S.me||CALL.st)return;const ns=await callNotes();for(const n of ns){const d=n.data||{};if(d.kind==='call'&&Date.now()-(+d.ts||0)<40000){pushCall(d,true);return}}}
 async function closeCallNote(id){if(!id)return;const ns=await callNotes();ns.forEach(n=>{if(n.tag==='call-'+id)try{n.close()}catch(e){}})}
+// 1.0.115: when the caller hangs up, their app saves a call log in the chat. That log reaches this phone through the database
+// or the 2.5 s catch-up check even when the live hang-up signal was lost, so it stops a call that is still ringing here.
+const CALLDONE={};function callLogged(n){const t=Date.parse(n.created_at)||Date.now();CALLDONE[n.sender_id]=Math.max(CALLDONE[n.sender_id]||0,t);const st=CALL.st;
+ if(!st||st.dir!=='in'||st.bot||st.peer!==n.sender_id)return;const from=st.cts||(st.tIn||Date.now())-2000;if(t<from)return;
+ CLOG.add('call_end_by_log',{cid:st.id,state:st.state,lag:Date.now()-t});if(st.state==='incoming')endCall('missed',true);else if(st.state==='active'||st.state==='connecting')endCall('done',true)}
 const SIGSEEN=new Set();async function onSignal(d){const st=CALL.st;if(d.t!=='cam'){const k=d.id+':'+d.t;if(SIGSEEN.has(k))return;SIGSEEN.add(k)}
- if(d.t==='call'){if(d.to!==me().id)return;if(st&&st.fromPush&&st.id===d.id&&!st.offer){st.offer=d.sdp;if(st.state==='incoming'){st.kind=d.kind;updateCall()}CLOG.add('call_offer_late',{cid:d.id,state:st.state});bcast({t:'ringing',id:d.id,to:d.from});st.offerWait?.();return}if(st||isBlk(d.from)){bcast({t:'busy',id:d.id,to:d.from});return}
-  await ensureDM(d.from);const n=CALL.st={id:d.id,peer:d.from,chat:dmId(me().id,d.from),kind:d.kind,dir:'in',bot:false,state:'incoming',offer:d.sdp,muted:false,camOff:false,facing:'user'};
+ if(d.t==='call'){if(d.to!==me().id)return;if(st&&st.fromPush&&st.id===d.id&&!st.offer){st.offer=d.sdp;if(+d.ts)st.cts=+d.ts;if(st.state==='incoming'){st.kind=d.kind;updateCall()}CLOG.add('call_offer_late',{cid:d.id,state:st.state});bcast({t:'ringing',id:d.id,to:d.from});st.offerWait?.();return}if(st||isBlk(d.from)){bcast({t:'busy',id:d.id,to:d.from});return}
+  await ensureDM(d.from);const n=CALL.st={id:d.id,peer:d.from,chat:dmId(me().id,d.from),kind:d.kind,dir:'in',bot:false,state:'incoming',offer:d.sdp,cts:+d.ts||0,tIn:Date.now(),muted:false,camOff:false,facing:'user'};
   showCall();ring('in');bcast({t:'ringing',id:d.id,to:d.from});n.to=setTimeout(()=>{if(CALL.st===n&&n.state==='incoming')endCall('missed',true)},31000);return}
  if(!st||st.id!==d.id)return;
  if(d.t==='ringing'&&st.state==='dialing'){st.state='ringing';updateCall()}
@@ -3757,7 +3762,7 @@ async function acceptCall(asVoice){VOL.ctx();try{if(navigator.audioSession)navig
 function connected(){const st=CALL.st;if(!st)return;stopRing();clearTimeout(st.to);st.state='active';st.t0=Date.now();updateCall();st.timer=setInterval(()=>{if(CALL.st!==st)return clearInterval(st.timer);$('#cStat').textContent=fmtDur((Date.now()-st.t0)/1000);if(!st.bot&&((Date.now()-st.t0)/1000|0)%2===0)HQ.stats(st);if(!st.bot&&((Date.now()-st.t0)/1000|0)%8===3)callLevels(st);
  if(st.bot)$('#call').classList.toggle('speaking',Math.sin(Date.now()/900)>-.2)},1000)}
 async function endCall(status,remote){const st=CALL.st;if(!st)return;CALL.st=null;if(st.dir==='in')closeCallNote(st.id);CLOG.add('call_end',{status,remote:!!remote,dur:st.t0?Math.round((Date.now()-st.t0)/1000):0,cid:st.id,boost:VOL.live,gain:+(VOL.auto||1).toFixed(2)});clearInterval(st.rs);stopRing();clearTimeout(st.to);clearInterval(st.timer);
- if(!remote&&!st.bot)bcast({t:st.state==='active'?'end':st.dir==='out'?'cancel':'decline',id:st.id,to:st.peer});
+ if(!remote&&!st.bot){const eo={t:st.state==='active'?'end':st.dir==='out'?'cancel':'decline',id:st.id,to:st.peer};bcast(eo);if(st.dir==='out')try{CLOUD.callEndPush(st.peer)}catch(e){}[2500,6000].forEach(ms=>setTimeout(()=>{try{CLOUD.sigOut(eo)}catch(e){}},ms))}
  try{st.pc?.close()}catch(e){}VOL.detach();try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}st.local?.getTracks().forEach(t=>t.stop());
  const dur=st.t0?Math.round((Date.now()-st.t0)/1000):0;
  $('#cStat').textContent=st.t0?'انتهت المكالمة · '+fmtDur(dur):{declined:'رُفضت المكالمة',busy:'الخط مشغول',missed:st.dir==='out'?'لم يتم الرد':'مكالمة فائتة',failed:'تعذّر الاتصال'}[status]||'انتهت المكالمة';
@@ -5182,7 +5187,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    catch(e){try{this.prov=JSON.parse(ls.get('buddy_prov')||'null')||{}}catch(x){this.prov={}}
     if(!resumed){this.sb=null;this.authMode();if(!this.retryOn){this.retryOn=1;addEventListener('online',()=>{if(!S.me)this.connect(c,false)})}return false}}}else this.prov={google:false,apple:false};
   try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
-   if(!this.sb){this.sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:this.lock}});
+   if(!this.sb){this.sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:this.lock},realtime:{heartbeatIntervalMs:15000,timeout:8000,reconnectAfterMs:t=>[400,1000,2000,4000][t-1]||6000}});
     try{const R=this.sb.realtime,cb=R&&R.stateChangeCallbacks;if(cb){cb.close.push(e=>DIAG.add('rt sock close '+(e&&e.code||'')+' '+String(e&&e.reason||'').slice(0,60)));cb.error.push(()=>DIAG.add('rt sock error'))}}catch(e){}
     try{this.sb.auth.onAuthStateChange((ev,ses)=>{if(ses?.access_token){this.tok=ses.access_token;this.tokExp=(ses.expires_at||0)*1000;try{this.sb.realtime?.setAuth?.(ses.access_token)}catch(e){}}if(ev==='TOKEN_REFRESHED'&&this.on&&this.live&&!this.rtOk)setTimeout(()=>this.listen(),50)})}catch(e){}}}
   catch(e){this.sb=null;this.authMode();if(!resumed)toastMsg('الخادم السحابي غير متاح هنا — يعمل التطبيق محلياً');else this.retryLater();return false}
@@ -5328,6 +5333,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   if(!t){return this.soonPull()}
   const MSG_REL={receipts:1,reactions:1,poll_votes:1,message_views:1,snap_opens:1};
   if(t==='messages'&&n.created_at)this.lastMsgTs=Math.max(this.lastMsgTs||0,Date.parse(n.created_at));
+  if(t==='messages'&&ev!=='DELETE'&&n.type==='call'&&n.sender_id&&n.sender_id!==me){try{callLogged(n)}catch(e){}}
   if(t==='messages'&&ev==='UPDATE'&&n.sender_id===me){const lm=await DB.get('messages',n.id);if(lm){let ch=false;if(n.expires_at&&!lm.expiresAt){lm.expiresAt=Date.parse(n.expires_at);ch=true}if(n.deleted&&!lm.deleted){lm.deleted=true;ch=true}if(ch){this.applying=true;try{await CLOUD.rput('messages',lm)}finally{this.applying=false}return onSync({t:'m',id:lm.id,chatId:lm.chatId,tab:'cloud'})}}return}
   if(t==='messages'){if(ev==='DELETE'){const id=o.id;if(!id)return;this.applying=true;try{await CLOUD.rdel('messages',id)}finally{this.applying=false}const lm=Object.values(S.msgs).flat().find(m=>m.id===id);if(lm)onSync({t:'d',id,chatId:lm.chatId,tab:'cloud'});return}
    if(n.sender_id===me&&this.known.msgs.has(n.id))return;if(this.gone.has(n.id))return;
@@ -5379,12 +5385,14 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   const tok=(await this.fresh())?.access_token;if(!tok)return;const c=this.cfg();
   try{await fetch(c.url+'/realtime/v1/api/broadcast',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({messages:[{topic:'sig:'+to,event:'sig',payload,private:true}]})})}catch(e){}},
  async readTimer(ids){if(!this.on||!this.sb)return;try{await this.sb.rpc('start_read_timer',{p_ids:ids})}catch(e){}},
+ // 1.0.115: tell the other person's phone at once that the call is over (the push function checks you are contacts); the saved call log stays as the fallback
+ callEndPush(to){if(!this.on||!this.sb||!isU(to)||window.__mockSB)return;try{this.sb.functions.invoke('push',{body:{type:'call_end',to}}).catch(()=>{})}catch(e){}},
  async callPush(to,id,kind){if(!this.on||!this.sb||!isU(to)||window.__mockSB)return null;try{await this.fresh();const {data}=await this.sb.functions.invoke('push',{body:{type:'call',to,id,kind}});return data||null}catch(e){return null}},
  // LIVE-CONNECTION MONITOR: if the live channel drops, re-authorise and rejoin; meanwhile poll for new messages every few seconds
  rtStatus(name,status){DIAG.add('rt '+name+' '+status);this.rt||={};this.rt[name]=status;const ok=Object.values(this.rt).every(x=>x==='SUBSCRIBED');
   if(ok){const was=this.rtOk;this.rtOk=true;this.rjn=0;clearInterval(this.pollT);this.pollT=null;if(was===false)this.poll(true);return}
   if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){this.rtOk=false;if(!this.pollT&&this.on){this.pollT=setInterval(()=>this.poll(),2500);setTimeout(()=>this.poll(),400)}
-   clearTimeout(this.rejoinT);this.rejoinT=setTimeout(async()=>{if(!this.on||!this.live||this.rtOk)return;this.listen()},(this.rjn=Math.min(30000,(this.rjn||2000)*2)))}},
+   clearTimeout(this.rejoinT);this.rejoinT=setTimeout(async()=>{if(!this.on||!this.live||this.rtOk)return;this.listen()},(this.rjn=Math.min(8000,(this.rjn||500)*2)))}},
  async poll(force){if(!this.on||!this.live||this.polling||document.visibilityState!=='visible')return;this.polling=1;try{if(this.tokExp&&this.tokExp-Date.now()<120000)await this.fresh();
    const ids=S.chats.filter(c=>c.members.every(isU)).map(c=>c.id);if(!ids.length)return;const since=new Date((this.lastMsgTs||Date.now()-60000)-3000).toISOString();
    const {data,error}=await this.sb.from('messages').select('*').in('chat_id',ids.slice(0,150)).gt('created_at',since).order('created_at',{ascending:true}).limit(100);
