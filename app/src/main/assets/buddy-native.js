@@ -126,6 +126,30 @@
       window.Notification = N;
     }
     if (!('PushManager' in window)) window.PushManager = function () { };
+    // the web app's own push code asks the service worker for a push subscription; give it this phone's Firebase address instead
+    var lastTap = 0; document.addEventListener('click', function () { lastTap = Date.now() }, true);
+    if (window.ServiceWorkerRegistration) {
+      var mkSub = function (tok) {
+        var ep = 'https://native.buddy.invalid/fcm/' + tok;
+        return { endpoint: ep, options: { applicationServerKey: null }, expirationTime: null,
+          toJSON: function () { return { endpoint: ep, keys: { p256dh: 'fcm', auth: 'fcm' } } },
+          unsubscribe: function () { lsSet('bn_unsub', tok); return Promise.resolve(true) } };
+      };
+      var PM = {
+        getSubscription: function () {
+          var t = window.BuddyNativeFcm || (function () { try { return B.fcmToken() } catch (e) { return '' } })();
+          return Promise.resolve(t && lsGet('bn_unsub') !== t ? mkSub(t) : null);
+        },
+        subscribe: function () {
+          return token().then(function (t) {
+            if (!t) { var fe = ''; try { fe = B.fcmError() } catch (e) { } why(Date.now() - lastTap < 20000, 'token', fe); throw new Error('no Firebase token ' + fe) }
+            window.BuddyNativeFcm = t; lsSet('bn_unsub', ''); return mkSub(t);
+          });
+        },
+        permissionState: function () { return Promise.resolve(on() ? 'granted' : 'denied') }
+      };
+      try { Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', { configurable: true, get: function () { return PM } }) } catch (e) { }
+    }
     // the settings page's test checks that the phone showed the notification
     if (window.ServiceWorkerRegistration) ServiceWorkerRegistration.prototype.getNotifications = function () {
       var list = []; try { if (B.shownSince('test', Date.now() - 20000)) list.push({ data: { kind: 'test' }, close: function () { } }) } catch (e) { }
