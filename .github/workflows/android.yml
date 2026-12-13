@@ -19,8 +19,14 @@ jobs:
           curl -sSL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
           unzip -q /tmp/g.zip -d /tmp
           set +e
-          /tmp/gradle-8.9/bin/gradle --no-daemon --console=plain :app:assembleRelease > ../build.log 2>&1
-          echo "exit=$?" >> ../build.log
+          for try in 1 2 3; do
+            /tmp/gradle-8.9/bin/gradle --no-daemon --console=plain :app:assembleRelease > ../build.log 2>&1
+            code=$?
+            [ $code = 0 ] && break
+            grep -q "429\|Could not resolve\|Could not GET" ../build.log || break
+            echo "download hiccup, trying again ($try)"; sleep 30
+          done
+          echo "exit=$code" >> ../build.log
           tail -40 ../build.log
       - name: Put the result on the android-build branch
         if: always()
