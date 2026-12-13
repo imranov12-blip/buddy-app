@@ -1688,7 +1688,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.87',APP_BUILT='2026-12-13';
+const APP_VER='1.0.88',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -3032,14 +3032,22 @@ function svPrev(){if(SV.ii>0){SV.ii--;showStory()}else if(SV.gi>0){SV.gi--;SV.ii
 function closeSV(){cancelAnimationFrame(SV.raf);SVX.stop();svPick(false);$('#sv').classList.add('hide');if(!$('#main').classList.contains('hide'))render()}
 $('#svNext').onclick=svNext;$('#svPrev').onclick=svPrev;
 ['#svNext','#svPrev'].forEach(s=>{const e=$(s);e.addEventListener('pointerdown',()=>SV.hold=setTimeout(()=>SV.paused=true,250));e.addEventListener('pointerup',ev=>{clearTimeout(SV.hold);if(SV.paused){SV.paused=false;ev.stopImmediatePropagation();e.dataset.skip=1}})});
-// video stories: a tap on the side jumps 5 s forward or back; near the end (or the start) it moves to the next (or previous) story
-function svSeek(dir){const v=SVX.vid;if(!v||!SV.D||!isFinite(SV.D))return false;const el=SV.el,D=SV.D;
- if(dir>0&&D-el<6000)return false;if(dir<0&&el<1500)return false;
- const ne=dir>0?Math.min(D-500,el+5000):Math.max(0,el-5000);const d=(ne-el)/1000;SV.el=ne;
- try{v.currentTime=Math.max(0,(v.currentTime||0)+d)}catch(e){}try{if(SVX.aud)SVX.aud.currentTime=Math.max(0,(SVX.aud.currentTime||0)+d)}catch(e){}
- const f=document.createElement('div');f.className='svseek';f.textContent=dir>0?'⏩ 5':'⏪ 5';$('#svBox').appendChild(f);setTimeout(()=>f.remove(),650);return true}
-$('#svNext').onclick=e=>{if(e.currentTarget.dataset.skip){delete e.currentTarget.dataset.skip;return}const fw=rtl();if(svSeek(fw?1:-1))return;fw?svNext():svPrev()};
-$('#svPrev').onclick=e=>{if(e.currentTarget.dataset.skip){delete e.currentTarget.dataset.skip;return}const fw=!rtl();if(svSeek(fw?1:-1))return;fw?svNext():svPrev()};
+$('#svNext').onclick=e=>{if(e.currentTarget.dataset.skip){delete e.currentTarget.dataset.skip;return}const fw=rtl();fw?svNext():svPrev()};
+$('#svPrev').onclick=e=>{if(e.currentTarget.dataset.skip){delete e.currentTarget.dataset.skip;return}const fw=!rtl();fw?svNext():svPrev()};
+
+// STORIES: a sideways swipe moves between stories (Arabic: swipe right = next, swipe left = previous; mirrored in English) (v1.0.88)
+{let st=null,eat=0;const box=()=>$('#svBox');
+ $('#sv').addEventListener('touchstart',e=>{st=null;if(e.touches.length!==1||!e.target.closest?.('#svBox,#svNext,#svPrev'))return;const t=e.touches[0];st={x:t.clientX,y:t.clientY,ax:null,dx:0}},{passive:true});
+ $('#sv').addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0];if(!t)return;const x=t.clientX-st.x,y=t.clientY-st.y;
+  if(st.ax==null){if(Math.abs(x)<10&&Math.abs(y)<10)return;st.ax=Math.abs(x)>Math.abs(y)*1.2?'x':'y';if(st.ax==='y'){st=null;return}
+   clearTimeout(SV.hold);SV.paused=true}
+  if(e.cancelable)e.preventDefault();st.dx=x;const b=box();if(b){b.style.transition='none';b.style.transform=`translateX(${(x*.35).toFixed(1)}px)`}},{passive:false});
+ const end=()=>{if(!st)return;const {ax,dx}=st;st=null;const b=box();if(b){b.style.transition='transform .18s ease';b.style.transform='';setTimeout(()=>{b.style.transition=''},200)}
+  if(ax!=='x')return;eat=Date.now();SV.paused=false;if(Math.abs(dx)<50)return;
+  const fw=rtl()?dx>0:dx<0;try{navigator.vibrate?.(8)}catch(_){}fw?svNext():svPrev()};
+ $('#sv').addEventListener('touchend',end,{passive:true});$('#sv').addEventListener('touchcancel',end,{passive:true});
+ // the tap that ends a swipe must not also move a story
+ $('#sv').addEventListener('click',e=>{if(Date.now()-eat<450&&e.target.closest?.('#svNext,#svPrev')){e.stopImmediatePropagation();e.preventDefault();delete e.target.dataset?.skip}},true)}
 
 /* ---------- CROSS-TAB SYNC (BroadcastChannel) ---------- */
 function fmtDur(s){s=s|0;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
