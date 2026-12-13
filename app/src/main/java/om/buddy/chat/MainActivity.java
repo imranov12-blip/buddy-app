@@ -317,6 +317,14 @@ public class MainActivity extends Activity {
     return shim;
   }
 
+  /** Whether the page now shown is Buddy's own (not a sign-in page of another site). Main thread only. */
+  boolean onOurPage() {
+    try {
+      Uri u = web == null || web.getUrl() == null ? null : Uri.parse(web.getUrl());
+      return u != null && "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/buddy-app");
+    } catch (Exception e) { return false; }
+  }
+
   static boolean ours(Uri u) {
     if (u == null) return false;
     String s = u.getScheme(), h = u.getHost();

@@ -76,6 +76,16 @@ final class Bridge {
   /** ok | none | not_enrolled */
   @JavascriptInterface public String biometricStatus() { try { return Bio.status(a); } catch (Exception e) { return "none"; } }
 
+  /** Fingerprint login: lock the sign-in token on this phone (no prompt). ok | none | not_enrolled | invalidated | error:... */
+  @JavascriptInterface public String bioSeal(String secret) { try { return BioLogin.seal(app, secret); } catch (Exception e) { return "error"; } }
+  /** yes | no */
+  @JavascriptInterface public String bioSealed() { try { return BioLogin.sealed(app); } catch (Exception e) { return "no"; } }
+  @JavascriptInterface public void bioClear() { try { BioLogin.clear(app); } catch (Exception ignored) {} }
+  /** Asks for a strong fingerprint check, then window.__buddyBioSecret(reqId, ok, code, secret). */
+  @JavascriptInterface public void bioUnseal(String reqId, String title) { main.post(() -> BioLogin.unseal(a, reqId == null ? "" : reqId, title)); }
+  /** ok | none | not_enrolled (strong fingerprint) */
+  @JavascriptInterface public String bioSealStatus() { try { return BioLogin.status(app); } catch (Exception e) { return "none"; } }
+
   @JavascriptInterface public boolean notificationsOn() { return Notifier.enabled(app); }
 
   /** Asks Android for permission to show notifications (Android 13 and later). */
