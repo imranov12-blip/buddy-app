@@ -1898,7 +1898,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.100',APP_BUILT='2026-12-13';
+const APP_VER='1.0.101',APP_BUILT='2026-12-13';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -5475,7 +5475,7 @@ const VMAP={el:null,watch:0,pos:null,pins:[],mine:[],last:0,lastP:null,busy:0,ok
  alertsOn(){return ls.get('vpAlert')!=='0'},
  open(){if(!NEAR.need()||this.el)return;const el=document.createElement('div');el.id='vmap';el.className='full vmap';
   el.innerHTML=`<div class="vmh"><button class="vmx" data-vm="x" aria-label="${nT('رجوع','Back')}"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><b>${nT('أصوات على الخريطة','Voices on the map')}</b></div>
-  <div class="vmb"><div class="vmr" id="vmR"></div><div class="vms" id="vmS">${nT('جارٍ تحديد موقعك…','Finding your location…')}</div>
+  <div class="vmb"><div class="vmr" id="vmR"></div><div class="vms" id="vmS" role="button">${nT('جارٍ تحديد موقعك…','Finding your location…')}</div>
   <button class="btn vmadd" data-vm="add">${VPI} ${nT('اترك صوتاً هنا','Leave a voice note here')}</button>
   <div class="sect">${nT('أصوات أصدقائك','From your friends')}</div><div id="vmL"></div>
   <div class="sect">${nT('أصواتي','My voice notes')}</div><div id="vmM"></div>
@@ -5484,10 +5484,30 @@ const VMAP={el:null,watch:0,pos:null,pins:[],mine:[],last:0,lastP:null,busy:0,ok
   $('#app').appendChild(el);this.el=el;el.onclick=e=>this.click(e);this.radar();this.list();this.start();this.loadMine()},
  close(){this.stopW();this.stopAud();if(this.rec)this.recStop(true);const e=this.el;this.el=null;if(e)e.remove()},
  status(t){const s=this.el&&this.el.querySelector('#vmS');if(s)s.textContent=t},
+ // 1.0.101: a quick rough fix first (network), then GPS refines it. A GPS timeout no longer ends the search: the page keeps
+ // the rough fix, retries by itself, and the status line can be tapped to try again. Only the accuracy is logged, never the place.
  start(){if(!navigator.geolocation)return this.status(nT('جهازك لا يدعم تحديد الموقع','Your device can\'t share its location'));
-  this.watch=navigator.geolocation.watchPosition(p=>{if(!this.el)return;this.ok=true;this.pos=p.coords;const a=Math.round(p.coords.accuracy||0);this.status(a>200?nT(`دقة الموقع ضعيفة (±${a} م). جرّب مكاناً مفتوحاً`,`Location is rough (±${a} m). Try somewhere open`):nT('موقعك محدد. لا يُحفظ ولا يراه أحد','Location found. It isn\'t saved or shown to anyone'));this.fetchNow()},
-   err=>{this.status(err&&err.code===1?nT('اسمح لـ Buddy بالوصول إلى موقعك لسماع الأصوات القريبة','Allow Buddy to use your location to hear nearby voice notes'):nT('تعذّر تحديد موقعك الآن','Couldn\'t find your location right now'))},{enableHighAccuracy:true,maximumAge:15000,timeout:20000})},
- stopW(){if(this.watch&&navigator.geolocation){navigator.geolocation.clearWatch(this.watch)}this.watch=0},
+  this.stopW();this.fails=0;this.status(nT('جارٍ تحديد موقعك…','Finding your location…'));
+  try{navigator.geolocation.getCurrentPosition(p=>{if(this.el&&!this.ok)this.got(p,'quick')},()=>{},{enableHighAccuracy:false,timeout:10000,maximumAge:60000})}catch(e){}
+  this.watchOn(true)},
+ watchOn(hi){if(!this.el)return;if(this.watch&&navigator.geolocation)navigator.geolocation.clearWatch(this.watch);this.hi=hi;
+  this.watch=navigator.geolocation.watchPosition(p=>this.got(p,hi?'gps':'net'),err=>this.geoErr(err),{enableHighAccuracy:hi,maximumAge:hi?10000:60000,timeout:hi?30000:20000})},
+ got(p,src){if(!this.el)return;const first=!this.ok;const a=Math.round(p.coords.accuracy||0);
+  // keep a better earlier fix if a much rougher one arrives within a few seconds
+  if(this.pos&&this.posAt&&Date.now()-this.posAt<8000&&a>(this.pos.accuracy||0)*2+30)return;
+  this.ok=true;this.pos=p.coords;this.posAt=Date.now();this.fails=0;clearTimeout(this.rt);this.rt=0;
+  if(first||Math.abs(a-(this.lastAcc||0))>40){this.lastAcc=a;try{CLOG.add('vmap_fix',{src,acc:a})}catch(e){}}
+  this.status(a>150?nT(`موقعك تقريبي (±${a} م)، والصوت يُفتح ضمن 150 م. جارٍ تحسين الدقة… جرّب مكاناً مفتوحاً`,`Your location is rough (±${a} m) and notes open within 150 m. Improving… try somewhere open`):nT(`موقعك محدد (±${a} م). لا يُحفظ ولا يراه أحد`,`Location found (±${a} m). It isn't saved or shown to anyone`));
+  if(!this.hi&&!this.rt)this.rt=setTimeout(()=>{this.rt=0;if(this.el)this.watchOn(true)},20000);
+  this.fetchNow(first)},
+ geoErr(err){if(!this.el)return;const code=err&&err.code||0;this.fails=(this.fails||0)+1;try{CLOG.add('vmap_geo_err',{code,hi:!!this.hi,n:this.fails,has:!!this.ok})}catch(e){}
+  if(code===1)return this.status(nT('اسمح لـ Buddy بالوصول إلى موقعك لسماع الأصوات القريبة (من إعدادات الموقع في المتصفح)','Allow Buddy to use your location to hear nearby voice notes (in the browser\'s site settings)'));
+  // GPS timed out or is unavailable: fall back to the phone's rough location, and try GPS again a little later
+  if(this.hi){this.watchOn(false);clearTimeout(this.rt);this.rt=setTimeout(()=>{this.rt=0;if(this.el)this.watchOn(true)},15000)}
+  else{clearTimeout(this.rt);this.rt=setTimeout(()=>{this.rt=0;if(this.el)this.watchOn(true)},10000)}
+  if(this.ok)return;
+  this.status(code===2?nT('لم يصل الموقع. تأكّد أن «الموقع» مفعّل في الهاتف، أو اضغط هنا لإعادة المحاولة','No location yet. Make sure Location is on in your phone, or tap here to try again'):nT('ما زلت أبحث عن موقعك… اضغط هنا لإعادة المحاولة','Still looking for your location… tap here to try again'))},
+ stopW(){if(this.watch&&navigator.geolocation){navigator.geolocation.clearWatch(this.watch)}this.watch=0;clearTimeout(this.rt);this.rt=0;this.ok=false;this.pos=null},
  async fetchNow(force){const p=this.pos;if(!p||this.busy)return;const moved=this.lastP?this.hav(this.lastP.latitude,this.lastP.longitude,p.latitude,p.longitude):1e9;if(!force&&Date.now()-this.last<20000&&moved<40)return;
   this.busy=1;try{const r=await this.fetch(p.latitude,p.longitude);if(r&&this.el){this.pins=r;this.lastP=p;this.last=Date.now();this.radar();this.list();this.renderMine();this.announce(r,true)}}finally{this.busy=0}},
  async fetch(lat,lng){try{const {data,error}=await CLOUD.sb.rpc('voice_pins_near',{p_lat:lat,p_lng:lng});if(error){try{DIAG.add('voice_pins_near '+(error.message||error.code))}catch(e){}return null}return (data||[]).filter(x=>!isBlk(x.user_id))}catch(e){return null}},
@@ -5514,11 +5534,15 @@ const VMAP={el:null,watch:0,pos:null,pins:[],mine:[],last:0,lastP:null,busy:0,ok
  async bgCheck(){try{if(this.el||document.hidden||!CLOUD.on||!CLOUD.sb||!CLOUD.user||!this.alertsOn()||!navigator.geolocation||Date.now()-this.lastBg<60000)return;let st='prompt';
   try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){if(this.ok)st='granted'}if(st!=='granted')return;this.lastBg=Date.now();const c=await posLow();const r=await this.fetch(c.latitude,c.longitude);if(r)this.announce(r,false)}catch(e){}},
  async click(e){const t=e.target;const x=t.closest('[data-vm]')?.dataset.vm;
-  if(x==='x')return this.close();if(x==='add')return this.addSheet();
+  if(x==='x')return this.close();if(x==='add')return this.addSheet();if(t.closest('#vmS')&&!this.ok)return this.start();
   if(x==='al'){ls.set('vpAlert',this.alertsOn()?'0':null);t.closest('[data-vm]').querySelector('.sw').classList.toggle('on',this.alertsOn());return}
   const vp=t.closest('[data-vp]');if(vp)return this.play(+vp.dataset.vp);
   const mi=t.closest('[data-vmine]');if(mi){const id=mi.dataset.vmine;if(this.playing===id){this.stopAud();return this.renderMine()}try{const {data}=await CLOUD.sb.from('voice_pins').select('audio').eq('id',id).maybeSingle();if(data&&data.audio)this.playData(id,data.audio);else toastMsg(nT('تعذّر تشغيل الصوت','Couldn\'t play this'))}catch(err){toastMsg(nT('تعذّر تشغيل الصوت','Couldn\'t play this'))}return}
   const dl=t.closest('[data-vdel]');if(dl){const id=dl.dataset.vdel;return ask(nT('حذف هذا الصوت؟','Delete this voice note?'),nT('لن يسمعه أصدقاؤك بعد الآن.','Your friends won\'t be able to hear it anymore.'),nT('حذف','Delete'),async()=>{const {error}=await CLOUD.sb.from('voice_pins').delete().eq('id',id);if(error)return toastMsg(nT('تعذّر الحذف، حاول مجدداً','Couldn\'t delete. Try again'));if(this.playing===id)this.stopAud();this.mine=this.mine.filter(m=>m.id!==id);this.renderMine();toastMsg(nT('حُذف الصوت','Voice note deleted'))})}},
+ bestFix(ms){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(0);let best=null,id=0,done=false;
+  const end=()=>{if(done)return;done=true;try{navigator.geolocation.clearWatch(id)}catch(e){}clearTimeout(t);best?res(best):rej(0)};const t=setTimeout(end,ms);
+  if(this.pos&&this.posAt&&Date.now()-this.posAt<15000)best=this.pos;
+  id=navigator.geolocation.watchPosition(p=>{if(!best||(p.coords.accuracy||1e9)<(best.accuracy||1e9))best=p.coords;if((best.accuracy||1e9)<=25)end()},err=>{if(err&&err.code===1){best=null;end()}},{enableHighAccuracy:true,maximumAge:0,timeout:ms})})},
  addSheet(){if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return toastMsg(nT('جهازك لا يدعم التسجيل الصوتي هنا','Your device can\'t record audio here'));
   const R=this.rec={ttl:7,blob:null,dur:0,mr:null,st:null,t0:0,iv:0,busy:0};
   sheet(`<div class="ssoh"><span class="pi nearpi">${VPI}</span><h3>${nT('اترك صوتاً هنا','Leave a voice note here')}</h3></div>
@@ -5543,8 +5567,10 @@ const VMAP={el:null,watch:0,pos:null,pins:[],mine:[],last:0,lastP:null,busy:0,ok
  async post(){const R=this.rec;if(!R||!R.blob||R.busy)return;R.busy=1;const btn=document.querySelector('#sheet [data-v="post"]');if(btn)btn.disabled=true;
   try{const data=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(R.blob)});
    if(data.length>1450000)return toastMsg(nT('التسجيل كبير جداً، اجعله أقصر','The recording is too big. Make it shorter'));
-   toastMsg(nT('جارٍ تحديد المكان…','Finding the spot…'));let c;try{c=await getPos()}catch(e){return toastMsg(nT('تعذّر تحديد موقعك. اسمح لـ Buddy بالوصول إلى الموقع','Couldn\'t find your location. Allow Buddy to use it'))}
-   if((c.accuracy||0)>1000)return toastMsg(nT('دقة الموقع ضعيفة جداً الآن، جرّب في مكان مفتوح','Location is too rough right now. Try somewhere open'));
+   toastMsg(nT('جارٍ تحديد المكان بدقة…','Finding the exact spot…'));let c;try{c=await this.bestFix(15000)}catch(e){return toastMsg(nT('تعذّر تحديد موقعك. شغّل «الموقع» في الهاتف واسمح لـ Buddy باستخدامه','Couldn\'t find your location. Turn on Location and allow Buddy to use it'))}
+   const acc=Math.round(c.accuracy||0);try{CLOG.add('vmap_pin_acc',{acc})}catch(e){}
+   if(acc>1000)return toastMsg(nT('دقة الموقع ضعيفة جداً الآن، جرّب في مكان مفتوح','Location is too rough right now. Try somewhere open'));
+   if(acc>100&&!R.roughOk){R.roughOk=true;const s2=$('#vrS');if(s2)s2.textContent=nT(`دقة موقعك الآن ±${acc} م، وقد لا يجد أصدقاؤك الصوت في مكانه. اضغط «اتركه هنا» مرة أخرى للحفظ، أو اخرج لمكان مفتوح.`,`Your location is ±${acc} m right now, so friends may not find the note in its spot. Tap «Leave it here» again to save anyway, or step outside.`);return toastMsg(nT(`دقة الموقع ±${acc} م`,`Location ±${acc} m`))}
    const place=(($('#vrPlace')||{}).value||'').trim().slice(0,60)||null;const now=Date.now();
    const row={id:'vp_'+uid(),user_id:CLOUD.user.id,lat:Math.round(c.latitude*1e4)/1e4,lng:Math.round(c.longitude*1e4)/1e4,place,audio:data,mime:R.blob.type||null,dur:R.dur,expires_at:new Date(now+R.ttl*864e5).toISOString()};
    const {error}=await CLOUD.sb.from('voice_pins').insert(row);if(error){try{DIAG.add('voice_pins insert '+(error.message||error.code))}catch(e){}return toastMsg(nT('تعذّر حفظ الصوت، حاول مجدداً','Couldn\'t save the voice note. Try again'))}
