@@ -65,7 +65,9 @@ final class Notifier {
     return c.getSystemService(NotificationManager.class).areNotificationsEnabled();
   }
 
-  /** A new message, Ping or note: pops up on screen. Skipped while Buddy is open, which shows it itself. */
+  /** A new message, Ping or note: pops up on screen. Skipped while Buddy is open, which shows it itself.
+   *  Like WhatsApp, one notification per chat lists every message that came while the app was closed (up to 8),
+   *  until the chat is opened or the notification is swiped away. */
   static String message(Context c, JSONObject d) {
     String kind = d.optString("kind", "");
     // the test notification from Buddy's settings is always shown, so the user sees that it works
@@ -73,13 +75,40 @@ final class Notifier {
     String chat = d.optString("chat", "");
     String title = d.optString("title", "Buddy");
     String body = d.optString("body", "");
+    String who = d.optString("who", "");
+    boolean group = "true".equals(d.optString("group", ""));
     boolean ping = "ping".equals(kind);
+    long when = System.currentTimeMillis();
+    try { if (d.has("ts")) when = Long.parseLong(d.optString("ts")); } catch (Exception e) { }
     String hash = chat.isEmpty() ? null : "#chat=" + Uri.encode(chat);
     String tag = chat.isEmpty() ? d.optString("tag", "buddy") : chat;
     PendingIntent open = PendingIntent.getActivity(c, tag.hashCode(), appIntent(c, hash, null, null), PI);
-    Notification.Builder b = builder(c, CH_MSG).setContentTitle(title).setContentText(body)
-        .setStyle(new Notification.BigTextStyle().bigText(body)).setAutoCancel(true).setContentIntent(open)
-        .setCategory(Notification.CATEGORY_MESSAGE).setWhen(System.currentTimeMillis()).setShowWhen(true)
+    Intent clr = new Intent(c, CallReceiver.class).setAction(CallReceiver.CLEAR).putExtra("tag", tag);
+    PendingIntent cleared = PendingIntent.getBroadcast(c, ("clr" + tag).hashCode(), clr, PI);
+    // the sender of this message, and the text without the "name: " a group notification starts with
+    String sender = group && !who.isEmpty() ? who : title;
+    String text = group && !who.isEmpty() && body.startsWith(who + ": ") ? body.substring(who.length() + 2) : body;
+    // earlier messages of this chat still waiting in the notification
+    android.content.SharedPreferences sp = c.getSharedPreferences("buddy_notif", Context.MODE_PRIVATE);
+    org.json.JSONArray hist;
+    try { hist = new org.json.JSONArray(sp.getString(tag, "[]")); } catch (Exception e) { hist = new org.json.JSONArray(); }
+    try { hist.put(new JSONObject().put("s", sender).put("t", text).put("w", when)); } catch (Exception e) { }
+    while (hist.length() > 8) hist.remove(0);
+    sp.edit().putString(tag, hist.toString()).apply();
+    Notification.MessagingStyle st = Build.VERSION.SDK_INT >= 28
+        ? new Notification.MessagingStyle(new Person.Builder().setName("أنت").build()) : new Notification.MessagingStyle("أنت");
+    if (group) { st.setConversationTitle(title); if (Build.VERSION.SDK_INT >= 28) st.setGroupConversation(true); }
+    for (int i = 0; i < hist.length(); i++) {
+      JSONObject h = hist.optJSONObject(i);
+      if (h == null) continue;
+      String hs = h.optString("s", title);
+      if (Build.VERSION.SDK_INT >= 28) st.addMessage(new Notification.MessagingStyle.Message(h.optString("t"), h.optLong("w"), new Person.Builder().setName(hs).build()));
+      else st.addMessage(h.optString("t"), h.optLong("w"), hs);
+    }
+    int n0 = hist.length();
+    Notification.Builder b = builder(c, CH_MSG).setContentTitle(title).setContentText(n0 > 1 ? n0 + " رسائل جديدة" : body)
+        .setStyle(st).setAutoCancel(true).setContentIntent(open).setDeleteIntent(cleared).setNumber(n0)
+        .setCategory(Notification.CATEGORY_MESSAGE).setWhen(when).setShowWhen(true)
         .setVisibility(Notification.VISIBILITY_PUBLIC);
     if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
     Notification n = b.build();
@@ -87,6 +116,19 @@ final class Notifier {
     c.getSystemService(NotificationManager.class).notify(tag, 1, n);
     c.getSharedPreferences("buddy", Context.MODE_PRIVATE).edit().putLong("shown_" + kind, System.currentTimeMillis()).apply();
     return "shown";
+  }
+
+  /** Forgets the messages listed in a chat's notification (swiped away). */
+  static void clearChat(Context c, String tag) {
+    if (tag != null) c.getSharedPreferences("buddy_notif", Context.MODE_PRIVATE).edit().remove(tag).apply();
+  }
+
+  /** Buddy was opened: it shows the messages itself, so the message notifications and their lists go. */
+  static void clearMessages(Context c) {
+    android.content.SharedPreferences sp = c.getSharedPreferences("buddy_notif", Context.MODE_PRIVATE);
+    NotificationManager nm = c.getSystemService(NotificationManager.class);
+    for (String tag : sp.getAll().keySet()) nm.cancel(tag, 1);
+    sp.edit().clear().apply();
   }
 
   /** An incoming call: full screen over the lock screen, ringing until answered, declined or 45 seconds pass. */

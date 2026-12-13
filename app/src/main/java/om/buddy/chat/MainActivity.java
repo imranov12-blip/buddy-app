@@ -140,6 +140,7 @@ public class MainActivity extends Activity {
     super.onResume();
     foreground = true;
     current = this;
+    Notifier.clearMessages(this);
   }
 
   @Override protected void onPause() {

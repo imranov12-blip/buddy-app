@@ -43,7 +43,7 @@ public class FcmService extends FirebaseMessagingService {
       } else {
         String r;
         try { r = Notifier.message(this, o); } catch (Exception e) { r = "error: " + e; }
-        NLog.push(this, d.get("kind") == null ? "message" : d.get("kind"), r, d.get("ts"));
+        NLog.push(this, d.get("kind") == null ? "message" : d.get("kind"), r, d.get("ts"), d.get("id"), d.get("chat"));
       }
     } catch (Exception e) { NLog.push(this, "unknown", "error: " + e, null); }
   }

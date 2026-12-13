@@ -17,7 +17,10 @@ import java.nio.charset.StandardCharsets;
 final class NLog {
   static final String URL_PUSH = "https://vrbdtccuggxenctsowwg.supabase.co/functions/v1/push";
 
-  static void push(Context c, String kind, String result, String sentTs) {
+  static void push(Context c, String kind, String result, String sentTs) { push(c, kind, result, sentTs, null, null); }
+
+  /** msgId and chat: a message that reached this phone, so the server can mark it delivered for the sender. */
+  static void push(Context c, String kind, String result, String sentTs, String msgId, String chat) {
     try {
       Context app = c.getApplicationContext();
       String tok = Fcm.token(app);
@@ -37,6 +40,7 @@ final class NLog {
       KeyguardManager km = app.getSystemService(KeyguardManager.class);
       d.put("locked", km.isKeyguardLocked());
       JSONObject body = new JSONObject().put("type", "nlog").put("tok", tok).put("detail", d);
+      if (msgId != null && chat != null) body.put("msg", msgId).put("chat", chat);
       new Thread(() -> {
         try {
           HttpURLConnection h = (HttpURLConnection) new URL(URL_PUSH).openConnection();
