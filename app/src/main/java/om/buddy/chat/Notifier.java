@@ -107,17 +107,23 @@ final class Notifier {
         .setFullScreenIntent(fullPi, true).setContentIntent(fullPi).setVisibility(Notification.VISIBILITY_PUBLIC);
     if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(45000);
     if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX).setDefaults(Notification.DEFAULT_ALL);
+    NotificationManager nm = c.getSystemService(NotificationManager.class);
     if (Build.VERSION.SDK_INT >= 31) {
-      Person p = new Person.Builder().setName(name).setImportant(true).build();
-      b.setStyle(Notification.CallStyle.forIncomingCall(p, decline, answer));
-    } else {
-      Icon ic = Icon.createWithResource(c, R.drawable.ic_notif);
-      b.addAction(new Notification.Action.Builder(ic, "رفض", decline).build());
-      b.addAction(new Notification.Action.Builder(ic, "ردّ", answer).build());
+      try {
+        Person p = new Person.Builder().setName(name).setImportant(true).build();
+        b.setStyle(Notification.CallStyle.forIncomingCall(p, decline, answer));
+        Notification n = b.build();
+        n.flags |= Notification.FLAG_INSISTENT;
+        nm.notify(CALL_ID, n);
+        return true;
+      } catch (Exception e) { b.setStyle(null); }
     }
+    Icon ic = Icon.createWithResource(c, R.drawable.ic_notif);
+    b.addAction(new Notification.Action.Builder(ic, "رفض", decline).build());
+    b.addAction(new Notification.Action.Builder(ic, "ردّ", answer).build());
     Notification n = b.build();
     n.flags |= Notification.FLAG_INSISTENT;
-    c.getSystemService(NotificationManager.class).notify(CALL_ID, n);
+    nm.notify(CALL_ID, n);
     return true;
   }
 
