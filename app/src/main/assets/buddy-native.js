@@ -114,7 +114,8 @@
 
   // 5. Firebase: the web page's "notifications" switch, permission and test button work with the phone's own notifications,
   //    and Buddy's server is told where to send notifications for this phone (also when the app is closed).
-  var EP = 'https://native.buddy.invalid/fcm/';
+  // 2.0.7: "fcm2" tells the server this app understands the call_end message (older apps would show it as an empty notification)
+  var EP = 'https://native.buddy.invalid/fcm2/';
   function on() { try { return !!B.notificationsOn() } catch (e) { return false } }
   function lsGet(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
   function lsSet(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
@@ -143,7 +144,7 @@
     var lastTap = 0; document.addEventListener('click', function () { lastTap = Date.now() }, true);
     if (window.ServiceWorkerRegistration) {
       var mkSub = function (tok) {
-        var ep = 'https://native.buddy.invalid/fcm/' + tok;
+        var ep = EP + tok;
         return { endpoint: ep, options: { applicationServerKey: null }, expirationTime: null,
           toJSON: function () { return { endpoint: ep, keys: { p256dh: 'fcm', auth: 'fcm' } } },
           unsubscribe: function () { lsSet('bn_unsub', tok); return Promise.resolve(true) } };
