@@ -2,11 +2,37 @@ name: android-native-build
 on:
   push:
     branches: [android-native]
+  workflow_dispatch: {}
 permissions:
   contents: write
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          echo "sdk=$ANDROID_HOME" ; ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools | head; java -version
+      - name: Get the code
+        run: git clone --depth 1 -b android-native "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" src
+      - name: Build the app (unsigned; signed later with Buddy's own key)
+        run: |
+          cd src
+          export JAVA_HOME="${JAVA_HOME_17_X64:-${JAVA_HOME_21_X64:-$JAVA_HOME}}"
+          echo "java: $JAVA_HOME"
+          curl -sSL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q /tmp/g.zip -d /tmp
+          set +e
+          /tmp/gradle-8.9/bin/gradle --no-daemon --console=plain :app:assembleRelease > ../build.log 2>&1
+          echo "exit=$?" >> ../build.log
+          tail -40 ../build.log
+      - name: Put the result on the android-build branch
+        if: always()
+        run: |
+          mkdir -p out
+          cp build.log out/ || true
+          A=src/app/build/outputs/apk/release/app-release-unsigned.apk
+          if [ -f "$A" ]; then "$ANDROID_HOME/build-tools/34.0.0/zipalign" -p -f 4 "$A" out/buddy-native-unsigned.apk; fi
+          echo "${GITHUB_SHA}" > out/source-commit.txt
+          cd out
+          git init -q
+          git checkout -q -b android-build
+          git add -A
+          git -c user.name=buddy-ci -c user.email=buddy-ci@users.noreply.github.com commit -qm "Build of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" android-build

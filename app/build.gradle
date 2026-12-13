@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+// Firebase (closed-app notifications) switches on once app/google-services.json from Imran's Firebase project is added
+if (file('google-services.json').exists()) { apply plugin: 'com.google.gms.google-services' }
+
+android {
+  namespace 'om.buddy.chat'
+  compileSdk 34
+  defaultConfig {
+    applicationId 'om.buddy.chat.beta'
+    minSdk 24
+    targetSdk 34
+    versionCode 5
+    versionName '2.0-beta1'
+  }
+  buildFeatures { buildConfig true }
+  buildTypes { release { minifyEnabled false } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  lint { abortOnError false; checkReleaseBuilds false }
+}
+dependencies {
+  implementation platform('com.google.firebase:firebase-bom:33.7.0')
+  implementation 'com.google.firebase:firebase-messaging'
+}

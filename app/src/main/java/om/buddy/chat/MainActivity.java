@@ -1,0 +1,344 @@
+package om.buddy.chat;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Buddy's web app running inside the app itself (its own WebView, not Chrome). */
+public class MainActivity extends Activity {
+  static final String HOST = "imranov12-blip.github.io";
+  static final String BASE = "https://" + HOST + "/buddy-app/";
+  static final int RQ_FILE = 1, RQ_MEDIA = 2, RQ_GEO = 3, RQ_NOTIF = 4;
+  static volatile MainActivity current;
+  static volatile boolean foreground;
+
+  FrameLayout root;
+  WebView web;
+  boolean loaded;
+  String shim;
+  ValueCallback<Uri[]> fileCb;
+  PermissionRequest pendingPerm;
+  GeolocationPermissions.Callback geoCb;
+  String geoOrigin;
+  View customView;
+  WebChromeClient.CustomViewCallback customCb;
+  String pendingAction, pendingCall;
+
+  @Override protected void onCreate(Bundle saved) {
+    super.onCreate(saved);
+    current = this;
+    Notifier.channels(this);
+    root = new FrameLayout(this);
+    web = new WebView(this);
+    root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    setContentView(root);
+
+    WebSettings s = web.getSettings();
+    s.setJavaScriptEnabled(true);
+    s.setDomStorageEnabled(true);
+    s.setDatabaseEnabled(true);
+    s.setMediaPlaybackRequiresUserGesture(false);
+    s.setAllowFileAccess(false);
+    s.setAllowContentAccess(false);
+    s.setSupportMultipleWindows(false);
+    s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+    s.setUserAgentString(s.getUserAgentString() + " BuddyNative/" + BuildConfig.VERSION_NAME);
+    CookieManager.getInstance().setAcceptCookie(true);
+    CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+    web.addJavascriptInterface(new Bridge(this), "BuddyAndroid");
+    web.setWebViewClient(new Client());
+    web.setWebChromeClient(new Chrome());
+    web.setDownloadListener((url, ua, cd, mime, len) -> download(url, ua, cd, mime));
+
+    handleIntent(getIntent(), true);
+    askNotifications();
+    Fcm.init(this);
+  }
+
+  // ---------- opening from notifications and the call screen ----------
+  void handleIntent(Intent i, boolean cold) {
+    String hash = i == null ? null : i.getStringExtra("hash");
+    String act = i == null ? null : i.getStringExtra("call_action");
+    if (act != null) {
+      pendingAction = act;
+      pendingCall = i.getStringExtra("call_id");
+      Notifier.cancelCall(this);
+    }
+    if (cold) web.loadUrl(BASE + (hash != null ? hash : ""));
+    else {
+      if (hash != null) openHash(hash);
+      runPendingCall();
+    }
+  }
+
+  @Override protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    setIntent(i);
+    handleIntent(i, false);
+  }
+
+  void openHash(String hash) {
+    js("location.hash=" + JSONObject.quote(hash));
+  }
+
+  void callAction(String act, String id) {
+    pendingAction = act;
+    pendingCall = id;
+    runOnUiThread(this::runPendingCall);
+  }
+
+  void runPendingCall() {
+    if (pendingAction == null || !loaded) return;
+    js("window.__buddyNativeCall&&__buddyNativeCall(" + JSONObject.quote(pendingAction) + "," + JSONObject.quote(pendingCall == null ? "" : pendingCall) + ")");
+    pendingAction = null;
+  }
+
+  void pushToken() {
+    String t = Fcm.token(this);
+    if (t.isEmpty()) return;
+    js("window.BuddyNativeFcm=" + JSONObject.quote(t) + ";dispatchEvent(new CustomEvent('buddy-native-fcm',{detail:window.BuddyNativeFcm}))");
+  }
+
+  void js(String code) {
+    runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); });
+  }
+
+  // ---------- lifecycle: the page keeps running in the background so calls and messages continue ----------
+  @Override protected void onResume() {
+    super.onResume();
+    foreground = true;
+    current = this;
+  }
+
+  @Override protected void onPause() {
+    foreground = false;
+    CookieManager.getInstance().flush();
+    super.onPause();
+  }
+
+  @Override public void onBackPressed() {
+    if (customView != null) { hideCustom(); return; }
+    if (web.canGoBack()) web.goBack();
+    else moveTaskToBack(true);
+  }
+
+  @Override protected void onDestroy() {
+    if (current == this) current = null;
+    CallService.stop(this);
+    if (web != null) { root.removeView(web); web.destroy(); web = null; }
+    super.onDestroy();
+  }
+
+  // ---------- permissions ----------
+  void askNotifications() {
+    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+      requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, RQ_NOTIF);
+    else askFullScreen();
+  }
+
+  void askFullScreen() {
+    if (Notifier.canFullScreen(this) || Build.VERSION.SDK_INT < 34) return;
+    SharedPreferences p = getSharedPreferences("buddy", MODE_PRIVATE);
+    if (p.getBoolean("asked_fsi", false)) return;
+    p.edit().putBoolean("asked_fsi", true).apply();
+    new AlertDialog.Builder(this).setTitle("المكالمات على شاشة القفل")
+        .setMessage("لتظهر المكالمة الواردة بملء الشاشة حتى والهاتف مقفل، فعّل الإذن لـ Buddy في الصفحة التالية.")
+        .setPositiveButton("فتح الإعدادات", (d, w) -> openSettings("fullscreen"))
+        .setNegativeButton("لاحقًا", null).show();
+  }
+
+  void openSettings(String what) {
+    Intent i;
+    if ("fullscreen".equals(what) && Build.VERSION.SDK_INT >= 34)
+      i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName()));
+    else if ("notifications".equals(what) && Build.VERSION.SDK_INT >= 26)
+      i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+    else i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+    try { startActivity(i); } catch (Exception e) {
+      try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception x) { }
+    }
+  }
+
+  boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
+
+  @Override public void onRequestPermissionsResult(int rq, String[] perms, int[] res) {
+    if (rq == RQ_NOTIF) askFullScreen();
+    if (rq == RQ_MEDIA && pendingPerm != null) {
+      List<String> ok = new ArrayList<>();
+      for (String r : pendingPerm.getResources()) {
+        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r) && has(Manifest.permission.CAMERA)) ok.add(r);
+        else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) && has(Manifest.permission.RECORD_AUDIO)) ok.add(r);
+      }
+      if (ok.isEmpty()) pendingPerm.deny(); else pendingPerm.grant(ok.toArray(new String[0]));
+      pendingPerm = null;
+    }
+    if (rq == RQ_GEO && geoCb != null) {
+      geoCb.invoke(geoOrigin, has(Manifest.permission.ACCESS_COARSE_LOCATION) || has(Manifest.permission.ACCESS_FINE_LOCATION), false);
+      geoCb = null;
+    }
+  }
+
+  @Override protected void onActivityResult(int rq, int code, Intent data) {
+    super.onActivityResult(rq, code, data);
+    if (rq != RQ_FILE || fileCb == null) return;
+    Uri[] result = null;
+    if (code == RESULT_OK && data != null) {
+      ClipData clip = data.getClipData();
+      if (clip != null && clip.getItemCount() > 0) {
+        result = new Uri[clip.getItemCount()];
+        for (int k = 0; k < result.length; k++) result[k] = clip.getItemAt(k).getUri();
+      } else if (data.getData() != null) result = new Uri[]{data.getData()};
+    }
+    fileCb.onReceiveValue(result);
+    fileCb = null;
+  }
+
+  // ---------- downloads of ordinary links (photos and videos from chats go through the bridge) ----------
+  void download(String url, String ua, String cd, String mime) {
+    if (url == null || !url.startsWith("http")) return;
+    try {
+      DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
+      r.setMimeType(mime);
+      r.addRequestHeader("User-Agent", ua);
+      String cookie = CookieManager.getInstance().getCookie(url);
+      if (cookie != null) r.addRequestHeader("Cookie", cookie);
+      r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+      r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(url, cd, mime));
+      getSystemService(DownloadManager.class).enqueue(r);
+      Toast.makeText(this, "جارٍ التنزيل…", Toast.LENGTH_SHORT).show();
+    } catch (Exception e) {
+      Toast.makeText(this, "تعذّر التنزيل", Toast.LENGTH_SHORT).show();
+    }
+  }
+
+  void hideCustom() {
+    if (customView == null) return;
+    root.removeView(customView);
+    customView = null;
+    web.setVisibility(View.VISIBLE);
+    if (customCb != null) customCb.onCustomViewHidden();
+    customCb = null;
+  }
+
+  String shim() {
+    if (shim != null) return shim;
+    try (InputStream in = getAssets().open("buddy-native.js")) {
+      ByteArrayOutputStream o = new ByteArrayOutputStream();
+      byte[] b = new byte[8192];
+      int n;
+      while ((n = in.read(b)) > 0) o.write(b, 0, n);
+      shim = o.toString("UTF-8");
+    } catch (Exception e) { shim = ""; }
+    return shim;
+  }
+
+  static boolean ours(Uri u) {
+    if (u == null) return false;
+    String s = u.getScheme(), h = u.getHost();
+    if ("blob".equals(s) || "data".equals(s) || "about".equals(s)) return true;
+    if (!"https".equals(s) || h == null) return false;
+    return (HOST.equals(h) && u.getPath() != null && u.getPath().startsWith("/buddy-app")) || h.endsWith(".supabase.co");
+  }
+
+  class Client extends WebViewClient {
+    @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+      Uri u = r.getUrl();
+      if (ours(u)) return false;
+      try { startActivity(new Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+      catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "لا يوجد تطبيق لفتح الرابط", Toast.LENGTH_SHORT).show(); }
+      return true;
+    }
+
+    @Override public void onPageFinished(WebView v, String url) {
+      loaded = true;
+      v.evaluateJavascript(shim(), null);
+      runPendingCall();
+      pushToken();
+    }
+
+    @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+      if (web == v) { root.removeView(v); v.destroy(); web = null; }
+      recreate();
+      return true;
+    }
+  }
+
+  class Chrome extends WebChromeClient {
+    @Override public void onPermissionRequest(PermissionRequest r) {
+      runOnUiThread(() -> {
+        Uri o = r.getOrigin();
+        if (o == null || !HOST.equals(o.getHost())) { r.deny(); return; }
+        List<String> need = new ArrayList<>();
+        for (String res : r.getResources()) {
+          if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res) && !has(Manifest.permission.CAMERA)) need.add(Manifest.permission.CAMERA);
+          if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res) && !has(Manifest.permission.RECORD_AUDIO)) need.add(Manifest.permission.RECORD_AUDIO);
+        }
+        if (need.isEmpty()) { r.grant(r.getResources()); return; }
+        if (pendingPerm != null) pendingPerm.deny();
+        pendingPerm = r;
+        requestPermissions(need.toArray(new String[0]), RQ_MEDIA);
+      });
+    }
+
+    @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+      if (has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)) { cb.invoke(origin, true, false); return; }
+      geoCb = cb;
+      geoOrigin = origin;
+      requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, RQ_GEO);
+    }
+
+    @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+      if (fileCb != null) fileCb.onReceiveValue(null);
+      fileCb = cb;
+      Intent i = p.createIntent();
+      if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+      try { startActivityForResult(Intent.createChooser(i, null), RQ_FILE); }
+      catch (Exception e) { fileCb = null; return false; }
+      return true;
+    }
+
+    @Override public void onShowCustomView(View view, CustomViewCallback cb) {
+      if (customView != null) { cb.onCustomViewHidden(); return; }
+      customView = view;
+      customCb = cb;
+      root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+      web.setVisibility(View.GONE);
+    }
+
+    @Override public void onHideCustomView() { hideCustom(); }
+
+    @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); }
+  }
+}

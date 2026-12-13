@@ -1,0 +1,148 @@
+package om.buddy.chat;
+
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
+import android.media.MediaScannerConnection;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.MimeTypeMap;
+import android.widget.Toast;
+import org.json.JSONObject;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+/** What the web page can ask of the phone: notifications, the call screen, saving files. Available as window.BuddyAndroid. */
+final class Bridge {
+  final MainActivity a;
+  final Context app;
+  final Handler main = new Handler(Looper.getMainLooper());
+  String lastState = "none";
+
+  Bridge(MainActivity a) { this.a = a; this.app = a.getApplicationContext(); }
+
+  @JavascriptInterface public String info() {
+    try {
+      return new JSONObject().put("native", true).put("version", BuildConfig.VERSION_NAME).put("sdk", Build.VERSION.SDK_INT)
+          .put("fcm", Fcm.token(app)).put("notifications", Notifier.enabled(app)).put("fullScreen", Notifier.canFullScreen(app)).toString();
+    } catch (Exception e) { return "{}"; }
+  }
+
+  @JavascriptInterface public void notify(String json) {
+    try { Notifier.message(app, new JSONObject(json)); } catch (Exception e) { }
+  }
+
+  @JavascriptInterface public void incomingCall(String json) {
+    try { Notifier.incomingCall(app, new JSONObject(json)); } catch (Exception e) { }
+  }
+
+  /** "none", "incoming", or "active-voice|name" / "active-video|name". */
+  @JavascriptInterface public void callState(String s) {
+    if (s == null) return;
+    String kind = s.split("\\|", 2)[0];
+    String name = s.contains("|") ? s.substring(s.indexOf('|') + 1) : "";
+    if (kind.equals(lastState)) return;
+    String before = lastState;
+    lastState = kind;
+    main.post(() -> {
+      if (kind.startsWith("active")) {
+        Notifier.cancelCall(app);
+        if (!before.startsWith("active")) CallService.start(app, kind.endsWith("video"), name);
+      } else if (kind.equals("none")) {
+        Notifier.cancelCall(app);
+        CallService.stop(app);
+      }
+    });
+  }
+
+  @JavascriptInterface public String fcmToken() { return Fcm.token(app); }
+
+  @JavascriptInterface public void openSettings(String what) { main.post(() -> a.openSettings(what)); }
+
+  @JavascriptInterface public void toast(String s) { main.post(() -> Toast.makeText(app, s, Toast.LENGTH_SHORT).show()); }
+
+  // ---------- saving photos, videos and files to the phone, in pieces ----------
+  static final class Save { OutputStream out; Uri uri; File file; String mime; }
+  final Map<String, Save> saves = new HashMap<>();
+  int seq;
+
+  @JavascriptInterface public synchronized String saveStart(String name, String mime) {
+    try {
+      name = name == null || name.trim().isEmpty() ? "buddy" : name.replaceAll("[\\\\/:*?\"<>|\\n\\r]", "_");
+      if (mime == null || mime.isEmpty()) {
+        String ext = MimeTypeMap.getFileExtensionFromUrl(name.replace(' ', '_'));
+        mime = ext == null ? null : MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext.toLowerCase());
+        if (mime == null) mime = "application/octet-stream";
+      }
+      Save s = new Save();
+      s.mime = mime;
+      String dir = mime.startsWith("image/") ? Environment.DIRECTORY_PICTURES : mime.startsWith("video/") ? Environment.DIRECTORY_MOVIES
+          : mime.startsWith("audio/") ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_DOWNLOADS;
+      if (Build.VERSION.SDK_INT >= 29) {
+        Uri coll = mime.startsWith("image/") ? MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            : mime.startsWith("video/") ? MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            : mime.startsWith("audio/") ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            : MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, dir + "/Buddy");
+        v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        ContentResolver cr = app.getContentResolver();
+        s.uri = cr.insert(coll, v);
+        if (s.uri == null) return "err:insert";
+        s.out = cr.openOutputStream(s.uri);
+      } else {
+        File d = new File(Environment.getExternalStoragePublicDirectory(dir), "Buddy");
+        if (!d.exists() && !d.mkdirs()) return "err:folder";
+        s.file = new File(d, name);
+        s.out = new FileOutputStream(s.file);
+      }
+      String t = "s" + (++seq);
+      saves.put(t, s);
+      return t;
+    } catch (Exception e) { return "err:" + e.getClass().getSimpleName(); }
+  }
+
+  @JavascriptInterface public synchronized String saveChunk(String t, String b64) {
+    Save s = saves.get(t);
+    if (s == null) return "err:token";
+    try { s.out.write(Base64.decode(b64, Base64.DEFAULT)); return "ok"; }
+    catch (Exception e) { abort(t); return "err:write"; }
+  }
+
+  @JavascriptInterface public synchronized String saveEnd(String t) {
+    Save s = saves.remove(t);
+    if (s == null) return "err:token";
+    try {
+      s.out.close();
+      if (s.uri != null) {
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+        app.getContentResolver().update(s.uri, v, null, null);
+      } else if (s.file != null) {
+        MediaScannerConnection.scanFile(app, new String[]{s.file.getAbsolutePath()}, new String[]{s.mime}, null);
+      }
+      boolean media = s.mime.startsWith("image/") || s.mime.startsWith("video/");
+      toast(media ? "تم الحفظ في معرض الصور" : "تم الحفظ في الهاتف");
+      return "ok";
+    } catch (Exception e) { return "err:close"; }
+  }
+
+  void abort(String t) {
+    Save s = saves.remove(t);
+    if (s == null) return;
+    try { s.out.close(); } catch (Exception e) { }
+    if (s.uri != null) app.getContentResolver().delete(s.uri, null, null);
+    if (s.file != null) s.file.delete();
+  }
+}
