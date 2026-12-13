@@ -69,7 +69,7 @@ final class Bridge {
   @JavascriptInterface public boolean notificationsOn() { return Notifier.enabled(app); }
 
   /** Asks Android for permission to show notifications (Android 13 and later). */
-  @JavascriptInterface public void askNotifications() { main.post(a::askNotifications); }
+  @JavascriptInterface public void askNotifications() { main.post(() -> a.askNotifications(true)); }
 
   /** Whether the phone showed a notification of this kind at or after this time (milliseconds). */
   @JavascriptInterface public boolean shownSince(String kind, double since) {

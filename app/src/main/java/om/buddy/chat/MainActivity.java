@@ -162,9 +162,15 @@ public class MainActivity extends Activity {
   }
 
   // ---------- permissions ----------
-  void askNotifications() {
-    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+  long notifAskedAt = 0;
+  boolean notifFromUser = false;
+  void askNotifications() { askNotifications(false); }
+  /** fromUser: the person pressed the switch in Buddy's settings */
+  void askNotifications(boolean fromUser) {
+    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+      notifAskedAt = System.currentTimeMillis(); notifFromUser = fromUser;
       requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, RQ_NOTIF);
+    } else if (fromUser && !Notifier.enabled(this)) openSettings("notifications");
     else askFullScreen();
   }
 
@@ -194,7 +200,13 @@ public class MainActivity extends Activity {
   boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
 
   @Override public void onRequestPermissionsResult(int rq, String[] perms, int[] res) {
-    if (rq == RQ_NOTIF) askFullScreen();
+    if (rq == RQ_NOTIF) {
+      boolean granted = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+      // Android answers at once, with no question on screen, after the person said no before: open Buddy's notification page instead
+      if (!granted && notifFromUser && System.currentTimeMillis() - notifAskedAt < 700) openSettings("notifications");
+      else askFullScreen();
+      notifFromUser = false;
+    }
     if (rq == RQ_MEDIA && pendingPerm != null) {
       List<String> ok = new ArrayList<>();
       for (String r : pendingPerm.getResources()) {

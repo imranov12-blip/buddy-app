@@ -115,10 +115,11 @@
       N.requestPermission = function (cb) {
         return new Promise(function (res) {
           if (on()) { res('granted'); return }
-          var first = !lsGet('bn_notif_asked'); lsSet('bn_notif_asked', '1');
-          if (first) try { B.askNotifications() } catch (e) { } else try { B.openSettings('notifications') } catch (e) { }
+          lsSet('bn_notif_asked', '1');
+          // the app asks Android, or opens Buddy's notification page when Android no longer shows the question
+          try { B.askNotifications() } catch (e) { }
           var n = 0, t = setInterval(function () {
-            if (on() || ++n > 60) { clearInterval(t); var r = on() ? 'granted' : 'denied'; if (cb) try { cb(r) } catch (e) { } res(r) }
+            if (on() || ++n > 180) { clearInterval(t); var r = on() ? 'granted' : 'denied'; if (cb) try { cb(r) } catch (e) { } res(r) }
           }, 500);
         });
       };
