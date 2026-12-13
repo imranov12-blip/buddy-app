@@ -185,6 +185,20 @@ public class MainActivity extends Activity {
         .setNegativeButton("لاحقًا", null).show();
   }
 
+  void explainNotifications(String reason, String detail) {
+    if (isFinishing()) return;
+    String v = BuildConfig.VERSION_NAME, msg;
+    boolean perm = "perm".equals(reason);
+    if (perm) msg = "إشعارات Buddy تجريبي مقفلة في إعدادات الهاتف. اضغط «فتح الإعدادات» وشغّل «السماح بالإشعارات»، ثم ارجع واضغط «تفعيل».";
+    else if ("token".equals(reason)) msg = "الإذن مفعّل، لكن الهاتف لم يحصل بعد على رمز الإشعارات من Google. تأكد من الاتصال بالإنترنت ثم اضغط «تفعيل» مرة أخرى.";
+    else msg = "الإذن مفعّل، لكن الخادم لم يحفظ تسجيل هذا الهاتف. اضغط «تفعيل» مرة أخرى بعد قليل.";
+    msg += "\n\nللدعم: " + v + " · " + reason + (detail == null || detail.isEmpty() ? "" : " · " + detail);
+    AlertDialog.Builder d = new AlertDialog.Builder(this).setTitle("الإشعارات").setMessage(msg);
+    if (perm) d.setPositiveButton("فتح الإعدادات", (x, w) -> openSettings("notifications")).setNegativeButton("لاحقًا", null);
+    else d.setPositiveButton("حسنًا", null);
+    d.show();
+  }
+
   void openSettings(String what) {
     Intent i;
     if ("fullscreen".equals(what) && Build.VERSION.SDK_INT >= 34)

@@ -65,6 +65,10 @@ final class Bridge {
   }
 
   @JavascriptInterface public String fcmToken() { return Fcm.token(app); }
+  @JavascriptInterface public String fcmError() { return Fcm.lastError(app); }
+  @JavascriptInterface public void fcmRetry() { main.post(() -> Fcm.init(a)); }
+  /** Says in a dialog why notifications could not be turned on (reason: perm, token or server). */
+  @JavascriptInterface public void explainNotifications(String reason, String detail) { main.post(() -> a.explainNotifications(reason, detail)); }
 
   @JavascriptInterface public boolean notificationsOn() { return Notifier.enabled(app); }
 

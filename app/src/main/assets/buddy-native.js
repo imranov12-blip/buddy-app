@@ -137,18 +137,20 @@
     return new Promise(function (res) {
       var n = 0; (function look() {
         var t = window.BuddyNativeFcm || (function () { try { return B.fcmToken() } catch (e) { return '' } })();
-        if (t || ++n > 20) res(t || ''); else setTimeout(look, 500);
+        if (n === 0 && !t) try { B.fcmRetry() } catch (e) { }
+        if (t || ++n > 30) res(t || ''); else setTimeout(look, 500);
       })();
     });
   }
+  function why(ask, reason, detail) { if (ask) try { B.explainNotifications(reason, String(detail || '').slice(0, 160)) } catch (e) { } }
   var nativeSub = async function (ask) {
     try {
       if (!this.on || !this.sb) return 'unsupported';
       if (!on()) {
         if (!ask) { lsSet('buddy_push', '0'); return 'no' }
-        var r = await Notification.requestPermission(); if (r !== 'granted') return 'denied';
+        var r = await Notification.requestPermission(); if (r !== 'granted') { why(ask, 'perm'); return 'denied' }
       }
-      var tok = await token(); if (!tok) return 'err';
+      var tok = await token(); if (!tok) { var fe = ''; try { fe = B.fcmError() } catch (e) { } why(ask, 'token', fe); return 'err' }
       window.BuddyNativeFcm = tok;
       var ep = EP + tok, saved = lsGet('buddy_push_ep') === ep && lsGet('buddy_push') === '1';
       if (saved && !ask) {
@@ -157,10 +159,10 @@
       }
       var v = ''; try { v = JSON.parse(B.info()).version || '' } catch (e) { }
       var s = await this.sb.rpc('save_push_subscription', { p_endpoint: ep, p_p256dh: 'fcm', p_auth: 'fcm', p_ua: 'BuddyNative ' + v });
-      if (s.error || s.data === false) return 'err';
+      if (s.error || s.data === false) { why(ask, 'server', s.error ? (s.error.message || s.error.code) : 'false'); return 'err' }
       lsSet('buddy_push', '1'); lsSet('buddy_push_ep', ep);
       return 'ok';
-    } catch (e) { return 'err' }
+    } catch (e) { why(ask, 'server', e && e.message); return 'err' }
   };
   var lastTok = null, lastTry = 0;
   function hookCloud() {
