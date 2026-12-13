@@ -67,6 +67,13 @@
   setInterval(checkCall, 700);
   try { if (typeof ring === 'function' && !ring.__bn) { var _r = ring; ring = function () { var x = _r.apply(this, arguments); setTimeout(checkCall, 0); return x }; ring.__bn = 1 } } catch (e) { }
   try { if (typeof endCall === 'function' && !endCall.__bn) { var _e = endCall; endCall = function () { var x = _e.apply(this, arguments); setTimeout(checkCall, 0); return x }; endCall.__bn = 1 } } catch (e) { }
+  // the caller hung up before this phone answered (sent by the server as soon as the caller ends the call)
+  window.__buddyNativeCallEnd = function (from) {
+    try {
+      var st = typeof CALL !== 'undefined' && CALL.st;
+      if (st && st.state === 'incoming' && String(st.peer || '') === String(from)) endCall('missed', true);
+    } catch (e) { }
+  };
   // buttons on the phone's call screen
   window.__buddyNativeCall = function (act, id) {
     var n = 0;

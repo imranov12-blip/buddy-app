@@ -175,6 +175,7 @@ public class MainActivity extends Activity {
   }
 
   void askFullScreen() {
+    askXiaomi();
     if (Notifier.canFullScreen(this) || Build.VERSION.SDK_INT < 34) return;
     SharedPreferences p = getSharedPreferences("buddy", MODE_PRIVATE);
     if (p.getBoolean("asked_fsi", false)) return;
@@ -197,6 +198,31 @@ public class MainActivity extends Activity {
     if (perm) d.setPositiveButton("فتح الإعدادات", (x, w) -> openSettings("notifications")).setNegativeButton("لاحقًا", null);
     else d.setPositiveButton("حسنًا", null);
     d.show();
+  }
+
+  /** Xiaomi, Redmi and POCO phones stop closed apps from receiving calls until Autostart and the lock-screen permission are on. Asked once. */
+  void askXiaomi() {
+    String m = (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase();
+    if (!(m.contains("xiaomi") || m.contains("redmi") || m.contains("poco"))) return;
+    SharedPreferences p = getSharedPreferences("buddy", MODE_PRIVATE);
+    if (p.getBoolean("asked_xiaomi", false)) return;
+    p.edit().putBoolean("asked_xiaomi", true).apply();
+    showXiaomi();
+  }
+
+  void showXiaomi() {
+    new AlertDialog.Builder(this).setTitle("لتصلك المكالمات و Buddy مغلق")
+        .setMessage("في هواتف Xiaomi وRedmi وPOCO:\n1. شغّل «التشغيل التلقائي» لـ Buddy تجريبي.\n2. في «أذونات أخرى» شغّل «العرض على شاشة القفل» و«عرض النوافذ المنبثقة أثناء العمل في الخلفية».\n3. في البطارية اختر «بلا قيود».")
+        .setPositiveButton("التشغيل التلقائي", (d, w) -> openXiaomi("autostart"))
+        .setNeutralButton("أذونات أخرى", (d, w) -> openXiaomi("perms"))
+        .setNegativeButton("لاحقًا", null).show();
+  }
+
+  void openXiaomi(String what) {
+    Intent i = "autostart".equals(what)
+        ? new Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")
+        : new Intent("miui.intent.action.APP_PERM_EDITOR").setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity").putExtra("extra_pkgname", getPackageName());
+    try { startActivity(i); } catch (Exception e) { openSettings("app"); }
   }
 
   void openSettings(String what) {

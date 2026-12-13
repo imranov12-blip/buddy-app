@@ -65,6 +65,7 @@ final class Bridge {
   }
 
   @JavascriptInterface public String fcmToken() { return Fcm.token(app); }
+  @JavascriptInterface public void xiaomiHelp() { main.post(a::showXiaomi); }
   @JavascriptInterface public String fcmError() { return Fcm.lastError(app); }
   @JavascriptInterface public void fcmRetry() { main.post(() -> Fcm.init(a)); }
   /** Says in a dialog why notifications could not be turned on (reason: perm, token or server). */

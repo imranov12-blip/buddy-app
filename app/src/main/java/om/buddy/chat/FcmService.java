@@ -18,6 +18,13 @@ public class FcmService extends FirebaseMessagingService {
     try {
       JSONObject o = new JSONObject();
       for (Map.Entry<String, String> e : d.entrySet()) o.put(e.getKey(), e.getValue());
+      if ("call_end".equals(d.get("kind"))) {
+        String from = d.get("from");
+        Notifier.callEnded(this, from);
+        MainActivity a = MainActivity.current;
+        if (a != null && from != null) a.js("window.__buddyNativeCallEnd&&__buddyNativeCallEnd(" + JSONObject.quote(from) + ")");
+        return;
+      }
       if ("call".equals(d.get("kind"))) {
         String body = d.get("body") == null ? "" : d.get("body");
         o.put("id", d.get("call"));

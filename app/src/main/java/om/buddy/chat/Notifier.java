@@ -19,7 +19,7 @@ import java.util.Arrays;
 final class Notifier {
   static final String CH_MSG = "msgs_v1", CH_CALL = "calls_v1", CH_ONGOING = "ongoing_v1";
   static final int CALL_ID = 4242;
-  static String ringingCall;
+  static String ringingCall, ringingFrom;
 
   static void channels(Context c) {
     if (Build.VERSION.SDK_INT < 26) return;
@@ -96,7 +96,7 @@ final class Notifier {
     long ts = d.optLong("ts", System.currentTimeMillis());
     String hash = from.matches("[0-9a-f-]{36}") && id.matches("[0-9A-Za-z_-]{1,40}")
         ? "#call=" + from + "~" + id + "~" + ts + "~" + (video ? 1 : 0) : null;
-    ringingCall = id;
+    ringingCall = id; ringingFrom = from;
 
     Intent full = new Intent(c, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)
         .putExtra("id", id).putExtra("name", name).putExtra("video", video).putExtra("hash", hash);
@@ -130,8 +130,13 @@ final class Notifier {
     return true;
   }
 
+  /** The caller hung up before the call was answered: stop ringing if this is their call. */
+  static void callEnded(Context c, String from) {
+    if (ringingCall != null && from != null && from.equals(ringingFrom)) cancelCall(c);
+  }
+
   static void cancelCall(Context c) {
-    ringingCall = null;
+    ringingCall = null; ringingFrom = null;
     c.getSystemService(NotificationManager.class).cancel(CALL_ID);
     CallActivity.close();
   }
