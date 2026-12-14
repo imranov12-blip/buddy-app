@@ -270,6 +270,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .scrow .sw{width:28px;height:28px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.35)}.scrow .sw.on{border-color:#fff;transform:scale(1.15)}
 .scrow .chip{flex:none;height:32px;padding:0 12px;border-radius:16px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 13px "Readex Pro",system-ui}.scrow .chip.on{background:#fff;color:#111}.scrow .chip.del{padding:0 9px}.scrow .chip.del svg{width:18px;height:18px}
 .scrow input[type=range]{flex:1;min-width:90px;accent-color:#1FA39A}
+.btn.busy{opacity:.8;pointer-events:none}.bspin{display:inline-block;flex:none;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:bspin .7s linear infinite;margin-inline-end:8px}
+@keyframes bspin{to{transform:rotate(360deg)}}
+.stup{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:2px;background:rgba(20,20,24,.88);color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:20px;box-shadow:0 4px 16px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+.stup.bad{background:#c0392b;pointer-events:auto}
 .scfoot{display:flex;align-items:center;gap:10px;width:100%;max-width:520px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);margin-top:auto}.scfoot .btn{flex:none;padding:0 22px}.schint{flex:1;color:rgba(255,255,255,.55);font-size:11px;line-height:1.5}
 .scmus,.svmus{display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;background:rgba(0,0,0,.4);border-radius:20px;padding:6px 12px;margin-top:8px;max-width:80%}.scmus button{background:none;border:0;color:#fff;font-size:14px}
 .svmus{position:absolute;bottom:14%;left:50%;transform:translateX(-50%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2379,7 +2383,9 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.124',APP_BUILT='2026-12-14';
+const APP_VER='1.0.125',APP_BUILT='2026-12-14';
+// 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
+var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2625,7 +2631,7 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
   ${CLOUD.on?`<button class="set" data-act="delAcc" style="color:var(--danger)">${I.trash}<div class="mid">حذف الحساب</div></button>`:''}
   <button class="set" data-act="logout">${I.out}<div class="mid">تبديل الحساب / تسجيل الخروج</div></button>
   <button class="set" data-act="wipe" style="color:var(--danger)">${I.trash}<div class="mid">مسح جميع البيانات من هذا الجهاز</div></button>
-  <button class="set" data-act="appVer">${I.info}<div class="mid">إصدار التطبيق<small dir="ltr" style="text-align:start">v${APP_VER} · ${APP_BUILT}${APK?' · Android':''}${UPD.v?'<i class="updot"></i>':''}</small></div></button>
+  <button class="set" data-act="appVer">${I.info}<div class="mid">إصدار التطبيق<small dir="ltr" style="text-align:start">v${APP_VER} · ${APP_BUILT}${APKV?' · Android '+APKV:APK?' · Android':''}${UPD.v?'<i class="updot"></i>':''}</small></div></button>
  </div><p style="text-align:center;color:var(--mut);font-size:13px">Buddy · الإصدار 1.2</p>`}
 const SET={
  avatar:()=>avatarSheet(),
@@ -2646,7 +2652,7 @@ const SET={
  botT:async()=>{const s=me().settings;s.imgBot=!BOT.on();await saveUser(me());render()},
  liteT:()=>{ls.set('buddy_lite',PERF.lite?'0':'1');PERF.apply();render();toastMsg(PERF.lite?'تم تفعيل وضع الأداء السريع ⚡':'تم إيقاف وضع الأداء السريع')},
  appVer:async()=>{toastMsg('جارٍ البحث عن تحديث…');try{const reg=await navigator.serviceWorker?.getRegistration?.();if(reg){await reg.update();if(reg.installing||reg.waiting){toastMsg('يوجد تحديث جديد — جارٍ التثبيت…');setTimeout(()=>location.reload(),1500);return}}
-  const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){toastMsg('يوجد إصدار أحدث v'+m[1]+' — جارٍ التحديث…');setTimeout(()=>location.reload(),1500)}else{UPD.set(null);toastMsg('لديك أحدث إصدار ✓ v'+APP_VER)}}catch(e){toastMsg('الإصدار v'+APP_VER)}},
+  const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){toastMsg('يوجد إصدار أحدث v'+m[1]+' — جارٍ التحديث…');setTimeout(()=>location.reload(),1500)}else{UPD.set(null);toastMsg('لديك أحدث إصدار ✓ v'+APP_VER+(APKV?' · Android '+APKV:''))}}catch(e){toastMsg('الإصدار v'+APP_VER)}},
  wipe:()=>ask('مسح كل البيانات؟','سيتم حذف جميع الحسابات والدردشات والقصص من هذا الجهاز نهائياً.','مسح',async()=>{await DB.clearAll();ls.set('buddy_session',null);await seedBots();logout()})
 };
 
@@ -3758,7 +3764,7 @@ function sendToSheet(){const sel=new Set();let snap=true;const list=S.chats.slic
   for(const id of sel){if(id==='__story')await postStory(data);else await sendMsg({type:snap?'snap':'image',data},id)}toastMsg(`تم الإرسال إلى ${sel.size} ${sel.size>1?'جهات':'جهة'} ✨`);render();renderNav()});draw()}
 
 /* ---------- STORIES: create + view ---------- */
-async function postStory(data){const s={id:uid(),uid:me().id,data,ts:Date.now(),views:[]};S.stories.push(s);await DB.put('stories',s);if(!$('#main').classList.contains('hide'))render()}
+async function postStory(data){const s={id:uid(),uid:me().id,data,ts:Date.now(),views:[]};STUP.fresh.add(s.id);S.stories.push(s);await DB.put('stories',s);if(!$('#main').classList.contains('hide'))render()}
 // compact floating menu that opens right next to the button that was tapped
 function storyMenu(anchor){closeStoryMenu();const mine=storyGroups().find(g=>g.uid===me().id);const items=mine?.items||[];
  const viewers=new Set(items.flatMap(x=>x.views||[]));const last=[...viewers].slice(-3).map(U).filter(Boolean);
@@ -3806,7 +3812,7 @@ function textStory(){let gi=0;const draw=()=>{sheet(`<h3>قصة نصية</h3><di
   if(!e.target.closest('[data-go]'))return;const t=$('#tsT').value.trim();if(!t)return toastMsg('اكتب نص القصة');closeSheet();
   const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,1080,1920);gr.addColorStop(0,GR[gi][0]);gr.addColorStop(1,GR[gi][1]);x.fillStyle=gr;x.fillRect(0,0,1080,1920);
   x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.font='700 84px "Readex Pro",system-ui,sans-serif';wrap(x,t,540,960,880,112);x.globalAlpha=.85;x.drawImage(LOGO_IMG,470,1700,140,140);
-  await postStory(c.toDataURL('image/jpeg',.85));toastMsg('تم نشر قصتك ✨')});const ti=$('#tsT');ti.oninput=()=>$('#tp').textContent=ti.value};draw()}
+  toastMsg('تمت إضافة قصتك ✨');await postStory(c.toDataURL('image/jpeg',.85))});const ti=$('#tsT');ti.oninput=()=>$('#tp').textContent=ti.value};draw()}
 const SV={g:[],gi:0,ii:0,t0:0,el:0,paused:false,raf:0,D:5000};
 const SRX=['❤️','😂','😮','😢','🔥','👏'];
 /* MENTIONS: type @ in a group to pick a member; the message keeps their ids in m.mentions */
@@ -4723,8 +4729,8 @@ const SPLIT={PART:30,MAX:180,IN_MAX:200*1048576,ac:null,
  unlock(){try{if(!this.ac||this.ac.state==='closed'){const AC=window.AudioContext||window.webkitAudioContext;this.ac=AC?new AC():null}this.ac&&this.ac.resume().catch(()=>{})}catch(e){this.ac=null}}};
 function splitPoster(cv){try{const k=Math.min(1,720/Math.max(cv.width,cv.height));const c=document.createElement('canvas');c.width=cv.width*k|0;c.height=cv.height*k|0;c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}catch(e){return null}}
 // returns [{video,data,dur}] (one item when no split is needed), [] when the video can't be used, null when cancelled
-async function storyVideoParts(blob){const d=await mediaDur(blob);
- if(!(d>SPLIT.PART+.5)&&blob.size<=REEL_MAX)return [{video:blob,data:await videoPoster(blob),dur:Math.max(3000,(d*1000)||15000)}];
+async function storyVideoParts(blob){const pp=blob.size<=REEL_MAX?videoPoster(blob):null;const d=await mediaDur(blob);
+ if(!(d>SPLIT.PART+.5)&&blob.size<=REEL_MAX)return [{video:blob,data:await pp,dur:Math.max(3000,(d*1000)||15000)}];
  if(blob.size>SPLIT.IN_MAX){toastMsg('الفيديو كبير جداً — الحد 200 ميجابايت');return []}
  const mime=rsMime();
  if(mime===null||RSAVE.busy){if(blob.size>REEL_MAX){toastMsg('الفيديو كبير — الحد 50 ميجابايت');return []}toastMsg('تعذّر تقسيم الفيديو على هذا الجهاز، ستُضاف أول 30 ثانية');return [{video:blob,data:await videoPoster(blob),dur:30000}]}
@@ -4755,7 +4761,7 @@ async function storyVideoParts(blob){const d=await mediaDur(blob);
  catch(e){const m=String(e&&e.message||e);try{rec&&rec.state!=='inactive'&&rec.stop()}catch(_){}rsClose();if(m==='cancel'){toastMsg('تم إلغاء تجهيز القصة');return null}
   CLOG.add('story_split_err',{msg:m.slice(0,120),mime,len:Math.round(d)});toastMsg('تعذّر تجهيز الفيديو، أعد المحاولة');return null}
  finally{try{asrc&&asrc.stop()}catch(e){}if(vid){try{vid.pause();vid.removeAttribute('src');vid.load()}catch(e){}vid.remove()}if(url)URL.revokeObjectURL(url);RSAVE.busy=false}}
-async function postStoryParts(parts,extra={},t0=Date.now()){let i=0;for(const p of parts){const s={id:uid(),uid:me().id,ts:t0+i,views:[],vt:{},kind:'video',ov:[],bg:0,...extra,video:p.video,data:p.data||extra.data,dur:p.dur};if(!s.data)continue;S.stories.push(s);await DB.put('stories',s);i++}return i}
+async function postStoryParts(parts,extra={},t0=Date.now()){let i=0;for(const p of parts){const s={id:uid(),uid:me().id,ts:t0+i,views:[],vt:{},kind:'video',ov:[],bg:0,...extra,video:p.video,data:p.data||extra.data,dur:p.dur};if(!s.data)continue;STUP.fresh.add(s.id);S.stories.push(s);await DB.put('stories',s);i++}return i}
 async function reelToStory(r){SPLIT.unlock();const owner=U(r.uid);if(r.kind==='video'&&!r.blob&&r.rpath){toastMsg('جارٍ تجهيز البدز…');await CLOUD.reelBlob(r)}const tag={t:`🎞️ بدز · ${owner?.name||''}`,x:.5,y:.88,s:.75,r:0,c:'#ffffff',bgs:1,f:0,a:'slide'};
  if(r.kind==='video'&&r.blob){const parts=await storyVideoParts(r.blob);if(!parts||!parts.length)return;await postStoryParts(parts,{ov:[tag],reel:r.id,data:r.poster})}
  else{const img=r.img||r.poster;if(!img)return toastMsg('تعذّرت إضافة هذا البدز إلى القصة');const s={id:uid(),uid:me().id,ts:Date.now(),views:[],vt:{},kind:'image',data:img,ov:[tag],bg:0,dur:7000,reel:r.id};S.stories.push(s);await DB.put('stories',s)}
@@ -5216,7 +5222,7 @@ function avatarSheet(){const has=!!me().avatar;
   const f=await pickFile('image/*');if(!f)return;if(f.type==='image/gif'){if(f.size>5e6)return toastMsg('ملف GIF كبير جداً (الحد 5 ميغابايت)');me().avatar=await fileToData(f)}else{const im=await fileToImg(f);me().avatar=scaleImg(im,640,.85)}
   await saveUser(me());bcast({t:'reload'});render();toastMsg('تم تحديث الصورة')})}
 Object.assign(EN,{'مسودة:':'Draft:','عند الإيقاف لن يرى الآخرون أنك قرأت رسائلهم (في المجموعات تبقى مفعّلة)':'When off, others won\'t see that you read their messages (always on in groups)','أكّد بريدك الإلكتروني أولاً من الرابط الذي وصلك (تحقق من الرسائل غير المرغوب فيها)':'Confirm your email first with the link you received (check spam too)','أُرسلت رسائل تأكيد كثيرة خلال وقت قصير. انتظر ساعة ثم حاول مرة واحدة، وتحقق من بريدك ومن الرسائل غير المرغوب فيها فقد يكون الرابط وصلك':'Too many confirmation emails were sent in a short time. Wait an hour and try once more, and check your inbox and spam, the link may already be there'});
-Object.assign(EN,{'عرض الصورة':'View photo','تصغير':'Zoom out','مسودة:':'Draft:','الدقة':'Resolution','مفعّل — يحسّن الصور الضعيفة فقط':'On — improves weak photos only'});Object.assign(EN,{'مسودة:':'Draft:','صورة الملف الشخصي':'Profile photo','صورة أو GIF من جهازك':'Photo or GIF from your device','صور متحركة جاهزة':'Ready-made animated avatars','إزالة الصورة':'Remove photo','ملفات GIF تبقى متحركة في ملفك وفي الدردشات (الحد 5 ميغابايت).':'GIFs stay animated on your profile and in chats (max 5 MB).','ملف GIF كبير جداً (الحد 5 ميغابايت)':'GIF is too large (max 5 MB)','ملف GIF كبير جداً (الحد 8 ميغابايت)':'GIF is too large (max 8 MB)','إرسال GIF من جهازك':'Send a GIF from your device','ملصقات GIF متحركة':'Animated GIF stickers','ملصق GIF':'GIF sticker','اختر ملف GIF':'Choose a GIF file','ملصقات وصور GIF':'GIF stickers & images'});
+Object.assign(EN,{'جارٍ النشر…':'Posting…','جارٍ تجهيز قصتك…':'Preparing your story…','جارٍ رفع قصتك…':'Uploading your story…','تم رفع قصتك ✓':'Your story is up ✓','لم تُرفع قصتك بعد · اضغط لإعادة المحاولة':'Story not uploaded yet · tap to retry','تمت إضافة قصتك ✨':'Your story was added ✨','تمت إضافة قصتك':'Your story was added','تعذّر نشر القصة، حاول مرة أخرى':"Couldn't post the story, try again",'عرض الصورة':'View photo','تصغير':'Zoom out','مسودة:':'Draft:','الدقة':'Resolution','مفعّل — يحسّن الصور الضعيفة فقط':'On — improves weak photos only'});Object.assign(EN,{'مسودة:':'Draft:','صورة الملف الشخصي':'Profile photo','صورة أو GIF من جهازك':'Photo or GIF from your device','صور متحركة جاهزة':'Ready-made animated avatars','إزالة الصورة':'Remove photo','ملفات GIF تبقى متحركة في ملفك وفي الدردشات (الحد 5 ميغابايت).':'GIFs stay animated on your profile and in chats (max 5 MB).','ملف GIF كبير جداً (الحد 5 ميغابايت)':'GIF is too large (max 5 MB)','ملف GIF كبير جداً (الحد 8 ميغابايت)':'GIF is too large (max 8 MB)','إرسال GIF من جهازك':'Send a GIF from your device','ملصقات GIF متحركة':'Animated GIF stickers','ملصق GIF':'GIF sticker','اختر ملف GIF':'Choose a GIF file','ملصقات وصور GIF':'GIF stickers & images'});
 
 /* ---------- ATTACHMENTS: gallery · document · location · contact ---------- */
 Object.assign(I,{mappin:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
@@ -5602,8 +5608,20 @@ const SFONTS=[['عريض','800 1em "Readex Pro",system-ui,sans-serif'],['كلا�
 const SANIM=[['','ثابت'],['type','كتابة'],['pop','ظهور'],['pulse','نبض'],['bounce','قفز'],['wave','تمايل'],['slide','انزلاق'],['glow','توهّج'],['rainbow','ألوان']];
 const SCOL=['#ffffff','#111111','#1F7FC4','#1FA39A','#2BB673','#F2C94C','#F29E4C','#E0607E','#7B5CD6','#C2417A'];
 const STRACKS=[['calm','صباح هادئ'],['oman','إيقاع عُماني'],['energy','طاقة']];
+// 1.0.125: shows that a new story is being prepared / sent, and says so when it reached the server or failed
+var STUP=window.STUP||{on:new Map(),bad:new Map(),fresh:new Set(),prep:0,T:0,
+ start(id){this.bad.delete(id);this.on.set(id,Date.now());this.ui()},
+ done(id,ms,sz){this.on.delete(id);this.bad.delete(id);try{CLOG.add('story_up',{ms:Math.round(ms||0),sz:sz||0})}catch(e){}if(this.fresh.delete(id)&&!this.on.size)toastMsg('تم رفع قصتك ✓');this.ui()},
+ fail(id,e){this.on.delete(id);const m=String(e&&(e.message||e)||'').slice(0,120);this.bad.set(id,m);try{CLOG.add('story_up_err',{m})}catch(x){}this.ui()},
+ retry(){const ids=[...this.bad.keys()];this.bad.clear();try{for(const id of ids){const s=S.stories.find(x=>x.id===id);if(s&&!CLOUD.known.stories.has(id))CLOUD.dirty.set('stories|'+id,['stories',s])}CLOUD.flush()}catch(e){}this.ui()},
+ ui(){let el=document.getElementById('stUp');if(!el){el=document.createElement('button');el.id='stUp';el.type='button';el.onclick=()=>{if(this.bad.size&&!this.on.size&&!this.prep)this.retry()};document.body.appendChild(el)}
+  clearTimeout(this.T);
+  if(this.prep||this.on.size){el.className='stup';el.innerHTML='<i class="bspin"></i><span>'+esc(this.prep?'جارٍ تجهيز قصتك…':'جارٍ رفع قصتك…')+'</span>'}
+  else if(this.bad.size){el.className='stup bad';el.innerHTML='<span>'+esc('لم تُرفع قصتك بعد · اضغط لإعادة المحاولة')+'</span>';this.T=setTimeout(()=>{el.className='stup hide'},20000)}
+  else el.className='stup hide'}};
 const SC={st:null,sel:null,
- open(o){this.st={kind:o.kind,data:o.data||null,video:o.video||null,bg:o.bg??0,ov:[],audio:null,mname:'',mkey:'',dur:0};
+ pubBtn(on){const b=document.querySelector('#sc [data-s=pub]');if(!b)return;b.disabled=!!on;b.classList.toggle('busy',!!on);b.innerHTML=on?'<i class="bspin"></i><span>جارٍ النشر…</span>':'نشر القصة'},
+ open(o){this.busy=0;this.pubBtn(false);this.st={kind:o.kind,data:o.data||null,video:o.video||null,bg:o.bg??0,ov:[],audio:null,mname:'',mkey:'',dur:0};
   $('#sc').classList.remove('hide');this.layout();this.drawBg();this.drawOv();this.tools();
   if(o.kind==='text')this.addText(true);if(o.kind==='music')this.musicSheet()},
  close(){this.stopAudio();const v=$('#scBg video');if(v){v.pause();v.removeAttribute('src')}$('#sc').classList.add('hide');this.st=null;this.sel=null},
@@ -5644,16 +5662,34 @@ const SC={st:null,sel:null,
  playAudio(){this.stopAudio();if(!this.st?.audio)return;const a=new Audio(URL.createObjectURL(this.st.audio));a.loop=true;a.play().catch(()=>{});this.aud=a},
  stopAudio(){if(this.aud){this.aud.pause();this.aud=null}},
  /* ---- publish ---- */
- async publish(){SPLIT.unlock();const st=this.st;if(!st||this.busy)return;this.busy=1;try{document.activeElement?.blur?.();st.ov=st.ov.filter(o=>o.t&&o.t.trim());
+ // 1.0.125: the button shows «جارٍ النشر…» at once, the editor closes straight away and a video is prepared behind it with a progress pill
+ async publish(){SPLIT.unlock();const st=this.st;if(!st||this.busy)return;this.busy=1;this.pubBtn(true);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+  const t0=performance.now(),lg=(k,d)=>{try{CLOG.add(k,{ms:Math.round(performance.now()-t0),...d})}catch(e){}};let prep=false;
+  try{const ed=document.querySelector('#scOv [contenteditable=true]');if(ed&&this.sel){this.sel.t=ed.innerText.trim().slice(0,180)}document.activeElement?.blur?.();st.ov=st.ov.filter(o=>o.t&&o.t.trim());
   if(st.kind==='text'&&!st.ov.length)return toastMsg('اكتب نص القصة');
-  if(st.video){const parts=await storyVideoParts(st.video);if(!parts||!parts.length)return;const ex={ov:st.ov,bg:st.bg};if(st.audio){ex.audio=st.audio;ex.mname=st.mname}
-   this.close();const n=await postStoryParts(parts,ex);if(!$('#main').classList.contains('hide'))render();toastMsg(n>1?`تم نشر قصتك في ${n} أجزاء ✨`:'تم نشر قصتك ✨');return}
-  let poster=st.data;if(!poster)poster=await this.poster(st);
+  if(st.video){const v=st.video;
+   if(v.size>SPLIT.IN_MAX)return toastMsg('الفيديو كبير جداً — الحد 200 ميجابايت');
+   if(v.size>REEL_MAX&&rsMime()===null)return toastMsg('الفيديو كبير — الحد 50 ميجابايت');
+   const ex={ov:st.ov,bg:st.bg};if(st.audio){ex.audio=st.audio;ex.mname=st.mname}
+   let fb=null;try{fb=this.poster(st)}catch(e){}
+   this.close();prep=true;STUP.prep++;STUP.ui();
+   const parts=await storyVideoParts(v);STUP.prep--;prep=false;STUP.ui();
+   if(!parts||!parts.length){lg('story_pub_fail',{k:'video',sz:v.size});return}
+   parts.forEach(p=>{if(!p.data)p.data=fb});
+   const n=await postStoryParts(parts,ex);if(!$('#main').classList.contains('hide'))render();
+   lg('story_pub',{k:'video',n,sz:v.size});
+   if(!n)return toastMsg('تعذّر نشر القصة، حاول مرة أخرى');
+   toastMsg(n>1?`تمت إضافة قصتك في ${n} أجزاء ✨`:'تمت إضافة قصتك ✨');return}
+  let poster=st.data;
   let dur=5000;if(st.ov.some(o=>o.a))dur=7000;if(st.audio)dur=15000;
-  const kind=st.video?'video':st.audio&&!st.data?'music':st.data?'image':'text';
+  const kind=st.audio&&!st.data?'music':st.data?'image':'text';
+  if(!poster)poster=await this.poster(st);
   const s={id:uid(),uid:me().id,data:poster,ts:Date.now(),views:[],kind,ov:st.ov,bg:st.bg,dur};
-  if(st.video)s.video=st.video;if(st.audio){s.audio=st.audio;s.mname=st.mname}
-  this.close();S.stories.push(s);await DB.put('stories',s);if(!$('#main').classList.contains('hide'))render();toastMsg('تم نشر قصتك ✨')}finally{this.busy=0}},
+  if(st.audio){s.audio=st.audio;s.mname=st.mname}
+  this.close();STUP.fresh.add(s.id);S.stories.push(s);if(!$('#main').classList.contains('hide'))render();toastMsg('تمت إضافة قصتك ✨');
+  await DB.put('stories',s);lg('story_pub',{k:kind})}
+  catch(e){lg('story_pub_err',{m:String(e&&(e.message||e)||'').slice(0,120)});toastMsg('تعذّر نشر القصة، حاول مرة أخرى')}
+  finally{if(prep){STUP.prep=Math.max(0,STUP.prep-1);STUP.ui()}this.busy=0;this.pubBtn(false)}},
  // small preview image for the stories bar (gradient + first text)
  poster(st=this.st){const c=document.createElement('canvas');c.width=540;c.height=960;const x=c.getContext('2d');const g=GR[(st.bg||0)%GR.length];const gr=x.createLinearGradient(0,0,540,960);gr.addColorStop(0,g[0]);gr.addColorStop(1,g[1]);x.fillStyle=gr;x.fillRect(0,0,540,960);
   x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.font='700 44px "Readex Pro",system-ui,sans-serif';const t=st.ov[0]?.t||(st.mname?'♪ '+st.mname:'');if(t)wrap(x,t,270,480,460,58);return c.toDataURL('image/jpeg',.8)}};
@@ -5714,6 +5750,8 @@ $('#sc').addEventListener('click',async e=>{const st=SC.st;if(!st)return;if(e.ta
  const k=b.dataset.s;if(k==='x')return SC.close();if(k==='text')return SC.addText(false);if(k==='music')return SC.musicSheet();if(k==='mrm'){st.audio=null;st.mname='';SC.stopAudio();SC.drawBg();return SC.tools()}
  if(k==='bg'){st.bg=(st.bg+1)%GR.length;SC.drawBg();return SC.tools()}if(k==='pub')return SC.publish();
  if(!o)return;if(k==='font'){o.f=(o.f+1)%SFONTS.length;SC.drawOv()}if(k==='style'){o.bgs=(o.bgs+1)%3;SC.drawOv()}if(k==='del'){st.ov.splice(st.ov.indexOf(o),1);SC.sel=null;SC.drawOv()}});
+['pointerdown','mousedown'].forEach(ev=>$('#sc').addEventListener(ev,e=>{if(e.target.closest('[data-s=pub]'))e.preventDefault()}));
+['pointerdown','mousedown'].forEach(ev=>document.addEventListener(ev,e=>{const b=e.target&&e.target.closest&&e.target.closest('#sheet [data-go]');if(b&&document.activeElement&&document.activeElement.id==='tsT')e.preventDefault()},true));
 $('#sc').addEventListener('input',e=>{if(e.target.dataset.s==='size'&&SC.sel){SC.sel.s=e.target.value/100;const i=SC.st.ov.indexOf(SC.sel);const d=$(`#scOv .sct[data-i="${i}"]`);if(d)d.style.transform=`translate(-50%,-50%) rotate(${SC.sel.r}deg) scale(${SC.sel.s})`}});
 addEventListener('resize',()=>{if(SC.st)SC.layout()});
 /* ---- story viewer: plays video, music and animated text ---- */
@@ -5814,7 +5852,9 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  async chunk(tbl,col,ids,sel='*'){const out=[];ids=[...ids];for(let i=0;i<ids.length;i+=150){const {data,error}=await this.sb.from(tbl).select(sel).in(col,ids.slice(i,i+150));if(error)throw error;out.push(...data)}return out},
  toBlob(d){if(d instanceof Blob)return d;const [h,b]=d.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime})},
  toData(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)})},
- async up(bucket,path,val){const b=this.toBlob(val);const {error}=await this.sb.storage.from(bucket).upload(path,b,{upsert:true,contentType:b.type||'application/octet-stream'});if(error)throw error;return path},
+ async up(bucket,path,val){const b=this.toBlob(val);const ms=Math.min(600e3,60e3+(b.size||0)/50);let tm;
+  const job=this.sb.storage.from(bucket).upload(path,b,{upsert:true,contentType:b.type||'application/octet-stream'});
+  const r=await Promise.race([job,new Promise((_,no)=>{tm=setTimeout(()=>no(new Error('upload timed out')),ms)})]).finally(()=>clearTimeout(tm));const error=r&&r.error;if(error)throw error;return path},
  // REELS: show a new reel at once and stream its video; the full file is saved in the background for offline replay
  async signReels(list){try{if(!this.sb||!this.user)return;const c=this.rurlsLoad();const need=[...new Set(list.filter(r=>r.kind==='video'&&r.rpath&&!(c[r.rpath]&&c[r.rpath].exp>Date.now())).map(r=>r.rpath))].slice(0,60);if(!need.length)return;
   const {data}=await this.sb.storage.from('reels').createSignedUrls(need,3600);(data||[]).forEach(x=>{if(x.signedUrl&&x.path)c[x.path]={u:x.signedUrl,exp:Date.now()+3300e3}});this.rurlsSave()}catch(e){}},
@@ -6058,8 +6098,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    if(ch(4)&&(v.vw||[]).includes(me))await sb.from('message_views').upsert({message_id:v.id,user_id:me},{ignoreDuplicates:true});
    if(ch(5)&&(v.opened||{})[me])await sb.from('snap_opens').upsert({message_id:v.id,user_id:me},{ignoreDuplicates:true});
    this.sig['m:'+v.id]=sig;return}
-  if(s==='stories'){if(v.uid===me&&!this.known.stories.has(v.id)&&v.data){const path=`${me}/${v.id}`;await this.up('stories',path,v.data);let vp=null,ap=null;if(v.video){vp=path+'-v';await this.up('stories',vp,v.video)}if(v.audio){ap=path+'-a';await this.up('stories',ap,v.audio)}
-   chk(await sb.from('stories').insert({id:v.id,user_id:me,media_path:path,video_path:vp,audio_path:ap,kind:v.kind||'image',meta:{ov:v.ov||[],bg:v.bg||0,mname:v.mname||null,dur:v.dur||null},created_at:iso(v.ts),...(NEAR.tag(v)?{near_cell:v.near}:{})}));this.known.stories.add(v.id)}
+  if(s==='stories'){if(v.uid===me&&!this.known.stories.has(v.id)&&v.data){STUP.start(v.id);const _t=performance.now();try{const path=`${me}/${v.id}`;await this.up('stories',path,v.data);let vp=null,ap=null;if(v.video){vp=path+'-v';await this.up('stories',vp,v.video)}if(v.audio){ap=path+'-a';await this.up('stories',ap,v.audio)}
+   chk(await sb.from('stories').insert({id:v.id,user_id:me,media_path:path,video_path:vp,audio_path:ap,kind:v.kind||'image',meta:{ov:v.ov||[],bg:v.bg||0,mname:v.mname||null,dur:v.dur||null},created_at:iso(v.ts),...(NEAR.tag(v)?{near_cell:v.near}:{})}));this.known.stories.add(v.id)}catch(e){STUP.fail(v.id,e);throw e}STUP.done(v.id,performance.now()-_t,(v.video&&v.video.size)||0)}
    else if(v.uid!==me&&this.known.stories.has(v.id)&&(v.views||[]).includes(me)&&!this.sig['s:'+v.id]){await sb.from('story_views').upsert({story_id:v.id,user_id:me},{ignoreDuplicates:true});this.sig['s:'+v.id]=true}
    if(v.uid!==me&&this.known.stories.has(v.id)){const lk=(v.likes||[]).includes(me);const em=lk?((v.lrx||{})[me]||''):'';const want=lk?'L:'+(this.noEmo?'':em):false;let was=this.sig['sl:'+v.id];if(was===true)was='L:';
      if(was!==want&&(lk||was!==undefined)){let error=null;
@@ -6253,7 +6293,7 @@ const DIAG={log:[],add(t){const line=new Date().toLocaleTimeString('en-GB')+' '+
 // technical reports (never message text) so problems on a user's phone can be found and fixed
 const CLOG={q:[],n:0,seen:{},T:0,
  add(kind,detail){if(this.n>800)return;const key=kind+JSON.stringify(detail||{}).slice(0,120);if(this.seen[key]&&Date.now()-this.seen[key]<20000)return;this.seen[key]=Date.now();this.n++;
-  this.q.push({kind:String(kind).slice(0,40),detail:{...(detail||{}),at:Date.now()},app_ver:typeof APP_VER!=='undefined'?APP_VER:'',ua:navigator.userAgent.slice(0,140)});clearTimeout(this.T);this.T=setTimeout(()=>this.flush(),this.q.length>20?500:6000)},
+  this.q.push({kind:String(kind).slice(0,40),detail:{...(detail||{}),at:Date.now()},app_ver:typeof APP_VER!=='undefined'?APP_VER:'',ua:navigator.userAgent.slice(0,140)});if(typeof APKV!=='undefined'&&APKV)this.q[this.q.length-1].detail.apk=APKV;clearTimeout(this.T);this.T=setTimeout(()=>this.flush(),this.q.length>20?500:6000)},
  async flush(){if(!this.q.length||!CLOUD.on||!CLOUD.sb||!CLOUD.user||!isU(CLOUD.user.id))return;const b=this.q.splice(0,50).map(x=>({...x,user_id:CLOUD.user.id}));try{const {error}=await CLOUD.sb.from('client_logs').insert(b);if(error&&this.q.length<200)this.q.unshift(...b)}catch(e){}}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')CLOG.flush()});
 addEventListener('error',e=>{DIAG.add('ERR '+(e.message||e.error)+' @'+(e.lineno||''));toastMsg('⚠️ خطأ: '+String(e.message||'').slice(0,90))});
