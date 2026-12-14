@@ -86,6 +86,21 @@ final class Bridge {
   /** ok | none | not_enrolled (strong fingerprint) */
   @JavascriptInterface public String bioSealStatus() { try { return BioLogin.status(app); } catch (Exception e) { return "none"; } }
 
+  /** Opens the phone's share sheet (WhatsApp, Telegram, messages, mail...) with this text, for example a Buds link. */
+  @JavascriptInterface public void share(String text, String title) {
+    if (text == null || text.trim().isEmpty() || text.length() > 20000) return;
+    main.post(() -> {
+      try {
+        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(android.content.Intent.EXTRA_TEXT, text);
+        if (title != null && !title.trim().isEmpty()) i.putExtra(android.content.Intent.EXTRA_SUBJECT, title.length() > 200 ? title.substring(0, 200) : title);
+        a.startActivity(android.content.Intent.createChooser(i, "مشاركة عبر"));
+      } catch (Exception e) {
+        Toast.makeText(app, "تعذّر فتح المشاركة", Toast.LENGTH_SHORT).show();
+      }
+    });
+  }
+
   @JavascriptInterface public boolean notificationsOn() { return Notifier.enabled(app); }
 
   /** Asks Android for permission to show notifications (Android 13 and later). */
