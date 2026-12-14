@@ -159,6 +159,19 @@ textarea.in{min-height:80px;resize:vertical}
 @media (max-width:380px){.rgrid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}}
 .pill.pro{background:#1FA39A22;color:#1FA39A}.pill.pro svg{width:14px;height:14px}
 .kycimg{display:block;max-width:100%;max-height:260px;border-radius:12px;border:1px solid var(--line)}
+/* 1.0.141: buttons respond at once on phones */
+button,.kpi,tr.ck,[data-user],[data-go]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;user-select:none;-webkit-user-select:none}
+.btn,.chips button,.ib,.uc{transition:transform .08s ease,filter .12s ease}
+.btn:active:not(:disabled),.chips button:active,.ib:active{transform:scale(.95);filter:brightness(1.18)}
+.btn.busy{position:relative;color:transparent!important;pointer-events:none;opacity:1}
+.btn.busy svg{visibility:hidden}
+.btn.busy::after{content:'';position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;border:2px solid rgba(34,211,238,.25);border-top-color:var(--c1);animation:bspin .7s linear infinite}
+.btn.pr.busy::after,.btn.ok.busy::after{border-color:rgba(255,255,255,.35);border-top-color:#fff}
+@keyframes bspin{to{transform:rotate(360deg)}}
+@media (pointer:coarse){.btn{height:42px;padding:0 16px}.chips button{min-height:40px;padding:8px 16px}}
+.bni{width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block}
+.bip{min-height:44px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:12px;padding:6px;background:var(--bg2)}
+.bip img{max-width:100%;max-height:170px;border-radius:10px;display:block}
 </style>
 </head>
 <body>
@@ -222,7 +235,7 @@ Object.assign(EN,{'نوع الطلب':'Request type','كل الأنواع':'All 
 'تُستبدل هذه الكلمات بنجوم في عناوين البدز والتعليقات الجديدة. الكلمة الكاملة فقط، ولا يهم حجم الأحرف.':'These words become stars in new Bud captions and comments. Whole words only, any case.','أضف كلمة...':'Add a word...','إضافة':'Add','إزالة':'Remove','لا توجد كلمات بعد':'No words yet',
 'إرسال إشعار':'Send a notification','العنوان':'Title','النص':'Text','مثال: ميزة جديدة في Buddy':'e.g. New in Buddy','ما الذي تريد إخبار المستخدمين به؟':'What do you want to tell users?','عنوان الإشعار':'Notification title','نص الإشعار يظهر هنا':'The text shows here','يصل الإشعار لكل من فعّل الإشعارات، ويصل بصمت لمن هو في ساعات الهدوء. لا يصل لمن أوقف الإشعارات.':'It reaches everyone with notifications on, silently during their quiet hours, and not those who turned them off.','تجربة على هواتفي':'Test on my phones','إرسال للجميع':'Send to everyone',
 'سجل الإشعارات':'Notification history','للجميع':'Everyone','تجربة':'Test','وصل إلى':'Reached','هاتف':'phones','مستخدم':'users','فشل':'failed','إشعاراتهم متوقفة':'have notifications off','لم تُرسل إشعارات بعد':'No notifications sent yet','اكتب العنوان والنص أولاً':'Write the title and text first','سيصل هذا الإشعار إلى كل مستخدمي Buddy الذين فعّلوا الإشعارات، ولا يمكن سحبه بعد الإرسال.':'This reaches every Buddy user with notifications on and can’t be taken back.',
-'اللافتات داخل التطبيق':'In-app banners','لافتة جديدة':'New banner','تعديل لافتة':'Edit banner','حذف لافتة':'Delete banner','تظهر اللافتة أعلى قائمة الدردشات، ويستطيع كل مستخدم إخفاءها.':'Banners show above the chat list, and each user can dismiss them.','ظاهرة':'Live','متوقفة':'Off','تنتهي':'Ends','إيقاف':'Turn off','تفعيل':'Turn on','تعديل':'Edit','لا توجد لافتات':'No banners','النص (اختياري)':'Text (optional)','رابط يبدأ بـ https (اختياري)':'Link starting with https (optional)','اللون':'Color','فيروزي':'Teal','بنفسجي':'Violet','برتقالي':'Amber','وردي':'Rose','أزرق':'Blue','بدون نهاية':'No end',
+'اللافتات داخل التطبيق':'In-app banners','صورة (اختياري)':'Image (optional)','بدون صورة':'No image','اختيار صورة':'Choose image','إزالة الصورة':'Remove image','لافتة جديدة':'New banner','تعديل لافتة':'Edit banner','حذف لافتة':'Delete banner','تظهر اللافتة أعلى قائمة الدردشات، ويستطيع كل مستخدم إخفاءها.':'Banners show above the chat list, and each user can dismiss them.','ظاهرة':'Live','متوقفة':'Off','تنتهي':'Ends','إيقاف':'Turn off','تفعيل':'Turn on','تعديل':'Edit','لا توجد لافتات':'No banners','النص (اختياري)':'Text (optional)','رابط يبدأ بـ https (اختياري)':'Link starting with https (optional)','اللون':'Color','فيروزي':'Teal','بنفسجي':'Violet','برتقالي':'Amber','وردي':'Rose','أزرق':'Blue','بدون نهاية':'No end',
 'ملصقات Buddy':'Buddy stickers','رفع ملصق':'Upload sticker','تظهر في تبويب GIF عند الجميع. الصيغ: GIF أو WebP أو PNG، والحد 2 ميجابايت.':'Shown in everyone’s GIF tab. GIF, WebP or PNG, up to 2 MB.','لا توجد ملصقات بعد':'No stickers yet','موسيقى القصص':'Story music','رفع مقطوعة':'Upload track','تظهر في قائمة الموسيقى عند نشر قصة. الصيغ: MP3 أو M4A، والحد 8 ميجابايت. ارفع فقط موسيقى تملك حق نشرها.':'Shown in the story music list. MP3 or M4A, up to 8 MB. Upload only music you have the rights to.','لا توجد مقطوعات بعد':'No tracks yet','تسمية':'Rename','صيغة الملف غير مدعومة':'This file type isn’t supported','الملف أكبر من الحد المسموح':'The file is too large','الاسم الظاهر للمستخدمين':'Name users see',
 'المالك':'Owner','المشرف':'Moderator','كل الصفحات، ومنها الإشعارات واللافتات والملصقات والكلمات المحظورة والأدوار.':'Every page, including notifications, banners, stickers, banned words and roles.','لوحة القيادة والمستخدمون والتوثيق والبلاغات وإخفاء وتثبيت البدز والسجل.':'Dashboard, users, verification, reports, hiding and pinning Buds, and the log.','إضافة مشرف':'Add moderator','سيرى لوحة التحكم ويستطيع إيقاف الحسابات وإخفاء البدز.':'They will see the panel and can suspend accounts and hide Buds.','لن يستطيع فتح لوحة التحكم بعد الآن.':'They will no longer be able to open the panel.'});
 
@@ -423,7 +436,7 @@ function closeDrawer(){$('#drawer').classList.add('hide');$('#ov').classList.add
 function ask(title,body,fields,fn,danger){const m=$('#modal');m.classList.remove('hide');
  m.innerHTML=`<div class="mb"><h3>${esc(title)}</h3>${body?`<p>${esc(body)}</p>`:''}${fields.join('')}<div class="err" id="merr"></div><div class="mf"><button class="btn gh" data-m="no">${T('إلغاء')}</button><button class="btn ${danger?'no':'pr'}" data-m="ok">${T('تأكيد')}</button></div></div>`;
  m.onclick=async e=>{if(e.target===m||e.target.closest('[data-m=no]'))return m.classList.add('hide');const c=e.target.closest('.chips button');if(c){c.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===c));return}
-  const b=e.target.closest('[data-m=ok]');if(!b||b.disabled)return;b.disabled=true;try{await fn(m);m.classList.add('hide')}catch(er){console.error(er);$('#merr').textContent=er&&er.message==='confirm'?(LANG==='ar'?'اكتب كلمة التأكيد كما هي':'Type the word exactly'):er&&er.message==='title'||er&&er.message==='name'?(LANG==='ar'?'الاسم أو العنوان مطلوب':'A name or title is needed'):er&&er.message==='link'?(LANG==='ar'?'الرابط يجب أن يبدأ بـ https://':'The link must start with https://'):(er&&er.message&&/^(A notification|أُرسل|Only|الإرسال)/.test(er.message)?er.message:errMsg(er))}finally{b.disabled=false}}}
+  const b=e.target.closest('[data-m=ok]');if(!b||b.disabled)return;b.disabled=true;b.classList.add('busy');try{await fn(m);m.classList.add('hide')}catch(er){console.error(er);$('#merr').textContent=er&&er.message==='confirm'?(LANG==='ar'?'اكتب كلمة التأكيد كما هي':'Type the word exactly'):er&&er.message==='title'||er&&er.message==='name'?(LANG==='ar'?'الاسم أو العنوان مطلوب':'A name or title is needed'):er&&er.message==='link'?(LANG==='ar'?'الرابط يجب أن يبدأ بـ https://':'The link must start with https://'):(er&&er.message&&/^(A notification|أُرسل|Only|الإرسال)/.test(er.message)?er.message:errMsg(er))}finally{b.disabled=false;b.classList.remove('busy')}}}
 const chipVal=m=>{const c=m.querySelector('.chips button.on');return c?c.dataset.v:null};
 function stateModal(u,st,done){const sus=st==='suspended';
  ask(sus?T('إيقاف مؤقت'):T('حظر الحساب'),'@'+u.username+(sus?(LANG==='ar'?' — لن يستطيع النشر أو التعليق خلال المدة':' — they can’t post or comment during this time'):(LANG==='ar'?' — سيُغلق التطبيق عليه ولن يستطيع المراسلة أو النشر':' — the app locks for them and they can’t message or post')),
@@ -521,7 +534,7 @@ function drawPush(){const v=$('#view');const bc=A.bcs||[],bn=A.banners||[];
  <div class="card"><h3>${T('سجل الإشعارات')}</h3>${bc.length?`<div class="loglist">${bc.map(l=>{const d=l.detail||{};return `<div class="logi"><span class="lic">${IC.bell}</span><div style="flex:1;min-width:0"><b>${esc(d.title||'')}</b> <span class="pill ${l.action==='push:all'?'v':'m'}">${l.action==='push:all'?T('للجميع'):T('تجربة')}</span><div class="meta">${esc(d.body||'')}</div><div class="meta">${T('وصل إلى')} ${d.phones||0} ${T('هاتف')} · ${d.users||0} ${T('مستخدم')}${d.failed?` · ${d.failed} ${T('فشل')}`:''}${d.off?` · ${d.off} ${T('إشعاراتهم متوقفة')}`:''} · ${dateTime(l.created_at)}</div></div></div>`}).join('')}</div>`:`<div class="empty">${T('لم تُرسل إشعارات بعد')}</div>`}</div></div>
  <div class="card"><div class="chead"><h3>${T('اللافتات داخل التطبيق')}</h3><button class="btn pr" id="bnew">${T('لافتة جديدة')}</button></div>
   <p class="meta" style="margin:0 0 14px">${T('تظهر اللافتة أعلى قائمة الدردشات، ويستطيع كل مستخدم إخفاءها.')}</p>
-  ${bn.length?`<div class="grid">${bn.map(b=>{const c=BCOL[b.color]||BCOL.teal;const live=b.active&&(!b.ends_at||Date.parse(b.ends_at)>Date.now())&&(!b.starts_at||Date.parse(b.starts_at)<=Date.now());return `<div class="card" style="background:var(--bg2)"><div class="bnp" style="background:linear-gradient(135deg,${c[0]},${c[1]})"><b>${esc(b.title)}</b>${b.body?`<span>${esc(b.body)}</span>`:''}</div>
+  ${bn.length?`<div class="grid">${bn.map(b=>{const c=BCOL[b.color]||BCOL.teal;const live=b.active&&(!b.ends_at||Date.parse(b.ends_at)>Date.now())&&(!b.starts_at||Date.parse(b.starts_at)<=Date.now());return `<div class="card" style="background:var(--bg2)"><div class="bnp" style="background:linear-gradient(135deg,${c[0]},${c[1]})">${bImgOK(b.image)?`<img class="bni" src="${esc(assetURL(b.image))}" alt="" loading="lazy">`:''}<b>${esc(b.title)}</b>${b.body?`<span>${esc(b.body)}</span>`:''}</div>
    <div class="kv"><span>${T('الحالة')}</span><b>${live?`<span class="pill g">${T('ظاهرة')}</span>`:`<span class="pill m">${T('متوقفة')}</span>`}</b>${b.link?`<span>${T('الرابط')}</span><b class="ltr el" style="text-align:start">${esc(b.link)}</b>`:''}${b.ends_at?`<span>${T('تنتهي')}</span><b>${dateTime(b.ends_at)}</b>`:''}</div>
    <div class="acts" style="justify-content:flex-start"><button class="btn gh" data-bon="${esc(b.id)}" data-v="${b.active?0:1}">${b.active?T('إيقاف'):T('تفعيل')}</button><button class="btn gh" data-bed="${esc(b.id)}">${T('تعديل')}</button><button class="btn no" data-bdel="${esc(b.id)}">${IC.x}${T('حذف')}</button></div></div>`}).join('')}</div>`:`<div class="empty">${T('لا توجد لافتات')}</div>`}</div>`;
  const t=$('#pt'),b=$('#pb');const pv=()=>{$('#pvt').textContent=t.value.trim()||T('عنوان الإشعار');$('#pvb').textContent=b.value.trim()||T('نص الإشعار يظهر هنا')};t.oninput=pv;b.oninput=pv;
@@ -537,15 +550,27 @@ function sendPush(target){const title=$('#pt').value.trim(),body=$('#pb').value.
  const W=LANG==='ar'?'إرسال':'SEND';
  ask(T('إرسال للجميع'),T('سيصل هذا الإشعار إلى كل مستخدمي Buddy الذين فعّلوا الإشعارات، ولا يمكن سحبه بعد الإرسال.'),[`<div class="npv" style="margin-top:0"><img src="${ICON}" alt=""><div style="min-width:0"><b>${esc(title)}</b><span>${esc(body)}</span></div></div>`,`<div class="meta" style="margin:8px 0 6px">${LANG==='ar'?'للتأكيد اكتب كلمة «إرسال»':'Type SEND to confirm'}</div><input class="in" id="mcf" autocomplete="off">`],
   async()=>{if($('#mcf').value.trim().toUpperCase()!==W.toUpperCase())throw new Error('confirm');const d=await invokeBC('all',title,body);$('#pt').value='';$('#pb').value='';await after(d)},true)}
-function bannerModal(b){b=b||{};const c0=b.color||'teal';
+const bImgOK=p=>/^banner\/[A-Za-z0-9._-]{1,120}$/.test(p||'');
+// 1.0.141: banner photos are shrunk to at most 1280 px wide before upload (GIFs keep their animation)
+async function bShrink(f){if(f.type==='image/gif')return f;try{const u=URL.createObjectURL(f);const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});URL.revokeObjectURL(u);const k=Math.min(1,1280/im.naturalWidth);const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const bl=await new Promise(r=>c.toBlob(r,'image/webp',.86));if(bl&&bl.type==='image/webp'&&bl.size<f.size)return bl;const bj=f.size>1572864?await new Promise(r=>c.toBlob(r,'image/jpeg',.86)):null;return bj&&bj.size<f.size?bj:f}catch(e){return f}}
+function bannerModal(b){b=b||{};const c0=b.color||'teal';let NF=null,RM=false;
  ask(b.id?T('تعديل لافتة'):T('لافتة جديدة'),'',[`<div class="meta" style="margin-bottom:6px">${T('العنوان')}</div><input class="in" id="bt" maxlength="80" value="${esc(b.title||'')}">`,
   `<div class="meta" style="margin:10px 0 6px">${T('النص (اختياري)')}</div><textarea class="in" id="bb" maxlength="240">${esc(b.body||'')}</textarea>`,
   `<div class="meta" style="margin:10px 0 6px">${T('رابط يبدأ بـ https (اختياري)')}</div><input class="in ltr" id="bl" maxlength="300" value="${esc(b.link||'')}" placeholder="https://">`,
   `<div class="meta" style="margin:10px 0 6px">${T('اللون')}</div><div class="chips" id="bcol">${Object.entries(BCOL).map(([k,c])=>`<button data-v="${k}" class="${k===c0?'on':''}" style="background:linear-gradient(135deg,${c[0]},${c[1]});color:#fff;border-color:transparent">${T({teal:'فيروزي',violet:'بنفسجي',amber:'برتقالي',rose:'وردي',blue:'أزرق'}[k])}</button>`).join('')}</div>`,
+  `<div class="meta" style="margin:4px 0 6px">${T('صورة (اختياري)')}</div><div class="bip" id="bip">${bImgOK(b.image)?`<img src="${esc(assetURL(b.image))}" alt="">`:`<span class="meta">${T('بدون صورة')}</span>`}</div><div class="acts" style="justify-content:flex-start;margin:8px 0 12px"><button type="button" class="btn gh" id="bpick">${T('اختيار صورة')}</button><button type="button" class="btn gh${bImgOK(b.image)?'':' hide'}" id="brm">${T('إزالة الصورة')}</button></div>`,
   b.id?'':`<div class="meta" style="margin:4px 0 6px">${T('المدة')}</div><div class="chips" id="bdur">${[['0','بدون نهاية'],['1','يوم'],['3','3 أيام'],['7','7 أيام']].map(([k,t],i)=>`<button data-v="${k}" class="${i===0?'on':''}">${LANG==='ar'&&k==='1'?'يوم واحد':(k==='1'?'1 day':T(t))}</button>`).join('')}</div>`],
   async m=>{const title=$('#bt').value.trim(),link=$('#bl').value.trim();if(!title)throw new Error('title');if(link&&!/^https:\/\/\S+$/.test(link))throw new Error('link');
    const p={title,body:$('#bb').value.trim(),link,color:(m.querySelector('#bcol button.on')||{}).dataset?.v||'teal'};if(b.id)p.id=b.id;else{const dd=+((m.querySelector('#bdur button.on')||{}).dataset?.v||0);p.active=true;if(dd)p.ends_at=new Date(Date.now()+dd*864e5).toISOString()}
-   await rpc('admin_banner_save',{p});toast(T('تم'));render()})}
+   let upd=null;if(NF){const bl=await bShrink(NF);const ext=BIMT[bl.type]||'webp';upd=`banner/${crypto.randomUUID()}.${ext}`;const up=await A.sb.storage.from('assets').upload(upd,bl,{contentType:bl.type||'image/webp',upsert:false,cacheControl:'31536000'});if(up.error)throw up.error;p.image=upd}else if(RM)p.image='';
+   try{await rpc('admin_banner_save',{p})}catch(er){if(upd)try{A.sb.storage.from('assets').remove([upd]).then(()=>{},()=>{})}catch(e){}throw er}
+   if((NF||RM)&&bImgOK(b.image))try{A.sb.storage.from('assets').remove([b.image]).then(()=>{},()=>{})}catch(e){}
+   toast(T('تم'));render()});
+ const show=src=>{$('#bip').innerHTML=src?`<img src="${esc(src)}" alt="">`:`<span class="meta">${T('بدون صورة')}</span>`;$('#brm').classList.toggle('hide',!src)};
+ $('#bpick').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/png,image/jpeg,image/webp,image/gif';
+  i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(!BIMT[f.type])return toast(T('صيغة الملف غير مدعومة'));if(f.size>(f.type==='image/gif'?8:25)*1048576)return toast(T('الملف أكبر من الحد المسموح'));NF=f;RM=false;show(URL.createObjectURL(f))};i.click()};
+ $('#brm').onclick=()=>{NF=null;RM=true;show('')}}
+const BIMT={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'};
 
 /* ---------- stickers & music ---------- */
 function drawMedia(){const v=$('#view');const all=A.assets||[];const st=all.filter(x=>x.kind==='sticker'),mu=all.filter(x=>x.kind==='music');
@@ -602,7 +627,7 @@ function drawPro(){const v=$('#view');const p=A.prices||{};const own=A.role==='o
 function drawSoon(p){const s=SOON.find(x=>x[0]===p);$('#view').innerHTML=`<div class="card soonbox">${IC[s[2]]}<h3 style="margin:14px 0 6px">${T(s[1])}</h3><p class="meta">${T('هذه الميزة ضمن المراحل القادمة من لوحة التحكم.')}</p></div>`}
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const t=e.target;
+function onTap(e){const t=e.target;
  const nb=t.closest('#nav [data-p]');if(nb)return go(nb.dataset.p);
  const kg=t.closest('[data-go]');if(kg)return go(kg.dataset.go);
  const rg=t.closest('#rng [data-r]');if(rg){A.range=rg.dataset.r;document.querySelectorAll('#rng button').forEach(b=>b.classList.toggle('on',b===rg));return drawChart()}
@@ -621,7 +646,7 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#bnew'))return bannerModal();
  const be=t.closest('[data-bed]');if(be)return bannerModal((A.banners||[]).find(x=>x.id===be.dataset.bed));
  const bo=t.closest('[data-bon]');if(bo)return (async()=>{try{await rpc('admin_banner_save',{p:{id:bo.dataset.bon,active:bo.dataset.v==='1'}});toast(T('تم'));render()}catch(e){toast(errMsg(e))}})();
- const bd=t.closest('[data-bdel]');if(bd)return ask(T('حذف لافتة'),'',[],async()=>{await rpc('admin_banner_del',{p_id:bd.dataset.bdel});toast(T('تم'));render()},true);
+ const bd=t.closest('[data-bdel]');if(bd)return ask(T('حذف لافتة'),'',[],async()=>{const x=(A.banners||[]).find(y=>y.id===bd.dataset.bdel);await rpc('admin_banner_del',{p_id:bd.dataset.bdel});if(x&&bImgOK(x.image))try{A.sb.storage.from('assets').remove([x.image]).then(()=>{},()=>{})}catch(e){}toast(T('تم'));render()},true);
  const up=t.closest('[data-up]');if(up)return pickUpload(up.dataset.up);
  const ao=t.closest('[data-aon]');if(ao)return (async()=>{try{await rpc('admin_asset_set',{p_id:ao.dataset.aon,p_active:ao.dataset.v==='1',p_name:null});toast(T('تم'));render()}catch(e){toast(errMsg(e))}})();
  const ar=t.closest('[data-aren]');if(ar){const x=(A.assets||[]).find(y=>y.id===ar.dataset.aren);return ask(T('تسمية'),'',[`<input class="in" id="an" maxlength="40" value="${esc(x?x.name:'')}">`],async()=>{const n=$('#an').value.trim();if(!n)throw new Error('name');await rpc('admin_asset_set',{p_id:ar.dataset.aren,p_active:null,p_name:n});toast(T('تم'));render()})}
@@ -629,7 +654,9 @@ document.addEventListener('click',e=>{const t=e.target;
  const vty=t.closest('#vty [data-v]');if(vty){A.vtype=vty.dataset.v;return drawVerify()}
  const ky=t.closest('[data-kyc]');if(ky){ky.disabled=true;return kycShow(ky.dataset.kyc)}
  const sx=t.closest('[data-subx]');if(sx)return ask(T('إلغاء الاشتراك'),'@'+sx.dataset.n+' — '+T('تُزال الشارة الفيروزية فوراً إذا لم يكن له اشتراك آخر.'),[],async()=>{await rpc('admin_sub_cancel',{p_id:sx.dataset.subx});toast(T('تم'));render()},true);
- if(t.closest('#ov')){closeDrawer();document.body.classList.remove('menu')}});
+ if(t.closest('#ov')){closeDrawer();document.body.classList.remove('menu')}}
+// 1.0.141: a button that starts server work shows a spinner and ignores repeat taps until the work ends
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.classList.contains('busy'))return;const r=onTap(e);if(b&&r&&typeof r.then==='function'){b.classList.add('busy');b.disabled=true;Promise.resolve(r).catch(()=>{}).finally(()=>{b.classList.remove('busy');b.disabled=false})}});
 $('#menuB').onclick=()=>{document.body.classList.toggle('menu');$('#ov').classList.toggle('hide',!document.body.classList.contains('menu'))};
 $('#themeB').onclick=()=>{localStorage.setItem('buddy_admin_theme',(localStorage.getItem('buddy_admin_theme')||'dark')==='dark'?'light':'dark');applyTheme()};
 $('#langB').onclick=()=>{LANG=LANG==='ar'?'en':'ar';localStorage.setItem('buddy_admin_lang',LANG);drawChrome();render()};
