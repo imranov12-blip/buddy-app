@@ -174,6 +174,19 @@ body.cmopen #main.rl{overflow:hidden}
 .stk2 .stq{display:block;width:calc(100% - 24px);margin:0 12px 10px;height:42px;padding:0 16px;border-radius:21px;border:1.5px solid #22C7E8;background:light-dark(#fff,rgba(255,255,255,.06));color:var(--ink);font-size:15px;outline:none}
 .stk2 .stempty{padding:18px 20px;text-align:center;color:var(--mut);font-size:13.5px;line-height:1.6}
 .stk2 .stempty b{display:block;font-size:26px;margin-bottom:4px}
+/* 1.0.122 lighter emoji/GIF panel: smaller, thinner tabs, search button and card pictures */
+.stk2 .stbar{gap:6px;padding:0 12px 8px}.stk2 .stabs{gap:6px;padding:3px 2px 5px}
+.stk2 .stabs button{height:32px;padding:0 11px;gap:4px;border-radius:16px;border-width:1px;font-size:12.5px;font-weight:600}
+.stk2 .stabs button span{font-size:13.5px}
+.stk2 .stabs button.on{box-shadow:0 0 0 .5px rgba(34,199,232,.25),0 0 8px rgba(34,199,232,.35)}
+.stk2 .stabs button.on::after{height:2px;bottom:-1px;left:34%;right:34%;box-shadow:0 0 5px #22C7E8}
+.stk2 .sts{width:32px;height:32px;border-width:1px}.stk2 .sts.on{box-shadow:0 0 8px rgba(34,199,232,.35)}
+.stk2 .sts svg{width:16px;height:16px;stroke-width:1.6}
+.gcard{gap:10px;padding:9px 12px;border-radius:16px;border-width:1px;margin-bottom:8px}
+.gcard .gci{width:34px;height:34px;filter:drop-shadow(0 2px 4px rgba(34,150,220,.22))}.gcard .gci svg{width:34px;height:34px}
+.gcard .gct b{font-size:14.5px;font-weight:700}.gcard .gct small{font-size:12px}
+.gcard .chev{width:17px;height:17px;stroke-width:1.8}
+.gsh .hot{border-width:1px;padding:1px 8px;font-size:12px}.gsh .gall{height:28px;border-width:1px;font-size:12.5px}
 /* 1.0.119: app text can't be selected or copied; typing fields stay selectable. Messages and comments copy from their menu */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
@@ -2362,7 +2375,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.121',APP_BUILT='2026-12-14';
+const APP_VER='1.0.122',APP_BUILT='2026-12-14';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -4980,8 +4993,8 @@ async function stickerSheet(tab,onPick,opts={}){try{await document.fonts.ready}c
  const draw=()=>{let body;
  const gcell=k=>`<button data-g="${k}" aria-label="${esc(GLAB[k])}"><img src="${GURL[k]}" alt=""></button>`;
  const fcell=x=>`<button data-gf="${esc(x.k)}" aria-label="GIF من المفضلة"><img src="${GFAV.src(x)}" alt="">${x.vb?`<i class="gfv">${x.snd?I.vol:'▶'}</i>`:''}</button>`;
- const UPI='<svg viewBox="0 0 52 52"><defs><linearGradient id="gu1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FD1F0"/><stop offset="1" stop-color="#8B6CF0"/></linearGradient></defs><rect x="8" y="4" width="24" height="42" rx="6" fill="url(#gu1)" opacity=".9"/><rect x="11" y="9" width="18" height="30" rx="3" fill="#fff" opacity=".25"/><path d="M24 18h14l6 6v18a3 3 0 0 1-3 3H24a3 3 0 0 1-3-3V21a3 3 0 0 1 3-3z" fill="#E9F7FF" stroke="#6BC8F0" stroke-width="1.5"/><text x="32.5" y="37" text-anchor="middle" font-size="9" font-weight="800" fill="#2C7FB8" font-family="system-ui,sans-serif">GIF</text><path d="M6 40c2-8 7-12 14-12" fill="none" stroke="#9FE6FF" stroke-width="2.4" stroke-linecap="round"/><path d="M17 24l4 4-4 4" fill="none" stroke="#9FE6FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- const MKI='<svg viewBox="0 0 52 52"><defs><linearGradient id="gm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EC8F2"/><stop offset="1" stop-color="#9A6CF2"/></linearGradient></defs><rect x="4" y="10" width="36" height="28" rx="5" fill="url(#gm1)"/><g fill="#fff" opacity=".55"><rect x="7" y="13" width="3" height="3" rx="1"/><rect x="7" y="20" width="3" height="3" rx="1"/><rect x="7" y="27" width="3" height="3" rx="1"/><rect x="34" y="13" width="3" height="3" rx="1"/><rect x="34" y="20" width="3" height="3" rx="1"/><rect x="34" y="27" width="3" height="3" rx="1"/></g><path d="M18 18l10 6-10 6z" fill="#fff"/><g stroke="#B9D9FF" stroke-width="2.4" fill="none" stroke-linecap="round"><circle cx="34" cy="45" r="3.5"/><circle cx="45" cy="45" r="3.5"/><path d="M36.5 42.5L46 31M42.5 42.5L33 31"/></g><path d="M45 4l1.2 3 3 1.2-3 1.2L45 12.4l-1.2-3-3-1.2 3-1.2z" fill="#FFD966"/></svg>';
+ const UPI='<svg viewBox="0 0 52 52"><defs><linearGradient id="gu1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FD1F0"/><stop offset="1" stop-color="#8B6CF0"/></linearGradient></defs><rect x="8" y="4" width="24" height="42" rx="6" fill="url(#gu1)" opacity=".9"/><rect x="11" y="9" width="18" height="30" rx="3" fill="#fff" opacity=".25"/><path d="M24 18h14l6 6v18a3 3 0 0 1-3 3H24a3 3 0 0 1-3-3V21a3 3 0 0 1 3-3z" fill="#E9F7FF" stroke="#6BC8F0" stroke-width="1.1"/><text x="32.5" y="37" text-anchor="middle" font-size="9" font-weight="800" fill="#2C7FB8" font-family="system-ui,sans-serif">GIF</text><path d="M6 40c2-8 7-12 14-12" fill="none" stroke="#9FE6FF" stroke-width="1.6" stroke-linecap="round"/><path d="M17 24l4 4-4 4" fill="none" stroke="#9FE6FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const MKI='<svg viewBox="0 0 52 52"><defs><linearGradient id="gm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EC8F2"/><stop offset="1" stop-color="#9A6CF2"/></linearGradient></defs><rect x="4" y="10" width="36" height="28" rx="5" fill="url(#gm1)"/><g fill="#fff" opacity=".55"><rect x="7" y="13" width="3" height="3" rx="1"/><rect x="7" y="20" width="3" height="3" rx="1"/><rect x="7" y="27" width="3" height="3" rx="1"/><rect x="34" y="13" width="3" height="3" rx="1"/><rect x="34" y="20" width="3" height="3" rx="1"/><rect x="34" y="27" width="3" height="3" rx="1"/></g><path d="M18 18l10 6-10 6z" fill="#fff"/><g stroke="#B9D9FF" stroke-width="1.6" fill="none" stroke-linecap="round"><circle cx="34" cy="45" r="3.5"/><circle cx="45" cy="45" r="3.5"/><path d="M36.5 42.5L46 31M42.5 42.5L33 31"/></g><path d="M45 4l1.2 3 3 1.2-3 1.2L45 12.4l-1.2-3-3-1.2 3-1.2z" fill="#FFD966"/></svg>';
  const CHV='<svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
  const favList=()=>(GFAV.list||[]);
  if(opts.q!=null){body=`<input class="stq" type="search" enterkeyhint="search" placeholder="ابحث عن ملصق أو GIF" value="${esc(opts.q)}" aria-label="بحث في الملصقات"><div class="stres">${stkSearch(opts.q,opts)}</div>`}
