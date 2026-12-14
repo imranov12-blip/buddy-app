@@ -138,6 +138,42 @@ body.cmopen #nav{visibility:hidden}
 body.cmopen #main.rl{overflow:hidden}
 .meta .edt{font-size:10.5px;opacity:.75;margin-inline-end:4px}#replyBar .edq b{display:flex;align-items:center;gap:5px;color:var(--acc,#1FA39A)}#replyBar .edq b svg{width:14px;height:14px}.opt .gifi{display:inline-grid;place-items:center;min-width:30px;height:20px;padding:0 4px;border-radius:6px;border:1.6px solid currentColor;font-size:10px;font-weight:900;letter-spacing:.3px}
 .clmh{display:flex;align-items:center;gap:10px;padding:4px 18px 10px}.clmh b{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clist .row,.list .row{-webkit-touch-callout:none;user-select:none}
+/* 1.0.121 my Buds page */
+.myrh{display:flex;justify-content:space-around;padding:14px 10px 16px}.myrh div{display:flex;flex-direction:column;align-items:center;gap:2px}.myrh b{font-size:20px;font-weight:800}.myrh span{font-size:12.5px;color:var(--mut)}
+/* 1.0.121 sticker & GIF panel, new look */
+.stk2{padding-bottom:12px}
+.stk2 .sth{display:block;width:44px;height:5px;border-radius:3px;background:light-dark(rgba(20,40,70,.18),rgba(255,255,255,.22));margin:2px auto 10px;padding:0;border:0}
+.stk2 .stbar{display:flex;align-items:center;gap:8px;padding:0 12px 10px}
+.stk2 .stabs{flex:1;min-width:0;padding:4px 2px 6px;gap:8px}
+.stk2 .stabs button{height:42px;padding:0 16px;border-radius:22px;background:light-dark(rgba(20,40,70,.05),rgba(255,255,255,.06));border:1.5px solid light-dark(rgba(20,40,70,.12),rgba(255,255,255,.14));color:var(--ink);font-weight:700;position:relative;transition:box-shadow .2s,border-color .2s}
+.stk2 .stabs button span{font-size:17px}
+.stk2 .stabs button.on{background:light-dark(rgba(34,211,238,.10),rgba(34,211,238,.12));border-color:#22C7E8;color:var(--ink);box-shadow:0 0 0 1px rgba(34,199,232,.25),0 0 14px rgba(34,199,232,.45)}
+.stk2 .stabs button.on::after{content:'';position:absolute;bottom:-1.5px;left:30%;right:30%;height:3px;border-radius:2px;background:#22C7E8;box-shadow:0 0 8px #22C7E8}
+.stk2 .sts{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:light-dark(rgba(20,40,70,.05),rgba(255,255,255,.06));border:1.5px solid light-dark(rgba(20,40,70,.12),rgba(255,255,255,.14))}
+.stk2 .sts.on{border-color:#22C7E8;box-shadow:0 0 12px rgba(34,199,232,.45)}
+.stk2 .sts svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
+.gcard{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);margin:0 12px 10px;padding:12px 14px;border-radius:20px;text-align:start;position:relative;overflow:hidden;color:var(--ink);
+ border:1.5px solid light-dark(rgba(34,150,200,.35),rgba(80,200,240,.35));box-shadow:0 0 18px light-dark(rgba(34,150,200,.10),rgba(34,199,232,.18))}
+.gcard.up{background:linear-gradient(120deg,light-dark(#E3F4FB,#16506A) 0%,light-dark(#E6EAFB,#3A3F7A) 100%)}
+.gcard.mk{border-color:light-dark(rgba(124,92,230,.38),rgba(160,130,255,.4));background:linear-gradient(120deg,light-dark(#EEE8FD,#3B2F7C) 0%,light-dark(#E8F0FE,#2B4C86) 100%);box-shadow:0 0 18px light-dark(rgba(124,92,230,.10),rgba(140,110,255,.22))}
+.gcard.mk::before{content:'';position:absolute;inset-inline-end:-20px;top:-10px;width:170px;height:120px;opacity:.28;transform:rotate(-24deg);background:repeating-linear-gradient(90deg,transparent 0 10px,light-dark(#7C5CE6,#C9B8FF) 10px 16px) top/100% 9px no-repeat,repeating-linear-gradient(90deg,transparent 0 10px,light-dark(#7C5CE6,#C9B8FF) 10px 16px) bottom/100% 9px no-repeat,light-dark(rgba(124,92,230,.12),rgba(201,184,255,.12));pointer-events:none}
+.gcard .gci{flex:none;width:52px;height:52px;display:grid;place-items:center;filter:drop-shadow(0 3px 8px rgba(34,150,220,.35))}
+.gcard .gci svg{width:52px;height:52px}
+.gcard .gct{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;position:relative}
+.gcard .gct b{font-size:16px;font-weight:800;line-height:1.3}
+.gcard .gct small{font-size:12.5px;color:light-dark(#4A5B70,rgba(255,255,255,.72));line-height:1.4}
+.gcard .chev{flex:none;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.75;position:relative}
+.gsh{display:flex;align-items:center;gap:8px;padding:8px 14px 10px}
+.gsh b{font-size:16px;font-weight:800}
+.gsh .hot{display:inline-flex;align-items:center;gap:3px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:#F08A2C;border:1.5px solid rgba(240,138,44,.55);background:rgba(240,138,44,.10);box-shadow:0 0 10px rgba(240,138,44,.25)}
+.gsh .gall{margin-inline-start:auto;height:32px;padding:0 14px;border-radius:16px;font-size:13px;font-weight:600;color:var(--mut);border:1.5px solid light-dark(rgba(20,40,70,.12),rgba(255,255,255,.14))}
+.stk2 .stg{gap:8px}
+.stk2 .stg.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stk2 .stg button{border-radius:18px;padding:6px;background:light-dark(rgba(20,40,70,.04),rgba(255,255,255,.05));border:1.5px solid light-dark(rgba(20,40,70,.08),rgba(255,255,255,.10));aspect-ratio:1;display:grid;place-items:center}
+.stk2 .stg button img{max-height:100%;object-fit:contain}
+.stk2 .stq{display:block;width:calc(100% - 24px);margin:0 12px 10px;height:42px;padding:0 16px;border-radius:21px;border:1.5px solid #22C7E8;background:light-dark(#fff,rgba(255,255,255,.06));color:var(--ink);font-size:15px;outline:none}
+.stk2 .stempty{padding:18px 20px;text-align:center;color:var(--mut);font-size:13.5px;line-height:1.6}
+.stk2 .stempty b{display:block;font-size:26px;margin-bottom:4px}
 /* 1.0.119: app text can't be selected or copied; typing fields stay selectable. Messages and comments copy from their menu */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
@@ -841,6 +877,9 @@ audio{max-width:230px;height:40px;display:block}
 .reel.stuck .rmedia::after{content:"↻ اضغط لإعادة التحميل";animation:none;width:auto;height:auto;border:0;padding:10px 16px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font:600 14px "Readex Pro",system-ui;display:grid;place-items:center;max-width:70%;max-height:44px;text-align:center}
 .rmedia video,.rmedia canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rmedia video{object-fit:contain;background:#000} /* show the whole video, black bars where the shape differs */
+/* 1.0.121: the video and the drawn Buds fade in over the cover picture only once a frame is ready (no black or grey flash) */
+.rmedia video,.rmedia canvas{opacity:0;transition:opacity .14s linear}.rmedia video{background:transparent}.rmedia video.vok,.rmedia canvas.vok{opacity:1}
+.reel.loading .rmedia::after{opacity:0;animation:spin 1s linear infinite,rlfi .2s ease .5s forwards}@keyframes rlfi{to{opacity:1}}.reel.stuck .rmedia::after{opacity:1}
 .reel::after{content:"";position:absolute;inset:auto 0 0 0;height:48%;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
 .rpause{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
 .reel.paused .rpause{opacity:1}
@@ -2323,7 +2362,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.120',APP_BUILT='2026-12-14';
+const APP_VER='1.0.121',APP_BUILT='2026-12-14';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2455,7 +2494,7 @@ function goTab(t,dir){if(t==='cam'){openCam({});return}const m=$('#main');S.tab=
   if(t==='cam'){const beyond=o[i+2*st];if(beyond&&beyond!==S.tab){S.tab=beyond;renderNav();render();m.scrollTop=0}openCam({});return}
   try{navigator.vibrate?.(8)}catch(x){}goTab(t,dx>0?1:-1)};
  document.addEventListener('touchend',end,{passive:true,capture:true});document.addEventListener('touchcancel',end,{passive:true,capture:true})}
-function render(){if(!S.me)return;try{if(CMT.id&&(S.tab!=='reels'||$('#main').classList.contains('hide')))CMT.close()}catch(e){}if(typeof dialClose==='function')dialClose();const t=S.tab;const fab=$('#fab');const rl=t==='reels';
+function render(){if(!S.me)return;if(TABFROM&&S.tab!==TABFROM.to)TABFROM=null;try{if(CMT.id&&(S.tab!=='reels'||$('#main').classList.contains('hide')))CMT.close()}catch(e){}if(typeof dialClose==='function')dialClose();const t=S.tab;const fab=$('#fab');const rl=t==='reels';
  $('#hdr').classList.toggle('hide',rl);$('#main').classList.toggle('rl',rl);if(!rl)stopReels();
  $('#hdrAct').innerHTML=t==='chats'?I.friends:t==='stories'?I.plus:t==='friends'?I.addu:I.qr;$('#hdrAct').setAttribute('aria-label',t==='chats'?'الأصدقاء':t==='stories'?'قصة جديدة':t==='friends'?'إضافة صديق':'رمز QR وإضافة صديق');
  fab.classList.toggle('hide',t!=='chats'||S.cview==='channels');fab.innerHTML=I.plus;
@@ -2857,7 +2896,7 @@ const STKP={on:false,
  pick(p){if(p.emoji){const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+p.emoji+ta.value.slice(b);const k=a+p.emoji.length;try{ta.setSelectionRange(k,k)}catch(e){}ta.oninput();return}
   if(p.gifUp){this.close();return sendGifFile()}if(p.gifMk){const cid=S.open;this.close();return gifMake(cid)}if(p.gfav)return GFAV.send(p.gfav);if(p.gif)return sendMsg({type:'sticker',gid:p.gif,text:''});p.sticker?sendMsg({type:'sticker',text:p.sticker}):sendMsg({type:'sticker',sid:p.occ,text:''})},
  open(){const P=$('#stkP');this.on=true;$('#chat').classList.add('stkon');$('#cEmoji').innerHTML=this.ICON_KB;$('#cEmoji').setAttribute('aria-label','لوحة المفاتيح');
-  GFAV.load().then(()=>{if(this.on&&(S.stkTab||'emo')==='gif')stickerSheet('gif',p=>this.pick(p),{into:P,fav:1,keep:1})});stickerSheet(S.stkTab||'emo',p=>this.pick(p),{into:P,fav:1});P.classList.remove('hide');ta.blur();const m=$('#msgs');requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})},
+  GFAV.load().then(()=>{if(this.on&&['gif','fav'].includes(S.stkTab||'emo'))stickerSheet(S.stkTab,p=>this.pick(p),{into:P,fav:1,keep:1})});stickerSheet(S.stkTab||'emo',p=>this.pick(p),{into:P,fav:1});P.classList.remove('hide');ta.blur();const m=$('#msgs');requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})},
  close(focus){if(!this.on)return;this.on=false;$('#stkP').classList.add('hide');$('#chat').classList.remove('stkon');$('#cEmoji').innerHTML=this.ICON_EMO;$('#cEmoji').setAttribute('aria-label','رموز تعبيرية');if(focus)ta.focus()}};
 $('#cEmoji').onclick=()=>STKP.on?STKP.close(true):STKP.open();
 // keep the tab choice and scroll when switching sticker tabs inside the panel
@@ -4296,6 +4335,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('.reel.needtap,.
  if(v&&v.getAttribute('src')){e.stopPropagation();el.classList.remove('needtap','stuck');RL.paused=false;el.classList.remove('paused');if(el.classList.contains('stuck'))try{v.load()}catch(x){}v.muted=RL.muted;const p=v.play();if(p)p.catch(()=>{v.muted=true;RL.muted=true;v.play().catch(()=>el.classList.add('stuck'))});return}
  e.stopPropagation();el.classList.remove('stuck','needtap');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(x){}v.remove()}RL.cur=null;activateReel(el)},true);
 function reelVideo(el,r,box){const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.playsInline=true;v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.loop=true;v.preload='auto';if(r.poster)v.poster=r.poster;box.appendChild(v);
+   {const ok=()=>{if(v.readyState>=2)requestAnimationFrame(()=>v.classList.add('vok'))};v.addEventListener('playing',()=>v.classList.add('vok'));v.addEventListener('loadeddata',ok);v.addEventListener('emptied',()=>v.classList.remove('vok'))}
    el.classList.add('loading');const ready=()=>el.classList.remove('loading','stuck');v.addEventListener('playing',()=>{ready();el.classList.remove('needtap');if(RL.cur===el)setTimeout(()=>reelGo(el),300)});['loadedmetadata','canplay','loadeddata'].forEach(ev=>v.addEventListener(ev,ready));
    const play=()=>{if(RL.cur!==el)return;v.muted=RL.muted;v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(!(er&&er.name==='AbortError'))CLOG.add('reel_play_rejected',{id:r.id,name:er&&er.name,msg:er&&String(er.message||'').slice(0,100)});if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})})};
    const useStream=async()=>{const u=r.rpath&&navigator.onLine!==false?await CLOUD.reelUrl(r):null;if(u){v.src=u;play();return true}return false};
@@ -4352,12 +4392,15 @@ if(r.kind==='video'){let v=box.querySelector('video');
   if(!v){v=reelVideo(el,r,box)}
   else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});if(v.readyState>=3)setTimeout(()=>reelGo(el),300)}}
  else{let c=box.querySelector('canvas');if(!c){c=document.createElement('canvas');c.width=PERF.lite?360:540;c.height=PERF.lite?640:960;box.appendChild(c)}if(r.kind==='photo'&&!RL.imgs[r.id]){const i=new Image();i.src=r.img;RL.imgs[r.id]=i}
-  const x=c.getContext('2d',{alpha:false});let acc=0,last=performance.now();const step=t=>{if(RL.cur!==el)return;if(!RL.paused)acc+=t-last;last=t;drawReel(x,c.width,c.height,acc,r);RL.raf=requestAnimationFrame(step)};RL.raf=requestAnimationFrame(step)}
+  const x=c.getContext('2d',{alpha:false});let acc=0,last=performance.now();const step=t=>{if(RL.cur!==el)return;if(!RL.paused)acc+=t-last;last=t;drawReel(x,c.width,c.height,acc,r);if(!c._ok&&(r.kind!=='photo'||RL.imgs[r.id]?.complete)){c._ok=1;c.classList.add('vok')}RL.raf=requestAnimationFrame(step)};RL.raf=requestAnimationFrame(step)}
  if(!RL.seen.has(r.id)){RL.seen.add(r.id);r.views++;if(CLOUD.on&&isU(r.uid)){if(r.uid!==me().id&&!CLOUD.sig['rv:'+r.id]){CLOUD.sig['rv:'+r.id]=1;CLOUD.sb?.rpc('bump_reel_view',{p_id:r.id}).then(()=>{},()=>{})}}else DB.put('reels',r)}}
-function deactivateReel(){cancelAnimationFrame(RL.raf);const el=RL.cur;RL.cur=null;if(!el)return;
- // iPhone allows only a few active video decoders: release this one completely (the poster stays visible)
- const v=el.querySelector('.rmedia video');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove()}el.querySelector('.rmedia canvas')?.remove()}
-function stopReels(){deactivateReel();if(RL.obs){RL.obs.disconnect();RL.obs=null}}
+function deactivateReel(now){cancelAnimationFrame(RL.raf);const el=RL.cur;RL.cur=null;if(!el)return;
+ // iPhone allows only a few active video decoders: release this one completely (the poster stays visible).
+ // 1.0.121: paused at once, released a moment later, so the Buds sliding away keeps its picture while it moves
+ try{el.querySelector('.rmedia video')?.pause()}catch(e){}
+ const drop=()=>{if(RL.cur===el)return;const v=el.querySelector('.rmedia video');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove()}el.querySelector('.rmedia canvas')?.remove()};
+ if(now)drop();else setTimeout(drop,700)}
+function stopReels(){deactivateReel(1);if(RL.obs){RL.obs.disconnect();RL.obs=null}}
 function openReel(id){if(!S.reels.find(r=>r.id===id))return toastMsg('البدز لم يعد متاحاً');closeAll();S.tab='reels';RL.goto=id;renderNav();render()}
 function updCounts(r){const el=document.querySelector(`.reel[data-r="${r.id}"]`);if(!el)return;const q=k=>el.querySelector(`[data-act=${k}] .rc`);el.querySelector('[data-act=rlike]').classList.toggle('on',r.likes.includes(me().id));q('rlike').textContent=fmtN(r.likes.length);q('rcom').textContent=fmtN(r.comments.length);const rp=r.reposts||[];q('rrepost').textContent=rp.length?fmtN(rp.length):L('إعادة نشر');el.querySelector('[data-act=rrepost]').classList.toggle('on',rp.some(p=>p.uid===me().id))}
 async function likeReel(el,force,ev){const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;const i=r.likes.indexOf(me().id);if(i<0)r.likes.push(me().id);else if(!force)r.likes.splice(i,1);
@@ -4488,12 +4531,17 @@ function shareReel(id){const r=S.reels.find(x=>x.id===id);if(!r)return;closeShar
   if(x==='link'){copy(link,'تم نسخ رابط البدز 🔗');return}
   if(x==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(text+'\n'+link),'_blank');return}
   if(x==='tg'){window.open('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text),'_blank');return}
-  if(x==='more'){if(navigator.share){try{await navigator.share({title:'Buddy',text,url:link})}catch(err){}}else copy(link,'تم نسخ الرابط — الصقه في أي تطبيق');return}
+  if(x==='more'){closeShare();sysShare({title:'Buddy',text,url:link});return}
   closeShare();if(x==='rp')return repostSheet(id);if(x==='story')return reelToStory(r)});
  // swipe the sheet down to close
  {const p=m.querySelector('.shp');let y0=null,dy=0;p.addEventListener('pointerdown',e=>{if(e.target.closest('.shgrab,.shtop')&&!e.target.closest('input')){y0=e.clientY;p.setPointerCapture(e.pointerId)}});
   p.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);p.style.transform=`translateY(${dy}px)`});
   p.addEventListener('pointerup',()=>{if(y0==null)return;y0=null;p.style.transform='';if(dy>90)closeShare();dy=0})}}
+// 1.0.121: the phone's own share list (Android app bridge, then the browser's share), else copy the link
+async function sysShare(o){const all=(o.text?o.text+'\n':'')+(o.url||'');
+ try{const B=window.BuddyAndroid;if(B&&typeof B.share==='function'){B.share(all,o.title||'Buddy');return true}}catch(e){}
+ if(navigator.share){try{await navigator.share(o);return true}catch(e){if(e&&e.name==='AbortError')return true}}
+ copy(o.url||all,'تم نسخ الرابط — الصقه في أي تطبيق');return false}
 function closeShare(){const m=$('#shs');if(!m)return;m.classList.remove('on');setTimeout(()=>m.remove(),220)}
 /* ---------- SAVE A REEL TO THE PHONE (1.0.77): watermark with the creator's name + animated Buddy outro + original jingle ---------- */
 const RSAVE={busy:false,stop:false};
@@ -4725,8 +4773,8 @@ function botsEngage(r){setTimeout(async()=>{const bs=BOTS.filter(b=>!b.official&
  bs.forEach((b,i)=>setTimeout(async()=>{if(Math.random()<.8&&!r.likes.includes(b)){r.likes.push(b);r.views+=2+Math.random()*25|0;await DB.put('reels',r);updCounts(r);if(i===0)toastMsg(L('أعجبه البدز الخاص بك')+' ❤️',U(b))}},2500+i*1800));
  setTimeout(async()=>{const b=bs[Math.random()*bs.length|0];if(!b)return;r.comments.push({id:uid(),uid:b,text:['🔥🔥🔥','رهيب! 👏','ما شاء الله 😍','أبدعت يا بطل'][Math.random()*4|0],ts:Date.now()});await DB.put('reels',r);updCounts(r);toastMsg(L('علّق على البدز الخاص بك')+' 💬',U(b))},6500)}
 Object.assign(SET,{
- rrepost:b=>repostSheet(b.closest('.reel').dataset.r),rfilter:b=>{RL.filter=b.dataset.f;render()},goReposts:()=>{S.tab='reels';RL.filter='rp';renderNav();render()},
- goFriends:()=>{S.tab='friends';renderNav();render()},goReels:()=>{RL.filter='all';S.tab='reels';renderNav();render()},
+ rrepost:b=>repostSheet(b.closest('.reel').dataset.r),rfilter:b=>{RL.filter=b.dataset.f;render()},goReposts:()=>{const f=S.tab;S.tab='reels';RL.filter='rp';renderNav();render();if(f==='me')TABFROM={from:'me',to:'reels'}},
+ goFriends:()=>{const f=S.tab;S.tab='friends';renderNav();render();$('#main').scrollTop=0;if(f==='me')TABFROM={from:'me',to:'friends'}},goReels:()=>myReelsPage(),
  theme:()=>toggleTheme(),lang:b=>setLang(b.dataset.l),linkGoogle:()=>linkProv('google'),linkApple:()=>linkProv('apple'),
  reelAdd:()=>reelAddSheet(),rlike:b=>likeReel(b.closest('.reel')),rcom:b=>commentsSheet(b.closest('.reel').dataset.r),rshare:b=>shareReel(b.closest('.reel').dataset.r),rsave:b=>downloadReel(b.closest('.reel').dataset.r),
  rmute:b=>{RL.muted=!RL.muted;document.querySelectorAll('.reel video').forEach(v=>v.muted=RL.muted);document.querySelectorAll('[data-act=rmute] i').forEach(i=>i.innerHTML=RL.muted?I.volx:I.vol)},
@@ -4921,14 +4969,32 @@ function stkCanvas(id){const s=OCC.find(x=>x.id===id);const c=document.createEle
  const ar=/[؀-ۿ]/.test(s.t);x.direction=ar?'rtl':'ltr';let fs=30;const F=()=>x.font=`800 ${fs}px "Readex Pro",system-ui,sans-serif`;F();while(x.measureText(s.t).width>186&&fs>15){fs-=2;F()}
  x.lineJoin='round';x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.3)';x.strokeText(s.t,120,180);x.fillStyle='#fff';x.fillText(s.t,120,180);return c}
 const STKD={};const stkImg=id=>STKD[id]||=stkCanvas(id).toDataURL('image/png');
+// 1.0.121 sticker search: GIF stickers by their caption, occasion stickers by name, favourites always listed first
+function stkSearch(q,opts){q=(q||'').trim().toLowerCase();const norm=x=>String(x||'').toLowerCase().replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');const nq=norm(q);
+ if(!nq)return `<div class="stempty">اكتب كلمة مثل «مبروك» أو «رمضان» أو «شكراً»</div>`;
+ const gs=Object.keys(GURL).filter(k=>norm(GLAB[k]).includes(nq));const os=OCC.filter(s=>norm(s.t).includes(nq));
+ const out=(gs.length?`<div class="gsh"><b>GIF</b></div><div class="stg g4">${gs.map(k=>`<button data-g="${k}" aria-label="${esc(GLAB[k])}"><img src="${GURL[k]}" alt=""></button>`).join('')}</div>`:'')+(os.length?`<div class="gsh"><b>ملصقات</b></div><div class="stg g4">${os.map(s=>`<button data-o="${s.id}" aria-label="${esc(s.t)}"><img src="${stkImg(s.id)}" alt=""></button>`).join('')}</div>`:'');
+ return out||`<div class="stempty">لا توجد ملصقات بهذا الاسم</div>`}
 async function stickerSheet(tab,onPick,opts={}){try{await document.fonts.ready}catch(e){}const mo=new Date().getMonth()+1;
- const packs=PACKS.filter(k=>!(opts.noGif&&k[0]==='gif'));if(opts.noGif&&tab==='gif')tab='om';
- const draw=()=>{let body;if(tab==='gif')body=(opts.fav&&GFAV.list&&GFAV.list.length?`<div class="sect">⭐ المفضلة</div><div class="stg">${GFAV.list.map(x=>`<button data-gf="${esc(x.k)}" aria-label="GIF من المفضلة"><img src="${GFAV.src(x)}" alt="">${x.vb?`<i class="gfv">${x.snd?I.vol:'▶'}</i>`:''}</button>`).join('')}</div><p class="gfhint">اضغط مطولاً على GIF لإزالته من المفضلة</p>`:'')+`<div class="pad" style="margin-bottom:10px"><button class="btn alt" style="width:100%" data-gifup="1"><span class="gifico">GIF</span> إرسال GIF من جهازك</button>${opts.fav?`<button class="btn alt" style="width:100%;margin-top:8px" data-gifmk="1"><span class="gifico">✨</span> صنع ملصق GIF من فيديو</button>`:''}</div><div class="sect">ملصقات GIF متحركة</div><div class="stg">${Object.keys(GURL).map(k=>`<button data-g="${k}" aria-label="${esc(GLAB[k])}"><img src="${GURL[k]}" alt=""></button>`).join('')}</div>`;else if(tab==='emo'){const rec=EREC.get();let cat=S.emoCat||(rec.length?'rec':'smileys_emotion');if(cat==='rec'&&!rec.length)cat='smileys_emotion';const list=cat==='rec'?rec:(EMOG[cat]||'').split(' ');body=`<div class="ecats">${EMOC.filter(c=>c[0]!=='rec'||rec.length).map(([k,e,l])=>`<button data-ec="${k}" class="${k===cat?'on':''}" aria-label="${l}">${e}</button>`).join('')}</div><div class="sect">${EMOC.find(c=>c[0]===cat)[2]}</div><div class="emo e3d">${list.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`+(cat==='smileys_emotion'||cat==='rec'?`<div class="sect">ملصقات سريعة</div><div class="emo e3d">${STK.map(e=>`<button data-s="${e}">${e}</button>`).join('')}</div>`:'')}
+ const packs=PACKS.filter(k=>!(opts.noGif&&k[0]==='gif'));if(opts.fav&&!opts.noGif)packs.splice(2,0,['fav','⭐','المفضلة']);if(opts.noGif&&tab==='gif')tab='om';if(tab==='fav'&&!opts.fav)tab='gif';
+ const draw=()=>{let body;
+ const gcell=k=>`<button data-g="${k}" aria-label="${esc(GLAB[k])}"><img src="${GURL[k]}" alt=""></button>`;
+ const fcell=x=>`<button data-gf="${esc(x.k)}" aria-label="GIF من المفضلة"><img src="${GFAV.src(x)}" alt="">${x.vb?`<i class="gfv">${x.snd?I.vol:'▶'}</i>`:''}</button>`;
+ const UPI='<svg viewBox="0 0 52 52"><defs><linearGradient id="gu1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FD1F0"/><stop offset="1" stop-color="#8B6CF0"/></linearGradient></defs><rect x="8" y="4" width="24" height="42" rx="6" fill="url(#gu1)" opacity=".9"/><rect x="11" y="9" width="18" height="30" rx="3" fill="#fff" opacity=".25"/><path d="M24 18h14l6 6v18a3 3 0 0 1-3 3H24a3 3 0 0 1-3-3V21a3 3 0 0 1 3-3z" fill="#E9F7FF" stroke="#6BC8F0" stroke-width="1.5"/><text x="32.5" y="37" text-anchor="middle" font-size="9" font-weight="800" fill="#2C7FB8" font-family="system-ui,sans-serif">GIF</text><path d="M6 40c2-8 7-12 14-12" fill="none" stroke="#9FE6FF" stroke-width="2.4" stroke-linecap="round"/><path d="M17 24l4 4-4 4" fill="none" stroke="#9FE6FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const MKI='<svg viewBox="0 0 52 52"><defs><linearGradient id="gm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EC8F2"/><stop offset="1" stop-color="#9A6CF2"/></linearGradient></defs><rect x="4" y="10" width="36" height="28" rx="5" fill="url(#gm1)"/><g fill="#fff" opacity=".55"><rect x="7" y="13" width="3" height="3" rx="1"/><rect x="7" y="20" width="3" height="3" rx="1"/><rect x="7" y="27" width="3" height="3" rx="1"/><rect x="34" y="13" width="3" height="3" rx="1"/><rect x="34" y="20" width="3" height="3" rx="1"/><rect x="34" y="27" width="3" height="3" rx="1"/></g><path d="M18 18l10 6-10 6z" fill="#fff"/><g stroke="#B9D9FF" stroke-width="2.4" fill="none" stroke-linecap="round"><circle cx="34" cy="45" r="3.5"/><circle cx="45" cy="45" r="3.5"/><path d="M36.5 42.5L46 31M42.5 42.5L33 31"/></g><path d="M45 4l1.2 3 3 1.2-3 1.2L45 12.4l-1.2-3-3-1.2 3-1.2z" fill="#FFD966"/></svg>';
+ const CHV='<svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
+ const favList=()=>(GFAV.list||[]);
+ if(opts.q!=null){body=`<input class="stq" type="search" enterkeyhint="search" placeholder="ابحث عن ملصق أو GIF" value="${esc(opts.q)}" aria-label="بحث في الملصقات"><div class="stres">${stkSearch(opts.q,opts)}</div>`}
+ else if(tab==='fav')body=favList().length?`<div class="gsh"><b>⭐ المفضلة</b></div><div class="stg g4">${favList().map(fcell).join('')}</div><p class="gfhint">اضغط مطولاً على GIF لإزالته من المفضلة</p>`:`<div class="stempty"><b>⭐</b>لا توجد GIF في المفضلة بعد.<br>اضغط مطولاً على أي GIF في الدردشة واختر «إضافة إلى المفضلة».</div>`;
+ else if(tab==='gif'){const ks=Object.keys(GURL);const all=!!S.gifAll;
+  body=`<button class="gcard up" data-gifup="1"><span class="gci">${UPI}</span><span class="gct"><b>إرسال GIF من جهازك</b><small>اختر وارفع صوراً متحركة من معرض الصور الخاص بك</small></span>${CHV}</button>`+(opts.fav?`<button class="gcard mk" data-gifmk="1"><span class="gci">${MKI}</span><span class="gct"><b>صنع ملصق GIF من فيديو</b><small>حوّل أي مقطع فيديو إلى ملصق متحرك فريد</small></span>${CHV}</button>`:'')
+   +`<div class="gsh"><b>ملصقات GIF متحركة</b><span class="hot">🔥 رائج</span>${ks.length>8?`<button class="gall" data-gall="1">${all?'عرض أقل':'عرض الكل'}</button>`:''}</div><div class="stg g4">${(all?ks:ks.slice(0,8)).map(gcell).join('')}</div>`}
+ else if(tab==='emo'){const rec=EREC.get();let cat=S.emoCat||(rec.length?'rec':'smileys_emotion');if(cat==='rec'&&!rec.length)cat='smileys_emotion';const list=cat==='rec'?rec:(EMOG[cat]||'').split(' ');body=`<div class="ecats">${EMOC.filter(c=>c[0]!=='rec'||rec.length).map(([k,e,l])=>`<button data-ec="${k}" class="${k===cat?'on':''}" aria-label="${l}">${e}</button>`).join('')}</div><div class="sect">${EMOC.find(c=>c[0]===cat)[2]}</div><div class="emo e3d">${list.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`+(cat==='smileys_emotion'||cat==='rec'?`<div class="sect">ملصقات سريعة</div><div class="emo e3d">${STK.map(e=>`<button data-s="${e}">${e}</button>`).join('')}</div>`:'')}
   else{const list=OCC.filter(s=>s.p===tab);const now=list.filter(s=>s.m&&s.m.includes(mo));const cell=s=>`<button data-o="${s.id}" aria-label="${esc(s.t)}"><img src="${stkImg(s.id)}" alt=""></button>`;
    body=(now.length?`<div class="sect">مقترح لهذا الشهر</div><div class="stg">${now.map(cell).join('')}</div>`:'')+`<div class="sect">${{om:'ملصقات عُمانية',gulf:'ملصقات خليجية وإسلامية',world:'ملصقات عالمية'}[tab]}</div><div class="stg">${list.map(cell).join('')}</div>`}
-  const html=`<div class="stabs">${packs.map(([k,e,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><span>${e}</span>${l}</button>`).join('')}</div>`+body+(opts.hint?`<p class="pad" style="color:var(--mut);font-size:13px">${opts.hint}</p>`:'');
-  const h=e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;S.stkTab=tab;return draw()}const ec=e.target.closest('[data-ec]');if(ec){S.emoCat=ec.dataset.ec;opts.keep=false;draw();const sb=opts.into?.querySelector('.stkb');if(sb)sb.scrollTop=0;return}const ee=e.target.closest('[data-e]');if(ee){EREC.add(ee.dataset.e);ee.classList.remove('pop');void ee.offsetWidth;ee.classList.add('pop')}if(e.target.closest('[data-gifup]'))return onPick({gifUp:1});if(e.target.closest('[data-gifmk]'))return onPick({gifMk:1});const gf=e.target.closest('[data-gf]');if(gf){if(opts._lp){opts._lp=0;return}const x=(GFAV.list||[]).find(y=>y.k===gf.dataset.gf);if(x)return onPick({gfav:x});return}const g=e.target.closest('[data-g]');if(g)return onPick({gif:g.dataset.g});const b=e.target.closest('[data-e],[data-s],[data-o]');if(b)onPick(b.dataset.e?{emoji:b.dataset.e}:b.dataset.s?{sticker:b.dataset.s}:{occ:b.dataset.o})};
-  if(opts.into){const st=opts.into.querySelector('.stkb')?.scrollTop||0;opts.into.innerHTML=`<div class="stkb">${html}</div>`;opts.into.onclick=h;const gfRm=k=>ask('إزالة من GIF المفضلة؟','سيبقى في الدردشة، ويختفي من قائمة المفضلة فقط.','إزالة',async()=>{await GFAV.remove(k);opts.keep=true;draw()});
+  const html=`<div class="stk2">${opts.into?'<button class="sth" data-sth="1" aria-label="إغلاق"></button>':''}<div class="stbar"><div class="stabs">${packs.map(([k,e,l])=>`<button data-tab="${k}" class="${tab===k&&opts.q==null?'on':''}"><span>${e}</span>${l}</button>`).join('')}</div>${opts.into?`<button class="sts${opts.q!=null?' on':''}" data-sq="1" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>`:''}</div>`+body+(opts.hint?`<p class="pad" style="color:var(--mut);font-size:13px">${opts.hint}</p>`:'')+'</div>';
+  const h=e=>{if(e.target.closest('[data-sth]')){if(typeof STKP!=='undefined'&&STKP.on)STKP.close(false);return}if(e.target.closest('[data-sq]')){opts.q=opts.q==null?'':null;opts.keep=false;draw();if(opts.q!=null)opts.into?.querySelector('.stq')?.focus();return}if(e.target.closest('[data-gall]')){S.gifAll=!S.gifAll;opts.keep=true;return draw()}const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;S.stkTab=tab;opts.q=null;return draw()}const ec=e.target.closest('[data-ec]');if(ec){S.emoCat=ec.dataset.ec;opts.keep=false;draw();const sb=opts.into?.querySelector('.stkb');if(sb)sb.scrollTop=0;return}const ee=e.target.closest('[data-e]');if(ee){EREC.add(ee.dataset.e);ee.classList.remove('pop');void ee.offsetWidth;ee.classList.add('pop')}if(e.target.closest('[data-gifup]'))return onPick({gifUp:1});if(e.target.closest('[data-gifmk]'))return onPick({gifMk:1});const gf=e.target.closest('[data-gf]');if(gf){if(opts._lp){opts._lp=0;return}const x=(GFAV.list||[]).find(y=>y.k===gf.dataset.gf);if(x)return onPick({gfav:x});return}const g=e.target.closest('[data-g]');if(g)return onPick({gif:g.dataset.g});const b=e.target.closest('[data-e],[data-s],[data-o]');if(b)onPick(b.dataset.e?{emoji:b.dataset.e}:b.dataset.s?{sticker:b.dataset.s}:{occ:b.dataset.o})};
+  if(opts.into){const st=opts.into.querySelector('.stkb')?.scrollTop||0;opts.into.innerHTML=`<div class="stkb">${html}</div>`;opts.into.onclick=h;opts.into.oninput=e=>{if(!e.target.matches('.stq'))return;opts.q=e.target.value;const r=opts.into.querySelector('.stres');if(r)r.innerHTML=stkSearch(opts.q,opts)};const gfRm=k=>ask('إزالة من GIF المفضلة؟','سيبقى في الدردشة، ويختفي من قائمة المفضلة فقط.','إزالة',async()=>{await GFAV.remove(k);opts.keep=true;draw()});
    opts.into.oncontextmenu=e=>{const gf=e.target.closest('[data-gf]');if(!gf)return;e.preventDefault();if(!opts._lp)gfRm(gf.dataset.gf)};
    opts.into.onpointerdown=e=>{const gf=e.target.closest('[data-gf]');if(!gf)return;clearTimeout(opts._lt);opts._lp=0;opts._lt=setTimeout(()=>{opts._lp=1;try{navigator.vibrate?.(12)}catch(x){}gfRm(gf.dataset.gf)},550)};
    opts.into.onpointerup=opts.into.onpointercancel=opts.into.onpointermove=e=>{if(e.type==='pointermove'&&Math.abs(e.movementX||0)+Math.abs(e.movementY||0)<3)return;clearTimeout(opts._lt)};if(opts.keep)opts.into.querySelector('.stkb').scrollTop=st}else sheet(html,h)};draw()}
@@ -5313,10 +5379,18 @@ const mutualTxt=id=>{const m=followersOf(id).filter(u=>isFriend(u.id)).map(u=>nk
 function people(){return Object.values(S.users).filter(u=>u.id!==me().id&&!u.official&&!isBlk(u.id))}
 function refreshPeople(){if(S.tab==='reels')document.querySelectorAll('.rfol[data-u]').forEach(b=>{const id=b.dataset.u,st=iFollow(id)?'on':requested(id)?'req':'off';if(!b.classList.contains(st))b.outerHTML=rfolBtn(id)});if(!$('#pv').classList.contains('hide')&&PV.id)renderProfile(PV.id);if(!$('#main').classList.contains('hide')&&(S.tab==='friends'||S.tab==='me'))render();renderNav();if(PV.sheet)PV.sheet()}
 /* profile page */
-const PV={id:null,sheet:null};
-function openProfile(id){if(!U(id))return;PV.id=id;$('#pv').classList.remove('hide');renderProfile(id);$('#pvBody').scrollTop=0}
-function closeProfile(){$('#pv').classList.add('hide');PV.id=null}
-function renderProfile(id){const u=U(id);if(!u)return;const mine=id===me().id;const reels=S.reels.filter(r=>r.uid===id);const locked=u.private&&!mine&&!iFollow(id);
+const PV={id:null,sheet:null,mode:null};
+let TABFROM=null; // 1.0.121: a page opened from my account goes back to it first
+function openProfile(id){if(!U(id))return;PV.id=id;PV.mode=null;$('#pv').classList.remove('hide');renderProfile(id);$('#pvBody').scrollTop=0}
+function closeProfile(){$('#pv').classList.add('hide');PV.id=null;PV.mode=null}
+// 1.0.121: the Buds I have posted, from the Buds count in my account
+function myReelsPage(){PV.id=me().id;PV.mode='reels';$('#pv').classList.remove('hide');renderMyReels();$('#pvBody').scrollTop=0}
+function renderMyReels(){const rs=S.reels.filter(r=>r.uid===me().id);$('#pvUser').textContent='البدز التي نشرتها';
+ const views=rs.reduce((a,r)=>a+(r.views||0),0),likes=rs.reduce((a,r)=>a+(r.likes||[]).length,0);
+ $('#pvBody').innerHTML=`<div class="myrh"><div><b>${rs.length}</b><span>بدز</span></div><div><b>${fmtN(views)}</b><span>مشاهدة</span></div><div><b>${fmtN(likes)}</b><span>إعجاب</span></div></div>`+
+  (rs.length?`<div class="pvg">${rs.map(r=>`<button data-reel="${r.id}" style="background-image:url('${r.poster}')"><span>${I.play} ${fmtN(r.views)}</span></button>`).join('')}</div><div class="pad"><button class="btn alt" style="width:100%" data-pa="radd">${I.plus} بدز جديد</button></div>`
+  :`<div class="empty">${I.reel}<p>لم تنشر أي بدز بعد</p><button class="btn" data-pa="radd">انشر أول بدز لك</button></div>`)}
+function renderProfile(id){if(PV.mode==='reels'&&id===me().id)return renderMyReels();const u=U(id);if(!u)return;const mine=id===me().id;const reels=S.reels.filter(r=>r.uid===id);const locked=u.private&&!mine&&!iFollow(id);
  $('#pvUser').textContent='@'+(u.username||u.name);
  $('#pvBody').innerHTML=`<div class="pvh"><div class="ring ${S.stories.some(s=>s.uid===id)?'new':''}">${av(u,92)}</div><div class="pvs"><button data-pl="reels"><b>${reels.length}</b><span>بدز</span></button><button data-pl="followers"><b>${fmtN(fCount(id))}</b><span>متابِعون</span></button><button data-pl="following"><b>${fmtN(followingOf(id).length+(u.fy||0))}</b><span>يتابع</span></button></div></div>
  <div class="pvi"><b class="nt">${esc(nk(u))}</b>${!mine&&nicks()[id]?`<small class="nt" style="display:block;color:var(--mut)">${esc(u.name)}</small>`:''}${u.official?' '+VB:''}${u.private?` <span class="lk">${I.lock}</span>`:''}${!mine&&followsMe(id)?' <span class="tag">يتابعك</span>':''}${u.bio?`<p class="nt">${esc(u.bio)}</p>`:''}${u.status?`<small class="nt">${esc(u.status)}</small>`:''}${!mine&&mutualTxt(id)?`<small class="mut">${esc(mutualTxt(id))}</small>`:''}</div>
@@ -5325,7 +5399,8 @@ function renderProfile(id){const u=U(id);if(!u)return;const mine=id===me().id;co
 $('#pvBack').onclick=closeProfile;
 $('#pvMore').onclick=()=>{const id=PV.id,u=U(id);if(!u)return;if(id===me().id)return;sheet(`<h3 class="nt">${esc(nk(u))}</h3>${isFriend(id)?`<button class="opt" data-x="nick">${I.edit} تعديل اسم الصديق</button>`:''}<button class="opt" data-x="pin">${I.key} نسخ رمز PIN</button>${isFriend(id)?`<button class="opt" data-x="msg">${I.chat} مراسلة</button>`:''}${iFollow(id)?`<button class="opt" data-x="unf">${I.out} إلغاء المتابعة</button>`:''}<button class="opt red" data-x="blk">${I.block} ${isBlk(id)?'إلغاء الحظر':'حظر'}</button><button class="opt red" data-x="rep">${I.flag} إبلاغ عن المستخدم</button>`,
  e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;if(x==='rep')return reportSheet({type:'user',id,user:id});if(x==='nick')return nickSheet(id);closeSheet();if(x==='pin')return copy(u.pin,'تم نسخ رمز PIN');if(x==='msg')return ensureDM(id).then(c=>{closeProfile();openChat(c.id)});if(x==='unf')return unfollow(id);if(x==='blk'){isBlk(id)?setBlock(id,false):blockAsk(id)}})};
-$('#pvBody').addEventListener('click',e=>{const id=PV.id;const r=e.target.closest('[data-reel]');if(r){closeProfile();return openReel(r.dataset.reel)}
+$('#pvBody').addEventListener('click',e=>{const id=PV.id;const r=e.target.closest('[data-reel]');if(r){const mr=PV.mode==='reels';closeProfile();if(mr)RL.filter='all';openReel(r.dataset.reel);if(mr&&S.tab==='reels')TABFROM={from:'myreels',to:'reels'};return}
+ if(e.target.closest('[data-pa="radd"]')){closeProfile();return reelAddSheet()}
  const pl=e.target.closest('[data-pl]');if(pl){if(pl.dataset.pl==='reels')return;if(U(id).private&&id!==me().id&&!iFollow(id))return toastMsg('هذا الحساب خاص');return folList(id,pl.dataset.pl)}
  const a=e.target.closest('[data-act]');if(a){if(a.dataset.act==='fol')return iFollow(a.dataset.u)||requested(a.dataset.u)?unfollow(a.dataset.u):follow(a.dataset.u);if(a.dataset.act==='freq')return sendFriendReq(a.dataset.u)}
  const pa=e.target.closest('[data-pa]')?.dataset.pa;if(pa==='msg')return ensureDM(id).then(c=>{closeProfile();openChat(c.id)});if(pa==='edit'){closeProfile();S.tab='me';renderNav();return render()}if(pa==='share')return copy(me().pin,'تم نسخ رمز PIN')});
@@ -6116,10 +6191,11 @@ const BACK={depth:0,skip:0,
   ['vp',()=>closeVP()],['iv',()=>$('#ivX').click()],['sv',()=>closeSV()],['pv',()=>closeProfile()],['chat',()=>closeChat()]]},
  top(){for(const [q,f] of this.layers()){if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))return f}
   // inside the main screens: any tab or sub-page goes back to the chats list first, then the phone leaves the app
+  if(this.vis('#main')&&TABFROM&&TABFROM.to===S.tab){const f=TABFROM.from;return ()=>{TABFROM=null;goTab(f==='myreels'?'me':f,document.documentElement.dir==='rtl'?1:-1);if(f==='myreels')myReelsPage()}}
   if(this.vis('#main')){if(S.tab!=='chats')return ()=>goTab('chats',document.documentElement.dir==='rtl'?-1:1);if(S.cview==='channels')return ()=>{S.cview='chats';S.q='';render();$('#main').scrollTop=0}}
   return null},
  // how many layers are open; each has its own history entry, added at the tap that opened it
- count(){let n=0;for(const [q] of this.layers())if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))n++;if(this.vis('#main')&&(S.tab!=='chats'||S.cview==='channels'))n++;return Math.min(n,8)},
+ count(){let n=0;for(const [q] of this.layers())if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))n++;if(this.vis('#main')&&(S.tab!=='chats'||S.cview==='channels'))n++;if(this.vis('#main')&&TABFROM&&TABFROM.to===S.tab)n++;return Math.min(n,8)},
  blocked(){return this.vis('#call')||this.vis('#gcall')||this.vis('#lock')||!S.me},
  sync(){if(this.blocked()||this.skip)return;const want=this.count();
   if(want>this.depth){while(this.depth<want){try{history.pushState({buddy:1},'')}catch(e){break}this.depth++}}
@@ -6129,6 +6205,12 @@ addEventListener('popstate',()=>{if(BACK.skip){BACK.skip--;setTimeout(()=>BACK.s
 {let q=0;new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;BACK.sync()},40)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}
 Object.assign(EN,{'الرسالة الأصلية لم تعد متاحة':'The original message is no longer available','إزالة':'Remove','تحديد':'Select','عدة رسائل معاً':'several at once','إلغاء التحديد':'Cancel selection','حذف لدى الجميع':'Delete for everyone','حذف لدي':'Delete for me','حذف رسائلي لدى الجميع':'Delete my messages for everyone','الحذف لدى الجميع متاح لرسائلك فقط.':'Delete for everyone works only on your own messages.','إلغاء':'Cancel','اضغط لتحديد المزيد · اضغط مطولاً لتحديد كل ما بينهما':'Tap to select more · long-press to select everything in between','تم التراجع ✓':'Undone ✓'});
 Object.assign(EN,{'مستوى الصوت':'Volume','عادي':'Normal','عالٍ':'Loud','عالٍ جداً':'Very loud','تنبيهات Ping والرسائل':'Ping & message alerts','تفعيل الإشعارات':'Enable notifications','تم تفعيل الإشعارات ✓':'Notifications enabled ✓','لم يتم السماح بالإشعارات':'Notifications not allowed','يريد انتباهك':'wants your attention'});
+Object.assign(EN,{'صور':'Photos','التقط الآن':'Take one now','اختر صورة أو أكثر':'Pick one or more photos','الطويل يُقسَّم كل 30 ثانية':'Long videos are split every 30 seconds','خلفيات ملوّنة':'Colourful backgrounds','مقطوعات أصلية أو من جهازك':'Original tracks or from your phone','نص أو موسيقى':'text or music',
+'إشعارات القصص':'Story notifications','إشعارات البدز':'Buds notifications','عرض الكل':'See all','لا إعجابات على قصصك بعد. عندما يُعجب أحد بقصتك يظهر هنا.':'No likes on your stories yet. When someone likes your story, it shows up here.','لا إعجابات على قصصك بعد':'No likes on your stories yet','لا تفاعلات على البدز الخاصة بك بعد':'No activity on your Buds yet','أُعجب بقصتك':'liked your story','أُعجب بالبدز الخاص بك':'liked your Bud',
+'البدز التي نشرتها':'My Buds','مشاهدة':'views','إعجاب':'likes','لم تنشر أي بدز بعد':'You haven\'t posted any Buds yet','تم نسخ الرابط — الصقه في أي تطبيق':'Link copied — paste it in any app',
+'المفضلة':'Favourites','⭐ المفضلة':'⭐ Favourites','اختر وارفع صوراً متحركة من معرض الصور الخاص بك':'Pick and upload animated pictures from your gallery','حوّل أي مقطع فيديو إلى ملصق متحرك فريد':'Turn any video into a one-of-a-kind animated sticker','رائج':'Trending','🔥 رائج':'🔥 Trending',
+'لا توجد GIF في المفضلة بعد.':'No favourite GIFs yet.','اضغط مطولاً على أي GIF في الدردشة واختر «إضافة إلى المفضلة».':'Press and hold any GIF in a chat and choose “Add to favourites”.','اضغط مطولاً على GIF لإزالته من المفضلة':'Press and hold a GIF to remove it from favourites',
+'بحث':'Search','بحث في الملصقات':'Search stickers','ابحث عن ملصق أو GIF':'Search stickers or GIFs','اكتب كلمة مثل «مبروك» أو «رمضان» أو «شكراً»':'Type a word such as «مبروك», «رمضان» or «شكراً»','لا توجد ملصقات بهذا الاسم':'No stickers with that name'});
 /* ---------- ERROR REPORTING ---------- */
 const DIAG={log:[],add(t){const line=new Date().toLocaleTimeString('en-GB')+' '+String(t).slice(0,220);this.log.push(line);if(this.log.length>30)this.log.shift();try{ls.set('buddy_diag',JSON.stringify(this.log))}catch(e){}try{CLOG.add('diag',{t:String(t).slice(0,220)})}catch(e){}}};
 // technical reports (never message text) so problems on a user's phone can be found and fixed
