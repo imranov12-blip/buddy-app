@@ -138,6 +138,12 @@ body.cmopen #nav{visibility:hidden}
 body.cmopen #main.rl{overflow:hidden}
 .meta .edt{font-size:10.5px;opacity:.75;margin-inline-end:4px}#replyBar .edq b{display:flex;align-items:center;gap:5px;color:var(--acc,#1FA39A)}#replyBar .edq b svg{width:14px;height:14px}.opt .gifi{display:inline-grid;place-items:center;min-width:30px;height:20px;padding:0 4px;border-radius:6px;border:1.6px solid currentColor;font-size:10px;font-weight:900;letter-spacing:.3px}
 .clmh{display:flex;align-items:center;gap:10px;padding:4px 18px 10px}.clmh b{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clist .row,.list .row{-webkit-touch-callout:none;user-select:none}
+/* 1.0.119: app text can't be selected or copied; typing fields stay selectable. Messages and comments copy from their menu */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,video,a{-webkit-user-drag:none}
+.cmt{-webkit-user-select:none;user-select:none}
+#replyBar .rgifb{flex:none}#replyBar .rgifb .gifi{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -2317,7 +2323,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.118',APP_BUILT='2026-12-14';
+const APP_VER='1.0.119',APP_BUILT='2026-12-14';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -3072,7 +3078,7 @@ function forwardSheet(m,skipped){const ms=Array.isArray(m)?m:[m];m=ms[0];const m
 async function msgMenu(id){const m=findMsg(id);if(!m||m.type==='sys')return;const mine=m.from===me().id;if(GFAV.isGif(m))await GFAV.load();
  sheet(`${m.deleted?'':`<div class="rxrow">${RX.map(r=>`<button data-r="${r}">${r}</button>`).join('')}</div>`}
  <button class="opt" data-x="sel">${I.selc} تحديد<small style="margin-inline-start:auto;color:var(--mut);font-size:12px">عدة رسائل معاً</small></button>
- ${m.deleted?'':`<button class="opt" data-x="reply">${I.reply} رد</button><button class="opt" data-x="rgif"><span class="gifi">GIF</span> رد بملصق GIF</button>`}
+ ${m.deleted?'':`<button class="opt" data-x="reply">${I.reply} رد</button>`}
  ${EDM.ok(m)?`<button class="opt" data-x="edit">${I.edit} تعديل</button>`:''}
  ${!m.deleted&&FWDOK.includes(m.type)&&!(m.type==='location'&&m.live)?`<button class="opt" data-x="fwd">${I.fwd} إعادة توجيه</button>`:''}
  ${m.type==='text'&&!m.deleted?`<button class="opt" data-x="copy">${I.copy} نسخ</button>`:''}
@@ -3083,7 +3089,7 @@ async function msgMenu(id){const m=findMsg(id);if(!m||m.type==='sys')return;cons
  ${mine&&!m.deleted?`<button class="opt red" data-x="delall">${I.trash} حذف لدى الجميع</button>`:''}`,
  async e=>{const r=e.target.closest('[data-r]');if(r){closeSheet();return react(id,r.dataset.r)}const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;closeSheet();
   if(x==='sel')return SEL.start(id);
-  if(x==='edit')return EDM.start(m);if(x==='rgif'){setReply(m);S.stkTab='gif';return STKP.open()}
+  if(x==='edit')return EDM.start(m);
   if(x==='reply')setReply(m);else if(x==='fwd')forwardSheet(m);else if(x==='copy')copy(m.text,'تم النسخ');
   else if(x==='gfav'){const k=GFAV.keyOf(m);if(k&&GFAV.has(k)){await GFAV.remove(k);toastMsg('أُزيل من GIF المفضلة')}else await GFAV.add(m)}
   else if(x==='gdl')gifToPhone(m);
@@ -3194,10 +3200,14 @@ function setReply(m){if(typeof EDM!=='undefined'&&EDM.id&&!(Array.isArray(m)&&!m
  if(!ms.length){S.replyTo=null;S.replyMany=null;rb.classList.add('hide');return}
  S.replyTo=ms[0].id;S.replyMany=ms.length>1?ms.map(x=>x.id):null;
  const X='<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>';
- rb.innerHTML=ms.length===1?`<div class="q"><b>${qWho(ms[0])}</b>${esc(preview(ms[0])).slice(0,90)}</div><button class="ib" data-rx="all" aria-label="إلغاء الرد">${X}</button>`
-  :`<div class="rqs"><div class="rqh"><b>${I.reply} الرد على ${nMsgs(ms.length)}</b><button class="ib" data-rx="all" aria-label="إلغاء الرد">${X}</button></div><div class="rql">${ms.map(x=>`<div class="q" data-rq="${x.id}"><b>${qWho(x)}</b><span>${esc(preview(x)).slice(0,70)}</span><button class="rqx" data-rx="${x.id}" aria-label="إزالة">${X}</button></div>`).join('')}</div></div>`;
+ rb.innerHTML=ms.length===1?`<div class="q"><b>${qWho(ms[0])}</b>${esc(preview(ms[0])).slice(0,90)}</div><button class="ib rgifb" data-rgif aria-label="رد بملصق GIF"><span class="gifi">GIF</span></button><button class="ib" data-rx="all" aria-label="إلغاء الرد">${X}</button>`
+  :`<div class="rqs"><div class="rqh"><b>${I.reply} الرد على ${nMsgs(ms.length)}</b><button class="ib rgifb" data-rgif aria-label="رد بملصق GIF"><span class="gifi">GIF</span></button><button class="ib" data-rx="all" aria-label="إلغاء الرد">${X}</button></div><div class="rql">${ms.map(x=>`<div class="q" data-rq="${x.id}"><b>${qWho(x)}</b><span>${esc(preview(x)).slice(0,70)}</span><button class="rqx" data-rx="${x.id}" aria-label="إزالة">${X}</button></div>`).join('')}</div></div>`;
  rb.classList.remove('hide');
- rb.onclick=e=>{const b=e.target.closest('[data-rx]');if(b){if(b.dataset.rx==='all')return setReply([]);return setReply(ms.filter(x=>x.id!==b.dataset.rx))}const q=e.target.closest('[data-rq]');if(q)jumpTo(q.dataset.rq)};ta.focus()}
+ rb.onclick=e=>{if(e.target.closest('[data-rgif]')){S.stkTab='gif';return STKP.open()}const b=e.target.closest('[data-rx]');if(b){if(b.dataset.rx==='all')return setReply([]);return setReply(ms.filter(x=>x.id!==b.dataset.rx))}const q=e.target.closest('[data-rq]');if(q)jumpTo(q.dataset.rq)};ta.focus()}
+// 1.0.119: stop text selection and copying outside typing fields (older Android WebViews ignore the CSS alone)
+{const ed=t=>{t=t&&t.nodeType===1?t:t&&t.parentElement;return !!t&&!!t.closest('input,textarea,[contenteditable="true"],[contenteditable=""]')};
+ document.addEventListener('selectstart',e=>{if(!ed(e.target))e.preventDefault()},true);
+ for(const ev of ['copy','cut'])document.addEventListener(ev,e=>{if(ed(e.target))return;const sl=getSelection(),an=sl&&sl.anchorNode,ae=an&&(an.nodeType===1?an:an.parentElement);if(ae&&ae.closest('[contenteditable="true"],[contenteditable=""]'))return;e.preventDefault()},true)}
 // tapping a quote shows the original message, loading older messages if needed
 function jumpTo(id){if(!glowMsg(id,'#1FA39A',true))toastMsg('الرسالة الأصلية لم تعد متاحة')}
 
