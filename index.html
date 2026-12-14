@@ -1229,7 +1229,7 @@ html.lite .bub{box-shadow:none!important}
 @keyframes cardin{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 .gihead{display:grid;justify-items:center;gap:2px;text-align:center;padding:4px 18px 10px}.gihead h3{margin:8px 0 0;display:flex;align-items:center;gap:6px}.gihead small{color:var(--mut)}
 .giav{position:relative;border-radius:50%}.gicam{position:absolute;bottom:2px;inset-inline-end:2px;width:30px;height:30px;border-radius:50%;background:var(--grad);display:grid;place-items:center;border:3px solid var(--card)}.gicam svg{width:15px;height:15px;stroke:#fff}
-.drf{color:var(--danger);font-weight:600}
+.drf{font-weight:700;color:var(--b2);background:linear-gradient(to left,var(--b2),var(--b1));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 #iv{z-index:45}
 #cam.wide .stage canvas{object-fit:contain}
 button.gicam{padding:0;cursor:pointer}.chvb{display:block;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}
@@ -2387,7 +2387,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.127',APP_BUILT='2026-12-14';
+const APP_VER='1.0.128',APP_BUILT='2026-12-14';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
