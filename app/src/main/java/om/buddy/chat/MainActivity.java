@@ -267,7 +267,10 @@ public class MainActivity extends Activity {
 
   // ---------- screen sharing in a video call: Android asks the person first ----------
   String screenReq;
-  void screenStart(String req) {
+  boolean screenAudio;
+  void screenStart(String req) { screenStart(req, false); }
+  void screenStart(String req, boolean audio) {
+    screenAudio = audio;
     if (Build.VERSION.SDK_INT < 29) { ScreenShareService.event(req, "error", "android too old", 0, 0, null); return; }
     try {
       android.media.projection.MediaProjectionManager m = getSystemService(android.media.projection.MediaProjectionManager.class);
@@ -282,7 +285,7 @@ public class MainActivity extends Activity {
       String req = screenReq; screenReq = null;
       if (req == null) return;
       if (code != RESULT_OK || data == null) { ScreenShareService.event(req, "denied", null, 0, 0, null); return; }
-      try { ScreenShareService.begin(this, req, code, data); }
+      try { ScreenShareService.begin(this, req, code, data, screenAudio); }
       catch (Exception e) { ScreenShareService.event(req, "error", "start", 0, 0, null); }
       return;
     }

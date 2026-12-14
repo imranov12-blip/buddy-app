@@ -103,7 +103,11 @@ final class Bridge {
 
   /** Screen sharing in a video call: Android asks the person, then pictures go to window.__buddyScreen(reqId, event, data, w, h). */
   @JavascriptInterface public void screenStart(String reqId) { main.post(() -> a.screenStart(reqId == null ? "" : reqId)); }
+  /** withAudio: also send what plays on the phone (a video's sound) as window.__buddyScreenAudio(reqId, ev, pcmBase64, 48000, 1). */
+  @JavascriptInterface public void screenStart(String reqId, boolean withAudio) { main.post(() -> a.screenStart(reqId == null ? "" : reqId, withAudio)); }
   @JavascriptInterface public void screenStop() { ScreenShareService.end(app); }
+  /** true while someone in the call talks: lowers other apps' sound on this phone; false lets it back up. */
+  @JavascriptInterface public void screenDuck(boolean on) { ScreenShareService.duck(app, on); }
 
   @JavascriptInterface public boolean notificationsOn() { return Notifier.enabled(app); }
 

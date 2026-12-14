@@ -12,6 +12,10 @@ import android.graphics.Bitmap;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioPlaybackCaptureConfiguration;
+import android.media.AudioRecord;
 import android.media.Image;
 import android.media.ImageReader;
 import android.media.projection.MediaProjection;
@@ -53,8 +57,8 @@ public class ScreenShareService extends Service {
   boolean stopped = false;
 
   /** After the consent prompt said yes. */
-  static void begin(Context c, String reqId, int code, Intent data) {
-    Intent i = new Intent(c, ScreenShareService.class).putExtra("req", reqId).putExtra("code", code).putExtra("data", data);
+  static void begin(Context c, String reqId, int code, Intent data, boolean audio) {
+    Intent i = new Intent(c, ScreenShareService.class).putExtra("req", reqId).putExtra("code", code).putExtra("data", data).putExtra("audio", audio);
     if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
   }
 
@@ -105,6 +109,7 @@ public class ScreenShareService extends Service {
       reader = newReader();
       vd = proj.createVirtualDisplay("buddy-screen", w, h, dpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader.getSurface(), null, bg);
       event(reqId, "start", null, w, h, null);
+      if (i.getBooleanExtra("audio", false)) startAudio();
     } catch (Exception e) {
       finish("error", e.getClass().getSimpleName());
     }
@@ -176,10 +181,94 @@ public class ScreenShareService extends Service {
     } catch (Exception e) { finish("error", "rotate"); }
   }
 
+  // ---------- the sound of what plays on the phone (a video in another app), web 1.0.127 and later ----------
+  static final int RATE = 48000, CHUNK = RATE / 10 * 2; // 100 ms of 16-bit mono
+  AudioRecord rec;
+  Thread audioThread;
+  volatile boolean audioOn = false;
+
+  static void audioEvent(String req, String ev, String b64) {
+    MainActivity a = MainActivity.current;
+    String code = "window.__buddyScreenAudio&&__buddyScreenAudio(" + JSONObject.quote(req) + "," + JSONObject.quote(ev) + ","
+        + (b64 == null ? "null," + RATE + ",1)" : "'" + b64 + "'," + RATE + ",1)");
+    new Handler(Looper.getMainLooper()).post(() -> { if (a != null && a.web != null) a.web.evaluateJavascript(code, null); });
+  }
+
+  /** Captures media, game and unknown sounds only, so the call's own voices are left out. No sound below Android 10
+   *  or when the playing app does not allow capture: the share goes on with pictures only. */
+  void startAudio() {
+    if (Build.VERSION.SDK_INT < 29 || proj == null) return;
+    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+    try {
+      AudioPlaybackCaptureConfiguration cfg = new AudioPlaybackCaptureConfiguration.Builder(proj)
+          .addMatchingUsage(AudioAttributes.USAGE_MEDIA).addMatchingUsage(AudioAttributes.USAGE_GAME)
+          .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN).build();
+      AudioFormat f = new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE)
+          .setChannelMask(AudioFormat.CHANNEL_IN_MONO).build();
+      int min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+      rec = new AudioRecord.Builder().setAudioFormat(f).setBufferSizeInBytes(Math.max(min, CHUNK * 4))
+          .setAudioPlaybackCaptureConfig(cfg).build();
+      if (rec.getState() != AudioRecord.STATE_INITIALIZED) { rec.release(); rec = null; return; }
+      rec.startRecording();
+      audioOn = true;
+      final String req = reqId;
+      final AudioRecord r = rec;
+      audioEvent(req, "start", null);
+      audioThread = new Thread(() -> {
+        byte[] buf = new byte[CHUNK];
+        while (audioOn) {
+          int got = 0;
+          while (audioOn && got < CHUNK) {
+            int n = r.read(buf, got, CHUNK - got);
+            if (n < 0) { audioOn = false; break; }
+            got += n;
+          }
+          if (got > 0 && audioOn) audioEvent(req, "pcm", Base64.encodeToString(buf, 0, got, Base64.NO_WRAP));
+        }
+      }, "buddy-screen-audio");
+      audioThread.start();
+    } catch (Exception e) {
+      try { if (rec != null) rec.release(); } catch (Exception ignored) { }
+      rec = null;
+    }
+  }
+
+  void stopAudio() {
+    boolean was = rec != null;
+    audioOn = false;
+    try { if (rec != null) rec.stop(); } catch (Exception e) { }
+    try { if (audioThread != null) audioThread.join(300); } catch (Exception e) { }
+    try { if (rec != null) rec.release(); } catch (Exception e) { }
+    rec = null; audioThread = null;
+    if (was) audioEvent(reqId, "stop", null);
+  }
+
+  // ---------- lowering the video on the sharer's own phone while someone talks ----------
+  static Object duckReq;
+  static void duck(Context c, boolean on) {
+    if (Build.VERSION.SDK_INT < 26) return;
+    try {
+      android.media.AudioManager am = c.getSystemService(android.media.AudioManager.class);
+      if (on) {
+        if (duckReq != null) return;
+        android.media.AudioFocusRequest r = new android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setOnAudioFocusChangeListener(fc -> { }).build();
+        if (am.requestAudioFocus(r) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED) duckReq = r;
+      } else if (duckReq != null) {
+        am.abandonAudioFocusRequest((android.media.AudioFocusRequest) duckReq);
+        duckReq = null;
+      }
+    } catch (Exception e) { duckReq = null; }
+  }
+
   /** ev null: stopped by the page, nothing to tell it. */
   void finish(String ev, String why) {
     if (stopped) return;
     stopped = true;
+    stopAudio();
+    duck(this, false);
     try { if (vd != null) vd.release(); } catch (Exception e) { }
     try { if (reader != null) reader.close(); } catch (Exception e) { }
     try { if (proj != null) proj.stop(); } catch (Exception e) { }
