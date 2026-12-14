@@ -194,6 +194,64 @@ input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select
 img,video,a{-webkit-user-drag:none}
 .cmt{-webkit-user-select:none;user-select:none}
 #replyBar .rgifb{flex:none}#replyBar .rgifb .gifi{font-size:10.5px}
+
+/* 1.0.133 friends & followers + profile, new look */
+#hdr .ht{min-width:0;flex:1}#hdr h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdrSrch,#hdrAct{border:1px solid rgba(255,255,255,.22)}
+.frs{display:flex;align-items:center;gap:8px;margin:8px 12px 2px;padding:0 6px 0 14px;height:48px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.frs>svg{width:19px;height:19px;flex:none;color:var(--mut)}
+.frs input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:15px}
+.frs button{width:36px;height:36px;flex:none;display:grid;place-items:center;color:var(--mut)}.frs button svg{width:18px;height:18px}
+.frg{display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:10px 12px 2px;padding:16px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);text-align:start;color:var(--ink)}
+.frg>i{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--grad);box-shadow:0 6px 18px rgba(31,163,154,.38)}
+.frg>i svg{width:27px;height:27px;stroke:#fff}
+.frg>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.frg b{font-size:17.5px;font-weight:700}.frg small{font-size:13.5px;color:var(--mut)}
+.frg em{flex:none;font-style:normal;padding:9px 16px;border-radius:20px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:14px}
+.frt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:16px 12px 6px;padding:5px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.frt button{position:relative;height:44px;border-radius:14px;font-weight:700;font-size:15.5px;color:var(--mut)}
+.frt button.on{color:var(--ink);background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.frt button.on::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:3px;border-radius:2px;background:var(--grad)}
+.sect.frh{font-size:16px;font-weight:700;color:var(--ink);padding:16px 16px 8px}
+.frl .row{gap:12px;padding:10px 14px}
+.fra{position:relative;flex:none;display:block;line-height:0}
+.frdot{position:absolute;bottom:1px;inset-inline-end:1px;width:13px;height:13px;border-radius:50%;background:#2BD66F;border:2.5px solid var(--card)}
+.frl .row .t{font-size:16px;font-weight:700}.frl .row .s{display:flex;align-items:center;gap:0;font-size:13.5px;color:var(--mut)}
+.ondot.frb{background:#3B9BF5;box-shadow:0 0 0 2px rgba(59,155,245,.25)}
+.chatb.frcb{width:44px;height:44px;background:transparent;border:1.5px solid var(--line);color:var(--ink)}.chatb.frcb svg{width:21px;height:21px}
+.frn{margin:2px 12px;padding:14px 14px 16px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.frnh{display:flex;align-items:center;gap:8px;margin-bottom:14px}.frnh b{flex:1;font-size:16px;font-weight:700}
+.frfb{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--b1) 55%,transparent);background:color-mix(in srgb,var(--b1) 10%,transparent);color:var(--b1);font-size:13px;font-weight:700;cursor:pointer}.frfb i{font-style:normal;font-size:15px;line-height:1}
+.frcv{width:32px;height:32px;flex:none;display:grid;place-items:center;color:var(--mut)}.frcv svg{width:18px;height:18px;transition:transform .2s}
+.frn.col .frcv svg{transform:rotate(180deg)}.frn.col .frgd{display:none}.frn.col .frnh{margin-bottom:0}
+.frgd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
+.frc{display:flex;align-items:center;gap:10px;min-width:0;text-align:start;color:var(--ink)}
+.frm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.frm b{max-width:100%;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frf{color:var(--b1);font-size:13.5px;font-weight:700;cursor:pointer}.frf.on,.frf.req{color:var(--mut)}
+.pvh{gap:16px;padding:24px 16px 8px}
+.pvav{position:relative;flex:none}
+.ring.pvr{padding:4px;background:conic-gradient(from 200deg,#1F7FC4,#1FA39A,#5A3E9E,#1F7FC4);box-shadow:0 0 24px rgba(31,163,154,.35)}
+.ring.pvr>.av{border:3px solid var(--bg)}
+.pvvb{position:absolute;bottom:4px;inset-inline-end:2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--bg)}.pvvb svg{width:28px;height:28px}
+.pvs{align-self:center;padding:12px 4px;border-radius:22px;background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line);box-shadow:var(--shadow)}
+.pvs button{gap:3px;padding:4px 0}.pvs button+button{border-inline-start:1px solid var(--line)}
+.pvs b{font-size:24px;font-weight:800}.pvs span{font-size:14px}
+.pvi{padding:12px 18px 0}.pvi>b{font-size:22px;font-weight:800}.pvi p{font-size:15px;color:var(--mut);margin:6px 0 2px}
+.pva{gap:12px;padding:16px 16px 6px}
+.pvo{flex:1;height:50px;border-radius:25px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--card) 60%,transparent);display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer}
+.pvo svg{width:21px;height:21px}
+.pva .fb.big{height:50px;border-radius:25px;font-size:16px}
+.pvtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 6px;border-bottom:1px solid var(--line)}
+.pvtabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px 14px;font-weight:700;font-size:17px;color:var(--mut)}
+.pvtabs button svg{width:23px;height:23px}
+.pvtabs button.on{color:var(--b2)}
+.pvtabs button.on::after{content:"";position:absolute;bottom:-1px;left:22%;right:22%;height:3px;border-radius:2px;background:var(--b2)}
+.pvg{gap:5px;padding:2px 3px}
+.pvg button{border-radius:14px;overflow:hidden}
+.pvg span.pvp{bottom:8px;inset-inline-start:auto;direction:ltr;gap:5px;padding:4px 9px;border-radius:12px;background:rgba(18,22,32,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:700;text-shadow:none}
+.pvg span.pvp.v{left:8px}.pvg span.pvp.l{right:8px}
+.pvg span.pvp svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2}
+.pvg span.pvp.l svg{fill:#FF3B5C;stroke:#FF3B5C}
 </style>
 </head>
 <body>
@@ -446,7 +504,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .prof h3{margin:0;font-size:22px}
 .prof p{margin:2px 0;color:var(--mut)}
 </style>
-<header id="hdr" class="hide"><img id="hdrIcon" alt=""><div class="ht"><small id="hdrSub"></small><h2 id="hdrTitle">Buddy</h2></div><button class="ib" id="hdrAct" aria-label="إضافة صديق"></button></header>
+<header id="hdr" class="hide"><img id="hdrIcon" alt=""><div class="ht"><small id="hdrSub"></small><h2 id="hdrTitle">Buddy</h2></div><button class="ib hide" id="hdrSrch" aria-label="بحث"></button><button class="ib" id="hdrAct" aria-label="إضافة صديق"></button></header>
 <main id="main" class="hide"></main>
 <button class="fab hide" id="fab" aria-label="إنشاء جديد — اضغط مطولاً للكاميرا"></button>
 <nav id="nav" class="hide"></nav>
@@ -2418,7 +2476,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.132',APP_BUILT='2026-12-14';
+const APP_VER='1.0.133',APP_BUILT='2026-12-14';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -2554,12 +2612,13 @@ function goTab(t,dir){if(t==='cam'){openCam({});return}const m=$('#main');S.tab=
  document.addEventListener('touchend',end,{passive:true,capture:true});document.addEventListener('touchcancel',end,{passive:true,capture:true})}
 function render(){if(!S.me)return;if(TABFROM&&S.tab!==TABFROM.to)TABFROM=null;try{if(CMT.id&&(S.tab!=='reels'||$('#main').classList.contains('hide')))CMT.close()}catch(e){}if(typeof dialClose==='function')dialClose();const t=S.tab;const fab=$('#fab');const rl=t==='reels';
  $('#hdr').classList.toggle('hide',rl);$('#main').classList.toggle('rl',rl);if(!rl)stopReels();
- $('#hdrAct').innerHTML=t==='chats'?I.friends:t==='stories'?I.plus:t==='friends'?I.addu:I.qr;$('#hdrAct').setAttribute('aria-label',t==='chats'?'الأصدقاء':t==='stories'?'قصة جديدة':t==='friends'?'إضافة صديق':'رمز QR وإضافة صديق');
+ $('#hdrSrch').classList.toggle('hide',t!=='friends');$('#hdrSrch').innerHTML=I.search;$('#hdrAct').innerHTML=t==='chats'?I.friends:t==='stories'?I.plus:t==='friends'?I.addu:I.qr;$('#hdrAct').setAttribute('aria-label',t==='chats'?'الأصدقاء':t==='stories'?'قصة جديدة':t==='friends'?'إضافة صديق':'رمز QR وإضافة صديق');
  fab.classList.toggle('hide',t!=='chats'||S.cview==='channels');fab.innerHTML=I.plus;
  const h=new Date().getHours();$('#hdrSub').textContent=t==='chats'?(h<12?'صباح الخير، ':'مساء الخير، ')+me().name.split(' ')[0]:'Buddy';
- $('#hdrTitle').textContent={chats:'Buddy',stories:'القصص',friends:'الأصدقاء',me:'حسابي',reels:'بدز'}[t];
+ $('#hdrTitle').textContent={chats:'Buddy',stories:'القصص',friends:'الأصدقاء والمتابعين',me:'حسابي',reels:'بدز'}[t];
  if(t==='reels')renderReels();else if(t==='chats')renderChats();else if(t==='stories')renderStories();else if(t==='friends')renderFriends();else renderMe()}
-$('#hdrAct').onclick=()=>{if(S.tab==='chats'){S.tab='friends';renderNav();render()}else if(S.tab==='stories')storyAddSheet();else if(S.tab==='me')qrSheet('mine');else addPinSheet()};
+$('#hdrAct').onclick=()=>{if(S.tab==='chats'){S.tab='friends';renderNav();render()}else if(S.tab==='stories')storyAddSheet();else if(S.tab==='me')qrSheet('mine');else if(S.tab==='friends')addFriendSheet();else addPinSheet()};
+$('#hdrSrch').onclick=()=>{$('#frQ')?.blur();FR.srch=!FR.srch;FR.q='';renderFriends();if(FR.srch)setTimeout(()=>$('#frQ')?.focus(),30)};
 const DIAL=[['chat','محادثة',I.chat||I.plus,'var(--grad)'],['cam','كاميرا',I.cam,'linear-gradient(135deg,#1C7BC0,#29A3D8)'],['story','قصة',I.story,'linear-gradient(135deg,#5A3E9E,#1F7FC4)'],['group','مجموعة',I.group,'linear-gradient(135deg,#1FA39A,#2BB673)'],['pin','إضافة PIN',I.key,'linear-gradient(135deg,#2E3A4B,#1F7FC4)']];
 function dialOpen(){if($('#dial'))return dialClose();const d=document.createElement('div');d.id='dial';
  d.innerHTML=`<div class="dbg"></div><div class="dlist">${DIAL.map(([k,t,ic,bg],n)=>`<button data-d="${k}" style="--n:${DIAL.length-1-n}"><span>${t}</span><i style="background:${bg}">${ic}</i></button>`).join('')}</div>`;
@@ -5590,7 +5649,7 @@ function refreshPeople(){if(S.tab==='reels')document.querySelectorAll('.rfol[dat
 /* profile page */
 const PV={id:null,sheet:null,mode:null};
 let TABFROM=null; // 1.0.121: a page opened from my account goes back to it first
-function openProfile(id){if(!U(id))return;PV.id=id;PV.mode=null;$('#pv').classList.remove('hide');renderProfile(id);$('#pvBody').scrollTop=0}
+function openProfile(id){if(!U(id))return;PV.id=id;PV.mode=null;PV.ptab='reels';$('#pv').classList.remove('hide');renderProfile(id);$('#pvBody').scrollTop=0}
 function closeProfile(){$('#pv').classList.add('hide');PV.id=null;PV.mode=null}
 // 1.0.121: the Buds I have posted, from the Buds count in my account
 function myReelsPage(){PV.id=me().id;PV.mode='reels';$('#pv').classList.remove('hide');renderMyReels();$('#pvBody').scrollTop=0}
@@ -5600,11 +5659,16 @@ function renderMyReels(){const rs=S.reels.filter(r=>r.uid===me().id);$('#pvUser'
   (rs.length?`<div class="pvg">${rs.map(r=>`<button data-reel="${r.id}" style="background-image:url('${r.poster}')"><span>${I.play} ${fmtN(r.views)}</span></button>`).join('')}</div><div class="pad"><button class="btn alt" style="width:100%" data-pa="radd">${I.plus} بدز جديد</button></div>`
   :`<div class="empty">${I.reel}<p>لم تنشر أي بدز بعد</p><button class="btn" data-pa="radd">انشر أول بدز لك</button></div>`)}
 function renderProfile(id){if(PV.mode==='reels'&&id===me().id)return renderMyReels();const u=U(id);if(!u)return;const mine=id===me().id;const reels=S.reels.filter(r=>r.uid===id);const locked=u.private&&!mine&&!iFollow(id);
+ const sg=storyGroups().find(g=>g.uid===id),sts=sg?sg.items:[];const tab=PV.ptab==='stories'?'stories':'reels';
  $('#pvUser').textContent='@'+(u.username||u.name);
- $('#pvBody').innerHTML=`<div class="pvh"><div class="ring ${S.stories.some(s=>s.uid===id)?'new':''}" data-avz="1" style="cursor:pointer">${av(u,92)}</div><div class="pvs"><button data-pl="reels"><b>${reels.length}</b><span>بدز</span></button><button data-pl="followers"><b>${fmtN(fCount(id))}</b><span>متابِعون</span></button><button data-pl="following"><b>${fmtN(followingOf(id).length+(u.fy||0))}</b><span>يتابع</span></button></div></div>
- <div class="pvi"><b class="nt">${esc(nk(u))}</b>${!mine&&nicks()[id]?`<small class="nt" style="display:block;color:var(--mut)">${esc(u.name)}</small>`:''}${u.official?' '+VB:''}${u.private?` <span class="lk">${I.lock}</span>`:''}${!mine&&followsMe(id)?' <span class="tag">يتابعك</span>':''}${u.bio?`<p class="nt">${esc(u.bio)}</p>`:''}${u.status?`<small class="nt">${esc(u.status)}</small>`:''}${!mine&&mutualTxt(id)?`<small class="mut">${esc(mutualTxt(id))}</small>`:''}</div>
- <div class="pva">${mine?`<button class="btn alt" data-pa="edit">${I.edit} تعديل الملف</button><button class="btn alt" data-pa="share">${I.key} PIN</button>`:`${fbtn(id).replace('class="fb','class="fb big')}${isFriend(id)?`<button class="btn alt" data-pa="msg">${I.chat} مراسلة</button>`:`<span class="fb big ghost" data-act="freq" data-u="${id}">${(u.friendReq||[]).includes(me().id)?'تم إرسال الطلب':I.addu+' إضافة صديق'}</span>`}`}</div>
- <div class="pvtab">${I.grid} بدز</div>`+(locked?`<div class="pvlock">${I.lock}<b>هذا الحساب خاص</b><p>تابع هذا الحساب لترى البدز الخاصة به.</p></div>`:reels.length?`<div class="pvg">${reels.map(r=>`<button data-reel="${r.id}" style="background-image:url('${r.poster}')"><span>${I.play} ${fmtN(r.views)}</span></button>`).join('')}</div>`:`<div class="empty">${I.reel}<p>لا توجد بدز بعد</p></div>`)}
+ const pill=(cls,a,b)=>`<span class="pvp ${cls}">${a} ${b}</span>`;
+ const body=locked?`<div class="pvlock">${I.lock}<b>هذا الحساب خاص</b><p>${tab==='stories'?'تابع هذا الحساب لترى قصصه.':'تابع هذا الحساب لترى البدز الخاصة به.'}</p></div>`:
+  tab==='reels'?(reels.length?`<div class="pvg">${reels.map(r=>`<button data-reel="${r.id}" style="background-image:url('${r.poster}')">${pill('v',I.eye,fmtN(r.views||0))}${pill('l',fmtN((r.likes||[]).length),I.heart)}</button>`).join('')}</div>`:`<div class="empty">${I.reel}<p>لا توجد بدز بعد</p></div>`):
+  (sts.length?`<div class="pvg">${sts.map((x,i)=>`<button data-pst="${i}" style="background-image:url('${x.data}')">${mine?pill('v',I.eye,(x.views||[]).length):`<span class="pvp v">${ago(x.ts)}</span>`}</button>`).join('')}</div>`:`<div class="empty">${I.story}<p>لا توجد قصص حالياً</p></div>`);
+ $('#pvBody').innerHTML=`<div class="pvh"><div class="pvav"><div class="ring pvr" data-avz="1" style="cursor:pointer">${av(u,104)}</div>${u.official||u.verified?`<span class="pvvb">${I.verified}</span>`:''}</div><div class="pvs"><button data-pl="reels"><b>${reels.length}</b><span>بدز</span></button><button data-pl="followers"><b>${fmtN(fCount(id))}</b><span>متابعون</span></button><button data-pl="following"><b>${fmtN(followingOf(id).length+(u.fy||0))}</b><span>يتابع</span></button></div></div>
+ <div class="pvi"><b class="nt">${esc(nk(u))}</b>${!mine&&nicks()[id]?`<small class="nt" style="display:block;color:var(--mut)">${esc(u.name)}</small>`:''}${u.private?` <span class="lk">${I.lock}</span>`:''}${!mine&&followsMe(id)?' <span class="tag">يتابعك</span>':''}${u.bio?`<p class="nt">${esc(u.bio)}</p>`:''}${u.status?`<small class="nt">${esc(u.status)}</small>`:''}${!mine&&mutualTxt(id)?`<small class="mut">${esc(mutualTxt(id))}</small>`:''}</div>
+ <div class="pva">${mine?`<button class="pvo" data-pa="edit">${I.edit} تعديل الملف</button><button class="pvo" data-pa="share">${I.key} PIN</button>`:`${fbtn(id).replace('class="fb','class="fb big')}${isFriend(id)?`<button class="pvo" data-pa="msg">${I.chat} مراسلة</button>`:`<span class="pvo" data-act="freq" data-u="${id}">${(u.friendReq||[]).includes(me().id)?'تم إرسال الطلب':I.addu+' إضافة صديق'}</span>`}`}</div>
+ <div class="pvtabs"><button data-pt="reels" class="${tab==='reels'?'on':''}">${I.grid} بدز</button><button data-pt="stories" class="${tab==='stories'?'on':''}">${I.bmk} القصص</button></div>`+body}
 $('#pvBack').onclick=closeProfile;
 $('#pvMore').onclick=()=>{const id=PV.id,u=U(id);if(!u)return;if(id===me().id)return;sheet(`<h3 class="nt">${esc(nk(u))}</h3>${isFriend(id)?`<button class="opt" data-x="nick">${I.edit} تعديل اسم الصديق</button>`:''}<button class="opt" data-x="pin">${I.key} نسخ رمز PIN</button>${isFriend(id)?`<button class="opt" data-x="msg">${I.chat} مراسلة</button>`:''}${iFollow(id)?`<button class="opt" data-x="unf">${I.out} إلغاء المتابعة</button>`:''}<button class="opt red" data-x="blk">${I.block} ${isBlk(id)?'إلغاء الحظر':'حظر'}</button><button class="opt red" data-x="rep">${I.flag} إبلاغ عن المستخدم</button>`,
  e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;if(x==='rep')return reportSheet({type:'user',id,user:id});if(x==='nick')return nickSheet(id);closeSheet();if(x==='pin')return copy(u.pin,'تم نسخ رمز PIN');if(x==='msg')return ensureDM(id).then(c=>{closeProfile();openChat(c.id)});if(x==='unf')return unfollow(id);if(x==='blk'){isBlk(id)?setBlock(id,false):blockAsk(id)}})};
@@ -5612,6 +5676,8 @@ $('#pvBody').addEventListener('click',e=>{const id=PV.id;if(e.target.closest('[d
  if(e.target.closest('[data-pa="radd"]')){closeProfile();return reelAddSheet()}
  const pl=e.target.closest('[data-pl]');if(pl){if(pl.dataset.pl==='reels')return;if(U(id).private&&id!==me().id&&!iFollow(id))return toastMsg('هذا الحساب خاص');return folList(id,pl.dataset.pl)}
  const a=e.target.closest('[data-act]');if(a){if(a.dataset.act==='fol')return iFollow(a.dataset.u)||requested(a.dataset.u)?unfollow(a.dataset.u):follow(a.dataset.u);if(a.dataset.act==='freq')return sendFriendReq(a.dataset.u)}
+ const pt=e.target.closest('[data-pt]');if(pt){PV.ptab=pt.dataset.pt;return renderProfile(id)}
+ if(e.target.closest('[data-pst]')){closeProfile();return openStories(id)}
  const pa=e.target.closest('[data-pa]')?.dataset.pa;if(pa==='msg')return ensureDM(id).then(c=>{closeProfile();openChat(c.id)});if(pa==='edit'){closeProfile();S.tab='me';renderNav();return render()}if(pa==='share')return copy(me().pin,'تم نسخ رمز PIN')});
 /* username change + private nicknames for friends (v1.0.45) */
 function userSheet(){sheet(`<h3>اسم المستخدم</h3><form class="pad" id="unF" style="display:grid;gap:10px"><input class="in nt" id="unI" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" value="${esc(me().username||'')}"><small id="unE" style="color:var(--mut)">${L('من 3 إلى 30 حرفاً: أحرف إنجليزية صغيرة أو أرقام أو _ أو .')}</small><button class="btn" id="unB">حفظ</button></form>`);
@@ -5655,16 +5721,43 @@ function nfcSheet(){const ok='NDEFReader' in window;
   R.classList.add('on');M.textContent=L('جارٍ البحث عن أجهزة قريبة…');setTimeout(()=>{const c=people().filter(u=>!isFriend(u.id));const u=c[Math.random()*c.length|0];R.classList.remove('on');if(!u){M.textContent=L('لا توجد أجهزة قريبة');return}
    M.innerHTML=`<span class="nfcf">${av(u,56)}<b class="nt">${esc(nk(u))}</b><small>تم العثور عليه بالقرب منك</small></span>`;const bx=document.createElement('div');bx.className='pad';bx.style.cssText='display:flex;gap:8px;margin-top:10px';bx.innerHTML=`<button class="btn" style="flex:1" data-nf="${u.id}">${I.addu} إضافة صديق</button>`;$('#sheet').appendChild(bx);bx.onclick=async()=>{closeSheet();await makeFriends(me().id,u.id);toastMsg(L(`أصبحت أنت و${nk(u)} أصدقاء`)+' 📡',u);render()}},2200)})}
 /* Friends tab */
-function renderFriends(){const cs=S.contacts.map(U).filter(Boolean).sort((a,b)=>(b.official?1:0)-(a.official?1:0)||a.name.localeCompare(b.name,'ar'));
+/* 1.0.133: friends & followers page, new look */
+Object.assign(EN,{'الأصدقاء والمتابعين':'Friends & followers','إنشاء الآن':'Create now','المتابعين':'Followers','المتابعين الجدد':'New followers','رد المتابعة':'Follow back','متصل':'Online','ابحث في الأصدقاء والمتابعين':'Search friends and followers','إغلاق البحث':'Close search','لا يوجد متابعون بعد':'No followers yet','لا يوجد أصدقاء بعد':'No friends yet','تمت متابعة الجميع':'Followed everyone back','لا توجد قصص حالياً':'No stories right now','تابع هذا الحساب لترى قصصه.':'Follow this account to see its stories.','متابعون':'Followers','طي':'Collapse'});
+const FR={tab:'friends',srch:0,q:'',col:0};
+Object.assign(I,{bmk:'<svg viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 011 1V21l-6.5-4.6L5.5 21V4.5a1 1 0 011-1z"/></svg>',chevU:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>'});
+const frOn=u=>!PRES.hidden()&&PRES.online(u);
+function frMatch(u){const q=FR.q.trim().toLowerCase();if(!q)return true;return [nk(u),u.name,u.username||''].some(x=>(x||'').toLowerCase().includes(q))}
+function frAv(u,n){return `<span class="fra">${av(u,n)}${frOn(u)?'<i class="frdot"></i>':''}</span>`}
+function frFol(id){if(id===me().id)return '';const st=iFollow(id)?'on':requested(id)?'req':'off';return `<span class="frf ${st}" data-act="fol" data-u="${id}">${st==='on'?'تتابعه':st==='req'?'مطلوب':'متابعة'}</span>`}
+function frCell(u){return `<button class="frc" data-act="prof" data-u="${u.id}">${frAv(u,52)}<span class="frm"><b class="nt">${esc(nk(u))}</b>${frFol(u.id)}</span></button>`}
+function frRow(u){const on=frOn(u);const sub=on?(u.status?`<div class="s"><i class="ondot frb"></i><span class="nt">${esc(u.status)}</span></div>`:`<div class="s"><i class="ondot"></i>متصل</div>`):(u.status?`<div class="s nt">${esc(u.status)}</div>`:'');
+ return `<button class="row" data-act="prof" data-u="${u.id}">${frAv(u,52)}<div class="mid"><div class="t"><span class="nt">${esc(nk(u))}</span>${u.official?' <span class="tag">رسمي</span>':''}${!u.official&&iFollow(u.id)&&followsMe(u.id)?` <span class="mtag" title="متابعة متبادلة">⇄</span>`:''}</div>${sub}</div><span class="ib chatb frcb" data-act="dm" data-u="${u.id}" aria-label="مراسلة">${I.chat}</span></button>`}
+function frData(){const cs=S.contacts.map(U).filter(Boolean).sort((a,b)=>(b.official?1:0)-(a.official?1:0)||nk(a).localeCompare(nk(b),'ar'));
+ const fol=followersOf(me().id).filter(u=>!isBlk(u.id)).sort((a,b)=>(frOn(b)?1:0)-(frOn(a)?1:0)||nk(a).localeCompare(nk(b),'ar'));
+ return {cs,fol,neu:fol.filter(u=>!iFollow(u.id)&&!requested(u.id))}}
+function frBody(){const {cs,fol,neu}=frData();const q=FR.q.trim();
+ if(FR.tab==='followers'){const l=fol.filter(frMatch);
+  return `<div class="sect frh">المتابعين</div>`+(l.length?`<div class="frn"><div class="frgd">${l.map(frCell).join('')}</div></div>`:`<div class="empty">${I.friends}<p>${q?'لا توجد نتائج':'لا يوجد متابعون بعد'}</p></div>`)}
+ const c=cs.filter(frMatch),n=neu.filter(frMatch);
+ return `<div class="sect frh">الأصدقاء <span>(${c.length})</span></div>`+(c.length?`<div class="list frl">${c.map(frRow).join('')}</div>`:`<div class="empty">${I.friends}<p>${q?'لا توجد نتائج':'لا يوجد أصدقاء بعد'}</p></div>`)+
+  (n.length?`<div class="sect frh">المتابعين</div><div class="frn ${FR.col?'col':''}"><div class="frnh"><b>المتابعين الجدد</b><span class="frfb" data-act="folAll">رد المتابعة <i>+</i></span><button class="frcv" data-act="frCol" aria-label="طي">${I.chevU}</button></div><div class="frgd">${n.map(frCell).join('')}</div></div>`:'')}
+function renderFriends(){if(document.activeElement?.id==='frQ'&&$('#frB')){$('#frB').innerHTML=frBody();return}
  const missing=[...(me().friendReq||[]),...(me().followReq||[])].filter(id=>!U(id));if(missing.length)CLOUD.fetchUsers(missing);
- const fr=(me().friendReq||[]).filter(U),flr=(me().followReq||[]).filter(U);const sug=people().filter(u=>!isFriend(u.id)).slice(0,10);
- const M=[['qr','رمز QR','امسح أو اعرض رمزك',I.qr,'#0E1726,#2E3A8C'],['pin','عبر رمز PIN','أدخل رمز صديقك',I.key,'#2E3A8C,#1C7BC0'],['quick','الإضافة السريعة','اقتراحات وبحث',I.bolt,'#E9762B,#F7B23B'],['nfc','عن قرب NFC','المس هاتف صديقك',I.nfc,'#17A398,#1F9D55'],['follow','المتابعة','تابع ما يعجبك',I.follow,'#C2417A,#7B5CD6']];
- $('#main').innerHTML=`<div class="sect">طرق إضافة الأصدقاء</div><div class="addm">${M.map(([k,t,s,ic,g])=>`<button data-act="am" data-m="${k}"><i style="background:linear-gradient(135deg,${g})">${ic}</i><b>${t}</b><small>${s}</small></button>`).join('')}</div>`+
- `<div class="mypin"><span>رمزك</span><b>${me().pin}</b><button data-act="myQr" aria-label="رمز QR الخاص بي">${I.qr}</button><button data-act="copyPin">${I.copy}</button></div>`+
+ const fr=(me().friendReq||[]).filter(U),flr=(me().followReq||[]).filter(U);const nF=S.contacts.map(U).filter(Boolean).length;
+ $('#main').innerHTML=(FR.srch?`<div class="frs">${I.search}<input id="frQ" type="search" autocomplete="off" placeholder="ابحث في الأصدقاء والمتابعين" value="${esc(FR.q)}"><button data-act="frClose" aria-label="إغلاق البحث">${I.close}</button></div>`:'')+
  (fr.length||flr.length?`<div class="sect">الطلبات (${fr.length+flr.length})</div><div class="list">${fr.map(id=>reqRow(U(id),'f')).join('')}${flr.map(id=>reqRow(U(id),'w')).join('')}</div>`:'')+
- (sug.length?`<div class="sect">أشخاص قد تعرفهم</div><div class="sugg">${sug.map(u=>`<div class="sgc"><button class="sgx" data-act="prof" data-u="${u.id}">${av(u,64)}<b class="nt">${esc(nk(u))}</b><small>${esc(mutualTxt(u.id)||(followsMe(u.id)?L('يتابعك'):'@'+(u.username||'')))}</small></button><div class="sgb">${abtn(u.id)}${fbtn(u.id,1)}</div></div>`).join('')}</div>`:'')+
- `<div class="list" style="margin-top:14px"><button class="row" data-act="newGroup"><div class="av" style="width:46px;height:46px;background:var(--grad)">${I.group.replace('<svg','<svg style="width:22px;height:22px;stroke:#fff"')}</div><div class="mid"><div class="t">مجموعة جديدة</div><div class="s">دردشة جماعية مع أصدقائك</div></div></button></div>`+
- `<div class="sect">أصدقائي (${cs.length})</div><div class="list">`+cs.map(u=>`<button class="row" data-act="prof" data-u="${u.id}">${av(u,48)}<div class="mid"><div class="t"><span class="nt">${esc(nk(u))}</span>${u.official?' <span class="tag">رسمي</span>':''}${!u.official&&iFollow(u.id)&&followsMe(u.id)?` <span class="mtag" title="متابعة متبادلة">⇄</span>`:''}</div><div class="s nt">${esc(u.status||'')}</div></div><span class="ib chatb" data-act="dm" data-u="${u.id}" aria-label="مراسلة">${I.chat}</span></button>`).join('')+'</div>'}
+ `<button class="frg" data-act="newGroup"><i>${I.group}</i><span><b>مجموعة جديدة</b><small>دردشة جماعية مع أصدقائك</small></span><em>إنشاء الآن</em></button>`+
+ `<div class="frt"><button data-act="frTab" data-t="friends" class="${FR.tab==='friends'?'on':''}">الأصدقاء <span>(${nF})</span></button><button data-act="frTab" data-t="followers" class="${FR.tab==='followers'?'on':''}">المتابعين <span>(${fmtN(fCount(me().id))})</span></button></div>`+
+ `<div id="frB">${frBody()}</div>`}
+function addFriendSheet(){const M=[['qr','رمز QR','امسح أو اعرض رمزك',I.qr,'#0E1726,#2E3A8C'],['pin','عبر رمز PIN','أدخل رمز صديقك',I.key,'#2E3A8C,#1C7BC0'],['quick','الإضافة السريعة','اقتراحات وبحث',I.bolt,'#E9762B,#F7B23B'],['nfc','عن قرب NFC','المس هاتف صديقك',I.nfc,'#17A398,#1F9D55'],['follow','المتابعة','تابع ما يعجبك',I.follow,'#C2417A,#7B5CD6']];
+ sheet(`<h3>إضافة صديق</h3><div class="addm">${M.map(([k,t,s,ic,g])=>`<button data-act="am" data-m="${k}"><i style="background:linear-gradient(135deg,${g})">${ic}</i><b>${t}</b><small>${s}</small></button>`).join('')}</div><div class="mypin" style="margin-bottom:6px"><span>رمزك</span><b>${me().pin}</b><button data-act="myQr" aria-label="رمز QR الخاص بي">${I.qr}</button><button data-act="copyPin" aria-label="نسخ">${I.copy}</button></div>`,
+ e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='copyPin')return copy(me().pin,'تم نسخ رمز PIN');closeSheet();if(a==='myQr')return SET.myQr(b);if(a==='am')return SET.am(b)})}
+Object.assign(SET,{frTab:b=>{$('#frQ')?.blur();FR.tab=b.dataset.t==='followers'?'followers':'friends';renderFriends()},
+ frCol:b=>{FR.col=!FR.col;b.closest('.frn')?.classList.toggle('col',FR.col)},
+ frClose:()=>{$('#frQ')?.blur();FR.srch=0;FR.q='';renderFriends()},
+ folAll:async()=>{const {neu}=frData();if(!neu.length)return;for(const u of neu){try{await follow(u.id)}catch(e){}}toastMsg(L('تمت متابعة الجميع'));render()}});
+$('#main').addEventListener('input',e=>{if(e.target.id!=='frQ')return;FR.q=e.target.value;const b=$('#frB');if(b)b.innerHTML=frBody()});
+
 function reqRow(u,k){return `<div class="row">${av(u,46)}<div class="mid"><div class="t nt">${esc(nk(u))}</div><div class="s">${k==='f'?'يريد إضافتك صديقاً':'يطلب متابعتك'}</div></div><span class="fb sm" data-act="req" data-k="${k}" data-u="${u.id}" data-ok="1">قبول</span><span class="fb sm ghost" data-act="req" data-k="${k}" data-u="${u.id}" data-ok="0">رفض</span></div>`}
 Object.assign(SET,{myQr:()=>qrSheet('mine'),scanQr:()=>qrSheet('scan'),am:b=>({qr:()=>qrSheet('scan'),pin:addPinSheet,quick:quickAddSheet,nfc:nfcSheet,follow:discoverSheet})[b.dataset.m](),prof:b=>openProfile(b.dataset.u),
  fol:b=>{const u=b.dataset.u;iFollow(u)||requested(u)?unfollow(u):follow(u)},freq:b=>sendFriendReq(b.dataset.u),req:b=>answerReq(b.dataset.k,b.dataset.u,b.dataset.ok==='1',b),
