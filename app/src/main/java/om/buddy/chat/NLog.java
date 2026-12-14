@@ -4,6 +4,9 @@ import android.app.KeyguardManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Looper;
+import org.json.JSONArray;
 import android.os.Build;
 import android.os.PowerManager;
 import org.json.JSONObject;
@@ -41,19 +44,74 @@ final class NLog {
       d.put("locked", km.isKeyguardLocked());
       JSONObject body = new JSONObject().put("type", "nlog").put("tok", tok).put("detail", d);
       if (msgId != null && chat != null) body.put("msg", msgId).put("chat", chat);
-      new Thread(() -> {
-        try {
-          HttpURLConnection h = (HttpURLConnection) new URL(URL_PUSH).openConnection();
-          h.setRequestMethod("POST");
-          h.setConnectTimeout(8000);
-          h.setReadTimeout(8000);
-          h.setDoOutput(true);
-          h.setRequestProperty("Content-Type", "application/json");
-          try (OutputStream o = h.getOutputStream()) { o.write(body.toString().getBytes(StandardCharsets.UTF_8)); }
-          h.getResponseCode();
-          h.disconnect();
-        } catch (Exception e) { }
-      }).start();
+      // Firebase runs this on its own worker thread and keeps the phone awake (with network, even in Doze) for a few seconds:
+      // send it right here, waiting for the answer, instead of on a loose thread the phone may freeze once the push is handled.
+      if (Looper.myLooper() == Looper.getMainLooper()) new Thread(() -> deliver(app, body)).start();
+      else deliver(app, body);
     } catch (Exception e) { }
+  }
+
+  static final String Q = "buddy_nlog";
+
+  /** Tries to send, twice within about 20 seconds at most; if it still fails, keeps it and sends it later (next push or app open). */
+  static void deliver(Context app, JSONObject body) {
+    String err = null;
+    for (int i = 0; i < 2; i++) {
+      err = post(body);
+      if (err == null) { flush(app); return; }
+      if (i == 1) break;
+      try { Thread.sleep(2000L); } catch (InterruptedException e) { break; }
+    }
+    keep(app, body, err);
+  }
+
+  /** null when the server took it */
+  static String post(JSONObject body) {
+    HttpURLConnection h = null;
+    try {
+      h = (HttpURLConnection) new URL(URL_PUSH).openConnection();
+      h.setRequestMethod("POST");
+      h.setConnectTimeout(4000);
+      h.setReadTimeout(5000);
+      h.setDoOutput(true);
+      h.setRequestProperty("Content-Type", "application/json");
+      try (OutputStream o = h.getOutputStream()) { o.write(body.toString().getBytes(StandardCharsets.UTF_8)); }
+      int c = h.getResponseCode();
+      // 403 = this phone is not saved for a user (yet): no use retrying
+      return c >= 200 && c < 300 || c == 403 || c == 400 ? null : "http " + c;
+    } catch (Exception e) {
+      return e.getClass().getSimpleName();
+    } finally { if (h != null) h.disconnect(); }
+  }
+
+  static synchronized void keep(Context app, JSONObject body, String err) {
+    try {
+      SharedPreferences p = app.getSharedPreferences(Q, Context.MODE_PRIVATE);
+      JSONArray a = new JSONArray(p.getString("q", "[]"));
+      JSONObject det = body.optJSONObject("detail");
+      if (det != null) det.put("fail", err).put("failAt", System.currentTimeMillis());
+      a.put(body);
+      while (a.length() > 30) a.remove(0);
+      p.edit().putString("q", a.toString()).apply();
+    } catch (Exception e) { }
+  }
+
+  /** Sends what could not be sent earlier. Not on the main thread. */
+  static void flush(Context c) {
+    Context app = c.getApplicationContext();
+    JSONArray a;
+    synchronized (NLog.class) {
+      SharedPreferences p = app.getSharedPreferences(Q, Context.MODE_PRIVATE);
+      try { a = new JSONArray(p.getString("q", "[]")); } catch (Exception e) { a = new JSONArray(); }
+      if (a.length() == 0) return;
+      p.edit().remove("q").apply();
+    }
+    for (int i = 0; i < a.length(); i++) {
+      JSONObject b = a.optJSONObject(i);
+      if (b == null) continue;
+      try { JSONObject det = b.optJSONObject("detail"); if (det != null) det.put("sentLate", System.currentTimeMillis()); } catch (Exception e) { }
+      String err = post(b);
+      if (err != null) { for (int j = i; j < a.length(); j++) { JSONObject r = a.optJSONObject(j); if (r != null) keep(app, r, err); } return; }
+    }
   }
 }

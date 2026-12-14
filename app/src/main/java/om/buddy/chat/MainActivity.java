@@ -141,6 +141,7 @@ public class MainActivity extends Activity {
     foreground = true;
     current = this;
     Notifier.clearMessages(this);
+    new Thread(() -> NLog.flush(this)).start();
   }
 
   @Override protected void onPause() {
