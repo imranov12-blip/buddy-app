@@ -2546,7 +2546,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.141',APP_BUILT='2026-12-14';
+const APP_VER='1.0.142',APP_BUILT='2026-12-14';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -5180,7 +5180,34 @@ const REEL_MAX=50*1048576; // the server's per-file limit
 const LITE={MIN:12*1048576};
 const VSEND_MAX=46*1048576; // a chat video up to this size goes as it is, in its own quality
 const vfitBr=(W,H,d)=>Math.round(Math.max(1.2e6,Math.min(W*H>=700000?5e6:3e6,(44*1048576*8)/Math.max(d,1)-200000)));
-async function reelLite(blob,o={}){let d=0,mime=null;const need=blob&&blob.size>REEL_MAX;try{if(!blob||blob.size<(o.min||LITE.MIN)||RSAVE.busy)return blob;mime=rsMime();if(!mime||!/^video\/mp4/.test(mime))return blob;
+// 1.0.142: shrink a big video frame by frame with the phone's own video encoder (WebCodecs, through Mediabunny
+// kept on Buddy's own site). It works at the phone's own pace, so a slow phone takes longer but never drops frames,
+// which is what made videos from slow phones stutter and freeze. If the phone can't do it, the older way is used.
+const WCL={src:'vendor/mediabunny-1.66.7.min.mjs',mb:null,
+ ok(){return !!(window.VideoEncoder&&window.VideoDecoder&&window.EncodedVideoChunk&&window.VideoFrame)},
+ async lib(){if(this.mb)return this.mb;const m=await import(new URL(this.src,location.href).href);if(!m||!m.Conversion)throw new Error('lib');return this.mb=m},
+ async run(blob,o){const need=blob.size>REEL_MAX;let conv=null,ui=null,iv=null,d=0,W=0,H=0;const t0=performance.now();RSAVE.busy=true;RSAVE.stop=false;
+  const LBL=o.chat?'جارٍ تجهيز الفيديو للإرسال…':'جارٍ تجهيز البدز للنشر…';
+  try{const MB=await this.lib();const input=new MB.Input({source:new MB.BlobSource(blob),formats:MB.ALL_FORMATS});
+   const vt=await input.getPrimaryVideoTrack();if(!vt)throw new Error('novideo');d=await input.computeDuration();if(!(d>.5)||d>185)throw new Error('dur');
+   const vw=vt.displayWidth||720,vh=vt.displayHeight||1280,k=Math.min(1,1280/Math.max(vw,vh),720/Math.min(vw,vh));W=Math.round(vw*k/2)*2;H=Math.round(vh*k/2)*2;
+   const br=vfitBr(W,H,d);if(!(await MB.canEncodeVideo('avc',{width:W,height:H,bitrate:br})))throw new Error('noavc');
+   const hadA=!!(await input.getPrimaryAudioTrack());
+   const output=new MB.Output({format:new MB.Mp4OutputFormat({fastStart:'in-memory'}),target:new MB.BufferTarget()});
+   conv=await MB.Conversion.init({input,output,video:{width:W,height:H,fit:'contain',codec:'avc',bitrate:br,forceTranscode:true},audio:{}});
+   if(!conv.isValid)throw new Error('invalid');if(hadA&&conv.discardedTracks.some(t=>t.track&&t.track.type==='audio'))throw new Error('audio');
+   ui=rsUI(null);{const q=$('#rsv');if(q){q.querySelector('.rsvl').textContent=LBL;q.querySelector('.rsvh').textContent=need?'نجهّز الفيديو بجودة عالية ليُرسل ويُشغَّل دون تقطيع · أبقِ Buddy مفتوحاً':'نصغّر حجم الفيديو ليصل أسرع · أبقِ Buddy مفتوحاً';const cb=q.querySelector('[data-x="cancel"]');if(cb)cb.textContent=need?'إلغاء':o.chat?'أرسل بدون تصغير':'انشر بدون تصغير'}}
+   conv.onProgress=p=>ui.set(p,`${LBL} ${Math.round(Math.min(1,p)*100)}%`);
+   iv=setInterval(()=>{if(RSAVE.stop&&conv){try{conv.cancel().catch(()=>{})}catch(e){}}},250);
+   try{await conv.execute()}catch(e){if(!RSAVE.stop)throw e}
+   if(RSAVE.stop)throw new Error('cancel');
+   const buf=output.target.buffer;if(!buf||!buf.byteLength)throw new Error('empty');const out=new Blob([buf],{type:'video/mp4'});
+   CLOG.add('reel_lite',{way:'wc',mb:+(blob.size/1048576).toFixed(1),out:+(out.size/1048576).toFixed(1),s:Math.round((performance.now()-t0)/1000),w:W,h:H,len:Math.round(d),chat:o.chat?1:0});rsClose();
+   return out.size>200000&&(out.size<blob.size*.8||(need&&out.size<=REEL_MAX))?out:blob}
+  catch(e){const m=String(e&&e.message||e);rsClose();if(m==='cancel')return need?null:blob;CLOG.add('reel_lite_err',{way:'wc',msg:m.slice(0,120),len:Math.round(d),w:W,h:H});return undefined}
+  finally{if(iv)clearInterval(iv);RSAVE.busy=false}}};
+async function reelLite(blob,o={}){if(blob&&blob.size>=(o.min||LITE.MIN)&&!RSAVE.busy&&WCL.ok()){const r=await WCL.run(blob,o);if(r!==undefined)return r}
+ let d=0,mime=null;const need=blob&&blob.size>REEL_MAX;try{if(!blob||blob.size<(o.min||LITE.MIN)||RSAVE.busy)return blob;mime=rsMime();if(!mime||!/^video\/mp4/.test(mime))return blob;
   const ac=SPLIT.ac&&SPLIT.ac.state!=='closed'?SPLIT.ac:null;if(!ac)return blob;d=await mediaDur(blob);if(!(d>.5)||d>185)return blob}catch(e){return blob}
  RSAVE.busy=true;RSAVE.stop=false;const ac=SPLIT.ac;const cv=document.createElement('canvas');const ui=rsUI(cv);
  const LBL=o.chat?'جارٍ تجهيز الفيديو للإرسال…':'جارٍ تجهيز البدز للنشر…';
