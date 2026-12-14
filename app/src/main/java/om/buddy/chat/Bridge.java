@@ -101,6 +101,10 @@ final class Bridge {
     });
   }
 
+  /** Screen sharing in a video call: Android asks the person, then pictures go to window.__buddyScreen(reqId, event, data, w, h). */
+  @JavascriptInterface public void screenStart(String reqId) { main.post(() -> a.screenStart(reqId == null ? "" : reqId)); }
+  @JavascriptInterface public void screenStop() { ScreenShareService.end(app); }
+
   @JavascriptInterface public boolean notificationsOn() { return Notifier.enabled(app); }
 
   /** Asks Android for permission to show notifications (Android 13 and later). */

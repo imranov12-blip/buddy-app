@@ -40,7 +40,7 @@ import java.util.List;
 public class MainActivity extends Activity {
   static final String HOST = "imranov12-blip.github.io";
   static final String BASE = "https://" + HOST + "/buddy-app/";
-  static final int RQ_FILE = 1, RQ_MEDIA = 2, RQ_GEO = 3, RQ_NOTIF = 4;
+  static final int RQ_FILE = 1, RQ_MEDIA = 2, RQ_GEO = 3, RQ_NOTIF = 4, RQ_SCREEN = 5;
   static volatile MainActivity current;
   static volatile boolean foreground;
 
@@ -159,6 +159,7 @@ public class MainActivity extends Activity {
   @Override protected void onDestroy() {
     if (current == this) current = null;
     CallService.stop(this);
+    ScreenShareService.end(this);
     if (web != null) { root.removeView(web); web.destroy(); web = null; }
     super.onDestroy();
   }
@@ -264,8 +265,27 @@ public class MainActivity extends Activity {
     }
   }
 
+  // ---------- screen sharing in a video call: Android asks the person first ----------
+  String screenReq;
+  void screenStart(String req) {
+    if (Build.VERSION.SDK_INT < 29) { ScreenShareService.event(req, "error", "android too old", 0, 0, null); return; }
+    try {
+      android.media.projection.MediaProjectionManager m = getSystemService(android.media.projection.MediaProjectionManager.class);
+      screenReq = req;
+      startActivityForResult(m.createScreenCaptureIntent(), RQ_SCREEN);
+    } catch (Exception e) { screenReq = null; ScreenShareService.event(req, "error", "prompt", 0, 0, null); }
+  }
+
   @Override protected void onActivityResult(int rq, int code, Intent data) {
     super.onActivityResult(rq, code, data);
+    if (rq == RQ_SCREEN) {
+      String req = screenReq; screenReq = null;
+      if (req == null) return;
+      if (code != RESULT_OK || data == null) { ScreenShareService.event(req, "denied", null, 0, 0, null); return; }
+      try { ScreenShareService.begin(this, req, code, data); }
+      catch (Exception e) { ScreenShareService.event(req, "error", "start", 0, 0, null); }
+      return;
+    }
     if (rq != RQ_FILE || fileCb == null) return;
     Uri[] result = null;
     if (code == RESULT_OK && data != null) {
