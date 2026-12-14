@@ -27,6 +27,7 @@
 --mine:light-dark(#DDF1F7,#173B4F);--chatbg:light-dark(#EEF3F7,#0A1118);--danger:#D64545}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Readex Pro",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -196,6 +197,35 @@ img,video,a{-webkit-user-drag:none}
 </style>
 </head>
 <body>
+<script>
+/* 1.0.132: the phone's font size setting (Android WebView text zoom) must not enlarge Buddy.
+   Step 1 is the CSS text-size-adjust:100%. If text is still scaled, step 2 sets text-size-adjust to the
+   inverse percentage (older WebViews multiply by it). If that doesn't work either, step 3 divides the
+   font sizes in Buddy's own style sheets by the measured factor. */
+window.FSZ={r:1,how:'none',busy:0,
+ measure(){try{const b=document.body;if(!b)return 1;const s=document.createElement('div');
+  s.style.cssText='position:absolute;visibility:hidden;pointer-events:none;top:-9999px;inset-inline-start:0;white-space:nowrap;font:50px monospace;line-height:normal;letter-spacing:0;word-spacing:0';
+  s.textContent='MMMMMMMMMM';b.appendChild(s);const w=s.getBoundingClientRect().width;s.remove();
+  const c=document.createElement('canvas').getContext('2d');if(!c)return 1;c.font='50px monospace';const e=c.measureText('MMMMMMMMMM').width;
+  if(!(w>0&&e>0))return 1;return w/e}catch(e){return 1}},
+ tsa(v){const d=document.documentElement.style;d.setProperty('-webkit-text-size-adjust',v);d.setProperty('text-size-adjust',v)},
+ rules(f){const O=this.orig||(this.orig=new Map());const walk=rl=>{for(const r of rl){if(r.cssRules&&!r.style)walk(r.cssRules);const st=r.style;if(!st)continue;
+   if(!O.has(r)){const v=st.getPropertyValue('font-size');O.set(r,/^[\d.]+px$/.test(v)?parseFloat(v):null)}
+   const o=O.get(r);if(o!=null)st.setProperty('font-size',+(o/f).toFixed(2)+'px',st.getPropertyPriority('font-size'))}};
+  for(const sh of document.styleSheets){let rl;try{rl=sh.cssRules}catch(e){continue}if(rl)walk(rl)}},
+ fix(){if(this.busy)return;this.busy=1;try{
+  const ok=x=>Math.abs(x-1)<.03;
+  if(this.how==='rules'){this.rules(1);this.how='none'}this.tsa('100%');
+  let r=this.measure();this.r=r;if(ok(r)){this.how=r===1?'none':'css';return}
+  this.tsa(Math.round(100/r*10)/10+'%');let r2=this.measure();
+  if(ok(r2)){this.how='percent';return}
+  this.tsa('100%');r=this.measure();if(ok(r))return;
+  this.rules(r);this.how='rules';this.r=r}finally{this.busy=0}},
+ init(){this.fix();let tm;const again=()=>{clearTimeout(tm);tm=setTimeout(()=>this.fix(),250)};
+  addEventListener('DOMContentLoaded',again);addEventListener('load',again);addEventListener('resize',again);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')again()})}};
+FSZ.init();
+</script>
 
 <style>
 #app{position:fixed;inset:0;max-width:480px;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
@@ -2388,7 +2418,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.131',APP_BUILT='2026-12-14';
+const APP_VER='1.0.132',APP_BUILT='2026-12-14';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
