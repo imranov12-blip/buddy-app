@@ -2323,7 +2323,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.119',APP_BUILT='2026-12-14';
+const APP_VER='1.0.120',APP_BUILT='2026-12-14';
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
 const ADMIN_IDS=['96756808-9364-4689-9faa-fb0a5172b834'];const ADM=()=>!!(S.me&&ADMIN_IDS.includes(S.me.id));// keep version.json on the site in step with APP_VER (the new-version alert reads it)
 /* new-version alert: reads version.json; a blinking red dot sits next to the version (and on «حسابي») until the app is updated */
@@ -2716,7 +2716,7 @@ function renderChatTop(){const c=chatById(S.open);if(!c)return;const o=other(c);
  let sub;if(ty)sub=`<small class="ty">${c.type==='group'?esc(nk(U(ty)))+' ':''}يكتب الآن…</small>`;
  else if(c.type==='channel')sub=`<small>${fmtN(c.members.length-1)} متابع</small>`;
  else if(c.type==='group')sub=`<small>${c.members.map(i=>i===me().id?'أنت':nk(U(i))).filter(Boolean).join('، ')}</small>`;
- else sub=`<small>${o?.bot?'<i class="ondot"></i>متصل الآن':PRES.label(o)}</small>`;
+ else sub=`<small>${o?.bot?'<i class="ondot"></i>متصل الآن':PRES.label(o)||'&#8203;'}</small>`;
  $('#cWho').innerHTML=chatAv(c,40)+`<div style="overflow:hidden;min-width:0;flex:1"><b><span class="mq">${esc(chatName(c))}${c.verified?VB:''}${strkHTML(c)}</span></b>${sub.replace(/^<small([^>]*)>([\s\S]*)<\/small>$/,'<small$1><span class="mq">$2</span></small>')}</div>`;syncBar(c);
  ['#cVoice','#cVideo'].forEach(s=>$(s).classList.toggle('hide',c.type!=='dm'&&!(c.type==='group'&&!c.removed&&(c.members||[]).filter(isU).length>1)));marqueeTop();
  const eb=$('#ephBar');eb.classList.toggle('hide',!c.ephemeral);eb.textContent=c.ephemeral?`⏱ الرسائل المؤقتة مفعّلة — ${c.ephemeral===-1?'تختفي بعد 10 ثوانٍ من قراءتها':'تختفي بعد '+tLabel(c.ephemeral)}`:''}
@@ -2825,7 +2825,7 @@ $('#msgs').addEventListener('scroll',()=>{const b=$('#msgs');const byUser=STICK.
  if(!byUser){if(STICK.on)stickNow();return}
  STICK.on=b.scrollHeight-b.scrollTop-b.clientHeight<140;if(b.scrollTop<120&&Date.now()>STICK.until)moreMsgs()},{passive:true});
 ['load','loadedmetadata','loadeddata'].forEach(ev=>$('#msgs').addEventListener(ev,e=>{const t=e.target;if(t&&(t.matches?.('img.mimg[data-iv]')||t.matches?.('[data-vp] video.mvid')))MSZ.seen(t);if(STICK.on)stickNow()},true));
-try{new ResizeObserver(()=>{if(STICK.on)stickNow()}).observe($('#msgs'))}catch(e){}
+try{new ResizeObserver(()=>{if(STICK.on){const b=$('#msgs');b.scrollTop=b.scrollHeight}}).observe($('#msgs'))}catch(e){}
 $('#msgs').addEventListener('click',e=>{if(e.target.closest('[data-more]'))moreMsgs()});
 const MR={};
 async function markReadChat(){const c=chatById(S.open);if(!c||document.hidden)return;let ch=false;
@@ -2839,9 +2839,12 @@ async function markReadChat(){const c=chatById(S.open);if(!c||document.hidden)re
 
 /* composer */
 function syncComp(){const has=$('#cText').value.trim().length>0;const ed=typeof EDM!=='undefined'&&!!EDM.id;$('#cSend').innerHTML=ed?I.check:has?I.send:I.mic;if(ed)return $('#cSend').setAttribute('aria-label','حفظ التعديل');$('#cSend').setAttribute('aria-label',has?'إرسال':'رسالة صوتية')}
-const ta=$('#cText');ta.oninput=()=>{ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px';syncComp()};
+const ta=$('#cText');ta.oninput=()=>{const b=$('#msgs');const st=b.scrollTop,bot=STICK.on||b.scrollHeight-st-b.clientHeight<8,h0=ta.style.height;
+ // only measure from scratch when text got shorter; otherwise grow if it no longer fits
+ if(ta.value.length<(ta._len||0)||!ta.value){ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px'}else if(ta.scrollHeight>ta.clientHeight+1)ta.style.height=Math.min(120,ta.scrollHeight)+'px';
+ ta._len=ta.value.length;if(ta.style.height!==h0||b.scrollTop!==st)b.scrollTop=bot?b.scrollHeight:st;syncComp()};
 ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();$('#cSend').click()}};
-$('#cSend').onclick=()=>{const t=ta.value.trim();if(EDM.id){if(t)EDM.save(t);return}if(!t)return startRec();ta.value='';ta.style.height='auto';syncComp();MN.close();const mns=MN.take(t);const o={type:'text',text:t};if(mns)o.mentions=mns;sendMsg(o)};
+$('#cSend').onclick=()=>{const t=ta.value.trim();if(EDM.id){if(t)EDM.save(t);return}if(!t)return startRec();ta.value='';ta.style.height='auto';ta._len=0;syncComp();MN.close();const mns=MN.take(t);const o={type:'text',text:t};if(mns)o.mentions=mns;sendMsg(o)};
 ta.addEventListener('input',()=>MN.check());ta.addEventListener('click',()=>MN.check());ta.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==ta)MN.close()},180));
 ta.addEventListener('keydown',e=>{if(!MN.on)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();MN.i=(MN.i+(e.key==='ArrowDown'?1:-1)+MN.list.length)%MN.list.length;MN.draw()}else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();const u=MN.list[MN.i];if(u)MN.pick(u.id)}else if(e.key==='Escape'){e.stopImmediatePropagation();MN.close()}},true);
 $('#mnP').addEventListener('pointerdown',e=>e.preventDefault());$('#mnP').addEventListener('click',e=>{const b=e.target.closest('[data-mnu]');if(b)MN.pick(b.dataset.mnu)});
@@ -6094,7 +6097,7 @@ SET.notif=()=>ALERT.askNotify();SET.notifs=()=>NOTIF.open();addEventListener('vi
   // iPhone shrinks innerHeight together with the visible area, so compare with the height seen before typing
   const h=base-vv.height;const kb=typing()&&h>120;
   if(h>150&&h<window.screen.height*.75){R.style.setProperty('--kbh',h+'px');try{localStorage.setItem('buddy_kbh',h)}catch(e){}}
-  if(kb){R.style.setProperty('--vvh',Math.round(vv.height)+'px');R.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px')}R.classList.toggle('kb',kb);
+  if(kb){const nh=Math.round(vv.height),nt=Math.round(vv.offsetTop);if(!was||Math.abs(nh-(fit.h||0))>3||Math.abs(nt-(fit.t||0))>3){fit.h=nh;fit.t=nt;R.style.setProperty('--vvh',nh+'px');R.style.setProperty('--vvt',nt+'px')}}R.classList.toggle('kb',kb);
   if(!kb&&(scrollY||document.scrollingElement?.scrollTop)){scrollTo(0,0);if(document.scrollingElement)document.scrollingElement.scrollTop=0}
   if(kb&&!was){const m=$('#msgs');if(m&&S.open)requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})}was=kb};
  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
