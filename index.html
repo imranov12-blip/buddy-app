@@ -646,6 +646,8 @@ audio{max-width:230px;height:40px;display:block}
 #call{z-index:45;background:radial-gradient(120% 80% at 50% 20%,#1F7FC4 0%,#14406A 45%,#0B1726 100%);color:#fff;align-items:center}
 #callRemote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
 #call.vid #callRemote{display:block}
+#call.scr #callRemote{object-fit:contain}
+.cctls.many{gap:8px;padding-left:8px;padding-right:8px}.cctls.many .cb{width:54px;font-size:11px}.cctls.many .cb i{width:50px;height:50px}.cctls.many .cb i svg{width:22px;height:22px}
 .cinfo{position:relative;z-index:2;margin-top:calc(env(safe-area-inset-top) + 13vh);text-align:center;padding:0 20px;transition:.3s}
 #call.vid .cinfo{margin-top:calc(env(safe-area-inset-top) + 14px);text-shadow:0 1px 6px rgba(0,0,0,.7)}
 #call.vid .cinfo .pulse{display:none}
@@ -679,6 +681,7 @@ audio{max-width:230px;height:40px;display:block}
 .gct{position:relative;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.08);min-height:0;display:flex;align-items:center;justify-content:center}
 .gct video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .gct.mir video{transform:scaleX(-1)}
+.gct.scr video{object-fit:contain}
 .gct.nov video{display:none}
 .gct .gca{display:none}.gct.nov .gca{display:block}
 .gct .gca .av{box-shadow:0 0 0 3px rgba(255,255,255,.18)}
@@ -2028,6 +2031,7 @@ const I={
  video:'<svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
  micoff:'<svg viewBox="0 0 24 24"><path d="M1 1l22 22M9 9v3a3 3 0 005.1 2.1M15 9.3V5a3 3 0 00-5.9-.6"/><path d="M17 16.9A7 7 0 015 12v-2m14 0v2a7 7 0 01-.1 1.2M12 19v4"/></svg>',
  vidoff:'<svg viewBox="0 0 24 24"><path d="M16 16v1a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h2m5.7 0H14a2 2 0 012 2v3.3l1 1L23 7v10M1 1l22 22"/></svg>',
+ scr:'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 14V8M9.5 10.5L12 8l2.5 2.5"/></svg>',
  flip:'<svg viewBox="0 0 24 24"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.5 9A9 9 0 005.6 5.6L1 10m22 4l-4.6 4.4A9 9 0 013.5 15"/></svg>',
  hang:'<svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>',
  spk:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM19.1 4.9a10 10 0 010 14.1M15.5 8.5a5 5 0 010 7"/></svg>',
@@ -2383,7 +2387,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.125',APP_BUILT='2026-12-14';
+const APP_VER='1.0.126',APP_BUILT='2026-12-14';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -3966,6 +3970,49 @@ const TAB=uid();let BC=null;try{BC=new BroadcastChannel('buddy_sync');BC.onmessa
 function bcast(o){try{BC&&BC.postMessage({...o,tab:TAB})}catch(e){}try{CLOUD.sigOut(o)}catch(e){}}
 
 /* ---------- VOICE & VIDEO CALLS ---------- */
+/* 1.0.126 SCREEN SHARING in video calls. On a computer the browser shares a screen, window or tab.
+   Inside the Android app the WebView can't, so the app captures the screen itself (MediaProjection) and hands frames over the bridge:
+   BuddyAndroid.screenStart(reqId) / screenStop(); the app answers window.__buddyScreen(reqId, 'start'|'frame'|'stop'|'denied'|'error', data, w, h). */
+var NSCR=window.NSCR||{req:'',c:null,x:null,tr:null,res:null,end:null,busy:0,
+ start(onEnd){return new Promise((ok,no)=>{this.stop(true);const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);this.req=id;this.res={ok,no};this.end=onEnd;
+  window.__buddyScreen=(rid,ev,a,w,h)=>{try{NSCR.ev(rid,ev,a,w,h)}catch(e){}};
+  try{window.BuddyAndroid.screenStart(id)}catch(e){this.res=null;return no(e)}
+  clearTimeout(this.to);this.to=setTimeout(()=>{if(this.res&&this.req===id){this.res.no(new Error('NotAllowedError timeout'));this.res=null}},90000)})},
+ mk(w,h){const c=this.c=document.createElement('canvas');c.width=w||720;c.height=h||1280;this.x=c.getContext('2d');this.x.fillStyle='#000';this.x.fillRect(0,0,c.width,c.height);
+  const s=c.captureStream?c.captureStream(0):null;this.tr=s&&s.getVideoTracks()[0];if(this.tr)try{this.tr.contentHint='detail'}catch(e){}return this.tr},
+ ev(rid,ev,a,w,h){if(rid!==this.req)return;
+  if(ev==='start'){const tr=this.mk(+w,+h);clearTimeout(this.to);const r=this.res;this.res=null;if(!tr){this.stop(true);return r&&r.no(new Error('no canvas stream'))}if(r)r.ok(tr);else this.stop(true);return}
+  if(ev==='frame'){if(!this.c||this.busy)return;this.busy=1;const im=new Image();im.onload=()=>{this.busy=0;if(!this.c)return;if(+w&&+h&&(this.c.width!==+w||this.c.height!==+h)){this.c.width=+w;this.c.height=+h}
+    this.x.drawImage(im,0,0,this.c.width,this.c.height);try{this.tr&&this.tr.requestFrame&&this.tr.requestFrame()}catch(e){}};im.onerror=()=>{this.busy=0};im.src='data:image/jpeg;base64,'+a;return}
+  if(ev==='denied'||ev==='error'){clearTimeout(this.to);const r=this.res;this.res=null;if(r)return r.no(new Error(ev==='denied'?'NotAllowedError':'native '+String(a||'error').slice(0,80)));}
+  if(ev==='stop'||ev==='denied'||ev==='error'){const f=this.end;this.stop(true);f&&f()}},
+ stop(quiet){clearTimeout(this.to);const had=!!(this.c||this.res);this.req='';this.res=null;this.end=null;try{this.tr&&this.tr.stop()}catch(e){}this.tr=null;this.c=null;this.x=null;this.busy=0;
+  if(had)try{window.BuddyAndroid&&window.BuddyAndroid.screenStop&&window.BuddyAndroid.screenStop()}catch(e){}}};
+var SCR=window.SCR||{
+ web(){return !!(navigator.mediaDevices&&typeof navigator.mediaDevices.getDisplayMedia==='function')&&!window.BuddyAndroid},
+ nat(){const b=window.BuddyAndroid;return !!(b&&typeof b.screenStart==='function')},
+ can(){return this.nat()||this.web()},
+ // the button shows where sharing works, and inside the Android app (which explains that an app update is needed)
+ show(){return this.can()||!!window.BuddyAndroid},
+ why(){return window.BuddyAndroid?'مشاركة الشاشة تحتاج تحديث تطبيق Buddy على أندرويد':'مشاركة الشاشة غير متاحة في هذا المتصفح، استخدمها من الكمبيوتر'},
+ async track(onEnd){if(this.nat())return NSCR.start(onEnd);
+  if(this.web()){const s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:30},width:{max:1920},height:{max:1080}},audio:false});const tr=s.getVideoTracks()[0];if(!tr)throw new Error('no track');
+   try{tr.contentHint='detail'}catch(e){}tr.addEventListener('ended',()=>{onEnd&&onEnd()});return tr}
+  throw new Error('unsupported')},
+ stop(tr){try{tr&&tr.stop()}catch(e){}if(this.nat())NSCR.stop()},
+ fail(e){const m=String(e&&(e.name||'')+' '+(e.message||'')||e);try{CLOG.add('screen_fail',{m:m.slice(0,120)})}catch(x){}if(!/NotAllowed|denied|Abort|Permission/i.test(m))toastMsg('تعذّرت مشاركة الشاشة')}};
+// one-to-one call: the screen takes the camera's place in the video being sent, and the camera comes back when sharing stops
+async function callScr(){const st=CALL.st;if(!st||st.state!=='active'||st.kind!=='video'||st.bot)return;if(st.scrT)return callScrStop();if(st.scrBusy)return;
+ if(!SCR.can())return toastMsg(SCR.why());
+ const snd=st.pc&&st.pc.getSenders().find(s=>s.track&&s.track.kind==='video');if(!snd)return toastMsg('مشاركة الشاشة تحتاج إذن الكاميرا في هذه المكالمة');
+ st.scrBusy=1;let tr=null;try{tr=await SCR.track(()=>{if(CALL.st===st&&st.scrT===tr)callScrStop()})}catch(e){st.scrBusy=0;return SCR.fail(e)}st.scrBusy=0;
+ if(CALL.st!==st||st.state!=='active'){SCR.stop(tr);return}
+ try{st.camT=snd.track;await snd.replaceTrack(tr)}catch(e){SCR.stop(tr);return SCR.fail(e)}
+ st.scrT=tr;st.scrSnd=snd;if(st.camT)st.camT.enabled=false;$('#callLocal').srcObject=new MediaStream([tr]);bcast({t:'scr',id:st.id,on:true});
+ try{CLOG.add('screen_start',{call:'1:1',nat:SCR.nat()})}catch(e){}toastMsg('بدأت مشاركة شاشتك');updateCall()}
+async function callScrStop(){const st=CALL.st;if(!st||!st.scrT)return;const tr=st.scrT;st.scrT=null;
+ try{if(st.scrSnd&&st.camT)await st.scrSnd.replaceTrack(st.camT)}catch(e){}if(st.camT)st.camT.enabled=!st.camOff;SCR.stop(tr);
+ $('#callLocal').srcObject=st.local;bcast({t:'scr',id:st.id,on:false});try{CLOG.add('screen_stop',{call:'1:1'})}catch(e){}updateCall()}
 const CALL={st:null};let AC=null,ringI=null;
 function ring(dir){stopRing();const beep=()=>{try{AC||=new (window.AudioContext||window.webkitAudioContext)();AC.resume?.();const tone=(f,st,len)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+st;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.05)};
   if(dir==='in'){tone(784,0,.35);tone(659,.4,.35);tone(784,.8,.5)}else tone(440,0,1.2)}catch(e){}if(dir==='in')navigator.vibrate?.([500,300,500])};
@@ -4062,7 +4109,7 @@ async function closeCallNote(id){if(!id)return;const ns=await callNotes();ns.for
 const CALLDONE={};function callLogged(n){const t=Date.parse(n.created_at)||Date.now();CALLDONE[n.sender_id]=Math.max(CALLDONE[n.sender_id]||0,t);const st=CALL.st;
  if(!st||st.dir!=='in'||st.bot||st.peer!==n.sender_id)return;const from=st.cts||(st.tIn||Date.now())-2000;if(t<from)return;
  CLOG.add('call_end_by_log',{cid:st.id,state:st.state,lag:Date.now()-t});if(st.state==='incoming')endCall('missed',true);else if(st.state==='active'||st.state==='connecting')endCall('done',true)}
-const SIGSEEN=new Set();async function onSignal(d){const st=CALL.st;if(d.t!=='cam'){const k=d.id+':'+d.t;if(SIGSEEN.has(k))return;SIGSEEN.add(k)}
+const SIGSEEN=new Set();async function onSignal(d){const st=CALL.st;if(d.t!=='cam'&&d.t!=='scr'){const k=d.id+':'+d.t;if(SIGSEEN.has(k))return;SIGSEEN.add(k)}
  if(d.t==='call'){if(d.to!==me().id)return;if(st&&st.fromPush&&st.id===d.id&&!st.offer){st.offer=d.sdp;if(+d.ts)st.cts=+d.ts;if(st.state==='incoming'){st.kind=d.kind;updateCall()}CLOG.add('call_offer_late',{cid:d.id,state:st.state});bcast({t:'ringing',id:d.id,to:d.from});st.offerWait?.();return}if(st||GCALL.st||isBlk(d.from)){bcast({t:'busy',id:d.id,to:d.from});return}
   await ensureDM(d.from);const n=CALL.st={id:d.id,peer:d.from,chat:dmId(me().id,d.from),kind:d.kind,dir:'in',bot:false,state:'incoming',offer:d.sdp,cts:+d.ts||0,tIn:Date.now(),muted:false,camOff:false,facing:'user'};
   showCall();ring('in');bcast({t:'ringing',id:d.id,to:d.from});n.to=setTimeout(()=>{if(CALL.st===n&&n.state==='incoming')endCall('missed',true)},31000);return}
@@ -4071,7 +4118,8 @@ const SIGSEEN=new Set();async function onSignal(d){const st=CALL.st;if(d.t!=='ca
  else if(d.t==='ans'){try{await st.pc.setRemoteDescription(d.sdp);HQ.tune(st.pc);connected()}catch(e){endCall('failed')}}
  else if(d.t==='decline')endCall('declined',true);else if(d.t==='busy')endCall('busy',true);
  else if(d.t==='cancel')endCall('missed',true);else if(d.t==='end')endCall('done',true);
- else if(d.t==='cam'){st.remoteCamOff=d.off;updateCall()}}
+ else if(d.t==='cam'){st.remoteCamOff=d.off;updateCall()}
+ else if(d.t==='scr'){const was=st.remoteScr;st.remoteScr=!!d.on;if(d.on&&!was)toastMsg('يشارك '+(nk(U(st.peer))||'')+' شاشته');updateCall()}}
 async function acceptCall(asVoice){VOL.ctx();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}const st=CALL.st;if(!st||st.state!=='incoming')return;CLOG.add('call_start',{kind:asVoice?'voice':st.kind,dir:'in',cid:st.id});stopRing();clearTimeout(st.to);if(asVoice)st.kind='voice';st.state='connecting';updateCall();await getMedia();if(CALL.st!==st)return;closeCallNote(st.id);
  if(st.bot)return connected();
  if(!st.offer){try{CLOUD.resume(0)}catch(e){}await new Promise(r=>{st.offerWait=r;setTimeout(r,15000)});st.offerWait=null;if(CALL.st!==st)return;if(!st.offer){CLOG.add('call_no_offer',{cid:st.id});toastMsg('تعذّر الاتصال، أعد الاتصال بالمتصل');return endCall('failed')}}
@@ -4081,7 +4129,7 @@ function connected(){const st=CALL.st;if(!st)return;stopRing();clearTimeout(st.t
  if(st.bot)$('#call').classList.toggle('speaking',Math.sin(Date.now()/900)>-.2)},1000)}
 async function endCall(status,remote){const st=CALL.st;if(!st)return;CALL.st=null;if(st.dir==='in')closeCallNote(st.id);CLOG.add('call_end',{status,remote:!!remote,dur:st.t0?Math.round((Date.now()-st.t0)/1000):0,cid:st.id,boost:VOL.live,gain:+(VOL.auto||1).toFixed(2)});clearInterval(st.rs);stopRing();clearTimeout(st.to);clearInterval(st.timer);
  if(!remote&&!st.bot){const eo={t:st.state==='active'?'end':st.dir==='out'?'cancel':'decline',id:st.id,to:st.peer};bcast(eo);if(st.dir==='out')try{CLOUD.callEndPush(st.peer)}catch(e){}[2500,6000].forEach(ms=>setTimeout(()=>{try{CLOUD.sigOut(eo)}catch(e){}},ms))}
- try{st.pc?.close()}catch(e){}VOL.detach();try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}st.local?.getTracks().forEach(t=>t.stop());
+ try{st.pc?.close()}catch(e){}VOL.detach();try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}if(st.scrT){SCR.stop(st.scrT);st.scrT=null}st.local?.getTracks().forEach(t=>t.stop());
  const dur=st.t0?Math.round((Date.now()-st.t0)/1000):0;
  $('#cStat').textContent=st.t0?'انتهت المكالمة · '+fmtDur(dur):{declined:'رُفضت المكالمة',busy:'الخط مشغول',missed:st.dir==='out'?'لم يتم الرد':'مكالمة فائتة',failed:'تعذّر الاتصال'}[status]||'انتهت المكالمة';
  $('#cCtl').innerHTML='';$('#call').classList.remove('vid','lv','speaking');$('#callRemote').srcObject=null;$('#callLocal').srcObject=null;
@@ -4095,17 +4143,17 @@ function updateCall(){const st=CALL.st;if(!st)return;const u=U(st.peer);const v=
  const lbl=v?'مكالمة فيديو':'مكالمة صوتية';
  $('#cStat').textContent=st.state==='active'?fmtDur((Date.now()-st.t0)/1000):{dialing:'جارٍ الاتصال…',ringing:'يرن…',incoming:(v?'🎥 ':'📞 ')+lbl+' واردة',connecting:'جارٍ الاتصال…'}[st.state];
  $('#cNote').textContent=st.bot?'مكالمة تجريبية مع حساب افتراضي':st.unreach&&st.state==='dialing'?nT('هاتف الطرف الآخر لا يستقبل إشعارات Buddy الآن، فلن ترن المكالمة إلا إذا كان Buddy مفتوحاً عنده','The other phone isn\'t getting Buddy notifications right now, so the call only rings if Buddy is open there'):st.noMedia&&st.state!=='incoming'?(v?'الكاميرا/الميكروفون غير متاحين في هذه الصفحة':'الميكروفون غير متاح في هذه الصفحة'):st.remoteCamOff&&st.state==='active'?'أوقف الطرف الآخر الكاميرا':(st.state==='active'?'🔒 اتصال مباشر بين المتصفحين':'');
- const remoteVid=v&&!st.bot&&st.remote&&st.remote.getVideoTracks().length&&!st.remoteCamOff&&st.state==='active';
- const localVid=v&&st.local&&st.local.getVideoTracks().length&&!st.camOff&&st.state!=='incoming';
- const cl=$('#call').classList;cl.toggle('vid',!!remoteVid);cl.toggle('lv',!!localVid);cl.toggle('act',st.state==='active');$('#callLocal').classList.toggle('mir',st.facing==='user');
+ const remoteVid=v&&!st.bot&&st.remote&&st.remote.getVideoTracks().length&&(!st.remoteCamOff||st.remoteScr)&&st.state==='active';
+ const localVid=v&&(st.scrT||st.local&&st.local.getVideoTracks().length&&!st.camOff)&&st.state!=='incoming';
+ const cl=$('#call').classList;cl.toggle('vid',!!remoteVid);cl.toggle('lv',!!localVid);cl.toggle('act',st.state==='active');$('#callLocal').classList.toggle('mir',st.facing==='user'&&!st.scrT);cl.toggle('scr',!!(st.remoteScr&&st.state==='active'));
  const b=(k,ic,l,cls='')=>`<button class="cb ${cls}" data-k="${k}"><i>${ic}</i>${l}</button>`;
- $('#cCtl').innerHTML=st.state==='incoming'?b('dec',I.hang,'رفض','end')+(v?b('accV',I.phone,'صوت فقط','ok')+b('acc',I.video,'قبول','ok'):b('acc',I.phone,'قبول','ok'))
-  :b('mute',st.muted?I.micoff:I.mic,st.muted?'إلغاء الكتم':'كتم',st.muted?'on':'')+(v?b('cam',st.camOff?I.vidoff:I.video,st.camOff?'تشغيل الكاميرا':'إيقاف الكاميرا',st.camOff?'on':'')+b('flip',I.flip,'تبديل'):'')+b('vol',I.spk,VOL.names[VOL.idx],VOL.idx>0?'on':'')+b('end',I.hang,'إنهاء','end')}
+ $('#cCtl').classList.toggle('many',v&&st.state==='active'&&!st.bot&&SCR.show());$('#cCtl').innerHTML=st.state==='incoming'?b('dec',I.hang,'رفض','end')+(v?b('accV',I.phone,'صوت فقط','ok')+b('acc',I.video,'قبول','ok'):b('acc',I.phone,'قبول','ok'))
+  :b('mute',st.muted?I.micoff:I.mic,st.muted?'إلغاء الكتم':'كتم',st.muted?'on':'')+(v?b('cam',st.camOff?I.vidoff:I.video,st.camOff?'تشغيل الكاميرا':'إيقاف الكاميرا',st.camOff?'on':'')+(st.scrT?'':b('flip',I.flip,'تبديل')):'')+(v&&st.state==='active'&&!st.bot&&SCR.show()?b('scr',I.scr,st.scrT?'إيقاف المشاركة':'مشاركة الشاشة',st.scrT?'on':''):'')+b('vol',I.spk,VOL.names[VOL.idx],VOL.idx>0?'on':'')+b('end',I.hang,'إنهاء','end')}
 $('#cCtl').onclick=async e=>{const x=e.target.closest('[data-k]')?.dataset.k;const st=CALL.st;if(!x||!st)return;
- if(x==='end')return endCall('done');if(x==='dec')return endCall('declined');if(x==='acc')return acceptCall(false);if(x==='accV')return acceptCall(true);
+ if(x==='end')return endCall('done');if(x==='scr')return callScr();if(x==='dec')return endCall('declined');if(x==='acc')return acceptCall(false);if(x==='accV')return acceptCall(true);
  if(x==='mute'){st.muted=!st.muted;st.local?.getAudioTracks().forEach(t=>t.enabled=!st.muted)}
  if(x==='vol'){VOL.cycle();if(navigator.audioSession)try{navigator.audioSession.type='play-and-record'}catch(e){}}
- if(x==='cam'){st.camOff=!st.camOff;st.local?.getVideoTracks().forEach(t=>t.enabled=!st.camOff);if(!st.bot)bcast({t:'cam',id:st.id,off:st.camOff})}
+ if(x==='cam'){st.camOff=!st.camOff;st.local?.getVideoTracks().forEach(t=>t.enabled=!st.camOff&&!st.scrT);if(!st.bot)bcast({t:'cam',id:st.id,off:st.camOff})}
  if(x==='flip'&&st.local){st.facing=st.facing==='user'?'environment':'user';try{const ns=await navigator.mediaDevices.getUserMedia({video:HQ.video(st.facing)});HQ.hint(ns);const nt=ns.getVideoTracks()[0];const old=st.local.getVideoTracks()[0];
   const snd=st.pc?.getSenders().find(s=>s.track&&s.track.kind==='video');if(snd)await snd.replaceTrack(nt);if(old){st.local.removeTrack(old);old.stop()}st.local.addTrack(nt);HQ.tune(st.pc);$('#callLocal').srcObject=st.local}catch(e){toastMsg('لا توجد كاميرا أخرى')}}
  updateCall()};
@@ -4138,7 +4186,7 @@ const GCALL={st:null,inc:null,MAX:8,seen:new Set(),
   this.all({t:'ghello'});st.rh=setTimeout(()=>{if(this.st===st)this.all({t:'ghello'},id=>!st.peers[id])},4000);
   try{CLOG.add('gcall_join',{kind:st.kind})}catch(e){}this.draw()},
  mk(id){const st=this.st;const pc=new RTCPeerConnection({iceServers:CLOUD.ice()});const p=st.peers[id]={pc,stream:null,camOff:false,t:Date.now()};
-  st.local?.getTracks().forEach(t=>pc.addTrack(t,st.local));
+  st.local?.getTracks().forEach(t=>pc.addTrack(t.kind==='video'&&st.scrT?st.scrT:t,st.local));if(st.scrT)setTimeout(()=>{if(this.st===st&&st.scrT)this.to(id,{t:'gscr',on:true})},1500);
   if(!st.local||!st.local.getAudioTracks().length)pc.addTransceiver('audio',{direction:'recvonly'});if(st.kind==='video'&&!(st.local&&st.local.getVideoTracks().length))pc.addTransceiver('video',{direction:'recvonly'});
   pc.ontrack=e=>{if(this.st!==st||st.peers[id]!==p)return;p.stream=e.streams[0]||p.stream||new MediaStream();if(!e.streams[0])p.stream.addTrack(e.track);e.track.onunmute=()=>this.draw();e.track.onended=()=>this.draw();this.draw()};
   pc.onconnectionstatechange=()=>{if(this.st!==st||st.peers[id]!==p)return;const s=pc.connectionState;if(s==='connected'){st.had=1;clearTimeout(p.dt);this.draw()}
@@ -4146,7 +4194,7 @@ const GCALL={st:null,inc:null,MAX:8,seen:new Set(),
   return p},
  async offer(id){const st=this.st;const p=this.mk(id);try{const of=await p.pc.createOffer();await p.pc.setLocalDescription(of);await iceDone(p.pc);if(this.st!==st||st.peers[id]!==p)return;this.to(id,{t:'goffer',to:id,sdp:this.sd(p.pc.localDescription)})}catch(e){this.drop(id)}this.draw()},
  async answer(id,sdp){const st=this.st;const p=this.mk(id);try{await p.pc.setRemoteDescription(sdp);const a=await p.pc.createAnswer();await p.pc.setLocalDescription(a);await iceDone(p.pc);if(this.st!==st||st.peers[id]!==p)return;this.to(id,{t:'gans',to:id,sdp:this.sd(p.pc.localDescription)})}catch(e){this.drop(id)}this.draw()},
- drop(id){const st=this.st;if(!st)return;const p=st.peers[id];if(!p)return;delete st.peers[id];clearTimeout(p.dt);try{p.pc.close()}catch(e){}this.draw()},
+ drop(id){const st=this.st;if(!st)return;const p=st.peers[id];if(!p)return;delete st.peers[id];if(st.scrBy)delete st.scrBy[id];clearTimeout(p.dt);try{p.pc.close()}catch(e){}this.draw()},
  async onSig(d){const by=d.by;if(!by||by===me().id)return;const st=this.st;
   if(d.t==='gring'){const k=d.cid+':'+by;if(this.seen.has(k))return;this.seen.add(k);if(st&&st.cid===d.cid)return;if(this.busy()||!this.grp(d.gid)||(this.declined||{})[d.cid])return;if(this.inc&&this.inc.cid===d.cid)return;
    this.inc={gid:d.gid,cid:d.cid,kind:d.kind==='video'?'video':'voice',from:by};this.showInc();return}
@@ -4156,10 +4204,11 @@ const GCALL={st:null,inc:null,MAX:8,seen:new Set(),
   if(d.t==='goffer'){const p=st.peers[by];if(p&&p.pc.signalingState==='have-local-offer'){if(me().id>by)return;this.drop(by)}else if(p)this.drop(by);return this.answer(by,d.sdp)}
   if(d.t==='gans'){const p=st.peers[by];if(p&&p.pc.signalingState==='have-local-offer'){try{await p.pc.setRemoteDescription(d.sdp)}catch(e){this.drop(by)}}return}
   if(d.t==='gbye')return this.drop(by);
+  if(d.t==='gscr'){const was=(st.scrBy||={})[by];st.scrBy[by]=!!d.on;if(d.on&&!was){const u=U(by);toastMsg('يشارك '+(u?nk(u):'')+' شاشته')}this.draw();return}
   if(d.t==='gcam'){const p=st.peers[by];if(p){p.camOff=!!d.off;this.draw()}return}
   if(d.t==='gfull'){if(!Object.keys(st.peers).length&&!st.starter){toastMsg('المكالمة ممتلئة (8 أشخاص كحد أقصى)');this.leave()}}},
  leave(){const st=this.st;if(!st)return;clearTimeout(st.rr);clearTimeout(st.rh);clearInterval(st.tm);const alone=!Object.values(st.peers).some(p=>p.pc.connectionState==='connected');
-  this.all({t:'gbye'});this.st=null;for(const id in st.peers){try{st.peers[id].pc.close()}catch(e){}}st.local?.getTracks().forEach(t=>t.stop());
+  this.all({t:'gbye'});this.st=null;for(const id in st.peers){try{st.peers[id].pc.close()}catch(e){}}if(st.scrT){SCR.stop(st.scrT);st.scrT=null}st.local?.getTracks().forEach(t=>t.stop());
   try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}
   if(st.starter&&alone&&st.msgId){const m=findMsg(st.msgId);if(m&&!m.ended){m.ended=Date.now();saveMsg(m).then(()=>{try{CLOUD.gcallEnd(m)}catch(e){}if(S.open===m.chatId)renderMsgs()})}}
   try{CLOG.add('gcall_end',{dur:Math.round((Date.now()-st.t0)/1000),had:st.had})}catch(e){}this.hide();if(S.open===st.gid)try{renderMsgs()}catch(e){}},
@@ -4179,15 +4228,23 @@ const GCALL={st:null,inc:null,MAX:8,seen:new Set(),
  tile(id,stream,mine,camOff){const u=U(id);const hasV=!!stream&&stream.getVideoTracks().some(t=>t.readyState==='live'&&!t.muted)&&!camOff&&this.st.kind==='video';
   let el=$('#gcG').querySelector(`.gct[data-u="${id}"]`);if(!el){el=document.createElement('div');el.className='gct';el.dataset.u=id;el.innerHTML=`<video autoplay playsinline${mine?' muted':''}></video><span class="gca">${av(u||me(),72)}</span><b class="nt">${esc(mine?L('أنت'):nk(u))}</b><i class="gcmo">${I.micoff}</i>`;$('#gcG').appendChild(el)}
   const v=el.querySelector('video');if(v.srcObject!==stream){v.srcObject=stream||null;if(stream)v.play?.().catch(()=>{})}
-  el.classList.toggle('nov',!hasV);el.classList.toggle('mir',!!mine&&this.st.facing==='user');
+  el.classList.toggle('nov',!hasV);el.classList.toggle('mir',!!mine&&this.st.facing==='user'&&!this.st.scrT);el.classList.toggle('scr',mine?!!this.st.scrT:!!(this.st.scrBy||{})[id]);
   const p=!mine&&this.st.peers[id];el.classList.toggle('wait',!!p&&p.pc.connectionState!=='connected');
   el.classList.toggle('mu',!!mine&&this.st.muted);return el},
  draw(){const st=this.st;if(!st||$('#gcall').classList.contains('hide'))return;const ids=[me().id,...Object.keys(st.peers)];
   $('#gcG').querySelectorAll('.gct,.gcinc').forEach(e=>{if(!ids.includes(e.dataset.u))e.remove()});
-  this.tile(me().id,st.local,true,st.camOff);for(const id of Object.keys(st.peers))this.tile(id,st.peers[id].stream,false,st.peers[id].camOff);
+  this.tile(me().id,st.scrT?st.scrS:st.local,true,st.camOff&&!st.scrT);for(const id of Object.keys(st.peers))this.tile(id,st.peers[id].stream,false,st.peers[id].camOff&&!(st.scrBy||{})[id]);
   const n=ids.length;$('#gcG').style.setProperty('--cols',n<=2?1:n<=6?2:3);$('#gcG').dataset.n=n;this.stat();
   const v=st.kind==='video';const b=(k,ic,l,cls='')=>`<button class="${cls}" data-k="${k}" aria-label="${l}">${ic}<span>${l}</span></button>`;
-  $('#gcCtl').innerHTML=b('mute',st.muted?I.micoff:I.mic,st.muted?'إلغاء الكتم':'كتم',st.muted?'on':'')+(v?b('cam',st.camOff?I.vidoff:I.video,st.camOff?'تشغيل الكاميرا':'إيقاف الكاميرا',st.camOff?'on':'')+b('flip',I.flip,'تبديل'):'')+b('end',I.hang,'مغادرة','end')},
+  $('#gcCtl').innerHTML=b('mute',st.muted?I.micoff:I.mic,st.muted?'إلغاء الكتم':'كتم',st.muted?'on':'')+(v?b('cam',st.camOff?I.vidoff:I.video,st.camOff?'تشغيل الكاميرا':'إيقاف الكاميرا',st.camOff?'on':'')+(st.scrT?'':b('flip',I.flip,'تبديل'))+(SCR.show()?b('scr',I.scr,st.scrT?'إيقاف المشاركة':'مشاركة الشاشة',st.scrT?'on':''):''):'')+b('end',I.hang,'مغادرة','end')},
+ async scr(){const st=this.st;if(!st||st.kind!=='video')return;if(st.scrT)return this.scrStop();if(st.scrBusy)return;if(!SCR.can())return toastMsg(SCR.why());
+  const cam=st.local&&st.local.getVideoTracks()[0];if(!cam)return toastMsg('مشاركة الشاشة تحتاج إذن الكاميرا في هذه المكالمة');
+  st.scrBusy=1;let tr=null;try{tr=await SCR.track(()=>{if(this.st===st&&st.scrT===tr)this.scrStop()})}catch(e){st.scrBusy=0;return SCR.fail(e)}st.scrBusy=0;if(this.st!==st){SCR.stop(tr);return}
+  st.scrT=tr;st.scrS=new MediaStream([tr]);cam.enabled=false;for(const p of Object.values(st.peers)){const s=p.pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s)try{await s.replaceTrack(tr)}catch(e){}}
+  this.all({t:'gscr',on:true});try{CLOG.add('screen_start',{call:'group',nat:SCR.nat()})}catch(e){}toastMsg('بدأت مشاركة شاشتك');this.draw()},
+ async scrStop(){const st=this.st;if(!st||!st.scrT)return;const tr=st.scrT;st.scrT=null;st.scrS=null;const cam=st.local&&st.local.getVideoTracks()[0];
+  for(const p of Object.values(st.peers)){const s=p.pc.getSenders().find(x=>x.track===tr);if(s&&cam)try{await s.replaceTrack(cam)}catch(e){}}if(cam)cam.enabled=!st.camOff;SCR.stop(tr);
+  this.all({t:'gscr',on:false});try{CLOG.add('screen_stop',{call:'group'})}catch(e){}this.draw()},
  async flip(){const st=this.st;if(!st||!st.local)return;st.facing=st.facing==='user'?'environment':'user';
   try{const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:st.facing,width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:24}}});const nt=ns.getVideoTracks()[0];nt.enabled=!st.camOff;const old=st.local.getVideoTracks()[0];
    for(const p of Object.values(st.peers)){const s=p.pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s)await s.replaceTrack(nt)}if(old){st.local.removeTrack(old);old.stop()}st.local.addTrack(nt);
@@ -4196,8 +4253,8 @@ $('#gcCtl').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)re
  if(k==='dec')return GCALL.dismiss();if(k==='join'&&n)return GCALL.join(n.gid,n.cid,n.kind,false);if(k==='joinV'&&n)return GCALL.join(n.gid,n.cid,n.kind,true);if(!st)return;
  if(k==='end')return GCALL.leave();
  if(k==='mute'){st.muted=!st.muted;st.local?.getAudioTracks().forEach(t=>t.enabled=!st.muted)}
- if(k==='cam'){st.camOff=!st.camOff;st.local?.getVideoTracks().forEach(t=>t.enabled=!st.camOff);GCALL.all({t:'gcam',off:st.camOff})}
- if(k==='flip')return GCALL.flip();GCALL.draw()};
+ if(k==='cam'){st.camOff=!st.camOff;st.local?.getVideoTracks().forEach(t=>t.enabled=!st.camOff&&!st.scrT);GCALL.all({t:'gcam',off:st.camOff})}
+ if(k==='flip')return GCALL.flip();if(k==='scr')return GCALL.scr();GCALL.draw()};
 $('#msgs').addEventListener('click',e=>{const b=e.target.closest('[data-gj]');if(!b)return;const m=findMsg(b.dataset.gj);if(!m||!m.cid)return;
  if(GCALL.st&&GCALL.st.cid===m.cid)return GCALL.show();GCALL.join(m.chatId,m.cid,m.kind==='video'?'video':'voice',false)});
 addEventListener('beforeunload',()=>{if(GCALL.st)GCALL.all({t:'gbye'})});
@@ -5222,7 +5279,7 @@ function avatarSheet(){const has=!!me().avatar;
   const f=await pickFile('image/*');if(!f)return;if(f.type==='image/gif'){if(f.size>5e6)return toastMsg('ملف GIF كبير جداً (الحد 5 ميغابايت)');me().avatar=await fileToData(f)}else{const im=await fileToImg(f);me().avatar=scaleImg(im,640,.85)}
   await saveUser(me());bcast({t:'reload'});render();toastMsg('تم تحديث الصورة')})}
 Object.assign(EN,{'مسودة:':'Draft:','عند الإيقاف لن يرى الآخرون أنك قرأت رسائلهم (في المجموعات تبقى مفعّلة)':'When off, others won\'t see that you read their messages (always on in groups)','أكّد بريدك الإلكتروني أولاً من الرابط الذي وصلك (تحقق من الرسائل غير المرغوب فيها)':'Confirm your email first with the link you received (check spam too)','أُرسلت رسائل تأكيد كثيرة خلال وقت قصير. انتظر ساعة ثم حاول مرة واحدة، وتحقق من بريدك ومن الرسائل غير المرغوب فيها فقد يكون الرابط وصلك':'Too many confirmation emails were sent in a short time. Wait an hour and try once more, and check your inbox and spam, the link may already be there'});
-Object.assign(EN,{'جارٍ النشر…':'Posting…','جارٍ تجهيز قصتك…':'Preparing your story…','جارٍ رفع قصتك…':'Uploading your story…','تم رفع قصتك ✓':'Your story is up ✓','لم تُرفع قصتك بعد · اضغط لإعادة المحاولة':'Story not uploaded yet · tap to retry','تمت إضافة قصتك ✨':'Your story was added ✨','تمت إضافة قصتك':'Your story was added','تعذّر نشر القصة، حاول مرة أخرى':"Couldn't post the story, try again",'عرض الصورة':'View photo','تصغير':'Zoom out','مسودة:':'Draft:','الدقة':'Resolution','مفعّل — يحسّن الصور الضعيفة فقط':'On — improves weak photos only'});Object.assign(EN,{'مسودة:':'Draft:','صورة الملف الشخصي':'Profile photo','صورة أو GIF من جهازك':'Photo or GIF from your device','صور متحركة جاهزة':'Ready-made animated avatars','إزالة الصورة':'Remove photo','ملفات GIF تبقى متحركة في ملفك وفي الدردشات (الحد 5 ميغابايت).':'GIFs stay animated on your profile and in chats (max 5 MB).','ملف GIF كبير جداً (الحد 5 ميغابايت)':'GIF is too large (max 5 MB)','ملف GIF كبير جداً (الحد 8 ميغابايت)':'GIF is too large (max 8 MB)','إرسال GIF من جهازك':'Send a GIF from your device','ملصقات GIF متحركة':'Animated GIF stickers','ملصق GIF':'GIF sticker','اختر ملف GIF':'Choose a GIF file','ملصقات وصور GIF':'GIF stickers & images'});
+Object.assign(EN,{'مشاركة الشاشة':'Share screen','إيقاف المشاركة':'Stop sharing','بدأت مشاركة شاشتك':'You are sharing your screen','تعذّرت مشاركة الشاشة':"Couldn't share the screen",'مشاركة الشاشة تحتاج إذن الكاميرا في هذه المكالمة':'Screen sharing needs camera access in this call','مشاركة الشاشة تحتاج تحديث تطبيق Buddy على أندرويد':'Screen sharing needs an update of the Buddy Android app','مشاركة الشاشة غير متاحة في هذا المتصفح، استخدمها من الكمبيوتر':"Screen sharing isn't available in this browser, use a computer",'جارٍ النشر…':'Posting…','جارٍ تجهيز قصتك…':'Preparing your story…','جارٍ رفع قصتك…':'Uploading your story…','تم رفع قصتك ✓':'Your story is up ✓','لم تُرفع قصتك بعد · اضغط لإعادة المحاولة':'Story not uploaded yet · tap to retry','تمت إضافة قصتك ✨':'Your story was added ✨','تمت إضافة قصتك':'Your story was added','تعذّر نشر القصة، حاول مرة أخرى':"Couldn't post the story, try again",'عرض الصورة':'View photo','تصغير':'Zoom out','مسودة:':'Draft:','الدقة':'Resolution','مفعّل — يحسّن الصور الضعيفة فقط':'On — improves weak photos only'});Object.assign(EN,{'مسودة:':'Draft:','صورة الملف الشخصي':'Profile photo','صورة أو GIF من جهازك':'Photo or GIF from your device','صور متحركة جاهزة':'Ready-made animated avatars','إزالة الصورة':'Remove photo','ملفات GIF تبقى متحركة في ملفك وفي الدردشات (الحد 5 ميغابايت).':'GIFs stay animated on your profile and in chats (max 5 MB).','ملف GIF كبير جداً (الحد 5 ميغابايت)':'GIF is too large (max 5 MB)','ملف GIF كبير جداً (الحد 8 ميغابايت)':'GIF is too large (max 8 MB)','إرسال GIF من جهازك':'Send a GIF from your device','ملصقات GIF متحركة':'Animated GIF stickers','ملصق GIF':'GIF sticker','اختر ملف GIF':'Choose a GIF file','ملصقات وصور GIF':'GIF stickers & images'});
 
 /* ---------- ATTACHMENTS: gallery · document · location · contact ---------- */
 Object.assign(I,{mappin:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
