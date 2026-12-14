@@ -33,7 +33,7 @@ final class Bridge {
   @JavascriptInterface public String info() {
     try {
       return new JSONObject().put("native", true).put("version", BuildConfig.VERSION_NAME).put("sdk", Build.VERSION.SDK_INT)
-          .put("fcm", Fcm.token(app)).put("notifications", Notifier.enabled(app)).put("fullScreen", Notifier.canFullScreen(app)).toString();
+          .put("fcm", Fcm.token(app)).put("notifications", Notifier.enabled(app)).put("fullScreen", Notifier.canFullScreen(app)).put("overlay", Notifier.canOverlay(app)).toString();
     } catch (Exception e) { return "{}"; }
   }
 
@@ -113,6 +113,8 @@ final class Bridge {
 
   /** Asks Android for permission to show notifications (Android 13 and later). */
   @JavascriptInterface public void askNotifications() { main.post(() -> a.askNotifications(true)); }
+  /** Opens the "display over other apps" explanation, so calls open full screen while the phone is in use. */
+  @JavascriptInterface public void askOverlay() { main.post(() -> a.askOverlay(true)); }
 
   /** Whether the phone showed a notification of this kind at or after this time (milliseconds). */
   @JavascriptInterface public boolean shownSince(String kind, double since) {

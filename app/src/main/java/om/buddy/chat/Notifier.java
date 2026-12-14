@@ -165,6 +165,7 @@ final class Notifier {
         Notification n = b.build();
         n.flags |= Notification.FLAG_INSISTENT;
         nm.notify(CALL_ID, n);
+        popUp(c, full);
         return true;
       } catch (Exception e) { b.setStyle(null); }
     }
@@ -174,7 +175,24 @@ final class Notifier {
     Notification n = b.build();
     n.flags |= Notification.FLAG_INSISTENT;
     nm.notify(CALL_ID, n);
+    popUp(c, full);
     return true;
+  }
+
+  /** Phone unlocked and in use: Android shows a call only as a banner. With the
+   *  "display over other apps" permission Buddy may open its call screen itself. */
+  static void popUp(Context c, Intent full) {
+    try {
+      if (Build.VERSION.SDK_INT < 23 || !android.provider.Settings.canDrawOverlays(c)) return;
+      android.os.PowerManager pm = c.getSystemService(android.os.PowerManager.class);
+      android.app.KeyguardManager km = c.getSystemService(android.app.KeyguardManager.class);
+      if (pm == null || !pm.isInteractive() || (km != null && km.isKeyguardLocked())) return;
+      c.startActivity(full);
+    } catch (Exception e) { }
+  }
+
+  static boolean canOverlay(Context c) {
+    return Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(c);
   }
 
   /** The caller hung up before the call was answered: stop ringing if this is their call. */

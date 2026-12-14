@@ -178,14 +178,31 @@ public class MainActivity extends Activity {
   }
 
   void askFullScreen() {
-    askXiaomi();
-    if (Notifier.canFullScreen(this) || Build.VERSION.SDK_INT < 34) return;
+    boolean shown = askXiaomi();
+    if (!Notifier.canFullScreen(this) && Build.VERSION.SDK_INT >= 34) {
+      SharedPreferences p = getSharedPreferences("buddy", MODE_PRIVATE);
+      if (!p.getBoolean("asked_fsi", false)) {
+        p.edit().putBoolean("asked_fsi", true).apply();
+        new AlertDialog.Builder(this).setTitle("المكالمات على شاشة القفل")
+            .setMessage("لتظهر المكالمة الواردة بملء الشاشة حتى والهاتف مقفل، فعّل الإذن لـ Buddy في الصفحة التالية.")
+            .setPositiveButton("فتح الإعدادات", (d, w) -> openSettings("fullscreen"))
+            .setNegativeButton("لاحقًا", null).show();
+        shown = true;
+      }
+    }
+    if (!shown) askOverlay(false);
+  }
+
+  /** Asked once (or when the person presses a button in Buddy's settings):
+   *  lets an incoming call open full screen while the phone is in use. */
+  void askOverlay(boolean fromUser) {
+    if (isFinishing() || Notifier.canOverlay(this)) return;
     SharedPreferences p = getSharedPreferences("buddy", MODE_PRIVATE);
-    if (p.getBoolean("asked_fsi", false)) return;
-    p.edit().putBoolean("asked_fsi", true).apply();
-    new AlertDialog.Builder(this).setTitle("المكالمات على شاشة القفل")
-        .setMessage("لتظهر المكالمة الواردة بملء الشاشة حتى والهاتف مقفل، فعّل الإذن لـ Buddy في الصفحة التالية.")
-        .setPositiveButton("فتح الإعدادات", (d, w) -> openSettings("fullscreen"))
+    if (!fromUser && p.getBoolean("asked_overlay", false)) return;
+    p.edit().putBoolean("asked_overlay", true).apply();
+    new AlertDialog.Builder(this).setTitle("المكالمات بملء الشاشة")
+        .setMessage("عندما تستخدم هاتفك، يظهر Android المكالمة الواردة كشريط صغير أعلى الشاشة فقط.\n\nلتظهر مكالمة Buddy بملء الشاشة كما في شاشة القفل، شغّل «العرض فوق التطبيقات الأخرى» لـ Buddy في الصفحة التالية.\n\nيستخدم Buddy هذا الإذن للمكالمات الواردة فقط، ويمكنك إيقافه متى شئت.")
+        .setPositiveButton("فتح الإعدادات", (d, w) -> openSettings("overlay"))
         .setNegativeButton("لاحقًا", null).show();
   }
 
@@ -204,13 +221,14 @@ public class MainActivity extends Activity {
   }
 
   /** Xiaomi, Redmi and POCO phones stop closed apps from receiving calls until Autostart and the lock-screen permission are on. Asked once. */
-  void askXiaomi() {
+  boolean askXiaomi() {
     String m = (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase();
-    if (!(m.contains("xiaomi") || m.contains("redmi") || m.contains("poco"))) return;
+    if (!(m.contains("xiaomi") || m.contains("redmi") || m.contains("poco"))) return false;
     SharedPreferences p = getSharedPreferences("buddy", MODE_PRIVATE);
-    if (p.getBoolean("asked_xiaomi", false)) return;
+    if (p.getBoolean("asked_xiaomi", false)) return false;
     p.edit().putBoolean("asked_xiaomi", true).apply();
     showXiaomi();
+    return true;
   }
 
   void showXiaomi() {
@@ -230,7 +248,9 @@ public class MainActivity extends Activity {
 
   void openSettings(String what) {
     Intent i;
-    if ("fullscreen".equals(what) && Build.VERSION.SDK_INT >= 34)
+    if ("overlay".equals(what) && Build.VERSION.SDK_INT >= 23)
+      i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()));
+    else if ("fullscreen".equals(what) && Build.VERSION.SDK_INT >= 34)
       i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName()));
     else if ("notifications".equals(what) && Build.VERSION.SDK_INT >= 26)
       i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
