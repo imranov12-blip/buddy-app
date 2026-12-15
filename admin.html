@@ -193,7 +193,15 @@ button,.kpi,tr.ck,[data-user],[data-go]{touch-action:manipulation;-webkit-tap-hi
 @media (pointer:coarse){.btn{height:42px;padding:0 16px}.chips button{min-height:40px;padding:8px 16px}}
 .bni{width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block}
 .bip{min-height:44px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:12px;padding:6px;background:var(--bg2)}
-.bip img{max-width:100%;max-height:170px;border-radius:10px;display:block}
+.bip img{max-width:100%;max-height:150px;border-radius:10px;display:block}
+.bip{position:relative}.bipx{position:absolute;top:6px;inset-inline-end:6px;width:30px;height:30px;border-radius:50%;background:rgba(5,12,22,.72);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;border:0;cursor:pointer}
+#modal{overflow-y:auto;overscroll-behavior:contain}
+#modal .mb{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+#modal .mb.bmod{width:min(900px,100%)}
+#bpv .bnp button,#bpv .bnp a{pointer-events:none}
+@media (min-width:901px){#modal .mb.bmod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}#modal .mb.bmod>h3,#modal .mb.bmod>.err,#modal .mb.bmod>.mf{grid-column:1/-1}}
+.rth[data-play]{cursor:pointer}.rth[data-play]:hover .rk{background:var(--c1);color:#05212A}
+#modal .mb.rvp{width:min(440px,100%);padding:12px}.rvp .rvh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.rvp video,.rvp img{display:block;width:100%;max-height:calc(100dvh - 120px);border-radius:12px;background:#000;object-fit:contain}
 </style>
 </head>
 <body>
@@ -229,7 +237,7 @@ const ICON='data:image/webp;base64,UklGRjQSAABXRUJQVlA4ICgSAACwSwCdASrAAMAAPj0ai
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let LANG=localStorage.getItem('buddy_admin_lang')||'ar';
-const EN={'لوحة التحكم':'Admin panel','لوحة إدارة تطبيق Buddy':'Buddy app management','لوحة القيادة':'Dashboard','إدارة المستخدمين':'Users','طلبات التوثيق':'Verification','إدارة المحتوى والبلاغات':'Content & reports','سجل النشاطات':'Activity log',
+const EN={'لوحة التحكم':'Admin panel','تشغيل':'Play','إغلاق':'Close','تعذّر تشغيل البدز':'Couldn’t play this Bud','لوحة إدارة تطبيق Buddy':'Buddy app management','لوحة القيادة':'Dashboard','إدارة المستخدمين':'Users','طلبات التوثيق':'Verification','إدارة المحتوى والبلاغات':'Content & reports','سجل النشاطات':'Activity log',
 'إخفاء وتثبيت البدز':'Hide & pin Buds','الإشعارات والحملات':'Notifications & campaigns','الملصقات والموسيقى':'Stickers & music','الأدوار والصلاحيات':'Roles & permissions','قريباً':'Soon','المرحلة القادمة':'Next stages',
 'ابحث عن مستخدم...':'Search users...','مرحباً':'Welcome','المستخدمون النشطون':'Active users','إجمالي المقاطع (بدز)':'Total clips (Buds)','طلبات التوثيق المعلقة':'Pending verification','البلاغات الجديدة':'New reports',
 'هذا الأسبوع':'this week','بحاجة لمراجعة':'need review','عالي الأهمية':'High priority','لا بلاغات جديدة':'No new reports','لا طلبات معلقة':'Nothing pending','طلب':'requests','بلاغ':'reports',
@@ -521,8 +529,17 @@ function drawContent(){const v=$('#view');const d=A.reels||{total:0,rows:[]};con
  <div class="toolbar"><label class="srch">${SRCH}<input id="cq" value="${esc(A.cq)}" placeholder="${T('ابحث في البدز أو باسم المستخدم...')}"></label><span class="meta">${T('البدز المثبّتة تظهر أولاً للجميع، وحدها الأقصى 5.')}</span></div>
  <div class="rgrid">${rows.map(reelCard).join('')||`<div class="empty">${T('لا توجد بدز هنا')}</div>`}</div>${rows.length<(d.total||0)?`<div style="text-align:center;margin-top:14px"><button class="btn gh" id="cmore">${T('المزيد')}</button></div>`:''}</div>`;
  const q=$('#cq');q.oninput=()=>{clearTimeout(drawContent.t);drawContent.t=setTimeout(async()=>{A.cq=q.value.trim();A.clim=60;await loadReels();if(A.page!=='content')return;const pos=q.selectionStart;drawContent();const n=$('#cq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}},350)}}
+async function playReel(id){const m=$('#modal');if(playReel.busy)return;playReel.busy=true;
+ try{const {data,error}=await A.sb.from('reels').select('media_path,kind').eq('id',id).maybeSingle();if(error)throw error;if(!data||!data.media_path)throw new Error('nf');
+  const {data:sd,error:se}=await A.sb.storage.from('reels').createSignedUrl(data.media_path,600);if(se)throw se;const u=sd&&sd.signedUrl;if(!u||!/^https:\/\//.test(u))throw new Error('url');
+  const img=data.kind==='image';m.classList.remove('hide');
+  m.innerHTML=`<div class="mb rvp"><div class="rvh"><b>${T('بدز')}</b><button class="btn gh" data-m="no">${T('إغلاق')}</button></div>${img?'<img alt="">':'<video controls autoplay playsinline preload="auto"></video>'}</div>`;
+  const el=m.querySelector('video,img');el.src=u;if(!img)el.addEventListener('error',()=>toast(T('تعذّر تشغيل البدز')),{once:true});
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-m=no]'))closeModal()}}
+ catch(e){console.error(e);toast(T('تعذّر تشغيل البدز'))}finally{playReel.busy=false}}
+function closeModal(){const m=$('#modal');m.querySelectorAll('video').forEach(v=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}});m.classList.add('hide');m.innerHTML='';m.onclick=null}
 function reelCard(r){const u=r.user||{};const p=imgOk(r.poster)?r.poster:'';const id=esc(r.id);
- return `<div class="rc${r.hidden?' hid':''}"><div class="rth">${p?`<img src="${esc(p)}" alt="" loading="lazy">`:`<span class="rph">${IC.play}</span>`}<div class="rtags">${r.pinned?`<span class="pill v">${IC.pin}${T('مثبّت')}</span>`:''}${r.hidden?`<span class="pill r">${IC.ban}${T('مخفي')}</span>`:''}</div>${r.kind==='video'?`<i class="rk">${IC.play}</i>`:''}</div>
+ return `<div class="rc${r.hidden?' hid':''}"><div class="rth" data-play="${id}" role="button" tabindex="0" title="${T('تشغيل')}">${p?`<img src="${esc(p)}" alt="" loading="lazy">`:`<span class="rph">${IC.play}</span>`}<div class="rtags">${r.pinned?`<span class="pill v">${IC.pin}${T('مثبّت')}</span>`:''}${r.hidden?`<span class="pill r">${IC.ban}${T('مخفي')}</span>`:''}</div>${r.kind==='video'?`<i class="rk">${IC.play}</i>`:''}</div>
  <div class="rb"><button class="uc" data-user="${esc(u.id||'')}" style="min-width:0;text-align:start">${avH(u,30)}<span style="min-width:0"><b class="el">${esc(u.name||'')}${vbadge(u)}</b><small class="meta ltr el" style="display:block">@${esc(u.username||'')}</small></span></button>
  ${r.caption?`<div class="rcap">${esc(r.caption)}</div>`:''}
  <div class="meta">${when(r.created_at)} · ${fmtN(r.views)} ${T('مشاهدة')} · ♥ ${fmtN(r.likes)} · ${T('تعليقات')} ${fmtN(r.comments)}${r.reports?` · <span class="warnT">${r.reports} ${T('بلاغ')}</span>`:''}</div>
@@ -580,28 +597,30 @@ const bImgOK=p=>/^banner\/[A-Za-z0-9._-]{1,120}$/.test(p||'');
 // 1.0.141: banner photos are shrunk to at most 1280 px wide before upload (GIFs keep their animation)
 async function bShrink(f){if(f.type==='image/gif')return f;try{const u=URL.createObjectURL(f);const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});URL.revokeObjectURL(u);const k=Math.min(1,1280/im.naturalWidth);const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const bl=await new Promise(r=>c.toBlob(r,'image/webp',.86));if(bl&&bl.type==='image/webp'&&bl.size<f.size)return bl;const bj=f.size>1572864?await new Promise(r=>c.toBlob(r,'image/jpeg',.86)):null;return bj&&bj.size<f.size?bj:f}catch(e){return f}}
 function bannerModal(b){b=b||{};const c0=b.color||'teal';let NF=null,RM=false;
- ask(b.id?T('تعديل لافتة'):T('لافتة جديدة'),'',[`<div class="meta" style="margin-bottom:6px">${T('العنوان')}</div><input class="in" id="bt" maxlength="80" value="${esc(b.title||'')}">`,
+ ask(b.id?T('تعديل لافتة'):T('لافتة جديدة'),'',[`<div class="bfa"><div class="meta" style="margin-bottom:6px">${T('العنوان')}</div><input class="in" id="bt" maxlength="80" value="${esc(b.title||'')}">`,
   `<div class="meta" style="margin:10px 0 6px">${T('النص (اختياري)')}</div><textarea class="in" id="bb" maxlength="240">${esc(b.body||'')}</textarea>`,
-  `<div class="meta" style="margin:10px 0 6px">${T('رابط يبدأ بـ https (اختياري)')}</div><input class="in ltr" id="bl" maxlength="300" value="${esc(b.link||'')}" placeholder="https://">`,
+  `<div class="meta" style="margin:10px 0 6px">${T('رابط يبدأ بـ https (اختياري)')}</div><input class="in ltr" id="bl" maxlength="300" value="${esc(b.link||'')}" placeholder="https://"></div><div class="bfb">`,
   `<div class="meta" style="margin:10px 0 6px">${T('معاينة')}</div><div id="bpv"></div>`,
   `<div class="meta" style="margin:12px 0 6px">${T('التصميم')}</div><div class="chips bsty" id="bsty">${Object.entries(BSTY).map(([k,t])=>`<button data-v="${k}" class="${k===bSty(b)?'on':''}"><i class="sw st-${k}" style="--a1:#1FA39A;--a2:#1F7FC4"></i>${T(t)}</button>`).join('')}</div>`,
   `<div class="meta" style="margin:10px 0 6px">${T('اللون')}</div><div class="chips" id="bcol">${Object.entries(BCOL).map(([k,c])=>`<button data-v="${k}" class="${k===c0?'on':''}" style="background:linear-gradient(135deg,${c[0]},${c[1]});color:#fff;border-color:transparent">${T({teal:'فيروزي',violet:'بنفسجي',amber:'برتقالي',rose:'وردي',blue:'أزرق',gold:'ذهبي',mono:'بدون لون'}[k])}</button>`).join('')}</div>`,
-  `<div class="meta" style="margin:4px 0 6px">${T('صورة (اختياري)')}</div><div class="bip" id="bip">${bImgOK(b.image)?`<img src="${esc(assetURL(b.image))}" alt="">`:`<span class="meta">${T('بدون صورة')}</span>`}</div><div class="acts" style="justify-content:flex-start;margin:8px 0 12px"><button type="button" class="btn gh" id="bpick">${T('اختيار صورة')}</button><button type="button" class="btn gh${bImgOK(b.image)?'':' hide'}" id="brm">${T('إزالة الصورة')}</button></div>`,
-  b.id?'':`<div class="meta" style="margin:4px 0 6px">${T('المدة')}</div><div class="chips" id="bdur">${[['0','بدون نهاية'],['1','يوم'],['3','3 أيام'],['7','7 أيام']].map(([k,t],i)=>`<button data-v="${k}" class="${i===0?'on':''}">${LANG==='ar'&&k==='1'?'يوم واحد':(k==='1'?'1 day':T(t))}</button>`).join('')}</div>`],
+  `<div class="meta" style="margin:4px 0 6px">${T('صورة (اختياري)')}</div><div class="bip" id="bip">${bImgOK(b.image)?`<img src="${esc(assetURL(b.image))}" alt=""><button type="button" class="bipx" data-bipx="1" aria-label="${T('إزالة الصورة')}" title="${T('إزالة الصورة')}">×</button>`:`<span class="meta">${T('بدون صورة')}</span>`}</div><div class="acts" style="justify-content:flex-start;margin:8px 0 12px"><button type="button" class="btn gh" id="bpick">${T('اختيار صورة')}</button><button type="button" class="btn gh${bImgOK(b.image)?'':' hide'}" id="brm">${T('إزالة الصورة')}</button></div>`,
+  b.id?'':`<div class="meta" style="margin:4px 0 6px">${T('المدة')}</div><div class="chips" id="bdur">${[['0','بدون نهاية'],['1','يوم'],['3','3 أيام'],['7','7 أيام']].map(([k,t],i)=>`<button data-v="${k}" class="${i===0?'on':''}">${LANG==='ar'&&k==='1'?'يوم واحد':(k==='1'?'1 day':T(t))}</button>`).join('')}</div>`,'</div>'],
   async m=>{const title=$('#bt').value.trim(),link=$('#bl').value.trim();if(!title)throw new Error('title');if(link&&!/^https:\/\/\S+$/.test(link))throw new Error('link');
    const p={title,body:$('#bb').value.trim(),link,color:(m.querySelector('#bcol button.on')||{}).dataset?.v||'teal',style:(m.querySelector('#bsty button.on')||{}).dataset?.v||'solid'};if(b.id)p.id=b.id;else{const dd=+((m.querySelector('#bdur button.on')||{}).dataset?.v||0);p.active=true;if(dd)p.ends_at=new Date(Date.now()+dd*864e5).toISOString()}
    let upd=null;if(NF){const bl=await bShrink(NF);const ext=BIMT[bl.type]||'webp';upd=`banner/${crypto.randomUUID()}.${ext}`;const up=await A.sb.storage.from('assets').upload(upd,bl,{contentType:bl.type||'image/webp',upsert:false,cacheControl:'31536000'});if(up.error)throw up.error;p.image=upd}else if(RM)p.image='';
    try{await rpc('admin_banner_save',{p})}catch(er){if(upd)try{A.sb.storage.from('assets').remove([upd]).then(()=>{},()=>{})}catch(e){}throw er}
    if((NF||RM)&&bImgOK(b.image))try{A.sb.storage.from('assets').remove([b.image]).then(()=>{},()=>{})}catch(e){}
    toast(T('تم'));render()});
+ $('#modal .mb').classList.add('bmod');
  let PIM=bImgOK(b.image)?assetURL(b.image):'';
  const pv=()=>{const e=$('#bpv');if(!e)return;const on=id=>(document.querySelector(`#${id} button.on`)||{}).dataset?.v;e.innerHTML=bnpHTML({title:$('#bt').value.trim()||T('عنوان اللافتة'),body:$('#bb').value.trim(),link:$('#bl').value.trim(),color:on('bcol')||'teal',style:on('bsty')||'solid'},PIM);
   document.querySelectorAll('#bsty .sw').forEach(x=>{const c=BCOL[on('bcol')]||BCOL.teal;x.style.setProperty('--a1',c[0]);x.style.setProperty('--a2',c[1]);x.classList.toggle('bc-mono',on('bcol')==='mono')})};
  ['#bt','#bb','#bl'].forEach(q=>$(q).addEventListener('input',pv));['#bsty','#bcol'].forEach(q=>$(q).addEventListener('click',()=>setTimeout(pv)));pv();
- const show=src=>{PIM=src||'';pv();$('#bip').innerHTML=src?`<img src="${esc(src)}" alt="">`:`<span class="meta">${T('بدون صورة')}</span>`;$('#brm').classList.toggle('hide',!src)};
+ const show=src=>{PIM=src||'';pv();if(PURL&&PURL!==src){try{URL.revokeObjectURL(PURL)}catch(e){}PURL=''}if(src&&src.startsWith('blob:'))PURL=src;$('#bip').innerHTML=src?`<img src="${esc(src)}" alt=""><button type="button" class="bipx" data-bipx="1" aria-label="${T('إزالة الصورة')}" title="${T('إزالة الصورة')}">×</button>`:`<span class="meta">${T('بدون صورة')}</span>`;$('#brm').classList.toggle('hide',!src)};
+ let PURL='';$('#bip').addEventListener('click',e=>{if(e.target.closest('[data-bipx]')){e.preventDefault();NF=null;RM=true;show('')}});
  $('#bpick').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/png,image/jpeg,image/webp,image/gif';
   i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(!BIMT[f.type])return toast(T('صيغة الملف غير مدعومة'));if(f.size>(f.type==='image/gif'?8:25)*1048576)return toast(T('الملف أكبر من الحد المسموح'));NF=f;RM=false;show(URL.createObjectURL(f))};i.click()};
- $('#brm').onclick=()=>{NF=null;RM=true;show('')}}
+ $('#brm').onclick=e=>{e.preventDefault();NF=null;RM=true;show('')}}
 const BIMT={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'};
 
 /* ---------- stickers & music ---------- */
@@ -672,6 +691,7 @@ function onTap(e){const t=e.target;
  const ru=t.closest('[data-rsus]');if(ru)return ownerState(ru.dataset.rsus,'suspended');const rb=t.closest('[data-rban]');if(rb)return ownerState(rb.dataset.rban,'banned');
  const cf=t.closest('#cf [data-v]');if(cf){A.cf=cf.dataset.v;A.clim=60;return render()}
  if(t.closest('#cmore')){A.clim+=60;return render()}
+ const pl=t.closest('[data-play]');if(pl)return playReel(pl.dataset.play);
  const ra=t.closest('[data-ra]');if(ra)return reelAct(ra.dataset.ra,ra.dataset.id,async()=>{await loadReels();if(A.page==='content')drawContent()});
  const cra=t.closest('[data-cra]');if(cra)return reelAct(cra.dataset.cra,cra.dataset.id,async()=>{await Promise.all([loadStats(),loadRP()]);render()});
  const wd=t.closest('[data-wdel]');if(wd)return ask(T('إزالة'),wd.dataset.wdel,[],async()=>{await rpc('admin_word_set',{p_word:wd.dataset.wdel,p_on:false});toast(T('تم'));render()});
@@ -694,7 +714,7 @@ $('#themeB').onclick=()=>{localStorage.setItem('buddy_admin_theme',(localStorage
 $('#langB').onclick=()=>{LANG=LANG==='ar'?'en':'ar';localStorage.setItem('buddy_admin_lang',LANG);drawChrome();render()};
 $('#bellB').onclick=()=>go(A.stats&&A.stats.verify_pending?'verify':'reports');
 $('#gq').addEventListener('keydown',e=>{if(e.key!=='Enter')return;A.uq=e.target.value.trim();A.uf='all';e.target.value='';go('users')});
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').classList.add('hide');closeDrawer();document.body.classList.remove('menu')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').querySelector('video'))closeModal();else $('#modal').classList.add('hide');closeDrawer();document.body.classList.remove('menu')}});
 addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(p&&p!==A.page&&!$('#app').classList.contains('hide'))go(p)});
 setInterval(()=>{if(document.visibilityState==='visible'&&!$('#app').classList.contains('hide'))loadStats().catch(()=>{})},60000);
 
