@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-GbTkzWieUTT1EQaQZPBXupcP2yUalV7Kk1tQfPZpOwk='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-wNMswg+CYzDLWdVQUijJhq2dA8Bt+I1nE8/5H4cLLZU='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#1C7BC0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2283,6 +2283,51 @@ html.lite #nav::before{background:var(--card)}
 /* 1.0.150 six tabs on narrow phones: smaller labels so none overlap */
 @media (max-width:400px){html #nav button span,html #nav button[data-t=calls] span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}}
 @media (max-width:380px){html #nav button span,html #nav button[data-t=calls] span{font-size:9px;letter-spacing:-.4px}}
+/* 1.0.152 bottom bar from Imran's two pictures: light frosted glass in light mode, dark glass in dark mode,
+   chats, buds, stories, the camera orb with its orbit ring and a teal-to-purple wave, friends, calls, account */
+html #nav .cam~button,html #nav .cam~button~button{flex:1}
+html body #nav,html body #main.rl~#nav{color-scheme:inherit}
+html body #nav::before,html body #main.rl~#nav::before{background:light-dark(rgba(244,247,251,.90),rgba(28,34,45,.80));-webkit-mask:none;mask:none;
+ box-shadow:0 14px 34px light-dark(rgba(30,50,90,.15),rgba(0,0,0,.55))}
+html body #nav::after{padding:1.5px;background:linear-gradient(100deg,light-dark(rgba(170,200,230,.55),rgba(120,210,220,.45)),light-dark(rgba(205,214,228,.75),rgba(150,160,178,.35)) 30% 70%,light-dark(rgba(170,150,235,.55),rgba(150,110,240,.55)));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+html body:not(.x) #app:not(.dme) #nav::after{-webkit-mask:linear-gradient(to right,#000 calc(50% - 44px),transparent calc(50% - 42px) calc(50% + 42px),#000 calc(50% + 44px)) top/100% 1.5px no-repeat,linear-gradient(#000 0 0) bottom/100% calc(100% - 1.5px) no-repeat,linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:source-over,source-in,xor;
+ mask:linear-gradient(to right,#000 calc(50% - 44px),transparent calc(50% - 42px) calc(50% + 42px),#000 calc(50% + 44px)) top/100% 1.5px no-repeat,linear-gradient(#000 0 0) bottom/100% calc(100% - 1.5px) no-repeat,linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ mask-composite:add,intersect,exclude}
+html.lite body #nav::before{background:light-dark(#F4F7FB,#1C222D)}
+/* icons and labels */
+html body #nav button,html body #main.rl~#nav button{color:light-dark(#2A3445,#A9B1BD);font-weight:500}
+html body #nav button .ni{color:light-dark(#1E2939,#B6BEC9)}
+html body #nav button.on,html body #main.rl~#nav button.on{color:light-dark(#0F1928,#fff);font-weight:700}
+html body #nav button.on .ni,html body #main.rl~#nav button.on .ni{color:light-dark(#142133,#F4FFFF);
+ background:light-dark(linear-gradient(160deg,rgba(205,246,242,.95),rgba(160,230,226,.75)),linear-gradient(160deg,rgba(45,175,170,.50),rgba(22,82,96,.55)));
+ border:1.5px solid light-dark(rgba(60,205,195,.80),rgba(95,235,225,.85));
+ box-shadow:0 0 14px light-dark(rgba(60,215,205,.55),rgba(60,225,215,.55)),0 0 0 1px light-dark(rgba(255,255,255,.6),rgba(255,255,255,.08)) inset}
+html body #nav button.on .ni svg{filter:none}
+html body #nav button.on::after{background:light-dark(#3CCFC8,#4FE0D6);box-shadow:0 0 10px light-dark(rgba(60,207,200,.7),rgba(79,224,214,.9))}
+#app:not(.dme) #nav button .ni{width:min(42px,92%);height:34px;border-radius:12px}
+#nav .badge.ndot{min-width:0;width:8px;height:8px;padding:0;border-radius:50%;font-size:0;top:5px;inset-inline-start:auto;inset-inline-end:auto;left:calc(50% + 3px);right:auto;background:#FF9F43;box-shadow:0 0 8px rgba(255,159,67,.9)}
+#app.dme #nav .badge.ndot{top:8px}
+/* camera orb: teal-to-purple glass sphere with aperture blades, a glow and a tilted orbit ring */
+html body #nav .cam,html body #main.rl~#nav .cam{width:50px;height:50px;margin:-34px 6px 0;position:relative;top:-16px;background:none!important;box-shadow:none!important;border:0!important;isolation:isolate;overflow:visible;color:#fff}
+html body #nav .cam.cam::after,html body #main.rl~#nav .cam.cam::after{content:"";display:block;position:absolute;inset:0;border-radius:50%;z-index:1;border:0;filter:none;transform:none;-webkit-mask:none;mask:none;
+ background:radial-gradient(circle at 33% 25%,rgba(255,255,255,.6),rgba(255,255,255,0) 30%),repeating-conic-gradient(from 18deg,rgba(255,255,255,.2) 0 1.6deg,rgba(255,255,255,0) 1.6deg 45deg),radial-gradient(circle at 72% 78%,rgba(146,92,242,.95),rgba(146,92,242,0) 58%),linear-gradient(150deg,#41E8D4 0%,#2FA6D8 45%,#6A58E6 100%);
+ box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45),inset 0 -7px 12px rgba(40,20,120,.35),0 0 16px 3px light-dark(rgba(70,225,220,.45),rgba(70,225,220,.55)),0 0 34px 8px light-dark(rgba(140,100,240,.18),rgba(140,100,240,.26))}
+html body #nav .cam::before,html body #main.rl~#nav .cam::before,html body #nav .cam .corb{content:"";position:absolute;inset:16px -13px;border-radius:50%;border:1.6px solid light-dark(rgba(110,150,240,.85),rgba(160,195,255,.9));background:none;
+ box-shadow:0 0 6px light-dark(rgba(120,170,250,.45),rgba(120,170,250,.6));transform:rotate(-14deg);filter:none;pointer-events:none}
+html body #nav .cam::before,html body #main.rl~#nav .cam::before{z-index:0;-webkit-mask:linear-gradient(#000 50%,transparent 50%);mask:linear-gradient(#000 50%,transparent 50%)}
+html body #nav .cam .corb{display:block;z-index:3;-webkit-mask:linear-gradient(transparent 50%,#000 50%);mask:linear-gradient(transparent 50%,#000 50%)}
+html body #nav .cam svg{position:relative;z-index:2;width:22px!important;height:22px!important;stroke-width:1.7;filter:drop-shadow(0 1px 2px rgba(20,20,80,.35))}
+html body #app.dme #nav .cam{margin:16px auto 10px;top:0}
+html body #app.dme #nav .nnotch{display:none}
+/* wave line through the bar around the orb */
+html body #nav .nnotch,html body #main.rl~#nav .nnotch{position:absolute;left:0;right:0;top:-24px;width:auto;height:64px;margin-left:0;border:0;border-radius:0;clip-path:none;pointer-events:none;z-index:0;
+ filter:drop-shadow(0 0 3px light-dark(rgba(80,200,235,.55),rgba(90,215,240,.8)))}
+#nav .nnotch svg{position:absolute;top:0;left:50%;margin-left:-100px;display:block;width:200px;height:64px}
+#nav .nnotch::before,#nav .nnotch::after{content:"";position:absolute;top:24px;height:1.7px;border-radius:2px}
+#nav .nnotch::before{left:12%;right:calc(50% + 99px);background:linear-gradient(to left,#46D9E6,rgba(70,217,230,0))}
+#nav .nnotch::after{left:calc(50% + 99px);right:12%;background:linear-gradient(to right,#A77BF2,rgba(167,123,242,0))}
 /* 1.0.150 message results in chat search */
 .mhits .s mark{background:rgba(31,163,154,.22);color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
 .mhits .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2720,7 +2765,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.151',APP_BUILT='2026-12-15';
+const APP_VER='1.0.152',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -2741,9 +2786,10 @@ const NAVI={chats:'<svg viewBox="0 0 24 24"><defs><linearGradient id="nvg1" x1="
  reels:'<svg viewBox="0 0 24 24"><rect x="3.6" y="4" width="16.8" height="16" rx="3.6"/><path d="M3.6 8.6h16.8M8.2 4l2.4 4.6M13.2 4l2.4 4.6"/><path d="M10.6 11.9v4.6l3.9-2.3z" fill="currentColor"/></svg>',
  cam:'<svg viewBox="0 0 24 24"><path d="M3.8 8.6a2.6 2.6 0 0 1 2.6-2.6h1.7l1.5-2.1h4.8l1.5 2.1h1.7a2.6 2.6 0 0 1 2.6 2.6v7.8a2.6 2.6 0 0 1-2.6 2.6H6.4a2.6 2.6 0 0 1-2.6-2.6z"/><circle cx="12" cy="12.4" r="3.7"/><circle cx="17" cy="8.9" r=".7" fill="currentColor" stroke="none"/></svg>',
  stories:'<svg viewBox="0 0 24 24"><defs><linearGradient id="nvg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FD5C8"/><stop offset=".5" stop-color="#3C80E6"/><stop offset="1" stop-color="#8A5AE8"/></linearGradient></defs><circle cx="12" cy="12" r="8.6" stroke="url(#nvg2)" stroke-width="2" stroke-dasharray="4.3 2.45"/><circle cx="12" cy="12" r="4.1"/></svg>',
- calls:'<svg viewBox="0 0 24 24"><path d="M20.6 16.2v2.7a1.8 1.8 0 01-2 1.8 17.8 17.8 0 01-7.7-2.8 17.5 17.5 0 01-5.4-5.4 17.8 17.8 0 01-2.8-7.8 1.8 1.8 0 011.8-2h2.7a1.8 1.8 0 011.8 1.6c.1.8.3 1.6.6 2.4a1.8 1.8 0 01-.4 1.9l-1.1 1.1a14.4 14.4 0 005.4 5.4l1.1-1.1a1.8 1.8 0 011.9-.4c.8.3 1.6.5 2.4.6a1.8 1.8 0 011.7 1.8z" fill="currentColor" fill-opacity=".22"/><path d="M15 3.5h5.5V9M20.5 3.5L14.5 9.5"/></svg>',
- me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.9" fill="currentColor" fill-opacity=".45"/><path d="M4.6 20.2c.8-3.8 3.8-6.2 7.4-6.2s6.6 2.4 7.4 6.2z" fill="currentColor" fill-opacity=".45"/></svg>'};
-const TABS=[['chats','الدردشات',NAVI.chats],['calls','سجل المكالمات',NAVI.calls],['reels','بدز',NAVI.reels],['cam','',NAVI.cam],['stories','القصص',NAVI.stories],['me','حسابي',NAVI.me]];
+ calls:'<svg viewBox="0 0 24 24"><defs><linearGradient id="nvg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C3CBD6"/><stop offset="1" stop-color="#5DB8E8"/></linearGradient></defs><path d="M6.9 3.4l2.2-.3c.7-.1 1.3.3 1.5 1l.9 3a1.6 1.6 0 01-.5 1.7l-1.4 1.1a11.6 11.6 0 004.5 4.5l1.1-1.4a1.6 1.6 0 011.7-.5l3 .9c.7.2 1.1.8 1 1.5l-.3 2.2a2.3 2.3 0 01-2.4 2A15.6 15.6 0 014.9 5.8a2.3 2.3 0 012-2.4z" fill="url(#nvg3)" fill-opacity=".35"/></svg>',
+ friends:'<svg viewBox="0 0 24 24"><circle cx="7.4" cy="8.3" r="2.8" fill="currentColor" fill-opacity=".22"/><path d="M2.3 19.3c.4-3 2.4-4.9 5.1-4.9 1.2 0 2.3.4 3.2 1.1" fill="currentColor" fill-opacity=".22"/><circle cx="15.6" cy="7.9" r="3.2" fill="currentColor" fill-opacity=".22"/><path d="M9.7 19.7c.5-3.6 3-5.9 5.9-5.9s5.4 2.3 5.9 5.9z" fill="currentColor" fill-opacity=".22"/></svg>',
+ me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.9" fill="currentColor" fill-opacity=".22"/><path d="M4.6 20.2c.8-3.8 3.8-6.2 7.4-6.2s6.6 2.4 7.4 6.2z" fill="currentColor" fill-opacity=".22"/></svg>'};
+const TABS=[['chats','الدردشات',NAVI.chats],['reels','بدز',NAVI.reels],['stories','القصص',NAVI.stories],['cam','',NAVI.cam],['friends','الأصدقاء',NAVI.friends],['calls','سجل المكالمات',NAVI.calls],['me','حسابي',NAVI.me]];
 function unreadOf(c){return vis(c).filter(m=>m.from!==me().id&&m.from!=='sys'&&!m.read[me().id]).length}
 // NOTIFICATIONS: the user's own choices (all on/off, per kind, sound, vibration, preview, quiet hours, muted chats, badge, in-app tones).
 // Kept in user_settings.notif, so the server follows them too while Buddy is closed.
@@ -2942,13 +2988,13 @@ queueMicrotask(()=>Object.assign(EN,{'لوحة التحكم':'Admin panel','إد
  'طلب التوثيق متاح للحسابات السحابية':'Verification is available for cloud accounts','تعذّر الاتصال، حاول لاحقاً':'Couldn’t connect, try again later','تعذّر سحب الطلب':'Couldn’t withdraw the request','تم سحب طلب التوثيق':'Verification request withdrawn','اختر فئة الحساب':'Pick an account category','اكتب الرابط كاملاً ويبدأ بـ https://':'Enter the full link starting with https://','لديك طلب قيد المراجعة':'You already have a request under review','تعذّر إرسال الطلب، حاول لاحقاً':'Couldn’t send the request, try again later','تم إرسال طلب التوثيق ✓':'Verification request sent ✓'}));
 queueMicrotask(()=>Object.assign(EN,{'مثبّت':'Pinned','مخفي عن الآخرين':'Hidden from others','فتح':'Open','إخفاء':'Hide','ملصقات Buddy':'Buddy stickers','جديد':'New','من Buddy':'From Buddy','تعذّر تحميل المقطوعة':"Couldn't load the track"}));
 function renderNav(){const un=S.chats.reduce((a,c)=>a+(unreadOf(c)?1:0),0);NOTIF.badge();
- $('#nav').innerHTML=TABS.map(([k,l,ic])=>k==='cam'?`<button class="cam" data-t="cam" aria-label="الكاميرا">${ic}</button>`:`<button data-t="${escU(k)}" class="${escU(S.tab===k?'on':'')}" aria-label="${escU(l)}"><i class="ni">${ic}</i>${k==='calls'?`<span data-full="${escU(L(l))}">المكالمات</span>`:`<span>${l}</span>`}${k==='chats'&&un?`<b class="badge">${un}</b>`:''}${k==='calls'&&CLOGT.miss()?`<b class="badge">${CLOGT.miss()}</b>`:''}${k==='me'&&UPD.v?'<i class="updot nav"></i>':''}</button>`).join('')+'<i class="nnotch"></i>'}
+ $('#nav').innerHTML=TABS.map(([k,l,ic])=>k==='cam'?`<button class="cam" data-t="cam" aria-label="الكاميرا">${ic}<i class="corb"></i></button>`:`<button data-t="${escU(k)}" class="${escU(S.tab===k?'on':'')}" aria-label="${escU(l)}"><i class="ni">${ic}</i>${k==='calls'?`<span data-full="${escU(L(l))}">المكالمات</span>`:`<span>${l}</span>`}${k==='chats'&&un?`<b class="badge ndot" title="${un}"></b>`:''}${k==='calls'&&CLOGT.miss()?`<b class="badge ndot" title="${CLOGT.miss()}"></b>`:''}${k==='friends'&&(me().friendReq||[]).length?`<b class="badge ndot" title="${(me().friendReq||[]).length}"></b>`:''}${k==='me'&&UPD.v?'<i class="updot nav"></i>':''}</button>`).join('')+'<i class="nnotch"><svg viewBox="0 0 200 64" width="200" height="64" aria-hidden="true"><defs><linearGradient id="nwg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#46D9E6"/><stop offset=".45" stop-color="#4FC6EC"/><stop offset=".6" stop-color="#8A8CF0"/><stop offset="1" stop-color="#A77BF2"/></linearGradient></defs><path d="M0 25C22 20 40 18 58 23C74 28 74 54 100 54C126 54 126 28 142 23C160 18 178 20 200 25" fill="none" stroke="url(#nwg)" stroke-width="1.7" stroke-linecap="round"/></svg></i>'}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!$('#cam').classList.contains('hide')){if(b.dataset.t==='cam'||(typeof CAMREC!=='undefined'&&CAMREC.mr))return;$('#camX').click()}if(document.body.classList.contains('pvon'))closeProfile();const t=b.dataset.t;if(t==='cam')return openCam({});S.tab=t;renderNav();render();$('#main').scrollTop=0};
 // SWIPE BETWEEN TABS: chats ↔ reels ↔ camera ↔ stories ↔ my account (follows the reading direction: in Arabic the next tab is to the left)
 function goTab(t,dir){if(t==='cam'){openCam({});return}const m=$('#main');S.tab=t;renderNav();render();m.scrollTop=0;
  if(dir){m.classList.remove('swin-l','swin-r');void m.offsetWidth;m.classList.add(dir>0?'swin-r':'swin-l');setTimeout(()=>m.classList.remove('swin-l','swin-r'),320)}}
 {const m=$('#main');let sx=0,sy=0,ax=null,dx=0,live=false;
- const order=()=>TABS.map(t=>t[0]);const cur=()=>{const o=order();return o.indexOf(S.tab==='friends'?'chats':S.tab)};
+ const order=()=>TABS.map(t=>t[0]);const cur=()=>{const o=order();return o.indexOf(S.tab)};
  const blocked=()=>!S.me||S.open||$('#dial')||['#chat','#cam','#pv','#sv','#ed','#snapV','#iv','#auth'].some(q=>{const e=$(q);return e&&!e.classList.contains('hide')})||document.querySelector('#sheetBack.on,#shs.on,#smenu');
  const hScroll=el=>{for(;el&&el!==m&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}if(el.matches?.('input,textarea,select,[contenteditable=true],input[type=range],video[controls],audio,.rseg2'))return true}return false};
  const zone=t=>t&&t.closest&&t.closest('#main,#hdr');
