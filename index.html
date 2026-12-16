@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-r1dUde6oMEXr3QgZGhjRAKM0R20wW03YXQOvxQ5boV4='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-7GST4aeh54D4tWGFJRVSnlw1VznC2PV29CfJ/ieyUDQ='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#1C7BC0">
+<meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Buddy">
@@ -2793,7 +2793,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.153',APP_BUILT='2026-12-15';
+const APP_VER='1.0.154',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -4967,7 +4967,12 @@ const rtl=()=>document.documentElement.dir!=='ltr';
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 function applyTheme(){const t=ls.get('buddy_theme');if(t)document.documentElement.dataset.theme=t;miniBtns()}
 function toggleTheme(){const n=isDark()?'light':'dark';ls.set('buddy_theme',n);document.documentElement.dataset.theme=n;miniBtns();if(S.me&&S.tab==='me')render()}
-function miniBtns(){const a=$('#aTheme'),b=$('#aLang');if(a)a.innerHTML=isDark()?I.sun:I.moon;if(b)b.innerHTML=I.globe+(LANG==='ar'?'EN':'ع')}
+function barColor(){const d=isDark(),c=d?'#0A111C':'#F5F8FC';const ms=document.querySelectorAll('meta[name="theme-color"]');
+ ms.forEach((m,i)=>{if(i){m.remove();return}m.removeAttribute('media');if(m.content!==c)m.content=c});
+ if(!ms.length){const m=document.createElement('meta');m.name='theme-color';m.content=c;document.head.appendChild(m)}
+ try{const A=window.BuddyAndroid;if(A&&typeof A.setStatusBar==='function')A.setStatusBar(c,d)}catch(e){}}
+try{new MutationObserver(barColor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',barColor)}catch(e){}
+function miniBtns(){barColor();const a=$('#aTheme'),b=$('#aLang');if(a)a.innerHTML=isDark()?I.sun:I.moon;if(b)b.innerHTML=I.globe+(LANG==='ar'?'EN':'ع')}
 
 /* ---------- LANGUAGE (Arabic ⇄ English) ---------- */
 let LANG=ls.get('buddy_lang')==='en'?'en':'ar';
