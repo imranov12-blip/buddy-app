@@ -20,7 +20,7 @@ import android.widget.TextView;
 public class CallActivity extends Activity {
   static CallActivity instance;
   final Handler h = new Handler(Looper.getMainLooper());
-  String id, hash;
+  String id, hash, from;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -36,6 +36,7 @@ public class CallActivity extends Activity {
   void show(Intent i) {
     id = i.getStringExtra("id");
     hash = i.getStringExtra("hash");
+    from = i.getStringExtra("from");
     String name = i.getStringExtra("name");
     boolean video = i.getBooleanExtra("video", false);
     float dp = getResources().getDisplayMetrics().density;
@@ -69,7 +70,7 @@ public class CallActivity extends Activity {
     root.addView(row);
     setContentView(root);
 
-    no.setOnClickListener(v -> { CallReceiver.decline(this, id); finish(); });
+    no.setOnClickListener(v -> { CallReceiver.decline(getApplicationContext(), id, from); finish(); });
     yes.setOnClickListener(v -> answer());
     h.removeCallbacksAndMessages(null);
     h.postDelayed(() -> { Notifier.cancelCall(this); finish(); }, 45000);

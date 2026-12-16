@@ -51,6 +51,21 @@ final class NLog {
     } catch (Exception e) { }
   }
 
+  /** The person declined a call on this phone: the server tells the caller's app, which stops ringing.
+   *  Not on the main thread. Up to three tries within about 6 seconds; nothing is kept for later (a late decline is useless). */
+  static void decline(Context c, String callId, String to) {
+    try {
+      Context app = c.getApplicationContext();
+      String tok = Fcm.token(app);
+      if (tok.isEmpty() || callId == null || to == null) return;
+      JSONObject body = new JSONObject().put("type", "decline").put("tok", tok).put("call", callId).put("to", to).put("ver", BuildConfig.VERSION_NAME);
+      for (int i = 0; i < 3; i++) {
+        if (post(body) == null) return;
+        try { Thread.sleep(1000L); } catch (InterruptedException e) { return; }
+      }
+    } catch (Exception e) { }
+  }
+
   static final String Q = "buddy_nlog";
 
   /** Tries to send, twice within about 20 seconds at most; if it still fails, keeps it and sends it later (next push or app open). */

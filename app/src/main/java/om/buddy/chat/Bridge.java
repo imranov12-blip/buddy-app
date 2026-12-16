@@ -114,6 +114,11 @@ final class Bridge {
   /** Asks Android for permission to show notifications (Android 13 and later). */
   @JavascriptInterface public void askNotifications() { main.post(() -> a.askNotifications(true)); }
   /** Opens the "display over other apps" explanation, so calls open full screen while the phone is in use. */
+  /** From web 1.0.154: the colour of the app's top bar ("#RRGGBB") and whether it is the dark mode. */
+  @JavascriptInterface public void setStatusBar(String color, boolean dark) {
+    if (color == null || !color.matches("#[0-9A-Fa-f]{6}")) return;
+    a.setBar(color, dark);
+  }
   @JavascriptInterface public void askOverlay() { main.post(() -> a.askOverlay(true)); }
 
   /** Whether the phone showed a notification of this kind at or after this time (milliseconds). */

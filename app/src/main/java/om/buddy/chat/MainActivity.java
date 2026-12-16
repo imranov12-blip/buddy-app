@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
   @Override protected void onCreate(Bundle saved) {
     super.onCreate(saved);
     current = this;
+    restoreBar();
     Notifier.channels(this);
     root = new FrameLayout(this);
     web = new WebView(this);
@@ -162,6 +163,41 @@ public class MainActivity extends Activity {
     ScreenShareService.end(this);
     if (web != null) { root.removeView(web); web.destroy(); web = null; }
     super.onDestroy();
+  }
+
+  // ---------- status bar ----------
+  /** The web app reports its own bar colour (light or dark mode); the bar follows it, and the last one is used at the next start. */
+  void setBar(String hex, boolean dark) {
+    final int c;
+    try { c = android.graphics.Color.parseColor(hex); } catch (Exception e) { return; }
+    getSharedPreferences("buddy", MODE_PRIVATE).edit().putString("bar", hex).putBoolean("bar_dark", dark).apply();
+    runOnUiThread(() -> applyBar(c, dark));
+  }
+
+  void restoreBar() {
+    SharedPreferences p = getSharedPreferences("buddy", MODE_PRIVATE);
+    boolean night = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    String hex = p.getString("bar", null);
+    boolean dark = hex != null ? p.getBoolean("bar_dark", false) : night;
+    if (hex == null) hex = dark ? "#0A111C" : "#F5F8FC";
+    try { applyBar(android.graphics.Color.parseColor(hex), dark); } catch (Exception e) { }
+  }
+
+  void applyBar(int color, boolean dark) {
+    try {
+      android.view.Window w = getWindow();
+      w.setStatusBarColor(color);
+      if (Build.VERSION.SDK_INT >= 30) {
+        android.view.WindowInsetsController ic = w.getInsetsController();
+        if (ic != null) ic.setSystemBarsAppearance(dark ? 0 : android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+            android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+      } else {
+        View d = w.getDecorView();
+        int f = d.getSystemUiVisibility();
+        f = dark ? f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        d.setSystemUiVisibility(f);
+      }
+    } catch (Exception e) { }
   }
 
   // ---------- permissions ----------

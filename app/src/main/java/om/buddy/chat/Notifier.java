@@ -146,11 +146,11 @@ final class Notifier {
     ringingCall = id; ringingFrom = from;
 
     Intent full = new Intent(c, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)
-        .putExtra("id", id).putExtra("name", name).putExtra("video", video).putExtra("hash", hash);
+        .putExtra("id", id).putExtra("name", name).putExtra("video", video).putExtra("hash", hash).putExtra("from", from);
     PendingIntent fullPi = PendingIntent.getActivity(c, 7, full, PI);
     PendingIntent answer = PendingIntent.getActivity(c, 8, appIntent(c, hash, "answer", id), PI);
     PendingIntent decline = PendingIntent.getBroadcast(c, 9,
-        new Intent(c, CallReceiver.class).setAction(CallReceiver.DECLINE).putExtra("id", id), PI);
+        new Intent(c, CallReceiver.class).setAction(CallReceiver.DECLINE).putExtra("id", id).putExtra("from", from), PI);
     String what = video ? "مكالمة فيديو واردة" : "مكالمة صوتية واردة";
     Notification.Builder b = builder(c, CH_CALL).setContentTitle(name).setContentText(what)
         .setCategory(Notification.CATEGORY_CALL).setOngoing(true).setAutoCancel(false)
