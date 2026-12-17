@@ -26,7 +26,7 @@ final class Bridge {
   final MainActivity a;
   final Context app;
   final Handler main = new Handler(Looper.getMainLooper());
-  String lastState = "none";
+  volatile String lastState = "none";
 
   Bridge(MainActivity a) { this.a = a; this.app = a.getApplicationContext(); }
 
@@ -54,12 +54,15 @@ final class Bridge {
     String before = lastState;
     lastState = kind;
     main.post(() -> {
+      // 2.0.19: Buddy's own call screen is on the screen (in the app, or over the lock screen): its ring replaces the ringtone
+      if (kind.equals("incoming") && MainActivity.foreground) Notifier.cancelCall(app);
       if (kind.startsWith("active")) {
         Notifier.cancelCall(app);
         if (!before.startsWith("active")) CallService.start(app, kind.endsWith("video"), name);
       } else if (kind.equals("none")) {
         Notifier.cancelCall(app);
         CallService.stop(app);
+        if (a.lockCall) a.setLockCall(false);
       }
     });
   }
@@ -119,7 +122,8 @@ final class Bridge {
     if (color == null || !color.matches("#[0-9A-Fa-f]{6}")) return;
     a.setBar(color, dark);
   }
-  @JavascriptInterface public void askOverlay() { main.post(() -> a.askOverlay(true)); }
+  /** 2.0.19: not needed any more (calls no longer open over other apps); kept so older web versions don't fail */
+  @JavascriptInterface public void askOverlay() { }
 
   /** Whether the phone showed a notification of this kind at or after this time (milliseconds). */
   @JavascriptInterface public boolean shownSince(String kind, double since) {

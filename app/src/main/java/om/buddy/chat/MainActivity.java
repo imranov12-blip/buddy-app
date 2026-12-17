@@ -55,6 +55,10 @@ public class MainActivity extends Activity {
   View customView;
   WebChromeClient.CustomViewCallback customCb;
   String pendingAction, pendingCall;
+  Bridge bridge;
+  /** 2.0.19: Buddy's own call screen is showing over the lock screen (opened by an incoming call) */
+  boolean lockCall;
+  final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
 
   @Override protected void onCreate(Bundle saved) {
     super.onCreate(saved);
@@ -78,7 +82,8 @@ public class MainActivity extends Activity {
     s.setUserAgentString(s.getUserAgentString() + " BuddyNative/" + BuildConfig.VERSION_NAME);
     CookieManager.getInstance().setAcceptCookie(true);
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
-    web.addJavascriptInterface(new Bridge(this), "BuddyAndroid");
+    bridge = new Bridge(this);
+    web.addJavascriptInterface(bridge, "BuddyAndroid");
     web.setWebViewClient(new Client());
     web.setWebChromeClient(new Chrome());
     web.setDownloadListener((url, ua, cd, mime, len) -> download(url, ua, cd, mime));
@@ -92,6 +97,11 @@ public class MainActivity extends Activity {
   void handleIntent(Intent i, boolean cold) {
     String hash = i == null ? null : i.getStringExtra("hash");
     String act = i == null ? null : i.getStringExtra("call_action");
+    if (i != null && i.getBooleanExtra("lock_call", false)) {
+      // used once: a later return to Buddy (recent apps) must not show it over the lock screen again
+      i.removeExtra("lock_call");
+      setLockCall(true);
+    }
     if (act != null) {
       pendingAction = act;
       pendingCall = i.getStringExtra("call_id");
@@ -109,6 +119,30 @@ public class MainActivity extends Activity {
     setIntent(i);
     handleIntent(i, false);
   }
+
+  /** 2.0.19: an incoming call opens Buddy's own call screen over the lock screen and turns the screen on, so it can be
+   *  answered without unlocking. When the call is over (or never shows), Buddy goes back behind the lock screen. */
+  void setLockCall(boolean on) {
+    runOnUiThread(() -> {
+      if (on == lockCall && !on) return;
+      lockCall = on;
+      try {
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(on); setTurnScreenOn(on); }
+        else if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+      } catch (Exception e) { }
+      ui.removeCallbacks(lockCheck);
+      if (on) ui.postDelayed(lockCheck, 50000);
+    });
+  }
+
+  /** 50 s after the call screen opened over the lock screen: if no call was answered, leave the lock screen alone again */
+  final Runnable lockCheck = () -> {
+    String st = bridge == null ? "none" : bridge.lastState;
+    if (lockCall && !st.startsWith("active")) setLockCall(false);
+  };
 
   void openHash(String hash) {
     js("location.hash=" + JSONObject.quote(hash));
@@ -142,6 +176,8 @@ public class MainActivity extends Activity {
     foreground = true;
     current = this;
     Notifier.clearMessages(this);
+    // the call screen is showing in Buddy itself: its own ring takes over from the phone's ringtone
+    if (bridge != null && "incoming".equals(bridge.lastState)) Notifier.cancelCall(this);
     new Thread(() -> NLog.flush(this)).start();
   }
 
@@ -158,6 +194,7 @@ public class MainActivity extends Activity {
   }
 
   @Override protected void onDestroy() {
+    ui.removeCallbacksAndMessages(null);
     if (current == this) current = null;
     CallService.stop(this);
     ScreenShareService.end(this);
@@ -226,20 +263,6 @@ public class MainActivity extends Activity {
         shown = true;
       }
     }
-    if (!shown) askOverlay(false);
-  }
-
-  /** Asked once (or when the person presses a button in Buddy's settings):
-   *  lets an incoming call open full screen while the phone is in use. */
-  void askOverlay(boolean fromUser) {
-    if (isFinishing() || Notifier.canOverlay(this)) return;
-    SharedPreferences p = getSharedPreferences("buddy", MODE_PRIVATE);
-    if (!fromUser && p.getBoolean("asked_overlay", false)) return;
-    p.edit().putBoolean("asked_overlay", true).apply();
-    new AlertDialog.Builder(this).setTitle("المكالمات بملء الشاشة")
-        .setMessage("عندما تستخدم هاتفك، يظهر Android المكالمة الواردة كشريط صغير أعلى الشاشة فقط.\n\nلتظهر مكالمة Buddy بملء الشاشة كما في شاشة القفل، شغّل «العرض فوق التطبيقات الأخرى» لـ Buddy في الصفحة التالية.\n\nيستخدم Buddy هذا الإذن للمكالمات الواردة فقط، ويمكنك إيقافه متى شئت.")
-        .setPositiveButton("فتح الإعدادات", (d, w) -> openSettings("overlay"))
-        .setNegativeButton("لاحقًا", null).show();
   }
 
   void explainNotifications(String reason, String detail) {

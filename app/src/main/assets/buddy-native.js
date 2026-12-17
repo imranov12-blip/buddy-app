@@ -115,7 +115,8 @@
   // 5. Firebase: the web page's "notifications" switch, permission and test button work with the phone's own notifications,
   //    and Buddy's server is told where to send notifications for this phone (also when the app is closed).
   // 2.0.7: "fcm2" tells the server this app understands the call_end message (older apps would show it as an empty notification)
-  var EP = 'https://native.buddy.invalid/fcm2/';
+  // 2.0.19: "fcm3" also understands the "read" message (the chat was read on another device: its notification goes)
+  var EP = 'https://native.buddy.invalid/fcm3/';
   function on() { try { return !!B.notificationsOn() } catch (e) { return false } }
   function lsGet(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
   function lsSet(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }

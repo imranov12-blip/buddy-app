@@ -28,6 +28,14 @@ public class FcmService extends FirebaseMessagingService {
         NLog.push(this, "call_end", "ok", d.get("ts"));
         return;
       }
+      // 2.0.19: the chat was read on some device: its notification on this phone goes (no notification of its own)
+      if ("read".equals(d.get("kind"))) {
+        long up = 0;
+        try { if (d.get("ts") != null) up = Long.parseLong(d.get("ts")); } catch (Exception e) { }
+        String r = Notifier.readChat(this, d.get("chat"), up);
+        NLog.push(this, "read", r, d.get("ts"), null, d.get("chat"));
+        return;
+      }
       if ("call".equals(d.get("kind"))) {
         String body = d.get("body") == null ? "" : d.get("body");
         o.put("id", d.get("call"));
