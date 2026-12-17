@@ -329,7 +329,7 @@ function applyTheme(){const th=localStorage.getItem('buddy_admin_theme')||'dark'
 function showGate(kind,msg){$('#app').classList.add('hide');const g=$('#gate');g.classList.remove('hide');
  if(kind==='loading'){g.innerHTML=`<div class="card"><img src="${ICON}" alt=""><h2>Buddy</h2><p>${T('جارٍ التحميل…')}</p></div>`;return}
  if(kind==='denied'){g.innerHTML=`<div class="card"><img src="${ICON}" alt=""><h2>${T('هذه الصفحة للأدمن فقط')}</h2><p>${esc(msg||'')}</p><div style="display:grid;gap:10px"><a class="btn gh" style="justify-content:center;height:44px;text-decoration:none;color:inherit" href="./">${T('العودة إلى التطبيق')}</a><button class="btn no" style="justify-content:center;height:44px" id="gOut">${T('تسجيل الخروج')}</button></div></div>`;
-  $('#gOut').onclick=async()=>{await A.sb.auth.signOut();showGate('login')};return}
+  $('#gOut').onclick=async()=>{await A.sb.auth.signOut({scope:'local'});showGate('login')};return}
  g.innerHTML=`<div class="card"><img src="${ICON}" alt=""><h2>${T('لوحة التحكم')}</h2><p>${T('سجّل الدخول بحساب الأدمن في Buddy')}</p>
   <form id="lf"><input class="in ltr" id="le" type="email" autocomplete="username" placeholder="${T('البريد الإلكتروني')}" required><input class="in ltr" id="lp" type="password" autocomplete="current-password" placeholder="${T('كلمة المرور')}" required><div class="err" id="lerr">${esc(msg||'')}</div><button class="btn pr" id="lb">${T('دخول')}</button></form>
   <p style="margin:14px 0 0"><a href="./">${T('العودة إلى التطبيق')}</a></p></div>`;
@@ -353,7 +353,7 @@ function drawChrome(){const st=A.stats||{};
  $('#hello').textContent=(LANG==='ar'?'مرحباً، ':'Welcome, ')+nm+' 👋';
  $('#meAv').innerHTML=avH(A.me,44);
  const pend=(st.verify_pending||0)+(st.reports_pending||0);$('#bellDot').classList.toggle('hide',!pend);
- $('#outB').onclick=()=>ask(T('تسجيل الخروج'),'',[],async()=>{await A.sb.auth.signOut();showGate('login')});
+ $('#outB').onclick=()=>ask(T('تسجيل الخروج'),'',[],async()=>{await A.sb.auth.signOut({scope:'local'});showGate('login')});
  applyTheme();applyLang()}
 function go(p){if(!navList().some(x=>x[0]===p))p='dash';A.page=p;if(location.hash.slice(1)!==p)history.replaceState(null,'','#'+p);document.body.classList.remove('menu');if($('#drawer').classList.contains('hide'))$('#ov').classList.add('hide');drawChrome();render();window.scrollTo(0,0)}
 async function render(){const v=$('#view');const p=A.page;

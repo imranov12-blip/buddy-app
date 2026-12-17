@@ -2994,15 +2994,15 @@ async function loadAll(){const us=await DB.all('users');if(S.me&&!us.some(u=>u.i
  Object.values(S.msgs).forEach(a=>a.sort((x,y)=>x.ts-y.ts))}
 async function start(u,fresh){S.me=u;ls.set('buddy_session',u.id);if(!isU(u.id)){await ensureBotStories();await ensureBotReels();await ensureBotReposts();await ensureChannels(u)}await loadAll();await ensureStreakSeed();
  me().lastSeen=Date.now();await saveUser(me());setTimeout(()=>PRES.start(),1500);
- // mark everything addressed to me as delivered
- for(const c of S.chats)for(const m of msgsOf(c.id))if(m.from!==me().id&&m.from!=='sys'&&!m.dlv[me().id]){m.dlv[me().id]=Date.now();await saveMsg(m)}
- $('#auth').classList.add('hide');['#hdr','#main','#nav'].forEach(s=>$(s).classList.remove('hide'));S.tab='chats';S.cview='chats';renderNav();render();try{const t=Math.round(performance.now());setTimeout(()=>{try{CLOG.add('boot',{ms:t,sw:!!navigator.serviceWorker?.controller})}catch(e){}},3000)}catch(e){}if(fresh)LK.freshAt=Date.now();if(!fresh&&me().settings.lock)showLock('unlock');setTimeout(openFromHash,400);setTimeout(callFromNotes,1200);setTimeout(notifPrompt,2500);setTimeout(()=>NOTIF.popHint(),9000)}
+ $('#auth').classList.add('hide');['#hdr','#main','#nav'].forEach(s=>$(s).classList.remove('hide'));S.tab='chats';S.cview='chats';renderNav();render();try{const t=Math.round(performance.now());setTimeout(()=>{try{CLOG.add('boot',{ms:t,sw:!!navigator.serviceWorker?.controller})}catch(e){}},3000)}catch(e){}if(fresh)LK.freshAt=Date.now();if(!fresh&&me().settings.lock)showLock('unlock');setTimeout(openFromHash,400);setTimeout(callFromNotes,1200);setTimeout(notifPrompt,2500);setTimeout(()=>NOTIF.popHint(),9000);
+ // 1.0.159: the chats are on screen first; messages addressed to me are marked delivered just after
+ setTimeout(async()=>{try{const id=me()&&me().id;if(!id)return;for(const c of S.chats)for(const m of msgsOf(c.id))if(m.from!==id&&m.from!=='sys'&&!m.dlv[id]){m.dlv[id]=Date.now();await saveMsg(m)}}catch(e){}},300)}
 function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!('Notification' in window)||Notification.permission!=='default')return;ls.set('buddy_notif_asked','1');
  sheet(`<div class="ssoh"><span class="pi" style="background:var(--grad)">${I.bell}</span><h3>لا تفوّت أي رسالة</h3></div><p class="pad note">فعّل الإشعارات لتصلك الرسائل وPing والمكالمات حتى عندما يكون Buddy مغلقاً.</p><div class="pad" style="display:grid;gap:8px"><button class="btn" data-x="on">تفعيل الإشعارات</button><button class="btn alt" data-x="later">لاحقاً</button></div>`,e=>{const b=e.target.closest('[data-x]');if(!b)return;closeSheet();if(b.dataset.x==='on')ALERT.askNotify()})}
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.158',APP_BUILT='2026-12-15';
+const APP_VER='1.0.159',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -3806,8 +3806,32 @@ function scaleImg(img,max=1280,q=.82,square=false){const W=img.naturalWidth||img
  return c.toDataURL('image/jpeg',q)}
 // PHOTO QUALITY: photos keep the phone camera's own resolution, up to 4096 px on the long side (2560 in fast mode, so weak phones don't run out of memory);
 // Buddy Bot then improves only the photos that fall short (dark, washed out, colour cast, soft, or small)
-const IMGQ={get max(){return PERF.lite?2560:4096},q:.92,min:1280};
+const IMGQ={get max(){return PERF.lite?2560:4096},q:.95,min:1280};
 function hiImg(img,q=IMGQ.q){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;const k=Math.min(1,IMGQ.max/Math.max(W,H));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return IMGFMT.webp?c.toDataURL('image/webp',q):c.toDataURL('image/jpeg',q)}
+/* 1.0.159 ORIGINAL QUALITY: a JPEG or PNG photo picked from the phone is sent as the file itself (same size and quality, no re-compression).
+   Hidden details are removed first: location, camera data, dates and thumbnails. Only the colour profile and the turn of the picture stay. */
+function exifOri(seg){try{const b=seg;if(String.fromCharCode(b[4],b[5],b[6],b[7])!=='Exif')return 0;const t=10;const le=b[t]===0x49;const u16=p=>le?b[p]|(b[p+1]<<8):(b[p]<<8)|b[p+1];const u32=p=>le?(b[p]|(b[p+1]<<8)|(b[p+2]<<16)|(b[p+3]<<24))>>>0:((b[p]<<24)|(b[p+1]<<16)|(b[p+2]<<8)|b[p+3])>>>0;
+ const ifd=t+u32(t+4);const n=u16(ifd);for(let i=0;i<n;i++){const e=ifd+2+i*12;if(e+12>b.length)break;if(u16(e)===0x0112){const v=u16(e+8);return v>=1&&v<=8?v:0}}}catch(e){}return 0}
+function jpgClean(b){if(b.length<4||b[0]!==0xFF||b[1]!==0xD8)return null;const out=[b.subarray(0,2)];let p=2,ori=0,app0=-1;
+ while(p+4<=b.length){if(b[p]!==0xFF)return null;const mk=b[p+1];if(mk===0xFF){p++;continue}
+  if(mk===0xDA){let q=p+2;while(q+1<b.length&&!(b[q]===0xFF&&b[q+1]===0xD9))q++;if(q+1>=b.length)return null;out.push(b.subarray(p,q+2));p=-1;break}
+  if(mk===0xD9||(mk>=0xD0&&mk<=0xD7)||mk===0x01){p+=2;continue}
+  const L=(b[p+2]<<8)|b[p+3];if(L<2||p+2+L>b.length)return null;const seg=b.subarray(p,p+2+L);
+  if(mk===0xE1)ori=exifOri(seg)||ori;
+  else if(mk===0xE2){const id=String.fromCharCode(...seg.subarray(4,15));if(id.startsWith('ICC_PROFILE'))out.push(seg)}
+  else if(mk===0xE0){if(app0<0)app0=out.length;out.push(seg)}
+  else if(mk===0xEE||mk<0xE0||mk>0xEF&&mk!==0xFE)out.push(seg);
+  p+=2+L}
+ if(p!==-1)return null;
+ if(ori>1){const e=new Uint8Array([0xFF,0xE1,0,34,0x45,0x78,0x69,0x66,0,0,0x4D,0x4D,0,0x2A,0,0,0,8,0,1,0x01,0x12,0,3,0,0,0,1,0,ori,0,0,0,0,0,0]);out.splice(app0>=0?app0+1:1,0,e)}
+ return new Blob(out,{type:'image/jpeg'})}
+function pngClean(b){const sig=[137,80,78,71,13,10,26,10];for(let i=0;i<8;i++)if(b[i]!==sig[i])return null;const out=[b.subarray(0,8)];let p=8,end=false;const drop=new Set(['eXIf','tEXt','zTXt','iTXt','tIME']);
+ while(p+12<=b.length){const n=((b[p]<<24)|(b[p+1]<<16)|(b[p+2]<<8)|b[p+3])>>>0;const ty=String.fromCharCode(b[p+4],b[p+5],b[p+6],b[p+7]);if(p+12+n>b.length)return null;if(!drop.has(ty))out.push(b.subarray(p,p+12+n));p+=12+n;if(ty==='IEND'){end=true;break}}
+ return end?new Blob(out,{type:'image/png'}):null}
+async function origImg(f,im){try{const t=(f.type||'').toLowerCase();const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
+  if(/^image\/(jpe?g|png)$/.test(t)&&f.size<=20e6&&W&&Math.max(W,H)<=8192){const b=new Uint8Array(await f.arrayBuffer());const bl=t==='image/png'?pngClean(b):jpgClean(b);
+   if(bl){const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(bl)});if(typeof d==='string'&&d.startsWith('data:image/'))return {d,raw:true}}}}catch(e){}
+ return {d:hiImg(im),raw:false}}
 function closeAll(){stopReels();['#pv','#chat','#cam','#ed','#sv','#snapV','#iv'].forEach(s=>$(s).classList.add('hide'));stopCam();S.open=null;closeSheet()}
 
 /* ---------- FRIENDS / GROUPS ---------- */
@@ -4680,12 +4704,13 @@ const lensBg=l=>l.tint?`linear-gradient(135deg,${l.tint[0]},${l.tint[1]})`:l.f&&
 const lensIco=(l,i)=>`<i style="background:${lensBg(l)}">${i===0?'':l.e}</i>`;
 function lensRow(){$('#lensRow').innerHTML=LENSES.map((l,i)=>`<button data-l="${escU(i)}" class="${escU(i===CAM.lens?'on':'')}">${lensIco(l,i)}${esc(L(l.n))}</button>`).join('');camPill()}
 /* 1.0.97: picture ratio, quality, digital zoom and the framing mask */
-const CAMX={AR:['full','4:3','1:1','16:9'],PQ:{HD:1920,FHD:2560,'4K':4096},VQ:{HD:720,FHD:1080},
+const CAMX={AR:['full','4:3','1:1','16:9'],PQ:{HD:1920,FHD:2560,'4K':4096,MAX:8192},VQ:{HD:720,FHD:1080,'4K':2160},
  get ar(){const v=ls.get('buddy_cam_ar');return this.AR.includes(v)?v:'full'},set ar(v){ls.set('buddy_cam_ar',v)},
- get pq(){const v=ls.get('buddy_cam_pq');return this.PQ[v]?v:(PERF.lite?'FHD':'4K')},set pq(v){ls.set('buddy_cam_pq',v)},
- get vq(){const v=ls.get('buddy_cam_vq');return this.VQ[v]?v:'FHD'},set vq(v){ls.set('buddy_cam_vq',v)},
+ // 1.0.159: the highest quality is the default (new keys, so an older lower choice does not hold people back)
+ get pq(){const v=ls.get('buddy_cam_pq2');return this.PQ[v]?v:(PERF.lite?'FHD':'MAX')},set pq(v){ls.set('buddy_cam_pq2',v)},
+ get vq(){const v=ls.get('buddy_cam_vq2');return this.VQ[v]?v:(PERF.lite?'FHD':'4K')},set vq(v){ls.set('buddy_cam_vq2',v)},
  arName(v){return v==='full'?L('كامل'):v},
- photoMax(){const m=this.PQ[this.pq];return PERF.lite?Math.min(m,2560):m},
+ photoMax(){const m=this.PQ[this.pq];if(PERF.lite)return Math.min(m,2560);return m>4096&&(navigator.deviceMemory||4)<6?4096:m},
  fok:null,filterOK(){if(this.fok!=null)return this.fok;try{const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d',{willReadFrequently:true});x.filter='grayscale(1)';x.fillStyle='#f00';x.fillRect(0,0,2,2);const d=x.getImageData(0,0,1,1).data;this.fok=Math.abs(d[0]-d[1])<40}catch(e){this.fok=false}return this.fok}};
 
 /* 1.0.98 GLC: filter + pro colour on the graphics chip. Same maths as applyPx, so preview, photo and video match.
@@ -4787,13 +4812,15 @@ $('#camShot').onclick=async()=>{if(CAMREC.justRec){CAMREC.justRec=false;return}i
  if(PRO.busy)return;if(CAM.live&&PRO.timer&&!(await PRO.countdown()))return;PRO.busy=true;const fk=CAM.live&&PRO.flash?PRO.flashKind():'none';try{
  if(fk==='screen'){$('#camSF').classList.remove('hide');await new Promise(r=>setTimeout(r,380))}
  if(fk==='torch'&&PRO.mode!=='video'){await PRO.setTorch(true);await new Promise(r=>setTimeout(r,450))}
- let src=CAM.src,[w,h]=srcDims();
+ let src=CAM.src,[w,h]=srcDims();let stillMap=null;
  if(CAM.live&&CAM.stream&&'ImageCapture' in window&&PRO.mode!=='night'){try{const ic=new ImageCapture(CAM.stream.getVideoTracks()[0]);const pc=await ic.getPhotoCapabilities().catch(()=>null);
    const ps=pc&&pc.imageWidth?{imageWidth:pc.imageWidth.max,imageHeight:pc.imageHeight.max}:{};if(fk==='fill')ps.fillLightMode='flash';
    const bl=await ic.takePhoto(Object.keys(ps).length?ps:undefined);const bmp=await createImageBitmap(bl);
    // keep the same framing as the preview (stills can come in another aspect ratio)
-   if(Math.abs(bmp.width/bmp.height-w/h)<.02||!w){src=bmp;w=bmp.width;h=bmp.height}}catch(e){}}
- const cr=camCrop(w,h);w=cr[2];h=cr[3];
+   if(Math.abs(bmp.width/bmp.height-w/h)<.02||!w){src=bmp;w=bmp.width;h=bmp.height}
+   // 1.0.159: a still in another shape (4:3 sensor, 16:9 preview) is used too, cut to the preview's framing, so the photo has the camera's full detail
+   else if((bmp.width>=bmp.height)===(w>=h)&&bmp.width*bmp.height>=1.2*w*h){const s=Math.min(bmp.width/w,bmp.height/h);stillMap={s,ox:(bmp.width-w*s)/2,oy:(bmp.height-h*s)/2};src=bmp}}catch(e){}}
+ let cr=camCrop(w,h);if(stillMap){const M=stillMap;cr=[M.ox+cr[0]*M.s,M.oy+cr[1]*M.s,cr[2]*M.s,cr[3]*M.s]}w=cr[2];h=cr[3];
  const k=Math.min(1,CAMX.photoMax()/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
  const out=document.createElement('canvas');out.width=w;out.height=h;const x=out.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
  if(CAM.live&&PRO.mode==='night'){PRO.status('ثبّت الهاتف… التقاط عدة لقطات');PRO.ncrop=camCrop(CAM.src.videoWidth,CAM.src.videoHeight);await PRO.night(x,w,h)}else{x.save();if(CAM.live&&CAM.facing==='user'){x.translate(w,0);x.scale(-1,1)}x.drawImage(src,cr[0],cr[1],cr[2],cr[3],0,0,w,h);x.restore()}
@@ -4807,16 +4834,16 @@ const CAMREC={mr:null,t:0,lp:null,justRec:false,max:30000,STORY:30000,LONG:18000
  mime(){const L=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return L.find(t=>window.MediaRecorder?.isTypeSupported?.(t))||''},
  async start(){if(!CAM.live||!CAM.stream||!window.MediaRecorder||this.mr)return;this.max=(CAM.opts&&CAM.opts.story)?this.STORY:this.LONG;let mic=null;const AC=PRO.nr?{noiseSuppression:true,echoCancellation:true,autoGainControl:true,voiceIsolation:true,sampleRate:48000,channelCount:2}:{noiseSuppression:false,echoCancellation:false,autoGainControl:false,sampleRate:48000,channelCount:{ideal:2},sampleSize:24};
   try{mic=await navigator.mediaDevices.getUserMedia({audio:AC})}catch(e){try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){}}
-  try{const vtk=CAM.stream.getVideoTracks()[0];const s0=vtk.getSettings?.()||{};const big=Math.max(s0.width||0,s0.height||0);const lim=CAMX.vq==='HD'?1280:1920;if(big>lim){const k=lim/big;await vtk.applyConstraints({width:{ideal:Math.round((s0.width||1920)*k)},height:{ideal:Math.round((s0.height||1080)*k)},frameRate:{ideal:30,max:30}});CLOG.add('cam_rec_1080',{from:s0.width+'x'+s0.height})}}catch(e){CLOG.add('cam_rec_1080_fail',{name:e&&e.name})}
+  try{const vtk=CAM.stream.getVideoTracks()[0];const s0=vtk.getSettings?.()||{};const big=Math.max(s0.width||0,s0.height||0);const lim=CAMX.vq==='HD'?1280:CAMX.vq==='4K'?3840:1920;if(big>lim){const k=lim/big;await vtk.applyConstraints({width:{ideal:Math.round((s0.width||1920)*k)},height:{ideal:Math.round((s0.height||1080)*k)},frameRate:{ideal:30,max:30}});CLOG.add('cam_rec_1080',{from:s0.width+'x'+s0.height})}}catch(e){CLOG.add('cam_rec_1080_fail',{name:e&&e.name})}
   let vtrack=CAM.stream.getVideoTracks()[0],vt=vtrack.getSettings?.()||{};this.comp=null;if(PRO.flash&&PRO.flashKind()==='torch')PRO.setTorch(true);
   // a filter, digital zoom or a chosen shape: record the finished picture from a canvas, as you see it
   if(CAM.lens||CAM.dz>1||CAMX.ar!=='full'||PRO.swParams()){try{this.comp=this.compose();vtrack=this.comp.track;vt={width:this.comp.w,height:this.comp.h,frameRate:30}}catch(e){if(this.comp)this.comp.alive=false;this.comp=null;CLOG.add('cam_comp_fail',{name:e&&e.name})}}
   const tracks=[vtrack,...(mic?mic.getAudioTracks():[])];const ms=new MediaStream(tracks);const px=(vt.width||1280)*(vt.height||720);
-  const mime=this.mime();const fps=vt.frameRate||30;const vbr=Math.round(Math.min(8e6,Math.max(2.5e6,px*Math.min(fps,30)*.12)));let mr;try{mr=new MediaRecorder(ms,{mimeType:mime||undefined,videoBitsPerSecond:vbr,audioBitsPerSecond:PRO.nr?128000:192000})}catch(e){mr=new MediaRecorder(ms)}
+  const mime=this.mime();const fps=vt.frameRate||30;const vbr=Math.round(Math.min(CAMX.vq==='4K'?11.5e6:8e6,Math.max(2.5e6,px*Math.min(fps,30)*.12)));let mr;try{mr=new MediaRecorder(ms,{mimeType:mime||undefined,videoBitsPerSecond:vbr,audioBitsPerSecond:PRO.nr?128000:192000})}catch(e){mr=new MediaRecorder(ms)}
   const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstop=()=>{if(mic)mic.getTracks().forEach(t=>t.stop());if(this.comp){this.comp.alive=false;try{this.comp.track.stop()}catch(e){}this.comp=null}const type=(mr.mimeType||mime||'video/webm').split(';')[0];const blob=new Blob(ch,{type});this.mr=null;this.done(blob)};
   this.mr=mr;this.mic=mic;mr.start(1000);this.t=Date.now();$('#cam').classList.add('rec');$('#camRT').classList.remove('hide');try{navigator.vibrate?.(30)}catch(e){}
   const tick=()=>{if(!this.mr)return;const el=Date.now()-this.t;$('#camRT').textContent='● '+fmtDur(el/1000);$('#camShot').style.setProperty('--p',Math.min(1,el/this.max));if(el>=this.max)return this.stop();requestAnimationFrame(tick)};tick()},
- compose(){const v=CAM.src,SW=v.videoWidth,SH=v.videoHeight;if(!SW||!SH)throw new Error('nosize');const cr=camCrop(SW,SH);const sh=Math.min(CAMX.VQ[CAMX.vq],Math.min(cr[2],cr[3]));const k=sh/Math.min(cr[2],cr[3]);
+ compose(){const v=CAM.src,SW=v.videoWidth,SH=v.videoHeight;if(!SW||!SH)throw new Error('nosize');const cr=camCrop(SW,SH);const sh=Math.min(CAMX.VQ[CAMX.vq],1080,Math.min(cr[2],cr[3]));const k=sh/Math.min(cr[2],cr[3]);
   const w=Math.round(cr[2]*k/2)*2,h=Math.round(cr[3]*k/2)*2;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const oc=document.createElement('canvas');oc.width=w;oc.height=h;const ox=oc.getContext('2d');
   const glok=GLC.init(),fok=!glok&&CAMX.filterOK();if(!glok&&!fok&&LENSES[CAM.lens].f&&Object.keys(LENSES[CAM.lens].f).length)toastMsg(L('ألوان الفلتر لا تُحفظ في الفيديو على هذا الجهاز، وتُحفظ بقية المؤثرات'));
   const o={w,h,alive:true};const draw=t=>{if(!o.alive)return;const Lz=LENSES[CAM.lens],q=camCrop(v.videoWidth||SW,v.videoHeight||SH);if(glok){try{GLC.render(v,q,w,h,CAM.facing==='user',Lz.f,PRO.swParams());x.drawImage(GLC.c,0,0,w,h)}catch(e){}}else{x.save();if(fok)x.filter=cssF(Lz.f);if(CAM.facing==='user'){x.translate(w,0);x.scale(-1,1)}x.drawImage(v,q[0],q[1],q[2],q[3],0,0,w,h);x.restore();x.filter='none'}
@@ -4947,12 +4974,12 @@ const PRO={mode:'photo',ai:true,grid:false,timer:0,nr:true,busy:false,caps:{},va
   try{await t.applyConstraints({advanced:[a]})}catch(e){}delete this.vals['_'+k];try{const st=t.getSettings();if(st[k]!=null)this.vals[k]=st[k]}catch(e){}this.proUI()},
  // ZOOM: the lens zooms as far as this phone allows; beyond that (or with no lens zoom at all) the picture is enlarged digitally
  zoomTo(z){if(CAM.wsw)return;if(CAM.wide){if(z>=1){const zz=z;camWide(false).then(()=>{if(zz>1.01)this.zoomTo(zz)})}return}
-  if(z<.85&&CAM.facing==='user'&&!(this.caps.zoom&&this.caps.zoom.min<.95)&&camWideF()){camWide(true);return}
+  if(z<.85&&!(this.caps.zoom&&this.caps.zoom.min<.95)&&camWideF()){camWide(true);return}
   const c=this.caps.zoom,lo=c?Math.max(.5,c.min):1,hw=c?c.max:1;z=Math.min(Math.max(5,hw),Math.max(lo,z));const hz=c?Math.min(z,hw):1;this.vals.zoom=z;CAM.dz=Math.max(1,z/Math.max(hz,1));
   if(c){clearTimeout(this.zt);this.zt=setTimeout(async()=>{this.zd=1;await this.apply('zoom',hz);this.zd=0},16)}this.zoomChips()},
  zoomChips(){const el=$('#camZoom');if(!CAM.live){el.classList.add('hide');return}const c=this.caps.zoom;const opts=(c&&c.min<=.6?[.5]:[]).concat([1,2,3,5]);
   const z=this.vals.zoom||1;const near=CAM.wide?-1:opts.reduce((a,v)=>Math.abs(v-z)<Math.abs(a-z)?v:a,opts[0]);const exact=Math.abs(near-z)<.05;el.classList.remove('hide');
-  const wf=CAM.facing==='user'&&!(c&&c.min<.95)?camWideF():0;
+  const wf=!(c&&c.min<.95)?camWideF():0;
   el.innerHTML=(wf?`<button data-z="w" class="${escU(CAM.wide?'on':'')}" aria-label="${escU(L('تصغير'))}">${wf}x</button>`:'')+opts.map(v=>`<button data-z="${escU(v)}" class="${escU(v===near?'on':'')}">${v===near&&!exact?(Math.round(z*10)/10):v}x</button>`).join('')},
  async focusAt(cx,cy){const f=$('#camFocus');const r=$('#cam .stage').getBoundingClientRect();f.style.left=(cx-r.left)+'px';f.style.top=(cy-r.top)+'px';f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
   const t=this.track();if(!t)return;let x=(cx-r.left)/r.width,y=(cy-r.top)/r.height;if(CAM.facing==='user')x=1-x;const a={pointsOfInterest:[{x,y}]};
@@ -5021,7 +5048,7 @@ function flatten(){const W=ED.W,H=ED.H;const c=document.createElement('canvas');
   else if(d.dataset.k==='img'){const sz=d.dataset.s/100*W;x.drawImage(stkCanvas(d.dataset.sid),d.dataset.x/100*W-sz/2,y-sz/2,sz,sz)}
   else{x.font=`${fs}px ${EF}`;x.fillText(d.textContent,d.dataset.x/100*W,y)}}
  const k=Math.min(1,IMGQ.max/Math.max(W,H));let cc=c;if(k<1){cc=document.createElement('canvas');cc.width=W*k|0;cc.height=H*k|0;const sx=cc.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(c,0,0,cc.width,cc.height)}
- return IMGFMT.webp?cc.toDataURL('image/webp',.9):cc.toDataURL('image/jpeg',.93)}
+ return IMGFMT.webp?cc.toDataURL('image/webp',.95):cc.toDataURL('image/jpeg',.95)}
 const IMGFMT={get webp(){if(this._w==null)try{this._w=document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){this._w=false}return this._w}};
 $('#edAct').onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
  if(x==='to')return sendToSheet();const data=flatten();
@@ -5068,7 +5095,7 @@ async function storyAction(x){if(ACCT.block())return;
 async function addStoryFiles(fs){
  toastMsg(`جارٍ إضافة ${fs.length} قصص…`);let n=0,t0=Date.now();
  for(const f of fs){try{let s;if(f.type.startsWith('video/')){if(f.size>SPLIT.IN_MAX){toastMsg('فيديو أكبر من 200 ميجابايت لم يُضف');continue}const parts=await storyVideoParts(f);if(!parts||!parts.length)continue;if(parts.length>1){n+=await postStoryParts(parts,{},t0+n);continue}const p=parts[0];s={kind:'video',video:p.video,data:p.data,dur:p.dur}}
-   else{const im=await fileToImg(f);let d=hiImg(im);if(BOT.on()){try{d=(await BOT.data(d)).url}catch(e){}}s={kind:'image',data:d,dur:5000}}
+   else{const im=await fileToImg(f);const o=await origImg(f,im);let d=o.d;if(BOT.on()&&!o.raw){try{d=(await BOT.data(d)).url}catch(e){}}s={kind:'image',data:d,dur:5000}}
    if(!s.data)continue;const st={id:uid(),uid:me().id,ts:t0+n,views:[],vt:{},ov:[],bg:0,...s};S.stories.push(st);await DB.put('stories',st);n++}catch(e){}}
  if(!$('#main').classList.contains('hide'))render();toastMsg(n?`تمت إضافة ${n} ${n>2&&n<11?'قصص':'قصة'} إلى قصتي ✨`:'تعذّر إضافة الملفات')}
 // who saw my story: per story, newest first, with the time
@@ -5222,14 +5249,20 @@ $('#svPrev').onclick=e=>{if(e.currentTarget.dataset.skip){delete e.currentTarget
 
 /* ---------- CROSS-TAB SYNC (BroadcastChannel) ---------- */
 function fmtDur(s){s=s|0;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+// 1.0.159: newest message from someone else already on this phone
+function lastInTs(){let t=0;const id=me()&&me().id;const lim=Date.now()+60000;for(const a of Object.values(S.msgs||{}))for(const x of a)if(x.from!==id&&x.from!=='sys'&&x.ts>t&&x.ts<lim)t=x.ts;return t}
+// 1.0.159: no sound, banner or vibration for a message that is already read, that I already answered,
+// or that is a catch-up (it came by the catch-up and was sent more than 2 minutes ago, so its notification was already shown)
+function quietMsg(c,m,d){const id=me().id;if(m.read&&m.read[id])return true;if(msgsOf(c.id).some(x=>x.from===id&&x.ts>m.ts))return true;return !!(d&&d.cu)&&Date.now()-(m.ts||0)>120000}
 async function onSync(d){if(!S.me||d.tab===TAB)return;
  if(d.t==='m'){let c=chatById(d.chatId);if(!c){const dc=await DB.get('chats',d.chatId);if(!dc||!dc.members.includes(me().id))return;await loadAll();c=chatById(d.chatId);if(!c)return}
   const m=await DB.get('messages',d.id);if(!m)return;const a=msgsOf(c.id);const i=a.findIndex(x=>x.id===m.id);const isNew=i<0;
   if(isNew){a.push(m);a.sort((x,y)=>x.ts-y.ts);if(m.from!==me().id)noteActivity(c,m.from)}else a[i]=m;
   if(m.from!==me().id&&m.from!=='sys'&&!m.dlv[me().id]){m.dlv[me().id]=Date.now();await saveMsg(m)}
-  if(isNew&&m.type==='nudge'){if(m.from!==me().id&&!hiddenMsg(m))gotNudge(c,m);refresh(c.id);return}
+  const quiet=isNew&&m.from!==me().id&&quietMsg(c,m,d);
+  if(isNew&&m.type==='nudge'){if(m.from!==me().id&&!hiddenMsg(m)&&!quiet)gotNudge(c,m);refresh(c.id);return}
   if(isNew&&m.type==='card')setTimeout(()=>cardFx(c.id,m),60);
-  if(isNew&&m.from!==me().id&&m.from!=='sys'&&!hiddenMsg(m)){const nok=NOTIF.allow(c,m);if(nok)DESKN.msg(c,m);if(m.type==='ping'&&nok)ALERT.ping(m.from);if(S.open===c.id&&!document.hidden){markReadChat();if(m.type==='ping')pinged();else if(nok&&m.type!=='call')NOTIF.tone('in')}else if(m.type!=='call'&&nok&&NOTIF.get().inapp){if(!document.hidden&&m.type!=='ping')NOTIF.tone('in');toastMsg(preview(m),U(m.from),()=>{closeAll();openChat(c.id)},c.type!=='channel'&&m.type!=='ping'&&!CLM.locked(c.id)?c.id:null)}}
+  if(isNew&&m.from!==me().id&&m.from!=='sys'&&!hiddenMsg(m)){const nok=NOTIF.allow(c,m)&&!quiet;if(nok)DESKN.msg(c,m);if(m.type==='ping'&&nok)ALERT.ping(m.from);if(S.open===c.id&&!document.hidden){markReadChat();if(m.type==='ping'&&!quiet)pinged();else if(nok&&m.type!=='call')NOTIF.tone('in')}else if(m.type!=='call'&&nok&&NOTIF.get().inapp){if(!document.hidden&&m.type!=='ping')NOTIF.tone('in');toastMsg(preview(m),U(m.from),()=>{closeAll();openChat(c.id)},c.type!=='channel'&&m.type!=='ping'&&!CLM.locked(c.id)?c.id:null)}}
   refresh(c.id)}
  else if(d.t==='d'){const a=msgsOf(d.chatId);const i=a.findIndex(x=>x.id===d.id);if(i>=0){a.splice(i,1);refresh(d.chatId)}}
  else if(d.t==='reload'){await loadAll();if(S.open&&!chatById(S.open))closeChat();else if(S.open){renderChatTop();renderMsgs()}else if(!$('#main').classList.contains('hide')&&S.tab!=='reels')render();renderNav()}
@@ -6241,7 +6274,7 @@ async function reelLite(blob,o={}){if(blob&&blob.size>=(o.min||LITE.MIN)&&!RSAVE
  catch(e){const m=String(e&&e.message||e);try{rec&&rec.state!=='inactive'&&rec.stop()}catch(_){}rsClose();if(m!=='cancel')CLOG.add('reel_lite_err',{msg:m.slice(0,120),mime,len:Math.round(d)});return m==='cancel'&&need?null:blob}
  finally{try{asrc&&asrc.stop()}catch(e){}if(vid){try{vid.pause();vid.removeAttribute('src');vid.load()}catch(e){}vid.remove()}if(url)URL.revokeObjectURL(url);RSAVE.busy=false}}
 function reelAddSheet(){sheet(`<h3>بدز جديد</h3><button class="opt" data-x="rec">${I.video} تصوير فيديو</button><button class="opt" data-x="gal">${I.reel} اختيار فيديو من المعرض</button><button class="opt" data-x="img">${I.img} بدز من صورة (حركة تلقائية)</button><p class="pad" style="color:var(--mut);font-size:13px">حتى 3 دقائق بجودة عالية</p>`,async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;closeSheet();
- if(x==='img'){const f=await pickFile('image/*');if(!f)return;const im=await fileToImg(f);let d=hiImg(im);if(BOT.on()){try{d=(await BOT.data(d)).url}catch(e){}}return reelCompose({kind:'photo',img:d,preview:d})}
+ if(x==='img'){const f=await pickFile('image/*');if(!f)return;const im=await fileToImg(f);const o=await origImg(f,im);let d=o.d;if(BOT.on()&&!o.raw){try{d=(await BOT.data(d)).url}catch(e){}}return reelCompose({kind:'photo',img:d,preview:d})}
  const f=await pickFile('video/*',x==='rec'?'environment':null);if(!f)return;if(f.size>SPLIT.IN_MAX)return toastMsg('الفيديو كبير جداً — الحد 200 ميجابايت');
  const url=URL.createObjectURL(f);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
  const ok=await new Promise(res=>{v.onloadeddata=()=>res(true);v.onerror=()=>res(false);setTimeout(()=>res(v.readyState>0),7000)});if(!ok){URL.revokeObjectURL(url);return toastMsg('تعذّر قراءة الفيديو')}
@@ -6888,9 +6921,9 @@ function attachSheet(){sheet(`<h3>إرفاق</h3><div class="attg">${ATT.filter(
 async function gallerySend(){closeSheet();SPLIT.unlock();const fs=await pickFiles('image/*,video/*',true);if(!fs.length)return;const items=[];
  for(const f of fs.slice(0,10)){if(f.type.startsWith('video/')){if(f.size>SPLIT.IN_MAX){toastMsg('الفيديو كبير جداً — الحد 200 ميجابايت');continue}const vd=await mediaDur(f);if(vd>181){toastMsg('مدة الفيديو القصوى 3 دقائق');continue}items.push({k:'video',blob:f,url:URL.createObjectURL(f)})}
   else if(f.type==='image/gif'){if(f.size>8e6){toastMsg('ملف GIF كبير جداً (الحد 8 ميغابايت)');continue}const d=await fileToData(f);items.push({k:'gif',data:d,url:d})}
-  else if(f.type.startsWith('image/')){try{const im=await fileToImg(f);const d=hiImg(im);items.push({k:'img',data:d,url:d,orig:d})}catch(e){}}}
+  else if(f.type.startsWith('image/')){try{const im=await fileToImg(f);const o=await origImg(f,im);items.push({k:'img',data:o.d,url:o.d,orig:o.d,raw:o.raw})}catch(e){}}}
  if(!items.length)return;let useBot=BOT.on();let rep=[];
- if(useBot&&items.some(it=>it.k==='img')){for(const it of items)if(it.k==='img'){try{const r=await BOT.data(it.orig);it.bot=r.url;rep.push(...r.rep)}catch(e){}}}
+ if(useBot&&items.some(it=>it.k==='img')){for(const it of items)if(it.k==='img'&&!it.raw){try{const r=await BOT.data(it.orig);it.bot=r.url;rep.push(...r.rep)}catch(e){}}}
  const pick=()=>{for(const it of items)if(it.k==='img'){it.data=useBot&&it.bot?it.bot:it.orig;it.url=it.data}};pick();
  const hasBot=false;let once=false;
  sheet(`<h3>إرسال ${items.length} ${items.length>1?'عناصر':'عنصر'}</h3>${hasBot?`<button class="botsw ${useBot?'on':''}" data-bot="1"><span>🤖</span><span style="flex:1;text-align:start"><b>Buddy Bot</b><small>${useBot?esc(BOT.say(rep).replace(/^🤖 [^:]*: /,'')||'تم التحسين'):'الصورة الأصلية بدون تعديل'}</small></span><i class="sw ${useBot?'on':''}"></i></button>`:''}<div class="galg">${items.map(it=>it.k==='video'?`<div><video src="${escU(it.url)}" muted playsinline preload="metadata"></video><b>${I.play}</b></div>`:`<div><img src="${escU(it.url)}" alt=""></div>`).join('')}</div>${chatById(S.open)?.type!=='channel'?`<button class="opt" data-once="1">${I.ghost}<span style="flex:1">عرض مرة واحدة<small style="display:block;color:var(--mut);font-size:13px">تختفي بعد مشاهدتها مرة واحدة</small></span><span class="sw"></span></button>`:''}<div class="pad" style="display:grid;gap:10px"><input class="in" id="gCap" maxlength="300" placeholder="أضف تعليقاً…"><button class="btn" data-go="1">${I.send} إرسال</button></div>`,
@@ -7406,7 +7439,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  // Fast resume: open the signed-in account straight from the data on this device, then connect in the background
  async boot(){const c=this.cfg();if(!c)return false;
   const tok=this.storedUser(c);const local=tok&&await DB.get('users',tok.id);
-  if(local){this.user=tok;this.on=true;this.q=new Promise(r=>this._ready=r);this.qs=null;await start(local,false);this.connect(c,true);return true}
+  if(local){this.user=tok;this.on=true;this.q=new Promise(r=>this._ready=r);this.qs=null;await start(local,false);this.lastMsgTs=this.lastMsgTs||lastInTs()||undefined;this.connect(c,true);return true}
   $('#auth').classList.remove('hide');return this.connect(c,false)},
  locks:{},
  async lock(name,timeout,fn){const L=CLOUD.locks;const prev=L[name]||Promise.resolve();let rel;const mine=new Promise(r=>rel=r);L[name]=prev.then(()=>mine);
@@ -7452,7 +7485,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    u.links=au.app_metadata?.provider&&au.app_metadata.provider!=='email'?{[au.app_metadata.provider==='apple'?'apple':'google']:{sub:au.id,email:au.email}}:u.links;await CLOUD.rput('users',u);S.me=u}finally{this.applying=false}
   if(!resumed)await start(S.me,true);else{S.users[au.id]=S.me;render()}
   this.markLive();setTimeout(()=>PWR.maybe(),700);this.pushSub(false);if(this._ready){this._ready();this._ready=null}else this.q=this.q||Promise.resolve();
-  await this.run(()=>this.pull(!resumed));await this.listen();clearInterval(this.presence);this.presence=setInterval(()=>{if(typeof PRES!=='undefined'&&PRES.hidden())return;this.run(()=>this.sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',this.user.id))},120000)},
+  if(resumed)this.poll(true);await this.run(()=>this.pull(!resumed));await this.listen();clearInterval(this.presence);this.presence=setInterval(()=>{if(typeof PRES!=='undefined'&&PRES.hidden())return;this.run(()=>this.sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',this.user.id))},120000)},
  async signOut(){if(!this.on)return;clearInterval(this.pollT);this.pollT=null;try{const reg=await navigator.serviceWorker?.getRegistration?.();const sub=await reg?.pushManager?.getSubscription();if(sub&&this.sb){await this.sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}this.on=false;this.live=false;this.dirty.clear();clearTimeout(this.ft);clearTimeout(this.retryT);clearInterval(this.presence);for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.peer={};const bi=BLOGIN.info();if(!BLOGIN.full&&bi&&this.user&&bi.uid===this.user.id&&BLOGIN.on()){try{const ses=(await this.sb.auth.getSession()).data?.session;if(ses)BLOGIN.sealTok(bi.uid,ses.refresh_token);await this.sb.auth._removeSession()}catch(e){try{await this.sb.auth.signOut({scope:'local'})}catch(e2){}}}else{if(bi&&this.user&&bi.uid===this.user.id)BLOGIN.off();try{await this.sb.auth.signOut({scope:'local'})}catch(e){}}BLOGIN.full=0},
  userFrom(p,old){return {...(old||{}),id:p.id,name:p.name,username:p.username,status:p.status||'',bio:p.bio||'',avatar:p.avatar_ref||null,color:p.color||0,private:!!p.private,
   createdAt:Date.parse(p.created_at),lastSeen:p.last_seen?Date.parse(p.last_seen):0,cloud:1,follows:old?.follows||[],settings:old?.settings,
@@ -7475,7 +7508,13 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  async down(bucket,path,kind){try{const {data,error}=await this.sb.storage.from(bucket).download(path);if(error||!data)return null;return kind==='blob'?data:await this.toData(data)}catch(e){return null}},
  ts:x=>x?Date.parse(x):undefined,
  /* ---- PULL: server → local ---- */
- async pull(first){if(!this.on&&!first)return;const me=this.user.id,sb=this.sb;const newMsgs=[];
+ async pull(first){if(!this.on&&!first)return;const me=this.user.id,sb=this.sb;const newMsgs=[],lazy=[];
+  // 1.0.159: stories and Buds are asked for at the same time as the chats, not one after the other
+  const SRP=(async()=>{
+  const stories=(await sb.from('stories').select('*').gt('expires_at',new Date().toISOString())).data||[];const sv=await this.chunk('story_views','story_id',stories.map(s=>s.id));let sl=null;try{sl=await this.chunk('story_likes','story_id',stories.map(s=>s.id))}catch(e){}
+   const rq=await sb.from('reels').select('*').order('created_at',{ascending:false}).limit(60);const reels=(rq.data||[]).filter(r=>{if(!this.rg().has(r.id))return true;if(r.user_id===me)this.reelDel(r.id);return false});const reelsOk=!rq.error&&Array.isArray(rq.data);const rids=reels.map(r=>r.id);
+   const [lk,cm,rp]=await Promise.all(['reel_likes','reel_comments','reposts'].map(t=>this.chunk(t,'reel_id',rids)));let cml=[];try{cml=await this.chunk('reel_comment_likes','reel_id',rids,'comment_id,user_id')}catch(e){}
+   return {stories,sv,sl,rq,reels,reelsOk,rids,lk,cm,rp,cml}})();SRP.catch(()=>{});
   const [ct,fo,frq,frr,bl,hid,mem,chs]=await Promise.all([sb.from('contacts').select('*').eq('owner_id',me),sb.from('follows').select('*').or(`follower_id.eq.${me},followee_id.eq.${me}`),
    sb.from('follow_requests').select('*'),sb.from('friend_requests').select('*'),sb.from('blocks').select('*'),sb.from('hidden_items').select('*'),
    sb.from('chat_members').select('chat_id').eq('user_id',me),sb.from('chats').select('*').eq('type','channel').order('created_at',{ascending:false}).limit(50)]).then(a=>a.map(r=>{if(r.error)throw r.error;return r.data}));
@@ -7484,9 +7523,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   const members=await this.chunk('chat_members','chat_id',chatIds);const gcards=chatIds.size?await this.chunk('group_cards','chat_id',chatIds).catch(()=>[]):[];
   const msgs=chatIds.size?(await sb.from('messages').select('*').in('chat_id',[...chatIds].slice(0,150)).order('created_at',{ascending:false}).limit(1500)).data||[]:[];
   const mids=msgs.map(m=>m.id);const [rc,rx,po,pv,mv,so]=await Promise.all(['receipts','reactions','poll_options','poll_votes','message_views','snap_opens'].map(t=>this.chunk(t,'message_id',mids)));
-  const stories=(await sb.from('stories').select('*').gt('expires_at',new Date().toISOString())).data||[];const sv=await this.chunk('story_views','story_id',stories.map(s=>s.id));let sl=null;try{sl=await this.chunk('story_likes','story_id',stories.map(s=>s.id))}catch(e){}
-  const rq=await sb.from('reels').select('*').order('created_at',{ascending:false}).limit(60);const reels=(rq.data||[]).filter(r=>{if(!this.rg().has(r.id))return true;if(r.user_id===me)this.reelDel(r.id);return false});const reelsOk=!rq.error&&Array.isArray(rq.data);const rids=reels.map(r=>r.id);
-  const [lk,cm,rp]=await Promise.all(['reel_likes','reel_comments','reposts'].map(t=>this.chunk(t,'reel_id',rids)));let cml=[];try{cml=await this.chunk('reel_comment_likes','reel_id',rids,'comment_id,user_id')}catch(e){}
+  const {stories,sv,sl,rq,reels,reelsOk,rids,lk,cm,rp,cml}=await SRP;
   const uids=new Set([me,...ct.map(x=>x.other_id),...fo.flatMap(x=>[x.follower_id,x.followee_id]),...frq.flatMap(x=>[x.from_id,x.to_id]),...frr.flatMap(x=>[x.from_id,x.to_id]),
    ...members.map(x=>x.user_id),...msgs.map(m=>m.sender_id).filter(Boolean),...stories.map(s=>s.user_id),...reels.map(r=>r.user_id),...cm.map(x=>x.user_id),...lk.map(x=>x.user_id),...(sl||[]).map(x=>x.user_id),...rp.map(x=>x.user_id)]);
   const sug=(await sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(30)).data||[];
@@ -7529,10 +7566,13 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     for(const x of RX[r.id]||[])m.reactions[x.user_id]=x.emoji;
     if(PO[r.id]){m.opts=PO[r.id].sort((a,b)=>a.ord-b.ord).map(o=>({id:o.id.split('|').pop(),t:o.text,v:(PV[r.id]||[]).filter(v=>v.option_id===o.id).map(v=>v.user_id)}))}
     if(MV[r.id])m.vw=MV[r.id].map(x=>x.user_id);if(SO[r.id])m.opened=Object.fromEntries(SO[r.id].map(x=>[x.user_id,this.ts(x.opened_at)]));
-    if(old&&this.fullSig(old)===this.fullSig(m)&&Object.keys(media).every(f=>old[f]!=null||(old.rmedia&&old.rmedia[f]))){for(const f of Object.keys(media))if(old[f]!=null)m[f]=old[f];if(old.rmedia)m.rmedia=old.rmedia;this.known.msgs.add(r.id);this.sig['m:'+r.id]=this.msgSig(m);same++;continue}
-    await this.getMedia(m,media,old);
+    if(old&&this.fullSig(old)===this.fullSig(m)&&Object.keys(media).every(f=>old[f]!=null||(old.rmedia&&old.rmedia[f]))){for(const f of Object.keys(media))if(old[f]!=null)m[f]=old[f];if(old.rmedia){m.rmedia=old.rmedia;if(Object.values(old.rmedia).some(o=>o&&o.auto))lazy.push(r.id)}this.known.msgs.add(r.id);this.sig['m:'+r.id]=this.msgSig(m);same++;continue}
+    await this.getMedia(m,media,old,lazy);
     await CLOUD.rput('messages',m);this.known.msgs.add(r.id);this.sig['m:'+r.id]=this.msgSig(m);if(!old&&r.sender_id&&r.sender_id!==me)newMsgs.push(m)}
    if(fixR.length){try{CLOG.add('rcpt_resend',{n:fixR.length})}catch(e){}for(const id of fixR.slice(0,200)){const v=await DB.get('messages',id);if(!v)continue;delete this.sig['m:'+id];try{await this.push('messages',v)}catch(e){this.qErr(e)}}}
+   // 1.0.159: the messages are on screen now (with their notifications), before stories and Buds are processed
+   if(S.me){this.applying=false;try{if(!first)for(const m of newMsgs.splice(0))await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud',cu:1});await onSync({t:'reload',tab:'cloud'})}catch(e){}finally{this.applying=true}}
+   if(lazy.length)setTimeout(()=>this.bgMedia(lazy),50);
    // stories
    const SV=grp(sv,'story_id'),SL=grp(sl||[],'story_id');for(const s of stories){const old=await DB.get('stories',s.id);const mt=s.meta||{};const loc={...(old||{}),id:s.id,uid:s.user_id,ts:this.ts(s.created_at),views:(SV[s.id]||[]).map(x=>x.user_id),vt:Object.fromEntries((SV[s.id]||[]).map(x=>[x.user_id,this.ts(x.viewed_at)])),kind:s.kind||'image',ov:mt.ov||[],bg:mt.bg||0,dur:mt.dur||undefined};if(mt.mname)loc.mname=mt.mname;if(sl){const R=SL[s.id]||[];loc.likes=R.map(x=>x.user_id);loc.lt=Object.fromEntries(R.map(x=>[x.user_id,this.ts(x.created_at)]));loc.lrx=Object.fromEntries(R.filter(x=>x.emoji).map(x=>[x.user_id,x.emoji]));const mine=R.find(x=>x.user_id===me);this.sig['sl:'+s.id]=mine?'L:'+(mine.emoji||''):false;if(mine&&mine.emoji)loc.myrx=mine.emoji}
     if(!old?.data){loc.data=await this.down('stories',s.media_path,'str');if(!loc.data)continue}if(s.video_path&&!old?.video){loc.video=await this.down('stories',s.video_path,'blob');if(!loc.video)continue}if(s.audio_path&&!old?.audio){loc.audio=await this.down('stories',s.audio_path,'blob')}await CLOUD.rput('stories',loc);(this.stm||={})[s.id]=loc;this.known.stories.add(s.id);this.sig['s:'+s.id]=loc.views.includes(me)}
@@ -7549,7 +7589,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
     for(const x of await DB.all('reels')){if(ids.has(x.id)||!isU(x.uid)||(x.uid===meId&&!this.known.reels.has(x.id))||!(x.ts>=oldest)||now-x.ts<120000)continue;await CLOUD.rdel('reels',x.id);this.known.reels.delete(x.id)}}
   }finally{this.applying=false}
   try{SRV.load(sb)}catch(e){}
-  if(S.me){if(!first)for(const m of newMsgs)await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud'});await onSync({t:'reload',tab:'cloud'});await onSync({t:'reels',tab:'cloud'})}
+  if(S.me){if(!first)for(const m of newMsgs)await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud',cu:1});await onSync({t:'reload',tab:'cloud'});await onSync({t:'reels',tab:'cloud'})}
   this.last=Date.now()},
  async fresh(){if(!this.sb)return null;if(this.freshP)return this.freshP;this.freshP=(async()=>{try{let {data}=await this.sb.auth.getSession();let ses=data?.session;
    if(ses&&ses.expires_at&&ses.expires_at*1000-Date.now()<300000){try{const r=await this.sb.auth.refreshSession();if(r.data?.session){ses=r.data.session;DIAG.add('token refreshed')}else if(r.error)DIAG.add('refresh '+r.error.message)}catch(e){DIAG.add('refresh '+(e&&e.message||e))}}
@@ -7579,7 +7619,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    if(n.sender_id===me&&this.known.msgs.has(n.id))return;if(this.gone.has(n.id))return;
    if(!chatById(n.chat_id)&&!(await DB.get('chats',n.chat_id))){return this.soonPull(300)}
    const old=await DB.get('messages',n.id);const m=await this.msgFrom(n,old);this.applying=true;try{await CLOUD.rput('messages',m)}finally{this.applying=false}
-   this.known.msgs.add(n.id);this.sig['m:'+n.id]=this.msgSig(m);return onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud'})}
+   this.known.msgs.add(n.id);this.sig['m:'+n.id]=this.msgSig(m);return onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud',cu:pl.cu})}
   if(MSG_REL[t]){const r=ev==='DELETE'?o:n;if(r.user_id===me)return;let mid=r.message_id||(r.option_id||'').split('|')[0];if(!mid)return this.soonPull();
    const m=await DB.get('messages',mid);if(!m)return;m.dlv||={};m.read||={};m.reactions||={};
    if(t==='receipts'){const d0=m.dlv[r.user_id],r0=m.read[r.user_id];if(r.delivered_at)m.dlv[r.user_id]=Date.parse(r.delivered_at);if(r.read_at&&Date.parse(r.read_at)>946684800000)m.read[r.user_id]=Date.parse(r.read_at);if(d0===m.dlv[r.user_id]&&r0===m.read[r.user_id])return}
@@ -7608,7 +7648,13 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   await this.getMedia(m,media,old);
   return m},
  // photos, voice notes, videos and files follow the user's auto-download choice; otherwise a tap downloads them
- async getMedia(m,media,old){if(m.type==='snap'&&(m.opened||{})[this.user&&this.user.id])return;for(const [f,o] of Object.entries(media)){if(old&&old[f]!=null){if(m.rmedia)delete m.rmedia[f];continue}if(old&&old.rmedia&&old.rmedia[f]&&old.rmedia[f].freed){(m.rmedia||={})[f]=old.rmedia[f];continue}
+ // 1.0.159: pictures of the messages from a full sync download one by one after the chats are shown
+ async bgMedia(ids){if(this.bgm)return;this.bgm=1;try{for(const id of [...new Set(ids)]){if(!this.on)return;const m0=await DB.get('messages',id);if(!m0||!m0.rmedia)continue;const got={};
+   for(const [f,o] of Object.entries(m0.rmedia)){if(!o||!o.auto||m0[f]!=null)continue;const v=await this.down('media',o.path,o.kind);if(v!=null)got[f]=v}
+   if(!Object.keys(got).length)continue;const m=await DB.get('messages',id);if(!m)continue;for(const [f,v] of Object.entries(got)){if(m[f]==null)m[f]=v;if(m.rmedia)delete m.rmedia[f]}if(m.rmedia&&!Object.keys(m.rmedia).length)delete m.rmedia;
+   this.applying=true;try{await CLOUD.rput('messages',m)}finally{this.applying=false}try{await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud'})}catch(e){}}}finally{this.bgm=0}},
+ async getMedia(m,media,old,lazy){if(m.type==='snap'&&(m.opened||{})[this.user&&this.user.id])return;for(const [f,o] of Object.entries(media)){if(old&&old[f]!=null){if(m.rmedia)delete m.rmedia[f];continue}if(old&&old.rmedia&&old.rmedia[f]&&old.rmedia[f].freed){(m.rmedia||={})[f]=old.rmedia[f];continue}
+   if(autoDl(m.type)&&lazy){(m.rmedia||={})[f]={...o,auto:1};lazy.push(m.id);continue}
    if(autoDl(m.type)){const v=await this.down('media',o.path,o.kind);if(v!=null){m[f]=v;if(m.rmedia)delete m.rmedia[f];continue}}
    (m.rmedia||={})[f]=o}},
  // FAST LANE: my new message is sent at once (own queue per chat), and also handed straight to the
@@ -7644,7 +7690,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  async poll(force){if(!this.on||!this.live||this.polling||document.visibilityState!=='visible')return;this.polling=1;try{if(this.tokExp&&this.tokExp-Date.now()<120000)await this.fresh();
    const ids=S.chats.filter(c=>c.members.every(isU)).map(c=>c.id);if(!ids.length)return;const since=new Date((this.lastMsgTs||Date.now()-60000)-3000).toISOString();
    const {data,error}=await this.sb.from('messages').select('*').in('chat_id',ids.slice(0,150)).gt('created_at',since).order('created_at',{ascending:true}).limit(100);
-   if(error&&/jwt|401|expired/i.test((error.message||'')+(error.code||'')))await this.fresh();for(const r of data||[])await this.onChange({table:'messages',eventType:'INSERT',new:r});
+   if(error&&/jwt|401|expired/i.test((error.message||'')+(error.code||'')))await this.fresh();for(const r of data||[])await this.onChange({table:'messages',eventType:'INSERT',new:r,cu:1});
    const rs=new Date((this.rcptTs||Date.now()-60000)-5000).toISOString();this.rcptTs=Date.now();const rq=await this.sb.from('receipts').select('*').in('chat_id',ids.slice(0,150)).or(`delivered_at.gt.${rs},read_at.gt.${rs}`).limit(300);for(const r of rq.data||[])await this.onChange({table:'receipts',eventType:'UPDATE',new:r});if(!force&&(++this.pollN||0)%30===0)this.soonPull(0)}catch(e){}finally{this.polling=0}},
  // PUSH NOTIFICATIONS: subscribe this device so messages, Ping and calls arrive when the app is closed
  async pushSub(ask){try{if(DESK){if(!('Notification' in window))return 'unsupported';if(Notification.permission!=='granted'){if(!ask)return 'no';const r=await Notification.requestPermission();if(r!=='granted')return 'denied'}ls.set('buddy_push','1');if(this.pushNote!=='desk'){this.pushNote='desk';DIAG.add('push: desktop notifications on')}return 'ok'}if(!this.on||!this.sb||!('serviceWorker' in navigator)||!('PushManager' in window)||!PWA.hosted)return 'unsupported';
