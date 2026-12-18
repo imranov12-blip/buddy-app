@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-B1uKSg5+fK/dlv9wRz5y2CszpE/nyd4xGUYaZQIoJHU='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-Rm6gzvfNSdTZedvjl8a1f3/5Au3AcWzEiCo0aMsSygY='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3139,7 +3139,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.171',APP_BUILT='2026-12-15';
+const APP_VER='1.0.172',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -3450,7 +3450,16 @@ const RAIL={was:false,
    p.innerHTML=f?'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'}},
  toggle(){try{localStorage.setItem('buddy.rail',this.hid()?'show':'hide')}catch(e){}$('#app').classList.remove('rpeek');this.sync()},
  flip(){const k=this.key();if(!k)return;try{localStorage.setItem('buddy.full.'+k,this.full(k)?'0':'1')}catch(e){}this.sync()}};
-function render(){if(!S.me)return;try{const d=$('#dpane');if(d&&d.dataset.l!==document.documentElement.lang){d.dataset.l=document.documentElement.lang;d.innerHTML=`<div class="dpi"><img src="${escU($('#hdrIcon').src)}" alt=""><b>Buddy</b><p>${L('اختر دردشة من القائمة لتظهر هنا')}</p></div>`}d&&d.classList.toggle('nochat',S.tab!=='chats')}catch(e){}if(TABFROM&&S.tab!==TABFROM.to)TABFROM=null;try{if(CMT.id&&(S.tab!=='reels'||$('#main').classList.contains('hide')))CMT.close()}catch(e){}if(typeof dialClose==='function')dialClose();const t=S.tab;const fab=$('#fab');const wb=(t==='reels'||t==='stories')&&MODE.m()==='work';const rl=t==='reels'&&!wb;
+var RGUARD={t:0,on:0,pend:0,k:'',sv:null,
+ key(){return S.tab+'|'+(S.cview||'')+'|'+(S.open||'')},
+ hold(){if(!(this.on||Date.now()-this.t<350)||this.key()!==this.k)return false;if(!this.pend){this.pend=setTimeout(()=>{this.pend=0;render()},400);try{window.UILOG&&UILOG.push('hold',S.tab)}catch(e){}}return true},
+ save(){const k=this.key();this.sv=k===this.k?[...document.querySelectorAll('#main .strip')].map(x=>x.scrollLeft):null;this.k=k},
+ restore(){const v=this.sv;this.sv=null;if(!v)return;const a=document.querySelectorAll('#main .strip');v.forEach((x,i)=>{if(a[i]&&x)a[i].scrollLeft=x})}};
+document.addEventListener('touchstart',e=>{if(e.target&&e.target.closest&&e.target.closest('#main .strip'))RGUARD.on=1},{capture:true,passive:true});
+['touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{if(RGUARD.on){RGUARD.on=0;RGUARD.t=Date.now()}},{capture:true,passive:true}));
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('strip'))RGUARD.t=Date.now()},{capture:true,passive:true});
+function render(){if(!S.me)return;if(RGUARD.hold())return;if(RGUARD.pend){clearTimeout(RGUARD.pend);RGUARD.pend=0}RGUARD.save();try{renderNow()}finally{RGUARD.restore()}}
+function renderNow(){if(!S.me)return;try{const d=$('#dpane');if(d&&d.dataset.l!==document.documentElement.lang){d.dataset.l=document.documentElement.lang;d.innerHTML=`<div class="dpi"><img src="${escU($('#hdrIcon').src)}" alt=""><b>Buddy</b><p>${L('اختر دردشة من القائمة لتظهر هنا')}</p></div>`}d&&d.classList.toggle('nochat',S.tab!=='chats')}catch(e){}if(TABFROM&&S.tab!==TABFROM.to)TABFROM=null;try{if(CMT.id&&(S.tab!=='reels'||$('#main').classList.contains('hide')))CMT.close()}catch(e){}if(typeof dialClose==='function')dialClose();const t=S.tab;const fab=$('#fab');const wb=(t==='reels'||t==='stories')&&MODE.m()==='work';const rl=t==='reels'&&!wb;
  $('#hdr').classList.toggle('hide',rl);$('#main').classList.toggle('rl',rl);if(!rl)stopReels();
  $('#hdrSrch').classList.toggle('hide',t!=='friends');$('#hdrAct').classList.toggle('hide',t==='stories');$('#hdrSrch').innerHTML=I.search;$('#hdrAct').innerHTML=t==='chats'||t==='calls'?I.friends:t==='stories'?I.plus:t==='friends'?I.addu:I.qr;$('#hdrAct').setAttribute('aria-label',t==='chats'||t==='calls'?'الأصدقاء':t==='stories'?'قصة جديدة':t==='friends'?'إضافة صديق':'رمز QR وإضافة صديق');
  fab.classList.toggle('hide',t!=='chats'||S.cview==='channels');fab.innerHTML=I.plus;
@@ -8178,7 +8187,7 @@ SET.notif=()=>ALERT.askNotify();SET.notifs=()=>NOTIF.open();addEventListener('vi
  addEventListener('focusin',()=>[30,250,500,900].forEach(t=>setTimeout(fit,t)));addEventListener('focusout',()=>[60,300].forEach(t=>setTimeout(fit,t)));
  addEventListener('orientationchange',()=>{base=0;setTimeout(()=>{base=Math.max(innerHeight,vv.height,R.clientHeight);fit()},500)});fit()}}
 addEventListener('unhandledrejection',e=>{try{DIAG.add('promise '+String(e.reason&&e.reason.message||e.reason).slice(0,140))}catch(x){}});
-addEventListener('error',e=>{try{CLOG.add('js_error',{msg:String(e.message||'').slice(0,200),src:String(e.filename||'').slice(-40),line:e.lineno,col:e.colno})}catch(x){}});
+addEventListener('error',e=>{try{CLOG.add('js_error',{msg:String(e.message||'').slice(0,200),src:String(e.filename||'').slice(-40),line:e.lineno,col:e.colno,tr:window.UILOG?UILOG.trail(8):[]})}catch(x){}});
 addEventListener('error',e=>{try{DIAG.add('error '+String(e.message||'').slice(0,140))}catch(x){}if(typeof PRO!=='undefined'){PRO.busy=false;PRO.status?.(null)}});
 // PHONE BACK BUTTON: closes the top layer (story, story menu, sheet, studio, chat…) instead of leaving the app
 const BACK={depth:0,skip:0,
@@ -8214,9 +8223,26 @@ const DIAG={log:[],add(t){const line=new Date().toLocaleTimeString('en-GB')+' '+
 // technical reports (never message text) so problems on a user's phone can be found and fixed
 const CLOG={q:[],n:0,seen:{},T:0,
  add(kind,detail){if(this.n>800)return;const key=kind+JSON.stringify(detail||{}).slice(0,120);if(this.seen[key]&&Date.now()-this.seen[key]<20000)return;this.seen[key]=Date.now();this.n++;
-  this.q.push({kind:String(kind).slice(0,40),detail:{...(detail||{}),at:Date.now()},app_ver:typeof APP_VER!=='undefined'?APP_VER:'',ua:navigator.userAgent.slice(0,140)});if(typeof APKV!=='undefined'&&APKV)this.q[this.q.length-1].detail.apk=APKV;clearTimeout(this.T);this.T=setTimeout(()=>this.flush(),this.q.length>20?500:6000)},
+  this.q.push({kind:String(kind).slice(0,40),detail:{...(detail||{}),...(/err|fail/i.test(kind)&&window.UILOG&&!(detail&&detail.tr)?{tr:UILOG.trail(5)}:{}),at:Date.now()},app_ver:typeof APP_VER!=='undefined'?APP_VER:'',ua:navigator.userAgent.slice(0,140)});if(typeof APKV!=='undefined'&&APKV)this.q[this.q.length-1].detail.apk=APKV;clearTimeout(this.T);this.T=setTimeout(()=>this.flush(),this.q.length>20?500:6000)},
  async flush(){if(!this.q.length||!CLOUD.on||!CLOUD.sb||!CLOUD.user||!isU(CLOUD.user.id))return;const b=this.q.splice(0,50).map(x=>({...x,user_id:CLOUD.user.id}));try{const {error}=await CLOUD.sb.from('client_logs').insert(b);if(error&&this.q.length<200)this.q.unshift(...b)}catch(e){}}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')CLOG.flush()});
+var UILOG={tr:[],cnt:{},nc:0,
+ id(el){try{if(!el||!el.getAttribute)return '';const g=k=>el.getAttribute(k);let a=g('data-act')||g('data-t')||g('data-d')||g('data-k')||g('data-x')||el.id||g('aria-label')||'';
+  if(!a){const c=typeof el.className==='string'?el.className.trim().split(/\s+/)[0]:'';a=el.tagName.toLowerCase()+(c?'.'+c:'')}
+  let p=el.parentElement,ctx='';for(let i=0;p&&i<6&&!ctx;i++,p=p.parentElement){if(p.id)ctx=p.id}return String(a).slice(0,40)+(ctx?'@'+ctx:'')}catch(e){return '?'}},
+ scr(){try{const o=['#chat','#cam','#pv','#sv','#ed','#snapV','#iv','#auth'].find(q=>{const e=$(q);return e&&!e.classList.contains('hide')});const sh=document.querySelector('#sheetBack.on,#shs.on,#smenu')?'+sheet':'';return ((o?o.slice(1):S.tab)||'')+sh}catch(e){return ''}},
+ push(k,a){this.tr.push({k,a:String(a||''),s:this.scr(),t:Date.now()});if(this.tr.length>40)this.tr.shift();
+  if(k==='tap'){const key=String(a).slice(0,50);if(this.cnt[key])this.cnt[key]++;else if(this.nc<150){this.cnt[key]=1;this.nc++}}},
+ trail(n){const now=Date.now();return this.tr.slice(-(n||8)).map(r=>r.k+':'+r.a+'|'+r.s+'|-'+Math.round((now-r.t)/100)/10+'s')},
+ last(ms){const r=this.tr[this.tr.length-1];return r&&Date.now()-r.t<ms?r:null},
+ sum(){if(!this.nc)return;try{CLOG.add('ui_taps',{c:this.cnt,n:this.nc})}catch(e){}this.cnt={};this.nc=0}};
+document.addEventListener('click',e=>{const t=e.target;const b=t&&t.closest?t.closest('button,a,[data-act],[role=button],label,input,select,.row,.st'):null;UILOG.push('tap',UILOG.id(b||t))},{capture:true,passive:true});
+{let x0=0,y0=0,el=null;document.addEventListener('touchstart',e=>{const t=e.touches[0];if(!t)return;x0=t.clientX;y0=t.clientY;el=e.target},{capture:true,passive:true});
+ document.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(!t||!el)return;const dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))UILOG.push('swipe',(dx<0?'L ':'R ')+UILOG.id(el.closest&&el.closest('.strip,[id]')||el));el=null},{capture:true,passive:true})}
+addEventListener('unhandledrejection',e=>{try{const m=String(e.reason&&(e.reason.message||e.reason)||'');if(/abort|Failed to fetch|NetworkError|Load failed/i.test(m))return;CLOG.add('js_reject',{msg:m.slice(0,200),tr:UILOG.trail(8)})}catch(x){}});
+try{new PerformanceObserver(l=>{for(const x of l.getEntries()){if(x.duration<700||document.visibilityState!=='visible')continue;const r=UILOG.last(3000);CLOG.add('ui_slow',{ms:Math.round(x.duration),a:r?r.a:'',s:UILOG.scr()})}}).observe({type:'longtask'})}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){UILOG.sum();CLOG.flush()}});
+setInterval(()=>UILOG.sum(),600000);
 addEventListener('error',e=>{DIAG.add('ERR '+(e.message||e.error)+' @'+(e.lineno||''));toastMsg('⚠️ خطأ: '+String(e.message||'').slice(0,90))});
 addEventListener('unhandledrejection',e=>{const m=String(e.reason&&(e.reason.message||e.reason)||'');DIAG.add('REJ '+m);if(!/abort|Failed to fetch|NetworkError|Load failed/i.test(m))toastMsg('⚠️ خطأ: '+m.slice(0,90))});
 /* ---------- BOOT ---------- */
