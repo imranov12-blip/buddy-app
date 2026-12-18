@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-yIrVt95SF7dosM9RS/AhoOGAkck4vU/XBQWBMF1jVKU='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-9TRZDm6S1ud9lqKJ+o7JS0/v7sCU4R1Xq3+o+2H/eYE='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2669,7 +2669,7 @@ html.lite #smenu .smcard,html.lite #smenu .smcard::before{-webkit-backdrop-filte
 
 /* 1.0.176 text studio, laid out like the reference video */
 #txs{position:absolute;inset:0;z-index:95;display:flex;flex-direction:column;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.22) 130px,rgba(0,0,0,.22));color:#fff;touch-action:none;padding-bottom:var(--txkb,0px);animation:txin .16s ease-out}
-#txs.hide{display:none}.txon #ed .etools,.txon #edAct,.txon #edPal,.txon #scTools,.txon #sc .scfoot,.txon #scMusic{visibility:hidden}@keyframes txin{from{opacity:0}}
+#txs.hide{display:none}.txon #ed .etools,.txon #edAct,.txon #edPal,.txon #scTools,.txon #sc .scfoot,.txon #scMusic{visibility:hidden}.txon #sc #scTools,.txon #sc .scfoot{display:none}.txon #scStage{margin-top:6px}@keyframes txin{from{opacity:0}}
 .txtop{display:flex;align-items:flex-start;direction:ltr;padding:calc(env(safe-area-inset-top) + 12px) 14px 0}
 .txbk{width:40px;height:40px;border:0;background:none;padding:0;display:grid;place-items:center}.txbk svg{width:30px;height:30px;stroke:#fff;stroke-width:2.6;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 .txside{display:flex;flex-direction:column;align-items:flex-end;gap:14px}.txrw{display:flex;align-items:center;gap:10px;direction:ltr}
@@ -3213,7 +3213,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.176',APP_BUILT='2026-12-15';
+const APP_VER='1.0.177',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -5334,7 +5334,7 @@ function openEditor(canvas,opts){ED.opts=opts;ED.W=canvas.width;ED.H=canvas.heig
  $('#edPal').innerHTML=PCOL.map(c=>`<button data-c="${escU(c)}" style="background:${c}" class="${escU(c===ED.color?'on':'')}" aria-label="لون"></button>`).join('');$('#edPal').classList.add('hide');$('#edPen').classList.remove('on');
  const a=opts.chat?`<button class="btn" data-x="snap">${I.ghost} إرسال سناب</button><button class="btn alt" data-x="img">${I.img} كصورة</button>`:`<button class="btn alt" data-x="story">${I.story} قصتي</button><button class="btn" data-x="to">${I.send} إرسال إلى…</button>`;
  $('#edAct').innerHTML=a;$('#ed').classList.remove('hide');fitStage()}
-function fitStage(){if($('#ed').classList.contains('hide'))return;const app=$('#app').getBoundingClientRect();const ar=ED.W/ED.H;let w=Math.min(app.width,(app.height-40)*ar);const s=$('#edStage');s.style.width=w+'px';s.style.height=w/ar+'px';$('#edOv').style.fontSize=(w*.075)+'px'}
+function fitStage(){if($('#ed').classList.contains('hide'))return;const app=$('#app').getBoundingClientRect();const ar=ED.W/ED.H;const tx=document.body.classList.contains('txon');if(!tx&&!document.documentElement.classList.contains('kb'))fitStage.h=app.height;const AH=tx?Math.max(app.height,fitStage.h||0):app.height;let w=Math.min(app.width,(AH-40)*ar);const s=$('#edStage');s.style.top=AH>app.height?AH/2+'px':'';s.style.width=w+'px';s.style.height=w/ar+'px';$('#edOv').style.fontSize=(w*.075)+'px'}
 addEventListener('resize',fitStage);
 const dcv=$('#edDraw');
 function redraw(){const x=dcv.getContext('2d');x.clearRect(0,0,ED.W,ED.H);x.lineCap=x.lineJoin='round';for(const s of ED.strokes){x.strokeStyle=s.c;x.lineWidth=s.w;x.beginPath();s.p.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}}
@@ -7613,7 +7613,7 @@ const TXS={o:null,h:null,mode:'font',on(){const e=$('#txs');return !!(e&&!e.clas
   if(o.bgs===1){sp.style.background=sc==='#ffffff'?'rgba(0,0,0,.55)':'rgba(255,255,255,.92)';sp.style.color=sc==='#ffffff'?'#fff':sc}
   if(o.bgs===2){sp.style.background=txCss(c);sp.style.color=['#ffffff','#F2C94C'].includes(c)?'#111':'#fff'}
   if(o.bgs===4)sp.style.setProperty('--tc',sc)},
- open(o,h){this.o=o;this.h=h;this.mode='font';document.body.classList.add('txon');let el=$('#txs');if(!el){el=document.createElement('div');el.id='txs';$('#app').appendChild(el);this.bind(el)}
+ open(o,h){this.o=o;this.h=h;this.mode='font';document.body.classList.add('txon');try{if(SC.st)SC.layout()}catch(e){}try{fitStage()}catch(e){}let el=$('#txs');if(!el){el=document.createElement('div');el.id='txs';$('#app').appendChild(el);this.bind(el)}
   el.className='';el.innerHTML=`<div class="txtop"><button class="txbk" data-t="done" aria-label="${L('تم')}">${TXI.back}</button><span style="flex:1"></span>
    <div class="txside"><div class="txrw"><span class="txlbl txname"></span><button class="txaa" data-t="bg" aria-label="${L('خلفية النص')}">Aa</button></div>
     <div class="txrw"><button class="txib" data-t="al" aria-label="${L('محاذاة النص')}"></button></div>
@@ -7637,7 +7637,7 @@ const TXS={o:null,h:null,mode:'font',on(){const e=$('#txs');return !!(e&&!e.clas
  kb(){const v=window.visualViewport,el=$('#txs');if(!el)return;const set=()=>{if(!v)return;el.style.setProperty('--txkb',Math.max(0,Math.round(innerHeight-v.height-v.offsetTop))+'px')};set();
   if(v&&!this._kb){this._kb=1;v.addEventListener('resize',()=>{if(this.on())set()});v.addEventListener('scroll',()=>{if(this.on())set()})}},
  close(save){const el=$('#txs');if(!el||el.classList.contains('hide'))return;const o=this.o,h=this.h;const sp=el.querySelector('.txmid span');
-  if(sp){o.t=sp.innerText.replace(/\n+$/,'').trim().slice(0,180);sp.blur()}el.classList.add('hide');el.innerHTML='';this.o=this.h=null;document.body.classList.remove('txon');
+  if(sp){o.t=sp.innerText.replace(/\n+$/,'').trim().slice(0,180);sp.blur()}el.classList.add('hide');el.innerHTML='';this.o=this.h=null;document.body.classList.remove('txon');try{if(SC.st)SC.layout()}catch(e){}try{fitStage()}catch(e){}
   try{CLOG.add('tx_done',{n:(o.t||'').length,f:o.f||0,bg:o.bgs||0,c:o.c==='grad'?'grad':'x',al:o.al||'c'})}catch(e){}if(h&&h.done)h.done(o)},
  cancel(){if(this.on())this.close(true)},
  pickAt(x,y,end){const el=$('#txs'),lp=el.querySelector('.txloupe');const c=this.h&&this.h.sample?this.h.sample(x,y):null;lp.style.left=x+'px';lp.style.top=y+'px';lp.classList.add('on');
@@ -7725,7 +7725,7 @@ const SC={st:null,sel:null,
   $('#sc').classList.remove('hide');this.layout();this.drawBg();this.drawOv();this.tools();
   if(o.kind==='text')this.addText(true);if(o.kind==='music')this.musicSheet()},
  close(){TXS.cancel();this.stopAudio();const v=$('#scBg video');if(v){v.pause();v.removeAttribute('src')}$('#sc').classList.add('hide');this.st=null;this.sel=null},
- layout(){const a=$('#app').getBoundingClientRect();const H=a.height-300,W=a.width-16;let w=Math.min(W,H*9/16);const s=$('#scStage');s.style.width=w+'px';s.style.height=w*16/9+'px';s.style.fontSize=(w*.075)+'px'},
+ layout(){const a=$('#app').getBoundingClientRect(),tx=document.body.classList.contains('txon');if(!tx&&!document.documentElement.classList.contains('kb'))this._ah=a.height;const AH=tx?Math.max(a.height,this._ah||0):a.height;const H=AH-(tx?16:300),W=a.width-(tx?0:16);let w=Math.min(W,H*9/16);const s=$('#scStage');s.style.width=w+'px';s.style.height=w*16/9+'px';s.style.fontSize=(w*.075)+'px'},
  bgCss(i){const g=GR[i%GR.length];return `linear-gradient(160deg,${g[0]},${g[1]})`},
  drawBg(){const st=this.st,el=$('#scBg');el.innerHTML='';el.style.background=st.data||st.video?'#000':this.bgCss(st.bg);
   if(st.data&&st.kind!=='video'){el.innerHTML=`<img class="blur" src="${escU(st.data)}"><img class="fit" src="${escU(st.data)}">`}
