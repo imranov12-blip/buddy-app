@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-9TRZDm6S1ud9lqKJ+o7JS0/v7sCU4R1Xq3+o+2H/eYE='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-Pc5xMwrqxxiO7dZg8CmD/xadMg7NMqbCSlnCnMHzCzY='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -758,16 +758,19 @@ audio{max-width:230px;height:40px;display:block}
 .eact{position:absolute;bottom:0;left:0;right:0;display:flex;gap:10px;justify-content:center;padding:12px 14px calc(env(safe-area-inset-bottom) + 16px);z-index:3;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 .eact .btn{flex:1;max-width:200px}
 .eact .btn.alt{background:rgba(255,255,255,.92);color:#1E2A38}
+#ed .etools .ib{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.13);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#ed .etools .ib.on{background:#1FA39A}#edTxt.ib{font:800 17px "Readex Pro",system-ui,sans-serif;color:#fff;box-shadow:inset 0 0 0 2px #1FA39A}
+.edhint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:3;text-align:center;padding:0 24px;color:rgba(255,255,255,.75);font-size:12px;line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}#ed.hasTxt .edhint,.txon .edhint,#ed:has(#edOv.nopt) .edhint{display:none}
 </style>
 <section id="ed" class="full hide">
   <div id="edStage"><canvas id="edBase"></canvas><canvas id="edDraw"></canvas><div id="edItems"></div><div id="edOv"></div><i class="txg v"></i><i class="txg h"></i><div id="edTrash" class="txtrash"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></div></div>
   <div class="etools"><button class="ib" id="edX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button><span style="flex:1"></span>
-    <button class="ib" id="edTxt" aria-label="نص"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></button>
+    <button class="ib" id="edTxt" aria-label="نص">Aa</button>
     <button class="ib" id="edStk" aria-label="ملصق"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
     <button class="ib" id="edPen" aria-label="رسم"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>
     <button class="ib" id="edUndo" aria-label="تراجع"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-15-6.7L3 13"/></svg></button>
   </div>
   <div class="pal hide" id="edPal"></div>
+  <small class="edhint">اضغط على الصورة لإضافة نص · بإصبعين للتكبير والتدوير · اسحبه إلى السلة لحذفه</small>
   <div class="eact" id="edAct"></div>
 </section>
 
@@ -3213,7 +3216,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.177',APP_BUILT='2026-12-15';
+const APP_VER='1.0.178',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -5329,7 +5332,7 @@ $('#cVid').addEventListener('loadedmetadata',()=>{if(typeof PRO!=='undefined')se
 /* ---------- EDITOR ---------- */
 const ED={W:0,H:0,strokes:[],cur:null,pen:false,color:'#FFFFFF',opts:{},ov:[],stack:[]};
 const PCOL=['#FFFFFF','#1E2A38','#1F7FC4','#1FA39A','#5A3E9E','#F25C54','#F7B267','#2BB673'];
-function openEditor(canvas,opts){ED.opts=opts;ED.W=canvas.width;ED.H=canvas.height;ED.strokes=[];ED.pen=false;ED.ov=[];ED.stack=[];TXS.cancel();$('#edOv').innerHTML='';$('#edOv').classList.remove('nopt');
+function openEditor(canvas,opts){ED.opts=opts;ED.W=canvas.width;ED.H=canvas.height;ED.strokes=[];ED.pen=false;ED.ov=[];ED.stack=[];$('#ed').classList.remove('hasTxt');TXS.cancel();$('#edOv').innerHTML='';$('#edOv').classList.remove('nopt');
  const b=$('#edBase'),d=$('#edDraw');b.width=d.width=ED.W;b.height=d.height=ED.H;b.getContext('2d').drawImage(canvas,0,0);d.getContext('2d').clearRect(0,0,ED.W,ED.H);$('#edItems').innerHTML='';
  $('#edPal').innerHTML=PCOL.map(c=>`<button data-c="${escU(c)}" style="background:${c}" class="${escU(c===ED.color?'on':'')}" aria-label="لون"></button>`).join('');$('#edPal').classList.add('hide');$('#edPen').classList.remove('on');
  const a=opts.chat?`<button class="btn" data-x="snap">${I.ghost} إرسال سناب</button><button class="btn alt" data-x="img">${I.img} كصورة</button>`:`<button class="btn alt" data-x="story">${I.story} قصتي</button><button class="btn" data-x="to">${I.send} إرسال إلى…</button>`;
@@ -5351,7 +5354,7 @@ function dragify(d){let s=null,moved=false;d.addEventListener('pointerdown',e=>{
  d.addEventListener('pointermove',e=>{if(!s)return;const r=$('#edStage').getBoundingClientRect();const dx=(e.clientX-s.x)/r.width*100,dy=(e.clientY-s.y)/r.height*100;if(Math.abs(dx)+Math.abs(dy)>1)moved=true;d.dataset.x=Math.max(0,Math.min(100,s.ox+dx));d.dataset.y=Math.max(3,Math.min(97,s.oy+dy));posItem(d)});
  d.addEventListener('pointerup',()=>{if(s&&!moved){if(d.dataset.k==='txt')inputSheet('تعديل النص',d.textContent,v=>v.trim()?d.textContent=v:d.remove());else{const im=d.dataset.k==='img';d.dataset.s=im?(d.dataset.s>=46?22:+d.dataset.s+12):(d.dataset.s>=30?12:+d.dataset.s+6);posItem(d)}}s=null})}
 $('#edTxt').onclick=()=>edText();
-function edOvDraw(){const b=$('#edOv');b.innerHTML='';ED.ov.forEach((o,i)=>{const d=document.createElement('div');d.className='sct';d.dataset.i=i;const sp=document.createElement('span');sp.dir='auto';sp.textContent=o.t;d.appendChild(sp);TXS.style(d,sp,o);b.appendChild(d)})}
+function edOvDraw(){const b=$('#edOv');b.innerHTML='';$('#ed').classList.toggle('hasTxt',ED.ov.length>0);ED.ov.forEach((o,i)=>{const d=document.createElement('div');d.className='sct';d.dataset.i=i;const sp=document.createElement('span');sp.dir='auto';sp.textContent=o.t;d.appendChild(sp);TXS.style(d,sp,o);b.appendChild(d)})}
 // 1.0.175: the caption opens in the text studio; a tap on the photo adds one
 function edText(o){if(!o){o={t:'',x:.5,y:.62,s:1,r:0,c:'#ffffff',bgs:3,f:0,a:'',al:'c'};ED.ov.push(o);ED.stack.push(o)}
  const el=$(`#edOv .sct[data-i="${escU(ED.ov.indexOf(o))}"]`);if(el)el.style.visibility='hidden';
@@ -7668,11 +7671,22 @@ function txSample(el,cx,cy,alpha){try{if(!el)return null;const r=el.getBoundingC
  const c=document.createElement('canvas');c.width=c.height=1;const k=c.getContext('2d');k.drawImage(el,px,py,1,1,0,0,1,1);const d=k.getImageData(0,0,1,1).data;if(alpha&&d[3]<40)return null;
  return '#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
 // drag with one finger, pinch to resize and turn with two; snaps to the centre lines and deletes over the bin
-function txGest(box,cfg){const P=new Map();let g=null;const gd=()=>{const st=cfg.stage();return [st.querySelector('.txg.v'),st.querySelector('.txg.h')]};
+function txGest(box,cfg){const P=new Map(),F=new Map();let g=null,sup=0;const stg=cfg.stage();const gd=()=>{const st=cfg.stage();return [st.querySelector('.txg.v'),st.querySelector('.txg.h')]};
+ const base=()=>{const o=g.o;Object.assign(g,{r:cfg.stage().getBoundingClientRect(),x0:o.x,y0:o.y,s0:o.s||1,r0:o.r||0,p0:[...P.values()].map(p=>({...p}))})};
+ const hold=(d,o,id,x,y)=>{P.set(id,{x,y});try{d.setPointerCapture(id)}catch(er){}if(!g)g={o,d,sp:d.firstElementChild,moved:false,sx:false,sy:false,over:false};if(P.size>1)g.multi=true;base()};
  box.addEventListener('pointerdown',e=>{const d=e.target.closest('.sct');if(!d||!box.contains(d)||TXS.on())return;const o=cfg.list()[+d.dataset.i];if(!o)return;
-  P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{d.setPointerCapture(e.pointerId)}catch(er){}if(!g)g={o,d,sp:d.firstElementChild,moved:false,sx:false,sy:false,over:false};
-  Object.assign(g,{r:cfg.stage().getBoundingClientRect(),x0:o.x,y0:o.y,s0:o.s||1,r0:o.r||0,p0:[...P.values()].map(p=>({...p}))});e.preventDefault();e.stopPropagation()});
- box.addEventListener('pointermove',e=>{if(!g||!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const pts=[...P.values()];const {o,d,r}=g;
+  if(g)hold(g.d,g.o,e.pointerId,e.clientX,e.clientY);else hold(d,o,e.pointerId,e.clientX,e.clientY);e.preventDefault();e.stopPropagation()});
+ // a finger on the picture itself: joins a text already held, or two such fingers pick up the nearest text
+ stg.addEventListener('pointerdown',e=>{if(TXS.on()||box.classList.contains('nopt')||e.target.closest('.sct,.it'))return;
+  if(g){hold(g.d,g.o,e.pointerId,e.clientX,e.clientY);e.preventDefault();return}
+  F.set(e.pointerId,{x:e.clientX,y:e.clientY});if(F.size<2)return;const ds=[...box.querySelectorAll('.sct')];if(!ds.length)return;
+  const two=[...F.entries()].slice(-2),mx=(two[0][1].x+two[1][1].x)/2,my=(two[0][1].y+two[1][1].y)/2;let best=null,bd=1e9;
+  ds.forEach(d=>{const r=d.getBoundingClientRect(),k=Math.hypot(r.left+r.width/2-mx,r.top+r.height/2-my);if(k<bd){bd=k;best=d}});
+  const o=cfg.list()[+best.dataset.i];if(!o)return;F.clear();two.forEach(([id,p])=>hold(best,o,id,p.x,p.y));e.preventDefault()});
+ const fup=e=>F.delete(e.pointerId);stg.addEventListener('pointerup',fup);stg.addEventListener('pointercancel',fup);
+ // a two-finger gesture must not also count as a tap that adds a new text
+ stg.addEventListener('click',e=>{if(Date.now()-sup<350){e.stopImmediatePropagation();e.preventDefault()}},true);
+ stg.addEventListener('pointermove',e=>{if(!g||!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const pts=[...P.values()];const {o,d,r}=g;
   if(pts.length>=2&&g.p0.length>=2){const [a,b]=pts,[a0,b0]=g.p0;const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y),ang=(p,q)=>Math.atan2(q.y-p.y,q.x-p.x);
    o.s=Math.max(.35,Math.min(4,g.s0*dist(a,b)/Math.max(10,dist(a0,b0))));if(o.bgs!==3){let rr=g.r0+(ang(a,b)-ang(a0,b0))*180/Math.PI;const n=((rr%360)+540)%360-180;if(Math.abs(n)<4)rr-=n;o.r=rr}g.moved=true}
   else{const p0=g.p0[0];if(!g.moved&&Math.hypot(e.clientX-p0.x,e.clientY-p0.y)<6)return;let nx=Math.max(0,Math.min(1,g.x0+(e.clientX-p0.x)/r.width)),ny=Math.max(0,Math.min(1,g.y0+(e.clientY-p0.y)/r.height));
@@ -7682,10 +7696,10 @@ function txGest(box,cfg){const P=new Map();let g=null;const gd=()=>{const st=cfg
     if(ov&&!g.over)try{navigator.vibrate&&navigator.vibrate(12)}catch(er){}g.over=ov;tr.classList.toggle('on',ov);d.classList.toggle('del',ov)}}
   TXS.style(d,g.sp,o)});
  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(!g)return;const o=g.o;
-  if(P.size){Object.assign(g,{x0:o.x,y0:o.y,s0:o.s||1,r0:o.r||0,p0:[...P.values()].map(p=>({...p}))});return}
-  const {moved,over}=g;g=null;const [gv,gh]=gd();gv&&gv.classList.remove('on');gh&&gh.classList.remove('on');const tr=cfg.trash();tr&&tr.classList.remove('show','on');
+  if(P.size){base();return}
+  const {moved,over,multi}=g;g=null;if(multi)sup=Date.now();const [gv,gh]=gd();gv&&gv.classList.remove('on');gh&&gh.classList.remove('on');const tr=cfg.trash();tr&&tr.classList.remove('show','on');
   if(!moved)cfg.tap(o);else if(over){try{CLOG.add('tx_del',{})}catch(er){}cfg.del(o)}};
- box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up)}
+ stg.addEventListener('pointerup',up);stg.addEventListener('pointercancel',up)}
 function txWrap(x,t,w){const out=[];for(const para of String(t||'').split('\n')){let line='';for(const word of para.split(' ')){const tryL=line?line+' '+word:word;if(x.measureText(tryL).width<=w||!line){line=tryL;
   while(x.measureText(line).width>w&&line.length>1){let k=line.length-1;while(k>1&&x.measureText(line.slice(0,k)).width>w)k--;out.push(line.slice(0,k));line=line.slice(k)}}else{out.push(line);line=word}}out.push(line)}return out}
 // paints a text the same way the screen shows it, for saving a photo
@@ -8425,7 +8439,7 @@ addEventListener('popstate',()=>{if(BACK.skip){BACK.skip--;setTimeout(()=>BACK.s
 {let q=0;new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;BACK.sync()},40)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}
 Object.assign(EN,{'مسودة:':'Draft:','الرسالة الأصلية لم تعد متاحة':'The original message is no longer available','إزالة':'Remove','تحديد':'Select','عدة رسائل معاً':'several at once','إلغاء التحديد':'Cancel selection','حذف لدى الجميع':'Delete for everyone','حذف لدي':'Delete for me','حذف رسائلي لدى الجميع':'Delete my messages for everyone','الحذف لدى الجميع متاح لرسائلك فقط.':'Delete for everyone works only on your own messages.','إلغاء':'Cancel','اضغط لتحديد المزيد · اضغط مطولاً لتحديد كل ما بينهما':'Tap to select more · long-press to select everything in between','تم التراجع ✓':'Undone ✓'});
 Object.assign(EN,{'مسودة:':'Draft:','مستوى الصوت':'Volume','عادي':'Normal','عالٍ':'Loud','عالٍ جداً':'Very loud','تنبيهات Ping والرسائل':'Ping & message alerts','تفعيل الإشعارات':'Enable notifications','تم تفعيل الإشعارات ✓':'Notifications enabled ✓','لم يتم السماح بالإشعارات':'Notifications not allowed','يريد انتباهك':'wants your attention'});
-Object.assign(EN,{'إغلاق':'Close','حركة النص':'Text motion','محاذاة النص':'Align text','خلفية النص':'Text background','لون النص':'Text colour','حجم النص':'Text size','اختيار لون':'Pick a colour','المس الصورة لأخذ لونها':'Touch the photo to take its colour','أخذ لون من الصورة':'Take a colour from the photo','لون':'Colour','بدون خلفية':'No background','خلفية شفافة':'See-through background','ملصق':'Sticker','شريط':'Band','حدود مضيئة':'Glowing outline','تشارك شاشتك الآن':'You are sharing your screen','أوقفت مشاركة الشاشة':'Screen sharing stopped','مسودة:':'Draft:','صور':'Photos','التقط الآن':'Take one now','اختر صورة أو أكثر':'Pick one or more photos','الطويل يُقسَّم كل 30 ثانية':'Long videos are split every 30 seconds','خلفيات ملوّنة':'Colourful backgrounds','مقطوعات أصلية أو من جهازك':'Original tracks or from your phone','نص أو موسيقى':'text or music',
+Object.assign(EN,{'إغلاق':'Close','حركة النص':'Text motion','محاذاة النص':'Align text','خلفية النص':'Text background','لون النص':'Text colour','حجم النص':'Text size','اختيار لون':'Pick a colour','المس الصورة لأخذ لونها':'Touch the photo to take its colour','أخذ لون من الصورة':'Take a colour from the photo','لون':'Colour','بدون خلفية':'No background','خلفية شفافة':'See-through background','ملصق':'Sticker','شريط':'Band','حدود مضيئة':'Glowing outline','تشارك شاشتك الآن':'You are sharing your screen','اضغط على الصورة لإضافة نص · بإصبعين للتكبير والتدوير · اسحبه إلى السلة لحذفه':'Tap the photo to add text · two fingers to resize and turn · drag to the bin to delete','أوقفت مشاركة الشاشة':'Screen sharing stopped','مسودة:':'Draft:','صور':'Photos','التقط الآن':'Take one now','اختر صورة أو أكثر':'Pick one or more photos','الطويل يُقسَّم كل 30 ثانية':'Long videos are split every 30 seconds','خلفيات ملوّنة':'Colourful backgrounds','مقطوعات أصلية أو من جهازك':'Original tracks or from your phone','نص أو موسيقى':'text or music',
 'إشعارات القصص':'Story notifications','إشعارات البدز':'Buds notifications','عرض الكل':'See all','لا إعجابات على قصصك بعد. عندما يُعجب أحد بقصتك يظهر هنا.':'No likes on your stories yet. When someone likes your story, it shows up here.','لا إعجابات على قصصك بعد':'No likes on your stories yet','لا تفاعلات على البدز الخاصة بك بعد':'No activity on your Buds yet','أُعجب بقصتك':'liked your story','أُعجب بالبدز الخاص بك':'liked your Bud',
 'البدز التي نشرتها':'My Buds','مشاهدة':'views','إعجاب':'likes','لم تنشر أي بدز بعد':'You haven\'t posted any Buds yet','تم نسخ الرابط — الصقه في أي تطبيق':'Link copied — paste it in any app',
 'المفضلة':'Favourites','⭐ المفضلة':'⭐ Favourites','اختر وارفع صوراً متحركة من معرض الصور الخاص بك':'Pick and upload animated pictures from your gallery','حوّل أي مقطع فيديو إلى ملصق متحرك فريد':'Turn any video into a one-of-a-kind animated sticker','رائج':'Trending','🔥 رائج':'🔥 Trending',
