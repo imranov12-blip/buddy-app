@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-Pc5xMwrqxxiO7dZg8CmD/xadMg7NMqbCSlnCnMHzCzY='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-Gz6EvuCQwiuqtdbm1SUk+pamavRJeR9EA1HLvYW5Vws='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1177,7 +1177,7 @@ audio{max-width:230px;height:40px;display:block}
 .bnv{justify-items:center;text-align:center}.bnname{font-size:16.5px}.bnago{color:var(--mut);margin-top:-8px;font-size:12.5px}
 .bnrx{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.bnrx button{width:46px;height:46px;border-radius:50%;background:var(--soft);font-size:24px;transition:transform .12s}.bnrx button:active{transform:scale(1.25)}
 .bnrep{display:flex;gap:8px;width:100%}.bnrep .in{flex:1;margin:0}.bnrep .btn{width:50px;flex:none;padding:0;display:grid;place-items:center;margin:0}.bnrep svg{width:20px;height:20px}
-.bnq{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:6px}.bnq b{font-size:12px;color:var(--mut);font-weight:600}.m.me .bnq b{color:rgba(255,255,255,.85)}
+.bnq{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:6px}.bnq b{font-size:12px;color:var(--mut);font-weight:600}.m.me .bnq b{color:rgba(255,255,255,.85)}.bnq.bnq b,.m.me .bnq.bnq b{color:var(--b1);background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:4px 12px;font-size:11.5px;font-weight:500;line-height:1.4}#chat.cdark .bnq.bnq.bnq b{background:rgba(0,0,0,.35);color:#fff;border-color:transparent}.m.me .bub.stk .meta{color:var(--mut)}.m.me .bub.stk .tk.rd{color:var(--b2);text-shadow:none}
 .bnsw{display:grid;place-items:center}.bnsw[data-c="0"]::after{content:"Aa";font-size:13px;font-weight:700;color:var(--ink)}.bnsw[data-c="11"],.bnsw[data-c="19"]{box-shadow:0 0 0 1px var(--line),inset 0 0 0 1px rgba(255,255,255,.18)}.bnsw.on[data-c="11"],.bnsw.on[data-c="19"]{box-shadow:0 0 0 2.5px var(--b1)}
 .meet{min-width:240px;max-width:300px;white-space:normal}.mth{display:flex;gap:10px;align-items:flex-start}.mti{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#2F9BE8,#5A3E9E);color:#fff}.mti svg{width:22px;height:22px}.mtx{display:grid;gap:2px;min-width:0}.mtx b{font-size:15.5px;line-height:1.35}.mtx small{color:var(--mut);font-size:12.5px;display:flex;gap:4px;align-items:center}.mtx small svg{width:14px;height:14px}
 .mtr{display:flex;gap:6px;margin-top:10px}.mtb{flex:1;min-height:38px;border-radius:12px;background:var(--soft);font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap;padding:0 6px}.mtb.on{background:var(--grad);color:#fff}.mtb b{font-weight:700;opacity:.85}
@@ -3216,7 +3216,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.178',APP_BUILT='2026-12-15';
+const APP_VER='1.0.179',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
