@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-XBfC1YhthQRAyapxSiG9+BumSExQ/00wgoRa74t86JQ='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-B1uKSg5+fK/dlv9wRz5y2CszpE/nyd4xGUYaZQIoJHU='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3139,7 +3139,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.170',APP_BUILT='2026-12-15';
+const APP_VER='1.0.171',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -4908,7 +4908,7 @@ const CAMX={AR:['full','4:3','1:1','16:9'],PQ:{HD:1920,FHD:2560,'4K':4096,MAX:81
  get ar(){const v=ls.get('buddy_cam_ar');return this.AR.includes(v)?v:'full'},set ar(v){ls.set('buddy_cam_ar',v)},
  // 1.0.159: the highest quality is the default (new keys, so an older lower choice does not hold people back)
  get pq(){const v=ls.get('buddy_cam_pq2');return this.PQ[v]?v:(PERF.lite?'FHD':'MAX')},set pq(v){ls.set('buddy_cam_pq2',v)},
- get vq(){const v=ls.get('buddy_cam_vq2');return this.VQ[v]?v:(PERF.lite?'FHD':'4K')},set vq(v){ls.set('buddy_cam_vq2',v)},
+ get vq(){const v=ls.get('buddy_cam_vq3');return this.VQ[v]?v:'FHD'},set vq(v){ls.set('buddy_cam_vq3',v)},
  arName(v){return v==='full'?L('كامل'):v},
  photoMax(){const m=this.PQ[this.pq];if(PERF.lite)return Math.min(m,2560);return m>4096&&(navigator.deviceMemory||4)<6?4096:m},
  fok:null,filterOK(){if(this.fok!=null)return this.fok;try{const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d',{willReadFrequently:true});x.filter='grayscale(1)';x.fillStyle='#f00';x.fillRect(0,0,2,2);const d=x.getImageData(0,0,1,1).data;this.fok=Math.abs(d[0]-d[1])<40}catch(e){this.fok=false}return this.fok}};
@@ -5040,8 +5040,8 @@ const CAMREC={mr:null,t:0,lp:null,justRec:false,max:30000,STORY:30000,LONG:18000
   if(CAM.lens||CAM.dz>1||CAMX.ar!=='full'||PRO.swParams()){try{this.comp=this.compose();vtrack=this.comp.track;vt={width:this.comp.w,height:this.comp.h,frameRate:30}}catch(e){if(this.comp)this.comp.alive=false;this.comp=null;CLOG.add('cam_comp_fail',{name:e&&e.name})}}
   const tracks=[vtrack,...(mic?mic.getAudioTracks():[])];const ms=new MediaStream(tracks);const px=(vt.width||1280)*(vt.height||720);
   const mime=this.mime();const fps=vt.frameRate||30;const vbr=Math.round(Math.min(CAMX.vq==='4K'?11.5e6:8e6,Math.max(2.5e6,px*Math.min(fps,30)*.12)));let mr;try{mr=new MediaRecorder(ms,{mimeType:mime||undefined,videoBitsPerSecond:vbr,audioBitsPerSecond:PRO.nr?128000:192000})}catch(e){mr=new MediaRecorder(ms)}
-  const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstop=()=>{if(mic)mic.getTracks().forEach(t=>t.stop());if(this.comp){this.comp.alive=false;try{this.comp.track.stop()}catch(e){}this.comp=null}const type=(mr.mimeType||mime||'video/webm').split(';')[0];const blob=new Blob(ch,{type});this.mr=null;this.done(blob)};
-  this.mr=mr;this.mic=mic;mr.start(1000);this.t=Date.now();$('#cam').classList.add('rec');$('#camRT').classList.remove('hide');try{navigator.vibrate?.(30)}catch(e){}
+  const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstop=()=>{if(mic)mic.getTracks().forEach(t=>t.stop());if(this.comp){this.comp.alive=false;try{this.comp.track.stop()}catch(e){}this.comp=null}const type=(mr.mimeType||mime||'video/webm').split(';')[0];const blob=new Blob(ch,{type});this.mr=null;try{const ms=Date.now()-this.t;CLOG.add('cam_rec',{...(this.rinfo||{}),ms,sz:blob.size,kbps:Math.round(blob.size*8/Math.max(1,ms)),fps:Math.round((this.fc||0)*10000/Math.max(1,ms))/10})}catch(e){}this.done(blob)};
+  this.mr=mr;this.mic=mic;mr.start(1000);this.t=Date.now();this.fc=0;this.rinfo={w:vt.width||0,h:vt.height||0,comp:!!this.comp,vq:CAMX.vq,vbr};try{const vv=CAM.src;if(vv&&vv.requestVideoFrameCallback){const cb=()=>{if(this.mr!==mr)return;this.fc++;vv.requestVideoFrameCallback(cb)};vv.requestVideoFrameCallback(cb)}}catch(e){}$('#cam').classList.add('rec');$('#camRT').classList.remove('hide');try{navigator.vibrate?.(30)}catch(e){}
   const tick=()=>{if(!this.mr)return;const el=Date.now()-this.t;$('#camRT').textContent='● '+fmtDur(el/1000);$('#camShot').style.setProperty('--p',Math.min(1,el/this.max));if(el>=this.max)return this.stop();requestAnimationFrame(tick)};tick()},
  compose(){const v=CAM.src,SW=v.videoWidth,SH=v.videoHeight;if(!SW||!SH)throw new Error('nosize');const cr=camCrop(SW,SH);const sh=Math.min(CAMX.VQ[CAMX.vq],1080,Math.min(cr[2],cr[3]));const k=sh/Math.min(cr[2],cr[3]);
   const w=Math.round(cr[2]*k/2)*2,h=Math.round(cr[3]*k/2)*2;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const oc=document.createElement('canvas');oc.width=w;oc.height=h;const ox=oc.getContext('2d');
