@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
@@ -58,6 +59,8 @@ public class MainActivity extends Activity {
   Bridge bridge;
   /** 2.0.19: Buddy's own call screen is showing over the lock screen (opened by an incoming call) */
   boolean lockCall;
+  /** 2.0.20: Buddy's camera is open in the page, so the volume buttons work as its shutter */
+  volatile boolean volCapture;
   final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
 
   @Override protected void onCreate(Bundle saved) {
@@ -84,6 +87,7 @@ public class MainActivity extends Activity {
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
     bridge = new Bridge(this);
     web.addJavascriptInterface(bridge, "BuddyAndroid");
+    web.addJavascriptInterface(new VolumeBridge(this), "BuddyNativeVolume");
     web.setWebViewClient(new Client());
     web.setWebChromeClient(new Chrome());
     web.setDownloadListener((url, ua, cd, mime, len) -> download(url, ua, cd, mime));
@@ -179,9 +183,24 @@ public class MainActivity extends Activity {
     // the call screen is showing in Buddy itself: its own ring takes over from the phone's ringtone
     if (bridge != null && "incoming".equals(bridge.lastState)) Notifier.cancelCall(this);
     new Thread(() -> NLog.flush(this)).start();
+    // 2.0.20: the camera state was cleared on pause; the page sends it again on its next check
+    js("try{VOLK.on=null}catch(e){}");
+  }
+
+  // 2.0.20: while the camera is open, volume up/down press and release go to the page's shutter and the volume stays as it is
+  @Override public boolean dispatchKeyEvent(KeyEvent e) {
+    int k = e.getKeyCode();
+    if (volCapture && web != null && customView == null && (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+      String dir = k == KeyEvent.KEYCODE_VOLUME_UP ? "up" : "down";
+      if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) js("window.BuddyVolKey&&BuddyVolKey('" + dir + "','down')");
+      else if (e.getAction() == KeyEvent.ACTION_UP) js("window.BuddyVolKey&&BuddyVolKey('" + dir + "','up')");
+      return true;
+    }
+    return super.dispatchKeyEvent(e);
   }
 
   @Override protected void onPause() {
+    volCapture = false;
     foreground = false;
     CookieManager.getInstance().flush();
     super.onPause();
