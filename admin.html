@@ -181,6 +181,8 @@ textarea.in{min-height:80px;resize:vertical}
 @media (max-width:380px){.rgrid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}}
 .pill.pro{background:#1FA39A22;color:#1FA39A}.pill.pro svg{width:14px;height:14px}
 .kycimg{display:block;max-width:100%;max-height:260px;border-radius:12px;border:1px solid var(--line)}
+.tshots{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.tshots img{display:block;height:200px;max-width:100%;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:var(--bg)}
+.ttrail{margin:8px 0;font-size:13px}.ttrail summary{cursor:pointer;color:var(--c1)}.ttrail ol{margin:6px 0 0;padding-inline-start:22px;color:var(--mut);font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
 /* 1.0.141: buttons respond at once on phones */
 button,.kpi,tr.ck,[data-user],[data-go]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;user-select:none;-webkit-user-select:none}
 .btn,.chips button,.ib,.uc{transition:transform .08s ease,filter .12s ease}
@@ -258,7 +260,7 @@ const EN={'لوحة التحكم':'Admin panel','تشغيل':'Play','إغلاق'
 'هذه الميزة ضمن المراحل القادمة من لوحة التحكم.':'This feature is part of the next stages of the panel.','متصل الآن':'Online now','جدد هذا الأسبوع':'New this week','موثّقون':'Verified','موقوفون':'Suspended','محظورون':'Banned','إجمالي المستخدمين':'Total users',
 'اليوم':'Today','أمس':'Yesterday','موقوف حتى':'Suspended until','لم يُحدد':'Not set','تحديث':'Refresh'};
 const T=s=>LANG==='en'&&EN[s]||s;
-Object.assign(EN,{'نوع الطلب':'Request type','كل الأنواع':'All types','مجاني':'Free','سنوي':'Yearly','شهري':'Monthly','حالة الحساب':'Account','محظور':'Banned','موقوف':'Suspended','نشط':'Active','بلاغ':'reports','السجل التجاري':'Commercial register','الهوية':'ID','عرض الوثيقة':'View document','تعذّر فتح الوثيقة':'Couldn’t open the document','الموافقة تمنح الاشتراك والشارة الفيروزية يدوياً، لأن الدفع غير مربوط بعد.':'Approving grants the subscription and turquoise badge by hand, since payment isn’t connected yet.','تُحذف صورة الوثيقة بعد القرار.':'The document photo is deleted after the decision.',
+Object.assign(EN,{'البلاغات التقنية':'Technical reports','جديد':'New','جديدة':'New','بدء المراجعة':'Start review','إعادة فتح':'Reopen','نسخة Buddy':'Buddy version','الجهاز':'Device','الشاشة':'Screen','الشبكة':'Network','غير متصل':'Offline','الشاشة المفتوحة':'Open screen','آخر تحديث':'Last update','عرض لقطات الشاشة':'Show screenshots','تعذّر فتح اللقطات':'Could not open the screenshots','آخر ما ضغطه المستخدم قبل البلاغ':'Last taps before the report','ملاحظة داخلية (اختياري)':'Internal note (optional)','لا توجد بلاغات تقنية هنا':'No technical reports here','مشكلات تقنية يرسلها المستخدمون من صفحة حسابي. لا يرى المستخدم بلاغه بعد إرساله.':'Technical problems users send from My Account. Users do not see their report after sending.','نوع الطلب':'Request type','كل الأنواع':'All types','مجاني':'Free','سنوي':'Yearly','شهري':'Monthly','حالة الحساب':'Account','محظور':'Banned','موقوف':'Suspended','نشط':'Active','بلاغ':'reports','السجل التجاري':'Commercial register','الهوية':'ID','عرض الوثيقة':'View document','تعذّر فتح الوثيقة':'Couldn’t open the document','الموافقة تمنح الاشتراك والشارة الفيروزية يدوياً، لأن الدفع غير مربوط بعد.':'Approving grants the subscription and turquoise badge by hand, since payment isn’t connected yet.','تُحذف صورة الوثيقة بعد القرار.':'The document photo is deleted after the decision.',
 'أسعار Buddy Pro':'Buddy Pro prices','تظهر هذه الأسعار في شاشة Buddy Pro داخل التطبيق. اترك الحقل فارغاً ليظهر «قريباً».':'These prices show on the Buddy Pro screen in the app. Leave a field empty to show “Soon”.','الشهري':'Monthly','السنوي':'Yearly','العملة':'Currency','حفظ الأسعار':'Save prices','يغيّر المالك فقط الأسعار.':'Only the owner changes prices.','كيف يعمل الاشتراك الآن':'How subscribing works now','الدفع':'Payment','غير مربوط ببوابة دفع بعد، ولا يُخصم أي مبلغ داخل التطبيق.':'Not connected to a payment gateway yet, and nothing is charged in the app.','الطلب':'Request','يرفع المستخدم صورة الهوية أو السجل التجاري ونبذة، ويظهر الطلب في «طلبات التوثيق».':'The user uploads an ID or commercial register and a bio, and the request shows in Verification requests.','الموافقة':'Approval','تمنح الشارة الفيروزية واشتراكاً لمدة شهر أو سنة، وتُزال الشارة تلقائياً عند الانتهاء.':'Grants the turquoise badge and a month or year of subscription, and the badge comes off on expiry.',
 'الاشتراكات':'Subscriptions','فعّال':'active','الخطة':'Plan','السعر':'Price','ينتهي':'Ends','منتهٍ':'Expired','ملغى':'Cancelled','إلغاء':'Cancel','لا توجد اشتراكات بعد':'No subscriptions yet','اكتب السعر رقماً أكبر من صفر':'Enter a price above zero','إلغاء الاشتراك':'Cancel subscription','تُزال الشارة الفيروزية فوراً إذا لم يكن له اشتراك آخر.':'The turquoise badge comes off now unless they have another subscription.','المحتوى والإعدادات':'Content & settings','الكلمات المحظورة':'Banned words','مشرف':'Moderator','المثبّتة':'Pinned','المخفية':'Hidden','ابحث في البدز أو باسم المستخدم...':'Search Buds or usernames...','البدز المثبّتة تظهر أولاً للجميع، وحدها الأقصى 5.':'Pinned Buds show first for everyone, up to 5.','لا توجد بدز هنا':'No Buds here','مثبّت':'Pinned','مخفي':'Hidden','مشاهدة':'views','تعليقات':'comments','إظهار':'Unhide','إخفاء':'Hide','إلغاء التثبيت':'Unpin','تثبيت':'Pin','حذف':'Delete',
 'إخفاء البدز':'Hide Bud','حذف البدز':'Delete Bud','حذف التعليق':'Delete comment','لن يراه أحد غير صاحبه، ويمكنك إظهاره لاحقاً.':'Only its owner will see it, and you can unhide it later.','السبب (يظهر لصاحب البدز)':'Reason (shown to the owner)','سيُحذف البدز وتعليقاته نهائياً ولا يمكن استرجاعه.':'The Bud and its comments are deleted for good.','السبب (يُحفظ في السجل)':'Reason (kept in the log)','سيُحذف التعليق وردوده نهائياً.':'The comment and its replies are deleted for good.',
@@ -275,6 +277,7 @@ const IC={
  dash:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>',
  users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .6 3.2 2.4 3.5 5.2"/></svg>',
  shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.3-7.5 9.5-4.3-1.2-7.5-5-7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.4-4.6"/></svg>',
+ bug:'<svg viewBox="0 0 24 24"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M3.5 13H7M17 13h3.5M4.5 8.5 7.4 10M19.5 8.5 16.6 10M4.5 18.5 7.4 17M19.5 18.5 16.6 17"/></svg>',
  flag:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
  log:'<svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/></svg>',
  pin:'<svg viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3zM12 14v6"/></svg>',
@@ -295,10 +298,10 @@ const IC={
  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
  ext:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>'};
 const PAL=['#1F7FC4','#1FA39A','#5A3E9E','#C2410C','#BE185D','#0E7490','#4D7C0F','#7C3AED'];
-const NAV=[['dash','لوحة القيادة','dash'],['users','إدارة المستخدمين','users'],['verify','طلبات التوثيق','shield'],['pro','Buddy Pro','badge'],['reports','إدارة المحتوى والبلاغات','flag'],['content','إخفاء وتثبيت البدز','pin'],['words','الكلمات المحظورة','ban',1],['push','الإشعارات والحملات','bell',1],['media','الملصقات والموسيقى','img',1],['roles','الأدوار والصلاحيات','gear',1],['log','سجل النشاطات','log']];
+const NAV=[['dash','لوحة القيادة','dash'],['users','إدارة المستخدمين','users'],['verify','طلبات التوثيق','shield'],['pro','Buddy Pro','badge'],['reports','إدارة المحتوى والبلاغات','flag'],['tech','البلاغات التقنية','bug'],['content','إخفاء وتثبيت البدز','pin'],['words','الكلمات المحظورة','ban',1],['push','الإشعارات والحملات','bell',1],['media','الملصقات والموسيقى','img',1],['roles','الأدوار والصلاحيات','gear',1],['log','سجل النشاطات','log']];
 const SOON=[];
 const navList=()=>NAV.filter(x=>!x[3]||A.role==='owner');
-const A={vtype:'all',subs:null,prices:null,kyc:{},role:'moderator',cf:'all',cq:'',clim:60,reels:null,words:null,bcs:null,banners:null,assets:null,roles:null,sb:null,me:null,page:'dash',stats:null,range:'daily',vr:null,rp:null,users:null,uq:'',uf:'all',vtab:'pending',rtab:'open',log:null};
+const A={vtype:'all',subs:null,prices:null,kyc:{},role:'moderator',cf:'all',cq:'',clim:60,reels:null,words:null,bcs:null,banners:null,assets:null,roles:null,sb:null,me:null,page:'dash',stats:null,range:'daily',vr:null,rp:null,users:null,uq:'',uf:'all',vtab:'pending',rtab:'open',log:null,tr:null,ttab:'open',tshot:{}};
 
 /* ---------- helpers ---------- */
 function avH(u,n){u=u||{};const s=u.avatar||'';const ok=/^data:image\//.test(s)||/^https:\/\//.test(s);
@@ -347,12 +350,12 @@ async function boot(){showGate('loading');
 
 /* ---------- chrome ---------- */
 function drawChrome(){const st=A.stats||{};
- $('#nav').innerHTML=navList().map(([k,t,i])=>{const c=k==='verify'?st.verify_pending:k==='reports'?st.reports_pending:0;return (k==='content'?`<div class="navsep">${T('المحتوى والإعدادات')}</div>`:'')+`<button data-p="${k}" class="${A.page===k?'on':''}">${IC[i]}<span>${T(t)}</span>${c?`<span class="cnt">${c}</span>`:''}</button>`}).join('');
+ $('#nav').innerHTML=navList().map(([k,t,i])=>{const c=k==='verify'?st.verify_pending:k==='reports'?st.reports_pending:k==='tech'?st.tech_new:0;return (k==='content'?`<div class="navsep">${T('المحتوى والإعدادات')}</div>`:'')+`<button data-p="${k}" class="${A.page===k?'on':''}">${IC[i]}<span>${T(t)}</span>${c?`<span class="cnt">${c}</span>`:''}</button>`}).join('');
  const nm=A.me.name||A.me.username||'';
  $('#mecard').innerHTML=`${avH(A.me,44)}<div style="min-width:0"><b>${esc(nm)}</b><small>${T(A.role==='owner'?'الإدارة العامة':'مشرف')}</small></div><button class="x" id="outB" title="${T('تسجيل الخروج')}">${IC.out}</button>`;
  $('#hello').textContent=(LANG==='ar'?'مرحباً، ':'Welcome, ')+nm+' 👋';
  $('#meAv').innerHTML=avH(A.me,44);
- const pend=(st.verify_pending||0)+(st.reports_pending||0);$('#bellDot').classList.toggle('hide',!pend);
+ const pend=(st.verify_pending||0)+(st.reports_pending||0)+(st.tech_new||0);$('#bellDot').classList.toggle('hide',!pend);
  $('#outB').onclick=()=>ask(T('تسجيل الخروج'),'',[],async()=>{await A.sb.auth.signOut({scope:'local'});showGate('login')});
  applyTheme();applyLang()}
 function go(p){if(!navList().some(x=>x[0]===p))p='dash';A.page=p;if(location.hash.slice(1)!==p)history.replaceState(null,'','#'+p);document.body.classList.remove('menu');if($('#drawer').classList.contains('hide'))$('#ov').classList.add('hide');drawChrome();render();window.scrollTo(0,0)}
@@ -362,6 +365,7 @@ async function render(){const v=$('#view');const p=A.page;
   else if(p==='users'){if(!A.users)v.innerHTML=`<div class="empty">${T('جارٍ التحميل…')}</div>`;await loadUsers();if(A.page==='users')drawUsers()}
   else if(p==='verify'){await loadVR(A.vtab==='all'?'all':A.vtab);if(A.page==='verify')drawVerify()}
   else if(p==='reports'){await loadRP();if(A.page==='reports')drawReports()}
+  else if(p==='tech'){if(!A.tr)v.innerHTML=`<div class="empty">${T('جارٍ التحميل…')}</div>`;await loadTR();if(A.page==='tech')drawTech()}
   else if(p==='log'){A.log=await rpc('admin_log_list',{lim:200});if(A.page==='log')drawLog()}
   else if(p==='content'){if(!A.reels)v.innerHTML=`<div class="empty">${T('جارٍ التحميل…')}</div>`;await loadReels();if(A.page==='content')drawContent()}
   else if(p==='pro'){const [sb,pp]=await Promise.all([rpc('admin_subs'),A.sb.from('app_settings').select('value').eq('key','pro').maybeSingle()]);A.subs=sb;A.prices=(pp.data&&pp.data.value)||{};if(A.page==='pro')drawPro()}
@@ -371,7 +375,9 @@ async function render(){const v=$('#view');const p=A.page;
   else if(p==='roles'){A.roles=await rpc('admin_roles_list');if(A.page==='roles')drawRoles()}
   else drawSoon(p);
  }catch(e){console.error(e);v.innerHTML=`<div class="card empty">${T('تعذّر تنفيذ العملية')} <button class="btn gh" onclick="render()">${T('تحديث')}</button></div>`}}
-async function loadStats(){A.stats=await rpc('admin_stats');drawChrome()}
+async function loadStats(){const [s,n]=await Promise.all([rpc('admin_stats'),techNew()]);A.stats=Object.assign({},s||{},{tech_new:n});drawChrome()}
+async function techNew(){try{const {count,error}=await A.sb.from('tech_reports').select('id',{count:'exact',head:true}).eq('status','new');return error?0:(count||0)}catch(e){return 0}}
+async function loadTR(){A.tr=await rpc('admin_tech_reports',{p_status:A.ttab})}
 async function loadVR(st){A.vr=await rpc('admin_verify_list',{p_status:st});A.vrst=st}
 async function loadRP(){A.rp=await rpc('admin_reports',{p_status:A.rtab})}
 async function loadUsers(){A.users=await rpc('admin_users',{q:A.uq,lim:200,off:0})}
@@ -504,6 +510,29 @@ function drawReports(){const v=$('#view');const rows=A.rp||[];
   <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin-top:8px">${open?`<button class="btn ok" data-rs="resolved" data-id="${r.id}">${T('تم الحل ✓')}</button><button class="btn gh" data-rs="rejected" data-id="${r.id}">${T('رفض البلاغ')}</button>`:''}
   ${r.preview&&r.type==='reel'?`<button class="btn gh" data-cra="hide" data-id="${esc(r.target)}">${IC.ban}${T('إخفاء البدز')}</button><button class="btn no" data-cra="delete" data-id="${esc(r.target)}">${IC.x}${T('حذف البدز')}</button>`:''}${r.preview&&r.type==='comment'?`<button class="btn no" data-cra="cdel" data-id="${esc(r.target)}">${IC.x}${T('حذف التعليق')}</button>`:''}
   ${tu&&!tu.admin&&tu.acct_state==='active'?`<button class="btn gh" data-rsus="${tu.id}">${IC.lock}${T('إيقاف صاحب المحتوى')}</button><button class="btn no" data-rban="${tu.id}">${IC.ban}${T('حظر صاحب المحتوى')}</button>`:''}</div></div>`}).join('')}</div>`:`<div class="empty">${T('لا توجد بلاغات هنا')}</div>`}</div>`}
+function techDev(ua){ua=String(ua||'');let m=ua.match(/Android\s([\d.]+);\s*([^;)]+)/);if(m)return 'Android '+m[1]+' · '+m[2].replace(/\sBuild.*$/,'').trim();
+ m=ua.match(/(iPhone|iPad)[^)]*OS\s([\d_]+)/);if(m)return m[1]+' iOS '+m[2].replace(/_/g,'.');m=ua.match(/(Windows NT [\d.]+|Mac OS X [\d_]+|Linux x86_64|CrOS)/);return m?m[1].replace(/_/g,'.'):(ua.slice(0,60)||'—')}
+function drawTech(){const v=$('#view');const rows=A.tr||[];
+ const stP=s=>s==='new'?`<span class="pill r">${T('جديد')}</span>`:s==='reviewing'?`<span class="pill w">${T('قيد المراجعة')}</span>`:`<span class="pill g">${T('تم الحل')}</span>`;
+ v.innerHTML=`<div class="card"><div class="chead"><h3>${T('البلاغات التقنية')}</h3><div class="tabs" id="tt">${[['open','مفتوحة'],['new','جديدة'],['resolved','تم الحل'],['all','الكل']].map(([k,t])=>`<button data-v="${k}" class="${A.ttab===k?'on':''}">${T(t)}</button>`).join('')}</div></div>
+ <p class="meta" style="margin:6px 0 0">${T('مشكلات تقنية يرسلها المستخدمون من صفحة حسابي. لا يرى المستخدم بلاغه بعد إرساله.')}</p>
+ ${rows.length?`<div class="grid">${rows.map(r=>{const u=r.user||{};const i=r.info||{};const sh=Array.isArray(r.shots)?r.shots:[];const tr=Array.isArray(i.trail)?i.trail:[];const urls=A.tshot[r.id];
+  return `<div class="card" style="background:var(--bg2)">
+  <div class="ic2"><div class="ib" style="color:var(--c1)">${IC.bug}</div><div style="flex:1;min-width:0"><b>${u.id?`<button data-user="${esc(u.id)}" style="color:var(--c1)">@${esc(u.username||'')}</button>`:'—'}${u.name?` · ${esc(u.name)}`:''}</b><div class="meta">${when(r.created_at)}</div></div>${stP(r.status)}</div>
+  <div class="quote">${esc(r.body||'')}</div>
+  <div class="kv"><span>${T('نسخة Buddy')}</span><b class="ltr" style="text-align:start">${esc(i.ver||'—')}${i.apk?` · APK ${esc(i.apk)}`:''}</b>
+  <span>${T('الجهاز')}</span><b class="ltr" style="text-align:start">${esc(techDev(i.ua))}</b>
+  <span>${T('الشاشة')}</span><b class="ltr" style="text-align:start">${esc(i.scr||'—')}</b>
+  <span>${T('الشبكة')}</span><b>${esc(i.net||'—')}${i.online===false?` · ${T('غير متصل')}`:''}</b>
+  <span>${T('الشاشة المفتوحة')}</span><b class="ltr" style="text-align:start">${esc(i.tab||'—')}${i.dark?' · dark':''}${i.lite?' · lite':''}</b>
+  ${r.note?`<span>${T('الملاحظة')}</span><b>${esc(r.note)}</b>`:''}${r.handled_at?`<span>${T('آخر تحديث')}</span><b>${when(r.handled_at)}</b>`:''}</div>
+  ${sh.length?(urls?`<div class="tshots">${urls.map(x=>x?`<a href="${esc(x)}" target="_blank" rel="noopener noreferrer"><img src="${esc(x)}" alt=""></a>`:'').join('')}</div>`:`<button class="btn gh" data-tshot="${esc(r.id)}">${IC.img}${T('عرض لقطات الشاشة')} (${sh.length})</button>`):''}
+  ${tr.length?`<details class="ttrail"><summary>${T('آخر ما ضغطه المستخدم قبل البلاغ')} (${tr.length})</summary><ol class="ltr">${tr.map(x=>`<li>${esc(String(x))}</li>`).join('')}</ol></details>`:''}
+  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin-top:8px">${r.status==='new'?`<button class="btn gh" data-ts="reviewing" data-id="${esc(r.id)}">${T('بدء المراجعة')}</button>`:''}${r.status!=='resolved'?`<button class="btn ok" data-ts="resolved" data-id="${esc(r.id)}">${T('تم الحل ✓')}</button>`:`<button class="btn gh" data-ts="reviewing" data-id="${esc(r.id)}">${T('إعادة فتح')}</button>`}</div></div>`}).join('')}</div>`:`<div class="empty">${T('لا توجد بلاغات تقنية هنا')}</div>`}</div>`}
+async function techShots(id){const r=(A.tr||[]).find(x=>x.id===id);if(!r)return;const out=[];
+ for(const p of (r.shots||[])){try{const {data,error}=await A.sb.storage.from('tech').createSignedUrl(p,600);out.push(!error&&data&&/^https:\/\//.test(data.signedUrl||'')?data.signedUrl:'')}catch(e){out.push('')}}
+ if(!out.some(Boolean))toast(T('تعذّر فتح اللقطات'));else A.tshot[id]=out;if(A.page==='tech')drawTech()}
+function techSet(id,st){const t=st==='resolved'?T('تم الحل ✓'):st==='reviewing'?T('بدء المراجعة'):T('إعادة فتح');ask(t,'',[`<textarea class="in" id="mr" maxlength="500" placeholder="${T('ملاحظة داخلية (اختياري)')}"></textarea>`],async()=>{await rpc('admin_tech_report_set',{p_id:id,p_status:st,p_note:$('#mr').value.trim()||null});toast(T('تم'));await Promise.all([loadStats(),loadTR()]);render()})}
 function reportSet(id,st){ask(st==='resolved'?T('تم الحل ✓'):T('رفض البلاغ'),'',[`<textarea class="in" id="mr" maxlength="300" placeholder="${T('الملاحظة')}"></textarea>`],async()=>{await rpc('admin_report_set',{p_id:id,p_status:st,p_note:$('#mr').value.trim()||null});toast(T('تم'));await Promise.all([loadStats(),loadRP()]);render()})}
 function ownerState(uid,st){const r=(A.rp||[]).find(x=>x.target_user&&x.target_user.id===uid);const u={id:uid,username:r?r.target_user.username:''};stateModal(u,st,async()=>{toast(T('تم'));await Promise.all([loadStats(),loadRP()]);A.users=null;render()})}
 
@@ -688,6 +717,9 @@ function onTap(e){const t=e.target;
  const vt=t.closest('#vt [data-v]');if(vt){A.vtab=vt.dataset.v;return render()}
  const rt=t.closest('#rt [data-v]');if(rt){A.rtab=rt.dataset.v;return render()}
  const rs=t.closest('[data-rs]');if(rs)return reportSet(rs.dataset.id,rs.dataset.rs);
+ const tt=t.closest('#tt [data-v]');if(tt){A.ttab=tt.dataset.v;return render()}
+ const tsb=t.closest('[data-ts]');if(tsb)return techSet(tsb.dataset.id,tsb.dataset.ts);
+ const tsh=t.closest('[data-tshot]');if(tsh){tsh.disabled=true;return techShots(tsh.dataset.tshot)}
  const ru=t.closest('[data-rsus]');if(ru)return ownerState(ru.dataset.rsus,'suspended');const rb=t.closest('[data-rban]');if(rb)return ownerState(rb.dataset.rban,'banned');
  const cf=t.closest('#cf [data-v]');if(cf){A.cf=cf.dataset.v;A.clim=60;return render()}
  if(t.closest('#cmore')){A.clim+=60;return render()}

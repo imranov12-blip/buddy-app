@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-2SoadQwx/UBtHdoKdklIsMp3uHJsTnEu/qOAaLKhJBY='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-e2ZQ6nh8cN0ltyvwcJTGrrTXf4oH/xFGUYSVNE/dsgY='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2667,6 +2667,20 @@ html.lite #smenu .smcard,html.lite #smenu .smcard::before{-webkit-backdrop-filte
 #iv img{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;transform-origin:50% 50%;will-change:transform;cursor:zoom-in}
 #iv.ivz img{cursor:grab}
 
+/* 1.0.174 report a technical problem */
+.tpi{background:var(--grad)!important;color:#fff;border:0!important}.tpi svg{stroke:#fff;color:#fff}
+.tpr{display:grid;gap:8px}.tpr .note{margin:0}
+#tpB{height:140px;padding:12px 14px;resize:none;line-height:1.6;border-radius:16px;font:inherit}
+.tpc{justify-self:end;color:var(--mut);font-size:11.5px;margin-top:-4px}
+.tph{font-size:14px;margin-top:6px}.tpn{color:var(--mut);font-size:12.5px;line-height:1.6;margin-top:-4px}
+.tpg{display:flex;gap:10px;flex-wrap:wrap}
+.tps,.tpa{width:92px;height:128px;border-radius:16px;flex:none;position:relative;overflow:hidden}
+.tps img{width:100%;height:100%;object-fit:cover;display:block}
+.tps button{position:absolute;top:6px;inset-inline-end:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;padding:0;border:0}.tps button svg{width:14px;height:14px;stroke:#fff}
+.tpa{border:1.5px dashed var(--line);background:var(--soft);color:var(--b1);display:grid;place-content:center;justify-items:center;gap:6px;font-size:12.5px}.tpa svg{width:26px;height:26px}
+.tpi2{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--mut);line-height:1.6;margin:6px 0 2px}.tpi2 svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--b1)}
+.tpsend{width:100%;background:var(--grad)!important;color:#fff!important;border:0}.tpsend:disabled{opacity:.45}
+.tpok{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 24px 8px}.tpok>span{width:64px;height:64px;border-radius:50%;background:var(--grad);display:grid;place-items:center}.tpok>span svg{width:32px;height:32px;stroke:#fff;color:#fff}.tpok h3{margin:4px 0 0!important}.tpok p{margin:0;color:var(--mut);line-height:1.7}.tpok .btn{margin-top:8px}
 /* 1.0.173 Buds: no blur on the caption pills while the feed moves */
 html body #main.rl.rmove .rmus,html body #main.rl.rmove .rrep,html body #main.rl.rmove .rpinT,html body #main.rl.rmove .rfol{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* 1.0.165 Buds: no live blur behind the side buttons; the bottom bar drops its blur while the feed moves */
@@ -2751,6 +2765,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const genPin=()=>Array.from({length:8},()=>'0123456789ABCDEF'[Math.random()*16|0]).join('');
 const GR=[['#1F7FC4','#1FA39A'],['#5A3E9E','#1F7FC4'],['#1FA39A','#2BB673'],['#E0607E','#F29E4C'],['#2E3A4B','#1F7FC4'],['#7B5CD6','#E0607E'],['#0E9AA7','#3DA5D9']];
 const I={
+ bug:'<svg viewBox="0 0 24 24"><rect x="7.5" y="8" width="9" height="12" rx="4.5"/><path d="M9.5 8V6.8a2.5 2.5 0 015 0V8M12 12.5V20M4 13.5h3.5M16.5 13.5H20M5 8.5l2.8 1.6M19 8.5l-2.8 1.6M5 19.5l2.8-1.8M19 19.5l-2.8-1.8"/></svg>',
  fwd:'<svg viewBox="0 0 24 24"><path d="M14 5l7 7-7 7"/><path d="M21 12H9a6 6 0 00-6 6v1"/></svg>',
  palette:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.1 0 1.7-.8 1.7-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 005-5C21 6.2 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg>',
  qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17.5 21H21v-3.5"/></svg>',
@@ -3141,7 +3156,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.173',APP_BUILT='2026-12-15';
+const APP_VER='1.0.174',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -3277,6 +3292,33 @@ async function kycUpload(f){const b=await kycShrink(f);const uid=CLOUD.user&&CLO
 function kycDrop(p){if(p)try{CLOUD.sb.storage.from('kyc').remove([p]).then(()=>{},()=>{})}catch(e){}}
 async function lastVR(){const {data,error}=await CLOUD.sb.from('verify_requests').select('*').eq('user_id',me().id).order('created_at',{ascending:false}).limit(1);if(error)throw error;return data&&data[0]||null}
 function kycPick(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(f)cb(f)};i.click()}
+// 1.0.174: report a technical problem. The user only sends; reports and screenshots are read by admins only.
+const TECH={shots:[],last:0,
+ open(){if(!CLOUD.on||!CLOUD.sb||!CLOUD.user)return toastMsg(L('الإبلاغ متاح عند الاتصال بحسابك'));this.clear();this.draw()},
+ draw(keep){const b=keep?(($('#tpB')||{}).value||''):'';
+  sheet(`<div class="ssoh"><span class="pi tpi">${I.bug}</span><h3>الإبلاغ عن مشكلة تقنية</h3></div>
+  <div class="pad tpr"><p class="note">صِف ما حدث وما كنت تفعله قبل المشكلة، ويصل بلاغك مباشرة إلى فريق Buddy.</p>
+  <textarea class="in" id="tpB" maxlength="2000" placeholder="صِف المشكلة التقنية: ماذا حدث، وفي أي شاشة؟"></textarea><small class="tpc" id="tpC" dir="ltr">0 / 2000</small>
+  <b class="tph">لقطات شاشة (اختياري)</b><small class="tpn">حتى 3 لقطات. تأكد أنها لا تُظهر معلومات خاصة لا تريد مشاركتها.</small>
+  <div class="tpg">${this.shots.map((x,i)=>`<div class="tps"><img src="${escU(x.u)}" alt=""><button data-x="rm" data-i="${escU(i)}" aria-label="إزالة اللقطة">${I.close}</button></div>`).join('')}${this.shots.length<3?`<button class="tpa" data-x="add" aria-label="إضافة لقطة شاشة">${I.img}<span>إضافة</span></button>`:''}</div>
+  <p class="tpi2">${I.info}<span>يُرفق مع البلاغ تلقائياً: رقم نسخة Buddy ونوع جهازك وآخر الأزرار التي ضغطتها، ليساعدنا في إيجاد الخطأ. لا تُرفق رسائلك ولا صورك.</span></p>
+  <button class="btn tpsend" id="tpS" data-x="send" disabled>إرسال البلاغ</button></div>`,e=>this.click(e));
+  const t=$('#tpB');t.value=b;const upd=()=>{$('#tpC').textContent=t.value.length+' / 2000';$('#tpS').disabled=t.value.trim().length<5};t.oninput=upd;upd()},
+ click(e){const b=e.target.closest('[data-x]');if(!b||b.disabled)return;const x=b.dataset.x;
+  if(x==='add')return kycPick(async f=>{try{const bl=await kycShrink(f);if(this.shots.length>=3)return;this.shots.push({b:bl,u:URL.createObjectURL(bl)});if($('#tpB'))this.draw(1)}catch(er){toastMsg(L('تعذّرت إضافة الصورة'))}});
+  if(x==='rm'){const z=this.shots.splice(+b.dataset.i,1)[0];if(z)try{URL.revokeObjectURL(z.u)}catch(er){}return this.draw(1)}
+  if(x==='send')return this.send(b)},
+ async send(b){const t=$('#tpB');const body=t?t.value.trim():'';if(body.length<5)return;
+  if(Date.now()-this.last<60000)return toastMsg(L('أرسلت بلاغاً قبل قليل، انتظر دقيقة ثم أعد المحاولة'));
+  b.disabled=true;b.textContent='جارٍ الإرسال…';const uid=CLOUD.user.id;const paths=[];
+  try{for(const z of this.shots){const p=`${uid}/${crypto.randomUUID()}.jpg`;const {error}=await CLOUD.sb.storage.from('tech').upload(p,z.b,{contentType:'image/jpeg',upsert:false});if(error)throw error;paths.push(p)}
+   const c=navigator.connection||{};let tr=[];try{tr=window.UILOG?UILOG.trail(20):[]}catch(er){}
+   const info={ver:APP_VER,apk:typeof APKV!=='undefined'&&APKV?String(APKV):(typeof APK!=='undefined'&&APK?'yes':''),ua:navigator.userAgent.slice(0,240),scr:`${screen.width}x${screen.height}@${Math.round((devicePixelRatio||1)*100)/100}`,lang:LANG,net:c.effectiveType||'',online:navigator.onLine,dark:isDark(),lite:!!PERF.lite,tab:S.tab,trail:tr};
+   const {error}=await CLOUD.sb.from('tech_reports').insert({user_id:uid,body:body.slice(0,2000),shots:paths,info});if(error)throw error;
+   this.last=Date.now();CLOG.add('tech_report',{n:paths.length,len:body.length});this.clear();
+   sheet(`<div class="tpok"><span>${I.check}</span><h3>وصل بلاغك</h3><p>شكراً لك، سيراجعه فريق Buddy ويعمل على إصلاح المشكلة.</p><button class="btn tpsend" data-x="done">تم</button></div>`,e=>{if(e.target.closest('[data-x=done]'))closeSheet()})}
+  catch(er){CLOG.add('tech_report_fail',{m:String(er&&er.message||er).slice(0,120),n:paths.length});b.disabled=false;b.textContent='إرسال البلاغ';toastMsg(L('تعذّر إرسال البلاغ، تحقق من الاتصال وحاول مرة أخرى'))}},
+ clear(){this.shots.forEach(z=>{try{URL.revokeObjectURL(z.u)}catch(e){}});this.shots=[]}};
 async function verifySheet(){
  if(!CLOUD.on||!CLOUD.sb)return toastMsg(L('طلب التوثيق متاح للحسابات السحابية'));
  const head=`<div class="ssoh"><span class="pi vfy">${I.verified}</span><h3>__T__</h3></div>`;
@@ -3924,6 +3966,7 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
   <button class="set" data-act="stgOpen">${I.grid}<div class="mid">إدارة التخزين<small>المساحة التي تستخدمها كل دردشة، وحذف الوسائط من هذا الجهاز</small></div></button>
   <button class="set" data-act="bkOpen">${I.download}<div class="mid">النسخ الاحتياطي للدردشات<small>${BK.st().last?`<span>آخر نسخة:</span> <span>${fmtDay(BK.st().last)}</span>`:'احفظ دردشاتك في ملف على جهازك'}</small></div></button>
  </div>
+ ${CLOUD.on?`<div class="sect">المساعدة</div><div class="card" style="padding:0"><button class="set" data-act="techRep">${I.bug}<div class="mid">الإبلاغ عن مشكلة تقنية<small>صِف المشكلة وأرفق لقطات الشاشة لفريق Buddy</small></div></button></div>`:''}
  <div class="sect">البيانات</div><div class="card" style="padding:0">
   ${ADM()||SRV.role()?`<button class="set" data-act="adminPanel">${I.grid}<div class="mid">لوحة التحكم<small>إدارة المستخدمين والتوثيق والبلاغات</small></div></button>`:''}${ADM()?`
   <button class="set" data-act="cloud">${I.share||I.grid}<div class="mid">الخادم السحابي (Supabase)<small>${CLOUD.on?'مزامنة سحابية مع Supabase':'وضع محلي — البيانات على هذا الجهاز فقط'}</small></div><span class="cdot ${CLOUD.on?'on':''}"></span></button>
@@ -3953,7 +3996,7 @@ const SET={
  stats:()=>{const n=Object.values(S.msgs).reduce((a,x)=>a+x.length,0);sheet(`<h3>التخزين المحلي</h3><div class="pad"><p>${S.chats.length} دردشة · ${n} رسالة · ${S.stories.length} قصة · ${S.contacts.length} صديق</p><p style="color:var(--mut)">كل البيانات محفوظة داخل متصفحك فقط ولا تُرسل إلى أي خادم.</p></div>`)},
  export:()=>{const data={user:{...me(),pass:undefined},contacts:S.contacts,chats:S.chats,messages:Object.values(S.msgs).flat().map(m=>({...m,data:m.data?'[media]':undefined}))};copy(JSON.stringify(data,null,1),'تم نسخ بياناتك')},
  logout:()=>logout(),
-  verifyReq:()=>verifySheet(),proPage:()=>proPage(),
+  verifyReq:()=>verifySheet(),techRep:()=>TECH.open(),proPage:()=>proPage(),
   adminPanel:()=>{if(!ADM()&&!SRV.role())return;const w=window.open('admin.html','_blank');if(w){try{w.opener=null}catch(e){}}else location.href='admin.html'},
  autoDl:async b=>{const s=me().settings;s.autoDl||={};const k=b.dataset.k;s.autoDl[k]=s.autoDl[k]===false;await saveUser(me());render();toastMsg(s.autoDl[k]?'سيتم التنزيل تلقائياً':'التنزيل يدوي الآن')},
  seenT:async()=>{const s=me().settings;s.hideSeen=!s.hideSeen;if(!s.hideSeen)me().lastSeen=Date.now();await saveUser(me());await PRES.send(s.hideSeen?null:me().lastSeen);render();toastMsg(s.hideSeen?'أخفيت آخر ظهور والاتصال':'أصبح آخر ظهورك ظاهراً')},
