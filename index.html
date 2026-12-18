@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-TBxOR+ILSIQL+MaHww+T1hAbGpiv4mCD7juAOzMCPw0='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-XBfC1YhthQRAyapxSiG9+BumSExQ/00wgoRa74t86JQ='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3139,7 +3139,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.169',APP_BUILT='2026-12-15';
+const APP_VER='1.0.170',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -3402,7 +3402,7 @@ $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!$('#ca
 function goTab(t,dir){if(t==='cam'){openCam({});return}const m=$('#main');S.tab=t;renderNav();render();m.scrollTop=0;
  if(dir){m.classList.remove('swin-l','swin-r');void m.offsetWidth;m.classList.add(dir>0?'swin-r':'swin-l');setTimeout(()=>m.classList.remove('swin-l','swin-r'),320)}}
 {const m=$('#main');let sx=0,sy=0,ax=null,dx=0,live=false;
- const order=()=>TABS.map(t=>t[0]);const cur=()=>{const o=order();return o.indexOf(S.tab)};
+ const order=()=>TABS.map(t=>t[0]).filter(k=>k!=='cam');const cur=()=>{const o=order();return o.indexOf(S.tab)};
  const blocked=()=>!S.me||S.open||$('#dial')||['#chat','#cam','#pv','#sv','#ed','#snapV','#iv','#auth'].some(q=>{const e=$(q);return e&&!e.classList.contains('hide')})||document.querySelector('#sheetBack.on,#shs.on,#smenu');
  const hScroll=el=>{for(;el&&el!==m&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}if(el.matches?.('input,textarea,select,[contenteditable=true],input[type=range],video[controls],audio,.rseg2'))return true}return false};
  const zone=t=>t&&t.closest&&t.closest('#main,#hdr');
