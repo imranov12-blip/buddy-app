@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-X2GYhgZ6OIQ/HW3M9gLkWxEysHs8n9wDVJiVLdLr9fg='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-PMnqz7FMw/pNg910uSzWrIZlLjF7ERQGM3JkNyGUuNs='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3239,7 +3239,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.192',APP_BUILT='2026-12-15';
+const APP_VER='1.0.193',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -6274,7 +6274,7 @@ const RV={idx:null,q:[],busy:false,cap:600*1024*1024,
  // called when a reel becomes the one on screen: fetch the next two first, then the one being watched
  plan(el){if(!this.ok()||this.slow()||!CLOUD.on)return;const ids=[];let n=el.nextElementSibling;for(let i=0;i<3&&n;i++,n=n.nextElementSibling)if(n.dataset&&n.dataset.r)ids.push(n.dataset.r);ids.push(el.dataset.r);
   this.q=ids.map(id=>S.reels.find(x=>x.id===id)).filter(r=>r&&r.kind==='video'&&r.rpath&&!r.blob&&!this.load()[r.rpath]&&!(this.skip||{})[r.rpath]);this.run()},
- async run(){if(this.busy)return;this.busy=true;try{while(this.q.length){const r=this.q.shift();if(this.load()[r.rpath]||this.slow())continue;await this.fetch1(r)}}finally{this.busy=false}},
+ async run(){if(this.busy)return;this.busy=true;try{while(this.q.length){const r=this.q.shift();if(this.load()[r.rpath]||this.slow())continue;await this.fetch1(r,S.tab==='reels'?20*1048576:this.maxB())}}finally{this.busy=false}},
  async room(need){const ix=this.load();let tot=Object.values(ix).reduce((a,e)=>a+(e.b||0),0);const old=Object.keys(ix).sort((a,b)=>(ix[a].ts||0)-(ix[b].ts||0));
   while(tot+need>this.cap&&old.length){const p=old.shift();tot-=ix[p].b||0;await this.drop(p)}
   try{const es=await navigator.storage?.estimate?.();if(es&&es.quota&&es.quota-es.usage<need+150*1024*1024)return false}catch(e){}return true},
@@ -6282,7 +6282,7 @@ const RV={idx:null,q:[],busy:false,cap:600*1024*1024,
  idle(){try{if(!this.ok()||this.slow()||!CLOUD.on||!S.me||this.idling)return;const feed=reelFeed().map(e=>e.r);try{CLOUD.signReels(feed.slice(0,12))}catch(e){}const q=feed.filter(r=>r.kind==='video'&&r.rpath&&!r.blob&&!this.load()[r.rpath]&&!(this.skip||{})[r.rpath]).slice(0,6);if(!q.length)return;this.idling=1;(async()=>{try{for(const r of q){if(this.slow()||(S.tab==='reels'))return;await this.fetch1(r,this.maxB())}}finally{this.idling=0}})()}catch(e){}},
  async fetch1(r,max){const t0=Date.now();try{const u=await CLOUD.reelUrl(r);if(!u)return;const ac=new AbortController();const to=setTimeout(()=>ac.abort(),600000);
   const res=await fetch(u,{signal:ac.signal});if(!res.ok||!res.body){clearTimeout(to);return}const len=+res.headers.get('Content-Length')||0;
-  if(len>(max||this.maxB())||(max&&!len)||!(await this.room(len||20*1024*1024))){clearTimeout(to);try{ac.abort()}catch(e){}if(len>(max||this.maxB()))(this.skip||(this.skip={}))[r.rpath]=1;return}
+  if(len>(max||this.maxB())||(max&&!len)||!(await this.room(len||20*1024*1024))){clearTimeout(to);try{ac.abort()}catch(e){}if(len>this.maxB())(this.skip||(this.skip={}))[r.rpath]=1;return}
   const type=(res.headers.get('Content-Type')||'').startsWith('video/')?res.headers.get('Content-Type'):'video/mp4';const h={'Content-Type':type};if(len)h['Content-Length']=String(len);
   const c=await caches.open('buddy-vid');await c.put(this.url(r.rpath),new Response(res.body,{headers:h}));clearTimeout(to);
   if(len){const hit=await c.match(this.url(r.rpath));const b=hit?(await hit.blob()).size:0;if(b!==len){await c.delete(this.url(r.rpath));CLOG.add('rv_short',{id:r.id,b,len});return}}
@@ -6292,12 +6292,12 @@ setTimeout(()=>RV.sync(),4000);
 // get the next reel ready while this one plays, so swiping to it starts at once
 function warmNext(el){if(RL.cur!==el)return;const nx=el.nextElementSibling,pv=PWA.ios?null:el.previousElementSibling;const nx2=PWA.ios||!nx?null:nx.nextElementSibling;const main=$('#main');
  main.querySelectorAll('.reel .rmedia video').forEach(v=>{const owner=v.closest('.reel');if(owner!==RL.cur&&owner!==nx&&owner!==pv&&owner!==nx2){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();owner.classList.remove('loading','stuck')}});
- const prep=n=>{if(!n||!n.matches('.reel[data-r]'))return;const r=S.reels.find(x=>x.id===n.dataset.r);if(!r||r.kind!=='video')return;const box=n.querySelector('.rmedia');if(!box||box.querySelector('video'))return;reelVideo(n,r,box)};prep(nx);if(nx2)setTimeout(()=>{if(RL.cur===el)prep(nx2)},1200)}
+ const prep=n=>{if(!n||!n.matches('.reel[data-r]'))return;const r=S.reels.find(x=>x.id===n.dataset.r);if(!r||r.kind!=='video')return;const box=n.querySelector('.rmedia');if(!box||box.querySelector('video'))return;reelVideo(n,r,box)};prep(nx);if(nx2)setTimeout(()=>{if(RL.cur===el)prep(nx2)},600)}
 // 1.0.116: the next bud and the background downloads start only once the bud on screen is playing (or after 4 s), so they no longer slow its start
 function reelGo(el){if(RL.cur!==el||el._went)return;el._went=1;const v=el.querySelector('.rmedia video');const t0=Date.now();
  const full=()=>{if(!v||!v.src||v.src.includes('/__vid/')||v.src.startsWith('blob:'))return true;try{const b=v.buffered,d=v.duration;return isFinite(d)&&d>0&&b.length&&b.end(b.length-1)>=d-.4}catch(e){return true}};
  warmNext(el);RV.plan(el)}
-function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;el._went=0;el._ta=performance.now();el._tm=0;el._w=-1;setTimeout(()=>reelGo(el),4000);const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
+function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;el._went=0;el._ta=performance.now();el._tm=0;el._w=-1;setTimeout(()=>reelGo(el),1500);const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
 if(r.kind==='video'){let v=box.querySelector('video');el._w=v?v.readyState:-1;
   if(!v){v=reelVideo(el,r,box)}
   else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});if(v.readyState>=3)setTimeout(()=>reelGo(el),300)}}
