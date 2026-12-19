@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-Um8rKoOGRch0Zau7E4LB+QTCuB+gFXgeEiF8nIOuDtY='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-9ap8Pc81+hTGCoEBZauQ00nLM9gJsJk+hFLLBJwvPfg='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3216,7 +3216,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.182',APP_BUILT='2026-12-15';
+const APP_VER='1.0.183',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -7796,7 +7796,7 @@ var STUP=window.STUP||{on:new Map(),bad:new Map(),fresh:new Set(),prep:0,T:0,
  start(id){this.bad.delete(id);this.on.set(id,Date.now());this.ui()},
  done(id,ms,sz){this.on.delete(id);this.bad.delete(id);try{CLOG.add('story_up',{ms:Math.round(ms||0),sz:sz||0})}catch(e){}if(this.fresh.delete(id)&&!this.on.size)toastMsg('تم رفع قصتك ✓');this.ui()},
  fail(id,e){this.on.delete(id);const m=String(e&&(e.message||e)||'').slice(0,120);this.bad.set(id,m);try{CLOG.add('story_up_err',{m})}catch(x){}this.ui()},
- retry(){const ids=[...this.bad.keys()];this.bad.clear();try{for(const id of ids){const s=S.stories.find(x=>x.id===id);if(s&&!CLOUD.known.stories.has(id))CLOUD.dirty.set('stories|'+id,['stories',s])}CLOUD.flush()}catch(e){}this.ui()},
+ retry(){const ids=[...this.bad.keys()];this.bad.clear();try{for(const id of ids){const s=S.stories.find(x=>x.id===id);if(s&&!CLOUD.known.stories.has(id)&&!CLOUD.sg().has(id))CLOUD.dirty.set('stories|'+id,['stories',s])}CLOUD.flush()}catch(e){}this.ui()},
  ui(){let el=document.getElementById('stUp');if(!el){el=document.createElement('button');el.id='stUp';el.type='button';el.onclick=()=>{if(this.bad.size&&!this.on.size&&!this.prep)this.retry()};document.body.appendChild(el)}
   clearTimeout(this.T);
   if(this.prep||this.on.size){el.className='stup';el.innerHTML='<i class="bspin"></i><span>'+esc(this.prep?'جارٍ تجهيز قصتك…':'جارٍ رفع قصتك…')+'</span>'}
@@ -8102,7 +8102,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    if(S.me){this.applying=false;try{if(!first)for(const m of newMsgs.splice(0))await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud',cu:1});await onSync({t:'reload',tab:'cloud'})}catch(e){}finally{this.applying=true}}
    if(lazy.length)setTimeout(()=>this.bgMedia(lazy),50);
    // stories
-   const SV=grp(sv,'story_id'),SL=grp(sl||[],'story_id');for(const s of stories){const old=await DB.get('stories',s.id);const mt=s.meta||{};const loc={...(old||{}),id:s.id,uid:s.user_id,ts:this.ts(s.created_at),views:(SV[s.id]||[]).map(x=>x.user_id),vt:Object.fromEntries((SV[s.id]||[]).map(x=>[x.user_id,this.ts(x.viewed_at)])),kind:s.kind||'image',ov:mt.ov||[],bg:mt.bg||0,dur:mt.dur||undefined};if(mt.mname)loc.mname=mt.mname;if(sl){const R=SL[s.id]||[];loc.likes=R.map(x=>x.user_id);loc.lt=Object.fromEntries(R.map(x=>[x.user_id,this.ts(x.created_at)]));loc.lrx=Object.fromEntries(R.filter(x=>x.emoji).map(x=>[x.user_id,x.emoji]));const mine=R.find(x=>x.user_id===me);this.sig['sl:'+s.id]=mine?'L:'+(mine.emoji||''):false;if(mine&&mine.emoji)loc.myrx=mine.emoji}
+   const SV=grp(sv,'story_id'),SL=grp(sl||[],'story_id');for(const s of stories){if(this.sg().has(s.id)){if(s.user_id===me)this.run(()=>this.sb.from('stories').delete().eq('id',s.id).eq('user_id',me));continue}const old=await DB.get('stories',s.id);const mt=s.meta||{};const loc={...(old||{}),id:s.id,uid:s.user_id,ts:this.ts(s.created_at),views:(SV[s.id]||[]).map(x=>x.user_id),vt:Object.fromEntries((SV[s.id]||[]).map(x=>[x.user_id,this.ts(x.viewed_at)])),kind:s.kind||'image',ov:mt.ov||[],bg:mt.bg||0,dur:mt.dur||undefined};if(mt.mname)loc.mname=mt.mname;if(sl){const R=SL[s.id]||[];loc.likes=R.map(x=>x.user_id);loc.lt=Object.fromEntries(R.map(x=>[x.user_id,this.ts(x.created_at)]));loc.lrx=Object.fromEntries(R.filter(x=>x.emoji).map(x=>[x.user_id,x.emoji]));const mine=R.find(x=>x.user_id===me);this.sig['sl:'+s.id]=mine?'L:'+(mine.emoji||''):false;if(mine&&mine.emoji)loc.myrx=mine.emoji}
     if(!old?.data){loc.data=await this.down('stories',s.media_path,'str');if(!loc.data)continue}if(s.video_path&&!old?.video){loc.video=await this.down('stories',s.video_path,'blob');if(!loc.video)continue}if(s.audio_path&&!old?.audio){loc.audio=await this.down('stories',s.audio_path,'blob')}await CLOUD.rput('stories',loc);(this.stm||={})[s.id]=loc;this.known.stories.add(s.id);this.sig['s:'+s.id]=loc.views.includes(me)}
    // reels
    const LK=grp(lk,'reel_id'),CM=grp(cm,'reel_id'),RP=grp(rp,'reel_id'),CML=grp(cml,'comment_id');
@@ -8244,8 +8244,10 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  onPut(s,v){if(!this.on||!v)return;if(s==='users'&&v.id===this.user?.id)this.profPend=Date.now();if(s==='messages'&&v.from===this.user?.id&&!this.known.msgs.has(v.id)&&!this.sending?.has(v.id)){return this.fastSend(v)}const k=s+'|'+v.id;this.dirty.delete(k);this.dirty.set(k,[s,v]);clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),s==='messages'?60:250)},
  onDel(s,id,v){if(!this.on)return;const me=this.user.id;
   if(s==='messages'){this.gone.add(id);ls.set('buddy_cloud_gone',JSON.stringify([...this.gone].slice(-3000)));if(v&&v.from===me&&this.known.msgs.has(id))this.run(()=>this.sb.from('messages').delete().eq('id',id))}
-  if(s==='stories'&&this.known.stories.has(id))this.run(()=>this.sb.from('stories').delete().eq('id',id).eq('user_id',me));
+  if(s==='stories'){if(!(v&&v.uid===me))return;this.sg().add(id);ls.set('buddy_story_gone',JSON.stringify([...this.sgone].slice(-500)));this.dirty.delete('stories|'+id);try{STUP.on.delete(id);STUP.bad.delete(id);STUP.fresh.delete(id);STUP.ui()}catch(e){}{this.known.stories.delete(id);this.run(async()=>{const r=await this.sb.from('stories').delete().eq('id',id).eq('user_id',me);if(r&&r.error)throw r.error;CLOG.add('story_del',{id})})}}
   if(s==='reels'&&(v?v.uid===me:this.known.reels.has(id)))this.reelDel(id)},
+ // 1.0.183: a deleted story is remembered the same way
+ sg(){if(!this.sgone){try{this.sgone=new Set(JSON.parse(ls.get('buddy_story_gone')||'[]'))}catch(e){this.sgone=new Set()}}return this.sgone},
  // 1.0.155: a deleted Bud is remembered on the phone, so a copy the server still sends never comes back, and the delete is tried again
  rg(){if(!this.rgone){try{this.rgone=new Set(JSON.parse(ls.get('buddy_reel_gone')||'[]'))}catch(e){this.rgone=new Set()}}return this.rgone},
  reelDel(id){const me=this.user.id;this.rg().add(id);ls.set('buddy_reel_gone',JSON.stringify([...this.rgone].slice(-300)));this.known.reels.delete(id);
@@ -8306,8 +8308,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    if(ch(4)&&(v.vw||[]).includes(me))await sb.from('message_views').upsert({message_id:v.id,user_id:me},{ignoreDuplicates:true});
    if(ch(5)&&(v.opened||{})[me])await sb.from('snap_opens').upsert({message_id:v.id,user_id:me},{ignoreDuplicates:true});
    this.sig['m:'+v.id]=sig;return}
-  if(s==='stories'){if(v.uid===me&&!this.known.stories.has(v.id)&&v.data){STUP.start(v.id);const _t=performance.now();try{const path=`${me}/${v.id}`;await this.up('stories',path,v.data);let vp=null,ap=null;if(v.video){vp=path+'-v';await this.up('stories',vp,v.video)}if(v.audio){ap=path+'-a';await this.up('stories',ap,v.audio)}
-   chk(await sb.from('stories').insert({id:v.id,user_id:me,media_path:path,video_path:vp,audio_path:ap,kind:v.kind||'image',meta:{ov:v.ov||[],bg:v.bg||0,mname:v.mname||null,dur:v.dur||null},created_at:iso(v.ts),...(NEAR.tag(v)?{near_cell:v.near}:{})}));this.known.stories.add(v.id)}catch(e){STUP.fail(v.id,e);throw e}STUP.done(v.id,performance.now()-_t,(v.video&&v.video.size)||0)}
+  if(s==='stories'&&this.sg().has(v.id))return;if(s==='stories'){if(v.uid===me&&!this.known.stories.has(v.id)&&v.data){STUP.start(v.id);const _t=performance.now();try{const path=`${me}/${v.id}`;await this.up('stories',path,v.data);let vp=null,ap=null;if(v.video){vp=path+'-v';await this.up('stories',vp,v.video)}if(v.audio){ap=path+'-a';await this.up('stories',ap,v.audio)}
+   chk(await sb.from('stories').insert({id:v.id,user_id:me,media_path:path,video_path:vp,audio_path:ap,kind:v.kind||'image',meta:{ov:v.ov||[],bg:v.bg||0,mname:v.mname||null,dur:v.dur||null},created_at:iso(v.ts),...(NEAR.tag(v)?{near_cell:v.near}:{})}));this.known.stories.add(v.id);if(this.sg().has(v.id)){this.known.stories.delete(v.id);await sb.from('stories').delete().eq('id',v.id).eq('user_id',me);CLOG.add('story_del_late',{id:v.id})}}catch(e){if(this.sg().has(v.id)){STUP.on.delete(v.id);STUP.ui();return}STUP.fail(v.id,e);throw e}STUP.done(v.id,performance.now()-_t,(v.video&&v.video.size)||0)}
    else if(v.uid!==me&&this.known.stories.has(v.id)&&(v.views||[]).includes(me)&&!this.sig['s:'+v.id]){await sb.from('story_views').upsert({story_id:v.id,user_id:me},{ignoreDuplicates:true});this.sig['s:'+v.id]=true}
    if(v.uid!==me&&this.known.stories.has(v.id)){const lk=(v.likes||[]).includes(me);const em=lk?((v.lrx||{})[me]||''):'';const want=lk?'L:'+(this.noEmo?'':em):false;let was=this.sig['sl:'+v.id];if(was===true)was='L:';
      if(was!==want&&(lk||was!==undefined)){let error=null;
@@ -8366,7 +8368,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  // data that came FROM the server is saved through rput/rdel (never sent back); everything the user does goes through DB.put and is uploaded
  CLOUD.rput=_put;CLOUD.rdel=_del;
  DB.put=function(s,v){const r=_put(s,v);if(CLOUD.on)CLOUD.onPut(s,v);return r};
- DB.del=async function(s,id){if(CLOUD.on){const v=s==='messages'||s==='reels'?await DB.get(s,id):null;CLOUD.onDel(s,id,v)}return _del(s,id)}}
+ DB.del=async function(s,id){if(CLOUD.on){const v=s==='messages'||s==='reels'||s==='stories'?await DB.get(s,id):null;CLOUD.onDel(s,id,v)}return _del(s,id)}}
 SET.cloud=()=>CLOUD.sheet();if(window.__mockSB)window.__CLOUD=CLOUD;window.__T={DB:()=>DB,S:()=>S,G:()=>({groupAct,isAdm,sendMsg,GC,NUDGE,swVideoURL})};
 {let hiddenAt=0;const back=()=>{const away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;CLOUD.resume(away);callFromNotes()};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}back()});
