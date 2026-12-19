@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-2Q1wYX1/gWiCnXSZ+MP3GnvaDFmH8Wpl8cCRQz4WdTE='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-bYXIdbirB1M2dSIOC/ZsC8faiFO6og9Fnp30ctvgBoI='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3216,7 +3216,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.185',APP_BUILT='2026-12-15';
+const APP_VER='1.0.186',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -6041,6 +6041,7 @@ function miniBtns(){barColor();const a=$('#aTheme'),b=$('#aLang');if(a)a.innerHT
 /* ---------- LANGUAGE (Arabic ⇄ English) ---------- */
 let LANG=ls.get('buddy_lang')==='en'?'en':'ar';
 const EN={
+'إضافة إلى بدز':'Add to Buds','مع تعليق':'With a caption',
 'جارٍ تجهيز ما شاركته…':'Getting what you shared ready…','ملف أكبر من 200 ميجابايت لم يُضف':'A file over 200 MB was not added','تعذّر فتح ما شاركته':'Couldn\'t open what you shared','مشاركة إلى Buddy':'Share to Buddy','إرسال إلى دردشة':'Send to a chat',
 'إنشاء جديد — اضغط مطولاً لتحريكه أو تغيير شكله':'Create new — long-press to move it or change its look','زر الإنشاء':'Create button','اللون':'Colour','الشكل':'Style','الحجم':'Size','ملوّن':'Solid','زجاجي':'Glass','شفاف':'Clear','صغير':'Small','متوسط':'Medium','كبير':'Large','الأصلي':'Original','بنفسجي':'Violet','مرجاني':'Coral','فضي':'Silver','لتغيير مكانه: اضغط عليه مطولاً ثم اسحبه':'To move it: long-press it, then drag','إرجاع الزر لشكله ومكانه الأصلي':'Reset the button’s look and place','اسحبه لمكان جديد، أو اتركه لتغيير شكله':'Drag it somewhere new, or let go to change its look',
 'الدخول بالبصمة أو الوجه':'Sign in with fingerprint','ادخل إلى حسابك ببصمتك بعد تسجيل الخروج':'Get back into your account with your fingerprint after signing out','مفعّل — بعد تسجيل الخروج تدخل ببصمتك دون كلمة المرور':'On — after signing out you can sign in with your fingerprint, no password','الدخول بالبصمة أو الوجه متاح للحسابات السحابية':'Fingerprint sign-in is for cloud accounts','أضف بصمة أو وجهاً من إعدادات الهاتف أولاً':'Add a fingerprint in your phone settings first','هذا الهاتف لا يدعم الدخول بالبصمة أو الوجه':'This phone doesn\'t support fingerprint sign-in','تعذّر تفعيل الدخول بالبصمة أو الوجه':'Couldn\'t turn on fingerprint sign-in','تم تفعيل الدخول بالبصمة أو الوجه ✓':'Fingerprint sign-in is on ✓','تم إيقاف الدخول بالبصمة أو الوجه':'Fingerprint sign-in is off','تأكيد البصمة للدخول إلى Buddy':'Confirm your fingerprint to sign in to Buddy','الدخول إلى Buddy':'Sign in to Buddy','محاولات بصمة كثيرة — سجّل الدخول بكلمة المرور':'Too many fingerprint tries — sign in with your password','تغيّرت بصمات الهاتف — سجّل الدخول بكلمة المرور مرة واحدة':'Your phone\'s fingerprints changed — sign in with your password once','تعذّر التحقق بالبصمة أو الوجه — سجّل الدخول بكلمة المرور':'Fingerprint not recognised — sign in with your password','انتهت صلاحية الدخول بالبصمة أو الوجه — سجّل الدخول بكلمة المرور مرة واحدة':'Fingerprint sign-in expired — sign in with your password once',
@@ -7367,11 +7368,21 @@ const SHAREIN={busy:false,last:-1,
  sheet(files,text){const media=files.filter(f=>/^(image|video)\//.test(f.type));
   const pv=files.length?files.slice(0,3).map(f=>esc(f.name)).join('<br>')+(files.length>3?`<br>… +${files.length-3}`:''):esc(text.slice(0,160));
   sheet(`<h3>${I.send} ${L('مشاركة إلى Buddy')}</h3><div class="fwdp">${pv}</div>
-   <button class="opt" data-sh="chat">${I.chats}<span style="flex:1">${L('إرسال إلى دردشة')}</span></button>
-   ${media.length?`<button class="opt" data-sh="story">${I.story}<span style="flex:1">${L('إضافة إلى قصتي')}</span></button>`:''}`,
+   <button class="opt" data-sh="chat">${I.fwd}<span style="flex:1">${L('إرسال إلى دردشة')}</span></button>
+   ${media.length?`<button class="opt" data-sh="reel">${I.reel}<span style="flex:1">${L('إضافة إلى بدز')}<small style="display:block;color:var(--mut);font-size:12.5px">${L('مع تعليق')}</small></span></button>`:''}${media.length?`<button class="opt" data-sh="story">${I.story}<span style="flex:1">${L('إضافة إلى قصتي')}</span></button>`:''}`,
   async e=>{const b=e.target.closest('[data-sh]');if(!b)return;closeSheet();
    if(b.dataset.sh==='story'){SPLIT.unlock();return addStoryFiles(media)}
+   if(b.dataset.sh==='reel')return this.reel(media[0],text);
    const ms=await this.msgs(files,text);if(ms.length)forwardSheet(ms)})},
+ // a Bud from the first shared photo or video, with the caption box (shared text filled in)
+ async reel(f,text){if(!f)return;const cap=()=>{const t=$('#rcT');if(t&&text)t.value=text.slice(0,200)};
+  if(f.type.startsWith('image/')){try{const im=await fileToImg(f);const o=await origImg(f,im);reelCompose({kind:'photo',img:o.d,preview:o.d});cap()}catch(e){toastMsg(L('تعذّر فتح ما شاركته'))}return}
+  if(f.size>SPLIT.IN_MAX)return toastMsg('الفيديو كبير جداً — الحد 200 ميجابايت');
+  const url=URL.createObjectURL(f);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+  const ok=await new Promise(res=>{v.onloadeddata=()=>res(true);v.onerror=()=>res(false);setTimeout(()=>res(v.readyState>0),7000)});if(!ok){URL.revokeObjectURL(url);return toastMsg('تعذّر قراءة الفيديو')}
+  if(v.duration>181){URL.revokeObjectURL(url);return toastMsg('مدة البدز القصوى 3 دقائق')}
+  let poster='';try{v.currentTime=Math.min(.5,(v.duration||1)/2);await new Promise(r=>{v.onseeked=r;setTimeout(r,1500)});const c=document.createElement('canvas');const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight));c.width=v.videoWidth*k|0;c.height=v.videoHeight*k|0;c.getContext('2d').drawImage(v,0,0,c.width,c.height);poster=c.toDataURL('image/jpeg',.72)}catch(e){}
+  reelCompose({kind:'video',blob:f,poster,url});cap()},
  async msgs(files,text){const out=[];
   for(const f of files){try{
    if(f.type.startsWith('video/')){let b=f;if(b.size>VSEND_MAX){b=await reelLite(b,{min:VSEND_MAX,chat:1});if(!b)continue;if(b.size>REEL_MAX){toastMsg(L('تعذّر تجهيز الفيديو على هذا الجهاز، اختر فيديو أصغر من 50 ميغابايت'));continue}}out.push({type:'video',blob:b,mime:b.type,text:'',fwdNew:1})}
