@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-cn930VsBJw/RQaY5iQa0d7MjKW8SW3heHfUPKAry7rE='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-O32YSrDGs9ANxT0kXSrGH1yGB6/ikPMwlB4GpA1CmdU='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3216,7 +3216,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.187',APP_BUILT='2026-12-15';
+const APP_VER='1.0.188',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -3928,11 +3928,11 @@ const BNOTE={
  async reply(uid,n,text){closeSheet();try{const c=await ensureDM(uid);await sendMsg({type:'text',text,nrep:{t:n.t,c:n.c|0,e:n.e||''}},c.id);toastMsg(L('أرسلت ردك إلى')+' '+nk(U(uid)),null,()=>openChat(c.id))}catch(e){toastMsg(L('تعذّر إرسال الرد'))}},
  quote(m){const q=m.nrep||{};const mine=m.from===me().id;return `<div class="bnq"><span class="bnb mini${q.c|0?'':' gl'}" style="${this.sty(q)}"><span class="bnt">${q.e?`<i class="bne">${esc(String(q.e).slice(0,8))}</i> `:''}${esc(String(q.t||'').slice(0,100))}</span></span><b>${L(mine?'ردّك على ملاحظة':'ردّ على ملاحظتك')}</b></div>`},
  strip(gs){const mid=me().id,cs=new Set(S.contacts||[]);const mineS=gs.find(g=>g.uid===mid);const mn=this.of(mid);
-  const others=gs.filter(g=>g.uid!==mid);const seen=new Set(others.map(g=>g.uid));
+  const others=gs.filter(g=>g.uid!==mid&&this.of(g.uid)).map(g=>({...g,nonly:1}));const seen=new Set(others.map(g=>g.uid));
   const noteOnly=Object.keys(this.st()).filter(u=>u!==mid&&!seen.has(u)&&cs.has(u)&&!isBlk(u)&&U(u)&&this.of(u)).map(u=>({uid:u,items:[],unseen:false,last:this.of(u).ts,nonly:1}));
-  const list=[...others,...noteOnly].sort((a,b)=>(b.unseen-a.unseen)||(!!this.of(b.uid)-!!this.of(a.uid))||(b.last-a.last));
+  const list=[...others,...noteOnly].sort((a,b)=>((this.of(b.uid)||{}).ts||0)-((this.of(a.uid)||{}).ts||0));
   const hasN=!!mn||list.some(g=>this.of(g.uid));
-  const one=g=>{const n=this.of(g.uid),u=U(g.uid);return `<button class="st" data-act="${g.nonly?'seeNote':'sv'}" data-u="${escU(g.uid)}">${n?`<span class="bnw" data-act="seeNote" data-u="${escU(g.uid)}">${this.bub(n)}</span>`:''}<div class="ring ${g.unseen?'new':''}">${av(u,60)}${avB(u)}</div><span>${esc(nk(u))}</span></button>`};
+  const one=g=>{const n=this.of(g.uid),u=U(g.uid);return `<button class="st" data-act="${g.nonly?'seeNote':'sv'}" data-u="${escU(g.uid)}">${n?`<span class="bnw" data-act="seeNote" data-u="${escU(g.uid)}">${this.bub(n)}</span>`:''}<div class="ring">${av(u,60)}${avB(u)}</div><span>${esc(nk(u))}</span></button>`};
   setTimeout(()=>this.load(),50);
   return `<div class="strip bnstrip"><button class="st bnme" data-act="myNote" data-u="${escU(mid)}"><span class="bnw">${this.bub(mn)}</span><div class="ring ${mineS?'mine':''}">${av(me(),60)}${avB(me())}</div><span>${L('ملاحظتك')}</span></button>`+list.map(one).join('')+'</div>'}};
 setInterval(()=>{if(document.visibilityState==='visible')BNOTE.load()},60000);setTimeout(()=>BNOTE.load(true),4000);
