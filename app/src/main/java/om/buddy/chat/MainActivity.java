@@ -61,6 +61,8 @@ public class MainActivity extends Activity {
   boolean lockCall;
   /** 2.0.20: Buddy's camera is open in the page, so the volume buttons work as its shutter */
   volatile boolean volCapture;
+  /** 2.0.21: what another app shared to Buddy, for the page to pick up */
+  ShareIn share;
   final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
 
   @Override protected void onCreate(Bundle saved) {
@@ -88,6 +90,8 @@ public class MainActivity extends Activity {
     bridge = new Bridge(this);
     web.addJavascriptInterface(bridge, "BuddyAndroid");
     web.addJavascriptInterface(new VolumeBridge(this), "BuddyNativeVolume");
+    share = new ShareIn(this);
+    web.addJavascriptInterface(share, "BuddyShare");
     web.setWebViewClient(new Client());
     web.setWebChromeClient(new Chrome());
     web.setDownloadListener((url, ua, cd, mime, len) -> download(url, ua, cd, mime));
@@ -99,6 +103,12 @@ public class MainActivity extends Activity {
 
   // ---------- opening from notifications and the call screen ----------
   void handleIntent(Intent i, boolean cold) {
+    // 2.0.21: shared from another app: keep it and tell the page (on a cold start the page asks for it once it is ready)
+    if (share != null && share.take(i)) {
+      if (cold) web.loadUrl(BASE);
+      else js("window.BuddyShareIn&&BuddyShareIn()");
+      return;
+    }
     String hash = i == null ? null : i.getStringExtra("hash");
     String act = i == null ? null : i.getStringExtra("call_action");
     if (i != null && i.getBooleanExtra("lock_call", false)) {
