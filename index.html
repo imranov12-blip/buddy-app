@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-wK3t26kN3cZJ8AX+nLdRedw1ecJQGaT61qeFSnpoUX0='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-k9WiW2P0glNYeowhdAGYcbM+f0dE2jTSwPjMDmjzkro='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3235,7 +3235,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.189',APP_BUILT='2026-12-15';
+const APP_VER='1.0.190',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -6060,6 +6060,7 @@ function miniBtns(){barColor();const a=$('#aTheme'),b=$('#aLang');if(a)a.innerHT
 /* ---------- LANGUAGE (Arabic ⇄ English) ---------- */
 let LANG=ls.get('buddy_lang')==='en'?'en':'ar';
 const EN={
+'تعذّر تجهيز الفيديو على هذا الجهاز، اختر فيديو أصغر من 150 ميغابايت':"Couldn't prepare the video on this device. Choose one under 150 MB",'بحد أقصى 150 ميغابايت':'max 150 MB',
 'المقرّبون':'Close friends','العائلة':'Family','الجميع':'Everyone','من يشاهد هذه القصة؟':'Who can see this story?','من يشاهد هذا البدز؟':'Who can see this bud?','كل من يرى قصصك عادةً':'Everyone who usually sees your stories','كل من يرى البدز الخاصة بك عادةً':'Everyone who usually sees your buds','تعديل':'Edit','تعديل القائمة':'Edit list','لا أحد بعد':'No one yet','شخص واحد':'1 person','شخصان':'2 people','ابحث في جهات اتصالك':'Search your contacts','أضف جهات اتصال أولاً لتختار منها.':'Add contacts first to choose from them.','من يرى ما تنشره للمقرّبين':'Who sees what you share with close friends','من يرى ما تنشره للعائلة':'Who sees what you share with family','هذا البدز لقائمة خاصة، ولا يمكن إعادة نشره':'This bud is for a private list and can\'t be reposted','هذا البدز لقائمة خاصة، ولا يمكن إضافته إلى قصتك':'This bud is for a private list and can\'t be added to your story','تعذّر حفظ القائمة، تحقّق من الاتصال وحاول مرة أخرى':'Couldn\'t save the list. Check your connection and try again.',
 'إضافة إلى بدز':'Add to Buds','مع تعليق':'With a caption',
 'جارٍ تجهيز ما شاركته…':'Getting what you shared ready…','ملف أكبر من 200 ميجابايت لم يُضف':'A file over 200 MB was not added','تعذّر فتح ما شاركته':'Couldn\'t open what you shared','مشاركة إلى Buddy':'Share to Buddy','إرسال إلى دردشة':'Send to a chat',
@@ -6637,6 +6638,7 @@ async function reelToStory(r){if(r.aud&&r.aud!=='all'&&r.uid!==me().id)return to
  else{const img=r.img||r.poster;if(!img)return toastMsg('تعذّرت إضافة هذا البدز إلى القصة');const s={id:uid(),uid:me().id,ts:Date.now(),views:[],vt:{},kind:'image',data:img,ov:[tag],bg:0,dur:7000,reel:r.id};S.stories.push(s);await DB.put('stories',s)}
  if(!$('#main').classList.contains('hide')&&S.tab!=='reels')render();toastMsg('تمت إضافة البدز إلى قصتك ✨')}
 const REEL_MAX=50*1048576; // the server's per-file limit
+const BUD_MAX=150*1048576; // 1.0.190: a Bud video up to this size goes up as it is, in its own quality
 // 1.0.91: a large reel video is re-recorded once at 720p (about 2.5 Mbit/s) before it goes up, so it uploads faster and starts at once for friends
 const LITE={MIN:12*1048576};
 const VSEND_MAX=46*1048576; // a chat video up to this size goes as it is, in its own quality
@@ -6722,7 +6724,7 @@ function reelAddSheet(){sheet(`<h3>بدز جديد</h3><button class="opt" data-
  reelCompose({kind:'video',blob:f,poster,url})})}
 function reelCompose(o){if(ACCT.block())return;sheet(`<h3>نشر بدز</h3><div class="pad"><div class="rprev">${o.kind==='video'?`<video src="${escU(o.url)}" autoplay muted loop playsinline></video>`:`<img src="${escU(o.preview)}" alt="">`}</div><textarea class="in" id="rcT" style="height:80px;padding:12px;margin:12px 0" maxlength="200" placeholder="اكتب وصفاً… #هاشتاق"></textarea>${AUD.rcHTML(o)}<button class="btn" style="width:100%" data-go="1">${I.send} نشر البدز</button></div>`,async e=>{if(AUD.rcClick(e,o))return;if(!e.target.closest('[data-go]'))return;if(o.aud&&o.aud!=='all'&&!AUD.list(o.aud).length)return toastMsg(`أضف أشخاصاً إلى قائمة ${AUD.G[o.aud]} أولاً`);if(o.kind==='video')SPLIT.unlock();
  const r={id:'r_'+uid(),uid:me().id,kind:o.kind,caption:$('#rcT').value.trim(),ts:Date.now(),likes:[],comments:[],views:0};if(o.aud&&o.aud!=='all')r.aud=o.aud;
- if(o.kind==='video'){r.blob=await reelLite(o.blob);if(!r.blob)return;if(r.blob.size>REEL_MAX)return toastMsg('تعذّر تجهيز الفيديو على هذا الجهاز، اختر فيديو أصغر من 50 ميغابايت');r.poster=o.poster||animPoster({scene:'promo'})}else{r.img=o.img;const i=new Image();await new Promise(res=>{i.onload=res;i.src=o.img});r.poster=scaleImg(i,480,.75)}
+ if(o.kind==='video'){if(o.blob.size<=BUD_MAX){r.blob=o.blob;try{CLOG.add('bud_orig',{sz:o.blob.size,t:o.blob.type})}catch(e){}}else{r.blob=await reelLite(o.blob);if(!r.blob)return;if(r.blob.size>BUD_MAX)return toastMsg('تعذّر تجهيز الفيديو على هذا الجهاز، اختر فيديو أصغر من 150 ميغابايت')}r.poster=o.poster||animPoster({scene:'promo'})}else{r.img=o.img;const i=new Image();await new Promise(res=>{i.onload=res;i.src=o.img});r.poster=scaleImg(i,480,.75)}
  closeSheet();await DB.put('reels',r);S.reels.unshift(r);bcast({t:'reels'});S.tab='reels';renderNav();render();$('#main').scrollTop=0;toastMsg('تم نشر البدز 🎬');botsEngage(r)})}
 async function saveReel(r){await DB.put('reels',r);bcast({t:'reels'})}
 function repostSheet(id){const r=S.reels.find(x=>x.id===id);if(!r)return;if(r.aud&&r.aud!=='all')return toastMsg('هذا البدز لقائمة خاصة، ولا يمكن إعادة نشره');if(r.uid===me().id)return toastMsg('لا يمكنك إعادة نشر البدز الخاص بك');r.reposts||=[];const mine=r.reposts.find(p=>p.uid===me().id);
@@ -8129,7 +8131,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  async chunk(tbl,col,ids,sel='*'){const out=[];ids=[...ids];for(let i=0;i<ids.length;i+=150){const {data,error}=await this.sb.from(tbl).select(sel).in(col,ids.slice(i,i+150));if(error)throw error;out.push(...data)}return out},
  toBlob(d){if(d instanceof Blob)return d;const [h,b]=d.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime})},
  toData(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)})},
- async up(bucket,path,val){const b=this.toBlob(val);const ms=Math.min(600e3,60e3+(b.size||0)/50);let tm;
+ async up(bucket,path,val){const b=this.toBlob(val);const ms=Math.min(1800e3,60e3+(b.size||0)/50);let tm;
   const job=this.sb.storage.from(bucket).upload(path,b,{upsert:true,contentType:b.type||'application/octet-stream'});
   const r=await Promise.race([job,new Promise((_,no)=>{tm=setTimeout(()=>no(new Error('upload timed out')),ms)})]).finally(()=>clearTimeout(tm));const error=r&&r.error;if(error)throw error;return path},
  // REELS: show a new reel at once and stream its video; the full file is saved in the background for offline replay
