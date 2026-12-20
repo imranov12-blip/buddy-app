@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-K0waUYYzxCZFDgd4iSxYpob5dYPMJXdCsr0XRIul30U='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-rkpW0eKTqXs32uNe2z3l6ZwNI+Nck2ncec/Yca+IDuQ='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3337,7 +3337,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.198',APP_BUILT='2026-12-15';
+const APP_VER='1.0.199',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -6520,14 +6520,14 @@ const RV={idx:null,q:[],busy:false,cap:600*1024*1024,
  hush(){const c=this.cur;if(c&&c.idle&&!c.ab){c.ab=1;try{c.ac.abort()}catch(e){}}},
  slow(){const c=navigator.connection;return !!(c&&c.saveData)||navigator.onLine===false},
  // called when a reel becomes the one on screen: fetch the next two first, then the one being watched
- plan(el){if(!this.ok()||this.slow()||!CLOUD.on)return;const ids=[];let n=el.nextElementSibling;for(let i=0;i<3&&n;i++,n=n.nextElementSibling)if(n.dataset&&n.dataset.r)ids.push(n.dataset.r);ids.push(el.dataset.r);
+ plan(el){if(!this.ok()||this.slow()||!CLOUD.on||!CLOUD.ready())return;const ids=[];let n=el.nextElementSibling;for(let i=0;i<3&&n;i++,n=n.nextElementSibling)if(n.dataset&&n.dataset.r)ids.push(n.dataset.r);ids.push(el.dataset.r);
   this.q=ids.map(id=>S.reels.find(x=>x.id===id)).filter(r=>r&&r.kind==='video'&&r.rpath&&!r.blob&&!this.load()[r.rpath]&&!this.skipped(r.rpath));this.run()},
  async run(){if(this.busy)return;this.busy=true;try{while(this.q.length){const r=this.q.shift();if(this.load()[r.rpath]||this.slow())continue;await this.fetch1(r,S.tab==='reels'?20*1048576:this.maxB())}}finally{this.busy=false}},
  async room(need){const ix=this.load();let tot=Object.values(ix).reduce((a,e)=>a+(e.b||0),0);const old=Object.keys(ix).sort((a,b)=>(ix[a].ts||0)-(ix[b].ts||0));
   while(tot+need>this.cap&&old.length){const p=old.shift();tot-=ix[p].b||0;await this.drop(p)}
   try{const es=await navigator.storage?.estimate?.();if(es&&es.quota&&es.quota-es.usage<need+150*1024*1024)return false}catch(e){}return true},
 // 1.0.116: after the app connects, download the two newest buds ahead of time
- idle(){try{if(!this.ok()||this.slow()||!CLOUD.on||!S.me||this.idling)return;const feed=reelFeed().map(e=>e.r);try{CLOUD.signReels(feed.slice(0,12))}catch(e){}const q=feed.filter(r=>r.kind==='video'&&r.rpath&&!r.blob&&!this.load()[r.rpath]&&!this.skipped(r.rpath)).slice(0,6);if(!q.length)return;this.idling=1;(async()=>{try{for(const r of q){if(this.slow()||(S.tab==='reels'))return;await this.fetch1(r,this.maxB(),1)}}finally{this.idling=0}})()}catch(e){}},
+ idle(){try{if(!this.ok()||this.slow()||!CLOUD.on||!CLOUD.ready()||!S.me||this.idling)return;const feed=reelFeed().map(e=>e.r);try{CLOUD.signReels(feed.slice(0,12))}catch(e){}const q=feed.filter(r=>r.kind==='video'&&r.rpath&&!r.blob&&!this.load()[r.rpath]&&!this.skipped(r.rpath)).slice(0,6);if(!q.length)return;this.idling=1;(async()=>{try{for(const r of q){if(this.slow()||(S.tab==='reels'))return;await this.fetch1(r,this.maxB(),1)}}finally{this.idling=0}})()}catch(e){}},
  async fetch1(r,max,idle){const t0=Date.now();const cur={idle:!!idle,ab:0};try{if(idle&&RL.cur)return;const u=await CLOUD.reelUrl(r);if(!u)return;const ac=new AbortController();cur.ac=ac;this.cur=cur;if(idle&&RL.cur)return;const to=setTimeout(()=>ac.abort(),600000);
   const res=await fetch(u,{signal:ac.signal});if(!res.ok||!res.body){clearTimeout(to);return}const len=+res.headers.get('Content-Length')||0;
   if(len>(max||this.maxB())||(max&&!len)||!(await this.room(len||20*1024*1024))){clearTimeout(to);try{ac.abort()}catch(e){}if(len>this.maxB())this.noteSkip(r.rpath,6*3600e3);return}
@@ -8427,12 +8427,20 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  async lock(name,timeout,fn){const L=CLOUD.locks;const prev=L[name]||Promise.resolve();let rel;const mine=new Promise(r=>rel=r);L[name]=prev.then(()=>mine);
   await Promise.race([prev,new Promise(r=>setTimeout(r,5000))]);try{return await fn()}finally{rel();if(L[name]===mine)delete L[name]}},
  netErr(e){return /fetch|network|load failed|timed? ?out|abort|offline|ERR_|50[234]/i.test(String(e&&(e.message||e)))},
- async connect(c,resumed){DIAG.add('connect resumed='+resumed);if(this.connecting)return false;this.connecting=true;try{
-  if(!window.__mockSB){try{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),6000);const st=await (await fetch(c.url+'/auth/v1/settings',{headers:{apikey:c.key},signal:ac.signal})).json();clearTimeout(tm);this.prov=st.external||{};ls.set('buddy_prov',JSON.stringify(this.prov))}
+ ready(){return !!this.synced||performance.now()>25000},
+ provBg(c){try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);fetch(c.url+'/auth/v1/settings',{headers:{apikey:c.key},signal:ac.signal}).then(r=>r.json()).then(st=>{this.prov=st.external||{};ls.set('buddy_prov',JSON.stringify(this.prov));try{this.authMode()}catch(e){}}).catch(()=>{})}catch(e){}},
+ // 1.0.199: a server read that hangs is stopped after 12 s (15 s for the sign-in token) and fails like any network error, so one stuck request never holds up new messages
+ async tfetch(u,o){o=o||{};const s=String(u&&u.url||u);const m=String(o.method||(u&&u.method)||'GET').toUpperCase();const tok=/\/auth\/v1\/token/.test(s);
+  if(!/\/(rest|auth)\/v1\//.test(s)||(!tok&&m!=='GET'&&m!=='HEAD'))return fetch(u,o);const ms=tok?15000:12000;const ac=new AbortController();
+  if(o.signal){if(o.signal.aborted)ac.abort();else o.signal.addEventListener('abort',()=>ac.abort(),{once:true})}
+  const tm=setTimeout(()=>{ac.abort();try{CLOG.add('req_timeout',{p:s.replace(/^https?:\/\/[^/]+/,'').split('?')[0].slice(0,60),ms})}catch(e){}},ms);
+  try{const r=await fetch(u,{...o,signal:ac.signal});const nb=m==='HEAD'||[101,204,205,304].includes(r.status);const b=nb?null:await r.arrayBuffer();return new Response(b,{status:r.status,statusText:r.statusText,headers:r.headers})}finally{clearTimeout(tm)}},
+ async connect(c,resumed){DIAG.add('connect resumed='+resumed);if(!this.live)this.t0=Date.now();if(this.connecting)return false;this.connecting=true;try{
+  if(!window.__mockSB){if(resumed&&ls.get('buddy_prov')){try{this.prov=JSON.parse(ls.get('buddy_prov'))||{}}catch(e){this.prov={}}this.provBg(c)}else try{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),6000);const st=await (await fetch(c.url+'/auth/v1/settings',{headers:{apikey:c.key},signal:ac.signal})).json();clearTimeout(tm);this.prov=st.external||{};ls.set('buddy_prov',JSON.stringify(this.prov))}
    catch(e){try{this.prov=JSON.parse(ls.get('buddy_prov')||'null')||{}}catch(x){this.prov={}}
     if(!resumed){this.sb=null;this.authMode();if(!this.retryOn){this.retryOn=1;addEventListener('online',()=>{if(!S.me)this.connect(c,false)})}return false}}}else this.prov={google:false,apple:false};
   try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
-   if(!this.sb){this._ck={u:c.url,k:c.key};this.sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:this.lock},realtime:{heartbeatIntervalMs:15000,timeout:8000,reconnectAfterMs:t=>[400,1000,2000,4000][t-1]||6000}});
+   if(!this.sb){this._ck={u:c.url,k:c.key};this.sb=supabase.createClient(c.url,c.key,{global:{fetch:(u,o)=>this.tfetch(u,o)},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:this.lock},realtime:{heartbeatIntervalMs:15000,timeout:8000,reconnectAfterMs:t=>[400,1000,2000,4000][t-1]||6000}});
     try{const R=this.sb.realtime,cb=R&&R.stateChangeCallbacks;if(cb){cb.close.push(e=>DIAG.add('rt sock close '+(e&&e.code||'')+' '+String(e&&e.reason||'').slice(0,60)));cb.error.push(()=>DIAG.add('rt sock error'))}}catch(e){}
     try{this.sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){PWR.pending=1;setTimeout(()=>PWR.maybe(),600)}if(ses&&ses.refresh_token&&(ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))BLOGIN.sealTok(ses.user&&ses.user.id,ses.refresh_token);if(ses?.access_token){this.tok=ses.access_token;this.tokExp=(ses.expires_at||0)*1000;try{this.sb.realtime?.setAuth?.(ses.access_token)}catch(e){}}if(ev==='TOKEN_REFRESHED'&&this.on&&this.live&&!this.rtOk)setTimeout(()=>this.listen(),50)})}catch(e){}}}
   catch(e){this.sb=null;this.authMode();if(!resumed)toastMsg('الخادم السحابي غير متاح هنا — يعمل التطبيق محلياً');else this.retryLater();return false}
@@ -8459,7 +8467,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    else{const {data,error}=await this.sb.auth.signInWithPassword({email,password:pass});if(error)return err(ar(error.message));await this.enter(data.user)}}
   finally{$('#aGo').disabled=false;$('#aGo').textContent=goTxt}},
  async oauth(prov){if(!this.sb)return toastMsg('الخادم السحابي غير متاح');const {error}=await this.sb.auth.signInWithOAuth({provider:prov==='apple'?'apple':'google',options:{redirectTo:location.origin+location.pathname}});if(error)toastMsg(error.message)},
- async enter(au,resumed){this.user=au;let p=null;for(let i=0;i<6&&!p;i++){const r=await this.sb.from('profiles').select('*').eq('id',au.id).maybeSingle();p=r.data;if(r.error&&this.netErr(r.error)&&resumed)break;if(!p)await new Promise(r=>setTimeout(r,500))}
+ async enter(au,resumed){this.user=au;let p=null;this.osLogged=0;this.synced=0;if(resumed&&S.chats&&S.chats.length&&!this.live){this.early=1;Promise.resolve(this.poll(true)).finally(()=>{this.early=0})}for(let i=0;i<6&&!p;i++){const r=await this.sb.from('profiles').select('*').eq('id',au.id).maybeSingle();p=r.data;if(r.error&&this.netErr(r.error)&&resumed)break;if(!p)await new Promise(r=>setTimeout(r,500))}
   if(p)this.profSig=[p.name,p.avatar_ref||'',p.status||'',p.bio||'',p.color|0].join('|');
   if(!p){if(resumed){this.retryLater();return}toastMsg('تعذّر تحميل الملف الشخصي من الخادم');return}
   this.on=true;this.applying=true;try{const old=await DB.get('users',au.id);const u=this.userFrom(p,old);u.pin=(await this.sb.rpc('my_pin')).data||u.pin;
@@ -8467,7 +8475,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    u.links=au.app_metadata?.provider&&au.app_metadata.provider!=='email'?{[au.app_metadata.provider==='apple'?'apple':'google']:{sub:au.id,email:au.email}}:u.links;await CLOUD.rput('users',u);S.me=u}finally{this.applying=false}
   if(!resumed)await start(S.me,true);else{S.users[au.id]=S.me;render()}
   this.markLive();setTimeout(()=>PWR.maybe(),700);this.pushSub(false);if(this._ready){this._ready();this._ready=null}else this.q=this.q||Promise.resolve();
-  if(resumed)this.poll(true);await this.run(()=>this.pull(!resumed));await this.listen();clearInterval(this.presence);this.presence=setInterval(()=>{if(typeof PRES!=='undefined'&&PRES.hidden())return;this.run(()=>this.sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',this.user.id))},120000)},
+  this.tl=Date.now();if(!this.rtOk&&!this.pollT)this.pollT=setInterval(()=>this.poll(),2500);if(resumed)this.poll(true);await this.run(()=>this.pull(!resumed));this.tp=Date.now();this.synced=1;await this.listen();clearInterval(this.presence);this.presence=setInterval(()=>{if(typeof PRES!=='undefined'&&PRES.hidden())return;this.run(()=>this.sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',this.user.id))},120000)},
  async signOut(){if(!this.on)return;clearInterval(this.pollT);this.pollT=null;try{const reg=await navigator.serviceWorker?.getRegistration?.();const sub=await reg?.pushManager?.getSubscription();if(sub&&this.sb){await this.sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}this.on=false;this.live=false;this.dirty.clear();clearTimeout(this.ft);clearTimeout(this.retryT);clearInterval(this.presence);for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.peer={};const bi=BLOGIN.info();if(!BLOGIN.full&&bi&&this.user&&bi.uid===this.user.id&&BLOGIN.on()){try{const ses=(await this.sb.auth.getSession()).data?.session;if(ses)BLOGIN.sealTok(bi.uid,ses.refresh_token);await this.sb.auth._removeSession()}catch(e){try{await this.sb.auth.signOut({scope:'local'})}catch(e2){}}}else{if(bi&&this.user&&bi.uid===this.user.id)BLOGIN.off();try{await this.sb.auth.signOut({scope:'local'})}catch(e){}}BLOGIN.full=0},
  userFrom(p,old){return {...(old||{}),id:p.id,name:p.name,username:p.username,status:p.status||'',bio:p.bio||'',avatar:p.avatar_ref||null,color:p.color||0,private:!!p.private,
   createdAt:Date.parse(p.created_at),lastSeen:p.last_seen?Date.parse(p.last_seen):0,cloud:1,follows:old?.follows||[],settings:old?.settings,
@@ -8668,10 +8676,10 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  async callPush(to,id,kind){if(!this.on||!this.sb||!isU(to)||window.__mockSB)return null;try{await this.fresh();const {data}=await this.sb.functions.invoke('push',{body:{type:'call',to,id,kind}});return data||null}catch(e){return null}},
  // LIVE-CONNECTION MONITOR: if the live channel drops, re-authorise and rejoin; meanwhile poll for new messages every few seconds
  rtStatus(name,status){DIAG.add('rt '+name+' '+status);this.rt||={};this.rt[name]=status;const ok=Object.values(this.rt).every(x=>x==='SUBSCRIBED');
-  if(ok){const was=this.rtOk;this.rtOk=true;this.rjn=0;clearInterval(this.pollT);this.pollT=null;if(was===false)this.poll(true);return}
+  if(ok){const was=this.rtOk;this.rtOk=true;this.rjn=0;clearInterval(this.pollT);this.pollT=null;this.poll(true);if(!this.osLogged&&this.t0&&this.tl){this.osLogged=1;try{CLOG.add('open_sync',{l:this.tl-this.t0,p:(this.tp||Date.now())-this.t0,r:Date.now()-this.t0})}catch(e){}}return}
   if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){this.rtOk=false;if(!this.pollT&&this.on){this.pollT=setInterval(()=>this.poll(),2500);setTimeout(()=>this.poll(),400)}
    clearTimeout(this.rejoinT);this.rejoinT=setTimeout(async()=>{if(!this.on||!this.live||this.rtOk)return;this.listen()},(this.rjn=Math.min(8000,(this.rjn||500)*2)))}},
- async poll(force){if(!this.on||!this.live||this.polling||document.visibilityState!=='visible')return;this.polling=1;try{if(this.tokExp&&this.tokExp-Date.now()<120000)await this.fresh();
+ async poll(force){if(!this.on||!(this.live||this.early)||document.visibilityState!=='visible')return;if(this.polling&&Date.now()-(this.pollAt||0)<20000)return;this.polling=1;this.pollAt=Date.now();try{if(this.tokExp&&this.tokExp-Date.now()<120000)await this.fresh();
    const ids=S.chats.filter(c=>c.members.every(isU)).map(c=>c.id);if(!ids.length)return;const since=new Date((this.lastMsgTs||Date.now()-60000)-3000).toISOString();
    const {data,error}=await this.sb.from('messages').select('*').in('chat_id',ids.slice(0,150)).gt('created_at',since).order('created_at',{ascending:true}).limit(100);
    if(error&&/jwt|401|expired/i.test((error.message||'')+(error.code||'')))await this.fresh();for(const r of data||[])await this.onChange({table:'messages',eventType:'INSERT',new:r,cu:1});
