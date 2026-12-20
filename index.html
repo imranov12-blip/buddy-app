@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-Pdas5LzTuFgMelfFZMpo1WRUNfiCtNZs1viMkvOQ7W4='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-as0shDpOY1KMR5Qeb8ewPa5jDKb0PqaKi0Dle124RCs='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3149,7 +3149,7 @@ const DB={db:null,mem:null,
  const lim=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('IDB_TIMEOUT')),ms))]);
  for(const [k,ms] of [['get',6000],['all',15000],['put',8000],['del',8000],['p',8000]])DB[k]=async function(...a){if(this.mem)return orig[k].apply(this,a);if(!this.db)await this.reopen();else{try{this.db.transaction('meta','readonly').abort()}catch(e){DIAG?.add?.('db closed — reconnecting');await this.reopen()}}if(this.mem)return orig[k].apply(this,a);
   if(!this.db){DB.note('idb_down',{k});if(k==='all'||k==='p')throw new Error('IDB_DOWN');return undefined}
-  try{return await lim(orig[k].apply(this,a),ms)}catch(e){if(e&&(e.message==='IDB_TIMEOUT'||e.name==='InvalidStateError'||/closing|closed/i.test(e.message||''))){DIAG?.add?.('db reconnect '+k);await this.reopen();if(!this.db){if(k==='all'||k==='p')throw e;return undefined}return lim(orig[k].apply(this,a),ms).catch(e2=>{if(k==='all')throw e2;return undefined})}throw e}};
+  try{return await lim(orig[k].apply(this,a),ms)}catch(e){if(e&&(e.message==='IDB_TIMEOUT'||e.name==='InvalidStateError'||/closing|closed/i.test(e.message||''))){DIAG?.add?.('db reconnect '+k);await this.reopen();if(!this.db){if(k==='all'||k==='p')throw e;return undefined}return lim(orig[k].apply(this,a),ms).catch(e2=>{if(k==='all')throw e2;if(k==='put'||k==='del')DB.note('idb_w_fail',{k,s:a[0],m:String(e2&&(e2.message||e2.name)||e2).slice(0,40)});return undefined})}if(k==='put')DB.note('idb_w_err',{s:a[0],m:String(e&&(e.name||e.message)||e).slice(0,40)});throw e}};
  // strict read for the lists on screen: it fails loudly so the screen keeps what it shows; DB.all stays forgiving for everything else
  DB.allS=DB.all;DB.all=async function(s){try{return await DB.allS.call(this,s)}catch(e){DB.note('idb_all_fail',{s,m:String((e&&(e.name||e.message))||e).slice(0,60)});return []}};
  DB.note=function(k,d){setTimeout(()=>{try{CLOG.add(k,d||{})}catch(e){}},30)};
@@ -3367,12 +3367,24 @@ const SNAP={T:0,
   if(!S.reels.length)S.reels=(o.reels||[]).filter(r=>S.users[r.uid]);
   if(!(S.contacts||[]).length)S.contacts=(o.contacts||[]).filter(id=>S.users[id]);
   S.fromSnap=Date.now();try{CLOG.add('snap_use',{why,c:S.chats.length,r:S.reels.length,min:Math.round((Date.now()-o.ts)/60000)})}catch(e){}return true}catch(e){return false}}};
+// 1.0.202: the phone's storage can lag behind what is on screen (a write that failed, storage the phone cleared, a start from the
+// saved copy). A reload used to rebuild the chat list from storage alone, so newer messages vanished and yesterday's list showed
+// until the next sync. Now anything on screen that storage lacks (and that was not deleted) stays, and is written back.
+var LGAPF={m:0,c:0,s:0,T:0,
+ fill(pc,pm,ids){const now=Date.now(),g=window.LGONE||{},gm=g.messages,gc=g.chats,meId=S.me&&S.me.id;const fixM=[],fixC=[];
+  if(pc&&pc.length){const have=new Set(S.chats.map(c=>c.id));for(const c of pc){if(!c||have.has(c.id)||(gc&&gc.has(c.id)))continue;if(!(c.members||[]).includes(meId))continue;S.chats.push(c);have.add(c.id);ids.add(c.id);fixC.push(c);this.c++}}
+  for(const [cid,a] of Object.entries(pm||{})){if(!ids.has(cid)||!a||!a.length)continue;const cur=msgsOf(cid);const h=new Set(cur.map(x=>x.id));
+   for(const m of a){if(!m||h.has(m.id)||(gm&&gm.has(m.id))||(m.expiresAt&&m.expiresAt<now)||(CLOUD.gone&&CLOUD.gone.has&&CLOUD.gone.has(m.id)))continue;cur.push(m);h.add(m.id);if(!m._pending)fixM.push(m);this.m++}}
+  if(fixM.length||fixC.length)setTimeout(async()=>{try{for(const c of fixC){const{_pending,...cc}=c;await CLOUD.rput('chats',cc)}for(const m of fixM)await CLOUD.rput('messages',m)}catch(e){}},0)},
+ done(){if(!(this.m||this.c||this.s))return;if(Date.now()-this.T<60000)return;this.T=Date.now();try{CLOG.add('load_gap',{m:this.m,c:this.c,s:this.s})}catch(e){}this.m=this.c=this.s=0}};
 async function loadAll(){let us,allC0,ct0,dbS0,allM0,rl0;try{[us,allC0,ct0,dbS0,allM0,rl0]=await Promise.all(['users','chats','contacts','stories','messages','reels'].map(t=>DB.allS(t)))}catch(e){DB.note('load_keep',{m:String((e&&(e.name||e.message))||e).slice(0,60)});if(!S.chats.length&&!S.reels.length)SNAP.use('fail');return false}if(S.me&&!us.some(u=>u.id===S.me.id)){DIAG.add('loadAll skipped: storage empty');if(!S.chats.length&&!S.reels.length)SNAP.use('nouser');return false}const prevMsgs=S.msgs,prevChats=S.chats,prevStories=S.stories;S.users={};const cloudMe=isU(S.me.id);us.forEach(u=>{if(!cloudMe||isU(u.id))S.users[u.id]=u});S.me=S.users[S.me.id];S.me.settings||={receipts:true,bbm:false,defTimer:0};
  const allC=allC0;S.allCh=allC.filter(c=>c.type==='channel'&&(!cloudMe||isU(c.owner)));S.chats=allC.filter(c=>(c.members.includes(S.me.id)||c.removed&&c.type==='group')&&(!cloudMe||c.members.every(isU)));if(!allC.length&&prevChats&&prevChats.length)S.chats=prevChats;
  S.contacts=ct0.filter(c=>c.owner===S.me.id).map(c=>c.other).filter(id=>S.users[id]);
- {const dbS=dbS0;let L=dbS;if(!dbS.length){const sm=new Map();for(const x of prevStories||[])sm.set(x.id,x);for(const x of Object.values(CLOUD.stm||{}))sm.set(x.id,x);L=[...sm.values()];if(L.length)DIAG.add('stories from memory '+L.length)}S.stories=L.filter(s=>Date.now()-s.ts<864e5&&S.users[s.uid])}await loadReels(rl0);
+ {const dbS=dbS0;let L=dbS;if(dbS.length&&CLOUD.stm){const h=new Set(dbS.map(x=>x.id)),gs=(window.LGONE||{}).stories;const ex=Object.values(CLOUD.stm).filter(x=>x&&!h.has(x.id)&&!(gs&&gs.has(x.id)));if(ex.length){L=dbS.concat(ex);LGAPF.s+=ex.length}}if(!dbS.length){const sm=new Map();for(const x of prevStories||[])sm.set(x.id,x);for(const x of Object.values(CLOUD.stm||{}))sm.set(x.id,x);L=[...sm.values()];if(L.length)DIAG.add('stories from memory '+L.length)}S.stories=L.filter(s=>Date.now()-s.ts<864e5&&S.users[s.uid])}await loadReels(rl0);
  const ids=new Set([...S.chats.map(c=>c.id),...S.allCh.map(c=>c.id)]);const allM=allM0;if(!allM.length&&Object.values(prevMsgs||{}).some(a=>a.length)){DIAG.add('loadAll kept messages: storage empty');S.msgs=prevMsgs;if(!S.chats.length)S.chats=prevChats;return true}S.msgs={};allM.forEach(m=>{if(ids.has(m.chatId))msgsOf(m.chatId).push(m)});
+ try{LGAPF.fill(prevChats,prevMsgs,ids)}catch(e){}
  Object.values(S.msgs).forEach(a=>a.sort((x,y)=>x.ts-y.ts));
+ try{LGAPF.done()}catch(e){}
  if(!S.chats.length&&!S.reels.length&&!CLOUD.last)SNAP.use('empty');else{S.fromSnap=0;SNAP.later()}}
 async function start(u,fresh){S.me=u;ls.set('buddy_session',u.id);if(!isU(u.id)){await ensureBotStories();await ensureBotReels();await ensureBotReposts();await ensureChannels(u)}await loadAll();await ensureStreakSeed();
  me().lastSeen=Date.now();await saveUser(me());setTimeout(()=>PRES.start(),1500);try{const st=navigator.storage;if(st&&st.persist&&st.persisted)st.persisted().then(p=>p||st.persist()).then(p=>{if(!p)DB.note('persist_no',{})},()=>{})}catch(e){}
@@ -3384,7 +3396,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.201',APP_BUILT='2026-12-15';
+const APP_VER='1.0.202',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -8935,9 +8947,9 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
 };
 {const _put=DB.put.bind(DB),_del=DB.del.bind(DB);
  // data that came FROM the server is saved through rput/rdel (never sent back); everything the user does goes through DB.put and is uploaded
- CLOUD.rput=_put;CLOUD.rdel=_del;
+ CLOUD.rput=_put;CLOUD.rdel=function(s,id){try{const g=(window.LGONE||(window.LGONE={}));(g[s]||(g[s]=new Set())).add(id)}catch(e){}return _del(s,id)};
  DB.put=function(s,v){const r=_put(s,v);if(CLOUD.on)CLOUD.onPut(s,v);return r};
- DB.del=async function(s,id){if(CLOUD.on){const v=s==='messages'||s==='reels'||s==='stories'?await DB.get(s,id):null;CLOUD.onDel(s,id,v)}return _del(s,id)}}
+ DB.del=async function(s,id){try{const g=(window.LGONE||(window.LGONE={}));(g[s]||(g[s]=new Set())).add(id)}catch(e){}if(CLOUD.on){const v=s==='messages'||s==='reels'||s==='stories'?await DB.get(s,id):null;CLOUD.onDel(s,id,v)}return _del(s,id)}}
 SET.cloud=()=>CLOUD.sheet();if(window.__mockSB)window.__CLOUD=CLOUD;window.__T={DB:()=>DB,S:()=>S,G:()=>({groupAct,isAdm,sendMsg,GC,NUDGE,swVideoURL})};
 {let hiddenAt=0;const back=()=>{const away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;CLOUD.resume(away);callFromNotes()};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}back()});
