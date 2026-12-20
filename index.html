@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-HBPfHzwGfbn6RSG42Atx/FztWcNNFnLXd/OGHCWF0GM='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-Haydc5r9MlK615zaSG3be1oNyVOx1oPrXRKumtgBDtE='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3172,14 +3172,15 @@ const DB={db:null,mem:null,
   await new Promise((res,rej)=>{const tx=this.db.transaction([s,...ts],'readonly');const q=tx.objectStore(s).getAll();q.onsuccess=()=>base=q.result;
    for(const t of ts){let qq;try{qq=tx.objectStore(t).index('p').getAll(IDBKeyRange.bound(pre,pre+'\uffff'))}catch(e){qq=tx.objectStore(t).getAll()}qq.onsuccess=()=>{const m=new Map();for(const row of qq.result){if(!row.p||!row.p.startsWith(pre))continue;let a=m.get(row.p);if(!a)m.set(row.p,a=[]);a.push(row)}G[t]=m}}tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error||new Error('IDB_TX'))});
   return base.map(v=>this.hyd(s,v,G))},
- put(s,v){if(s==='reels'&&v&&v.rpath&&v.blob){v={...v};delete v.blob}if(this.mem){this.mem[s].set(v.id,structuredClone(v));return Promise.resolve()}
+ put(s,v,_rt){if(s==='reels'&&v&&v.rpath&&v.blob){v={...v};delete v.blob}if(this.mem){this.mem[s].set(v.id,structuredClone(v));return Promise.resolve()}
   const rels=REL[s]||[];const base={...v};const rows={};const P=s+':'+v.id;
   for(const r of rels){if(r.strip)r.strip(base,v);else r.fields.forEach(f=>delete base[f]);const out=(r.split(v)||[]).map(x=>({...x,p:P}));(rows[r.t]||=[]).push(...out)}
   for(const k of Object.keys(base))if(k[0]==='_')delete base[k];
   const ts=[...new Set(rels.map(r=>r.t))];
-  return new Promise(res=>{try{const tx=this.db.transaction([s,...ts],'readwrite');tx.objectStore(s).put(base);
+  return new Promise(res=>{let fx=0;try{const tx=this.db.transaction([s,...ts],'readwrite');tx.objectStore(s).put(base);
    for(const t of ts){const os=tx.objectStore(t);const q=os.index('p').getAllKeys(P);q.onsuccess=()=>{const nw=rows[t]||[];const keep=new Set(nw.map(x=>x.id));for(const k of q.result)if(!keep.has(k))os.delete(k);for(const x of nw)os.put(x)}}
-   tx.oncomplete=()=>res();tx.onabort=tx.onerror=()=>{console.warn(tx.error);DB.wErr(s,tx.error);if(tx.error&&tx.error.name==='QuotaExceededError')toastMsg('تعذّر الحفظ: مساحة التخزين ممتلئة');res()}}catch(e){console.warn(e);DB.wErr(s,e);res()}})},
+   tx.oncomplete=()=>res();tx.onabort=tx.onerror=()=>{if(fx++)return;const er=tx.error;console.warn(er);DB.wErr(s,er);if(er&&er.name==='QuotaExceededError')toastMsg('تعذّر الحفظ: مساحة التخزين ممتلئة');if(!_rt&&er&&/blob/i.test(String(er.message||''))){DB.dropDead(v).then(n=>n?DB.put(s,v,1):0).catch(()=>{}).then(()=>res())}else res()}}catch(e){console.warn(e);DB.wErr(s,e);res()}})},
+ async dropDead(v){let n=0;if(!v||typeof v!=='object')return 0;for(const [k,x] of Object.entries(v))if(x instanceof Blob&&!(await blobOk(x))){delete v[k];n++}if(n)try{DB.note('idb_blob_dead',{n})}catch(e){}return n},
  wErr(s,e){try{const n=String((e&&(e.name||e.message))||e||'abort').slice(0,40),k=s+':'+n,T=(this._we||={});if(Date.now()-(T[k]||0)<60000)return;T[k]=Date.now();DB.note('idb_put_err',{s,n,m:String((e&&e.message)||'').slice(0,60)})}catch(x){}},
  del(s,id){if(this.mem)return Promise.resolve(this.mem[s].delete(id));const ts=[...new Set((REL[s]||[]).map(r=>r.t))];const P=s+':'+id;
   return new Promise(res=>{try{const tx=this.db.transaction([s,...ts],'readwrite');tx.objectStore(s).delete(id);for(const t of ts){const os=tx.objectStore(t);const q=os.index('p').getAllKeys(P);q.onsuccess=()=>q.result.forEach(k=>os.delete(k))}tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
@@ -3447,7 +3448,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.208',APP_BUILT='2026-12-15';
+const APP_VER='1.0.209',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -6002,6 +6003,8 @@ async function onSync(d){if(!S.me||d.tab===TAB)return;
  else if(d.t==='reload'){await loadAll();if(S.open&&!chatById(S.open))closeChat();else if(S.open){renderChatTop();renderMsgs()}else if(!$('#main').classList.contains('hide')&&S.tab!=='reels')render();renderNav()}
  else if(d.t==='reels'){await loadReels()}
  else onSignal(d)}
+// 1.0.209 a picture or video kept from storage whose file the phone has deleted can't be read or saved again
+const BLOBX=new WeakSet();async function blobOk(b){if(!(b instanceof Blob))return true;if(BLOBX.has(b))return false;try{const x=b.slice(0,1);if(typeof x.arrayBuffer==='function')await x.arrayBuffer();else if(typeof FileReader!=='undefined')await new Promise((ok,no)=>{const r=new FileReader();r.onload=ok;r.onerror=()=>no(r.error||new Error('read'));r.readAsArrayBuffer(x)});return true}catch(e){BLOBX.add(b);return false}}
 const TAB=uid();let BC=null;try{BC=new BroadcastChannel('buddy_sync');BC.onmessage=e=>onSync(e.data)}catch(e){}
 function bcast(o){try{BC&&BC.postMessage({...o,tab:TAB})}catch(e){}try{CLOUD.sigOut(o)}catch(e){}}
 
@@ -8559,10 +8562,16 @@ const SVX={aud:null,vid:null,forced:false,
  pause(p){try{if(this.vid)p?this.vid.pause():this.vid.play().catch(()=>{});if(this.aud)p?this.aud.pause():this.aud.play().catch(()=>{})}catch(e){}},
  stop(){try{if(this.vid){this.vid.pause();this.vid.removeAttribute('src');this.vid.load()}if(this.aud){this.aud.pause();this.aud.removeAttribute('src')}}catch(e){}
   for(const k of ['url','aurl'])if(this[k]){try{URL.revokeObjectURL(this[k])}catch(e){}this[k]=null}this.vid=null;this.aud=null}};
+const SVFIX={tried:{},async go(s){try{if(!s||!s.id||s.kind!=='video'||s._vp||this.tried[s.id]||!CLOUD.on||!CLOUD.sb)return;this.tried[s.id]=1;const dead=s.video instanceof Blob?!(await blobOk(s.video)):true;
+  let vp=s.vpath,ap=s.apath;if(!vp){const r=await CLOUD.sb.from('stories').select('video_path,audio_path').eq('id',s.id).maybeSingle();vp=r&&r.data&&r.data.video_path;ap=ap||(r&&r.data&&r.data.audio_path)}
+  if(!vp){CLOG.add('sv_fix',{dead,ok:0,why:'nopath'});return}const b=await CLOUD.down('stories',vp,'blob');if(!b||!b.size){CLOG.add('sv_fix',{dead,ok:0,why:'dl'});return}
+  const objs=new Set([s,CLOUD.stm&&CLOUD.stm[s.id],...(S.stories||[]).filter(x=>x&&x.id===s.id)].filter(Boolean));let a=null;if(ap&&(!(s.audio instanceof Blob)||!(await blobOk(s.audio))))a=await CLOUD.down('stories',ap,'blob');
+  for(const o of objs){o.video=b;o.vpath=vp;if(ap)o.apath=ap;if(a)o.audio=a}await CLOUD.rput('stories',s);CLOG.add('sv_fix',{dead,ok:1,mb:+(b.size/1048576).toFixed(1)});
+  const c=curStory();if(!$('#sv').classList.contains('hide')&&c&&c.id===s.id&&!SV.near)showStory()}catch(e){try{CLOG.add('sv_fix',{ok:0,why:String(e&&e.message||e).slice(0,60)})}catch(x){}}}};
 {const _r=SVX.render;SVX.render=function(s){const D=_r.apply(this,arguments);const v=this.vid;try{RV.hush()}catch(e){}
  if(v&&s&&s.kind==='video'){const box=$('#svBox'),w=document.createElement('div');w.className='nload svwait';w.innerHTML='<i></i>';box.appendChild(w);const t0=performance.now();let done=0;
   const fin=(how)=>{if(done)return;done=1;w.remove();const ms=Math.round(performance.now()-t0);if(how!=='playing'||ms>1500)try{CLOG.add('sv_ttp',{ms,how,rs:v.readyState,mb:s.video&&s.video.size?Math.round(s.video.size/1048576*10)/10:null,vw:v.videoWidth||0})}catch(e){}};
-  v.addEventListener('playing',()=>fin('playing'),{once:true});v.addEventListener('error',()=>fin('error:'+(v.error&&v.error.code||'')),{once:true});setTimeout(()=>{if(this.vid===v&&!done)fin('slow')},8000)}
+  v.addEventListener('playing',()=>fin('playing'),{once:true});v.addEventListener('error',()=>{fin('error:'+(v.error&&v.error.code||''));SVFIX.go(s)},{once:true});setTimeout(()=>{if(this.vid===v&&!done)fin('slow')},8000)}
  return D}}
 Object.assign(EN,{'مسودة:':'Draft:','كتم الصوت':'Mute','تشغيل الصوت':'Unmute','تم كتم صوت القصص':'Stories muted','تم تشغيل صوت القصص':'Stories sound on','عريض':'Bold','كلاسيكي':'Classic','خفيف':'Light','مزخرف':'Script','ثابت':'Static','كتابة':'Typewriter','ظهور':'Pop','نبض':'Pulse','قفز':'Bounce','تمايل':'Sway','انزلاق':'Slide','توهّج':'Glow','ألوان':'Rainbow',
  'بدون خلفية':'No background','خلفية':'Background','ملصق':'Label','موسيقى للقصة':'Story music','صباح هادئ':'Calm morning','إيقاع عُماني':'Omani rhythm','طاقة':'Energy','مقطوعة أصلية · 12 ث':'Original track · 12s',
@@ -8604,8 +8613,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  ready(){return !!this.synced||performance.now()>25000},
  provBg(c){try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);fetch(c.url+'/auth/v1/settings',{headers:{apikey:c.key},signal:ac.signal}).then(r=>r.json()).then(st=>{this.prov=st.external||{};ls.set('buddy_prov',JSON.stringify(this.prov));try{this.authMode()}catch(e){}}).catch(()=>{})}catch(e){}},
  // 1.0.199: a server read that hangs is stopped after 12 s (15 s for the sign-in token) and fails like any network error, so one stuck request never holds up new messages
- async tfetch(u,o){o=o||{};const s=String(u&&u.url||u);const m=String(o.method||(u&&u.method)||'GET').toUpperCase();const tok=/\/auth\/v1\/token/.test(s);
-  if(!/\/(rest|auth)\/v1\//.test(s)||(!tok&&m!=='GET'&&m!=='HEAD'))return fetch(u,o);const ms=tok?15000:12000;const ac=new AbortController();
+ async tfetch(u,o){o=o||{};const s=String(u&&u.url||u);const m=String(o.method||(u&&u.method)||'GET').toUpperCase();const tok=/\/auth\/v1\/token/.test(s);const mp=m==='POST'&&/\/rest\/v1\/messages(\?|$)/.test(s);
+  if(!/\/(rest|auth)\/v1\//.test(s)||(!tok&&!mp&&m!=='GET'&&m!=='HEAD'))return fetch(u,o);const ms=tok?15000:mp?10000:12000;const ac=new AbortController();
   if(o.signal){if(o.signal.aborted)ac.abort();else o.signal.addEventListener('abort',()=>ac.abort(),{once:true})}
   const tm=setTimeout(()=>{ac.abort();try{CLOG.add('req_timeout',{p:s.replace(/^https?:\/\/[^/]+/,'').split('?')[0].slice(0,60),ms})}catch(e){}},ms);
   try{const r=await fetch(u,{...o,signal:ac.signal});const nb=m==='HEAD'||[101,204,205,304].includes(r.status);const b=nb?null:await r.arrayBuffer();return new Response(b,{status:r.status,statusText:r.statusText,headers:r.headers})}finally{clearTimeout(tm)}},
@@ -8741,8 +8750,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    if(lazy.length)setTimeout(()=>this.bgMedia(lazy),50);
    // stories
    const SV=grp(sv,'story_id'),SL=grp(sl||[],'story_id');for(const s of stories){if(this.sg().has(s.id)){if(s.user_id===me)this.run(()=>this.sb.from('stories').delete().eq('id',s.id).eq('user_id',me));continue}const old=(await DB.get('stories',s.id))||(this.stm&&this.stm[s.id])||(S.stories||[]).find(x=>x&&x.id===s.id)||null;const mt=s.meta||{};const loc={...(old||{}),id:s.id,uid:s.user_id,ts:this.ts(s.created_at),views:(SV[s.id]||[]).map(x=>x.user_id),vt:Object.fromEntries((SV[s.id]||[]).map(x=>[x.user_id,this.ts(x.viewed_at)])),kind:s.kind||'image',ov:mt.ov||[],bg:mt.bg||0,dur:mt.dur||undefined};if(mt.mname)loc.mname=mt.mname;if(s.audience&&s.audience!=='all')loc.aud=s.audience;else delete loc.aud;if(sl){const R=SL[s.id]||[];loc.likes=R.map(x=>x.user_id);loc.lt=Object.fromEntries(R.map(x=>[x.user_id,this.ts(x.created_at)]));loc.lrx=Object.fromEntries(R.filter(x=>x.emoji).map(x=>[x.user_id,x.emoji]));const mine=R.find(x=>x.user_id===me);this.sig['sl:'+s.id]=mine?'L:'+(mine.emoji||''):false;if(mine&&mine.emoji)loc.myrx=mine.emoji}
-    if(!old?.data){this._sdl=(this._sdl||0)+1;loc.data=await this.down('stories',s.media_path,'str');if(!loc.data)continue}if(s.video_path&&!old?.video){this._sdv=(this._sdv||0)+1;loc.video=await this.down('stories',s.video_path,'blob');if(!loc.video)continue}if(s.audio_path&&!old?.audio){loc.audio=await this.down('stories',s.audio_path,'blob')}await CLOUD.rput('stories',loc);(this.stm||={})[s.id]=loc;this.known.stories.add(s.id);this.sig['s:'+s.id]=loc.views.includes(me)}
-   if(this._sdl||this._sdv){try{CLOG.add('story_dl',{p:this._sdl||0,v:this._sdv||0})}catch(e){}this._sdl=this._sdv=0}
+    if(old){for(const f of ['video','audio'])if(old[f] instanceof Blob&&!(await blobOk(old[f]))){old[f]=null;delete loc[f];this._sdead=(this._sdead||0)+1}}if(s.video_path)loc.vpath=s.video_path;if(s.audio_path)loc.apath=s.audio_path;if(!old?.data){this._sdl=(this._sdl||0)+1;loc.data=await this.down('stories',s.media_path,'str');if(!loc.data)continue}if(s.video_path&&!old?.video){this._sdv=(this._sdv||0)+1;loc.video=await this.down('stories',s.video_path,'blob');if(!loc.video)continue}if(s.audio_path&&!old?.audio){loc.audio=await this.down('stories',s.audio_path,'blob')}await CLOUD.rput('stories',loc);(this.stm||={})[s.id]=loc;this.known.stories.add(s.id);this.sig['s:'+s.id]=loc.views.includes(me)}
+   if(this._sdl||this._sdv){try{CLOG.add('story_dl',{p:this._sdl||0,v:this._sdv||0,d:this._sdead||0})}catch(e){}this._sdl=this._sdv=this._sdead=0}
    // reels
    const LK=grp(lk,'reel_id'),CM=grp(cm,'reel_id'),RP=grp(rp,'reel_id'),CML=grp(cml,'comment_id');
    for(const r of reels){const old=await DB.get('reels',r.id);const loc={...(old||{}),id:r.id,uid:r.user_id,kind:r.kind,scene:r.scene||undefined,caption:r.caption||'',ts:this.ts(r.created_at),views:r.views,poster:r.poster||old?.poster,pinned:r.pinned?this.ts(r.pinned_at||r.created_at):0,hidden:!!r.hidden,aud:r.audience&&r.audience!=='all'?r.audience:undefined,
@@ -8826,7 +8835,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    (m.rmedia||={})[f]=o}},
  // FAST LANE: my new message is sent at once (own queue per chat), and also handed straight to the
  // recipients' live inbox so it appears on their screen before the database round-trip finishes
- fastSend(v){(this.sending||=new Set()).add(v.id);const k=v.chatId;this.lanes||={};const go=async()=>{try{await this.push('messages',v);this.direct(v);if(!this.live)this.markLive()}
+ fastSend(v){(this.sending||=new Set()).add(v.id);const k=v.chatId;this.lanes||={};const go=async()=>{const t1=Date.now();try{await this.push('messages',v);this.direct(v);if(!this.live)this.markLive();const tot=Date.now()-(v.ts||t1);if(tot>4000)try{CLOG.add('msg_slow',{ms:tot,p:Date.now()-t1,on:navigator.onLine!==false})}catch(e){}}
    catch(e){if(this.netErr(e)){const key='messages|'+v.id;this.dirty.set(key,['messages',v]);clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),4000);this.live=false;this.retryLater()}else{DIAG.add('send '+(e.message||e))}}
    finally{this.sending.delete(v.id)}};
   if(!this.sb){const key='messages|'+v.id;this.dirty.set(key,['messages',v]);this.sending.delete(v.id);return}
@@ -8893,7 +8902,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  rg(){if(!this.rgone){try{this.rgone=new Set(JSON.parse(ls.get('buddy_reel_gone')||'[]'))}catch(e){this.rgone=new Set()}}return this.rgone},
  reelDel(id){const me=this.user.id;this.rg().add(id);ls.set('buddy_reel_gone',JSON.stringify([...this.rgone].slice(-300)));this.known.reels.delete(id);
   this.run(async()=>{const r=await this.sb.from('reels').delete().eq('id',id).eq('user_id',me);if(r&&r.error)throw r.error;CLOG.add('reel_del',{id});try{this.sb.storage.from('reels').remove([me+'/'+id+'.lo']).then(()=>{},()=>{})}catch(e){}})},
- flush(){const items=[...this.dirty.values()];this.dirty.clear();for(const [s,v] of items)(s==='stories'||s==='reels'?this.runSlow:this.run).call(this,async()=>{try{await this.push(s,v)}catch(e){
+ flush(){const items=[...this.dirty.values()];this.dirty.clear();for(const [s,v] of items)if(s==='messages'&&v&&this.user&&v.from===this.user.id&&!this.known.msgs.has(v.id)&&this.sb){if(!this.sending||!this.sending.has(v.id))this.fastSend(v)}else(s==='stories'||s==='reels'?this.runSlow:this.run).call(this,async()=>{try{await this.push(s,v)}catch(e){
    if(this.netErr(e)){const k=s+'|'+v.id;if(!this.dirty.has(k))this.dirty.set(k,[s,v]);clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),this.live?4000:15000);this.live=false;this.retryLater()}else throw e}})},
  chatOK(c){return c&&(c.members||[]).length&&c.members.every(isU)&&(c.type!=='channel'||isU(c.owner))},
  fullSig(m){const k=o=>JSON.stringify(Object.keys(o||{}).sort().map(x=>[x,o[x]?1:0]));return [m.text||'',m.deleted?1:0,m.expiresAt||0,k(m.dlv),k(m.read),JSON.stringify(Object.entries(m.reactions||{}).sort()),JSON.stringify((m.opts||[]).map(o=>[o.id,(o.v||[]).length])),(m.vw||[]).length,k(m.opened),m.replyTo||''].join('|')},
@@ -8936,9 +8945,9 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    if(v.from===me&&!this.known.msgs.has(v.id)){const SKIP=['id','chatId','from','type','ts','text','dlv','read','reactions','opts','vw','opened','replyTo','expiresAt','deleted','rmedia'];
     const meta={},media={};for(const [k,x] of Object.entries(v)){if(SKIP.includes(k)||k[0]==='_'||x==null)continue;if(big(x)){const path=`${c.id}/${v.id}-${k}`;await this.up('media',path,x);media[k]={path,kind:x instanceof Blob?'blob':'str',size:x instanceof Blob?x.size:Math.round(String(x).length*.75)}}else meta[k]=x}
     if(Object.keys(media).length)meta.media=media;
-    const ins=chk(await sb.from('messages').insert({id:v.id,chat_id:c.id,sender_id:me,type:v.type,body:v.text??null,meta,reply_to:v.replyTo&&this.known.msgs.has(v.replyTo)?v.replyTo:null,expires_at:v.expiresAt?iso(v.expiresAt):null,created_at:iso(v.ts)}).select('expires_at'));
+    const ins0=(await sb.from('messages').insert({id:v.id,chat_id:c.id,sender_id:me,type:v.type,body:v.text??null,meta,reply_to:v.replyTo&&this.known.msgs.has(v.replyTo)?v.replyTo:null,expires_at:v.expiresAt?iso(v.expiresAt):null,created_at:iso(v.ts)}).select('expires_at'));const dup=!!(ins0&&ins0.error&&ins0.error.code==='23505');const ins=dup?{data:[]}:chk(ins0);
     const sx=ins.data?.[0]?.expires_at;if(sx&&!v.expiresAt){v.expiresAt=Date.parse(sx);this.applying=true;try{await CLOUD.rput('messages',v)}finally{this.applying=false}onSync({t:'m',id:v.id,chatId:v.chatId,tab:'cloud'})}
-    if(v.opts)chk(await sb.from('poll_options').insert(v.opts.map((o,i)=>({id:v.id+'|'+o.id,message_id:v.id,ord:i,text:o.t}))));
+    if(v.opts){const po=await sb.from('poll_options').insert(v.opts.map((o,i)=>({id:v.id+'|'+o.id,message_id:v.id,ord:i,text:o.t})));if(!(dup&&po.error&&po.error.code==='23505'))chk(po)}
     this.known.msgs.add(v.id);this.sig['m:'+v.id]=JSON.stringify([0,0,'',[],false,false])}
    else if(v.from===me&&v.deleted)await sb.from('messages').update({deleted:true}).eq('id',v.id);
    else if(v.from===me&&v.edited&&v._eSent!==v.edited&&this.known.msgs.has(v.id)){const er=await sb.rpc('edit_message',{p_id:v.id,p_body:v.text||''});if(er.error)DIAG.add('edit '+er.error.message);else{v._eSent=v.edited;this.applying=true;try{await CLOUD.rput('messages',v)}finally{this.applying=false}}}
