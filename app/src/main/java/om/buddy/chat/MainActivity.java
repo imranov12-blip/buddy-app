@@ -25,7 +25,9 @@ import android.webkit.RenderProcessGoneDetail;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -64,6 +66,13 @@ public class MainActivity extends Activity {
   /** 2.0.21: what another app shared to Buddy, for the page to pick up */
   ShareIn share;
   final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+  /** 2.0.23: Buddy never shows the phone's own "Webpage not available" page. If the app can't load, Buddy opens its saved
+   *  copy; if there is none, it shows its own screen and tries again by itself (and as soon as the network comes back). */
+  OfflineView offline;
+  String lastUrl = BASE;
+  boolean mainError, triedCache, retryPending;
+  int retryN;
+  android.net.ConnectivityManager.NetworkCallback netCb;
 
   @Override protected void onCreate(Bundle saved) {
     super.onCreate(saved);
@@ -105,7 +114,7 @@ public class MainActivity extends Activity {
   void handleIntent(Intent i, boolean cold) {
     // 2.0.21: shared from another app: keep it and tell the page (on a cold start the page asks for it once it is ready)
     if (share != null && share.take(i)) {
-      if (cold) web.loadUrl(BASE);
+      if (cold) load(BASE);
       else js("window.BuddyShareIn&&BuddyShareIn()");
       return;
     }
@@ -121,7 +130,7 @@ public class MainActivity extends Activity {
       pendingCall = i.getStringExtra("call_id");
       Notifier.cancelCall(this);
     }
-    if (cold) web.loadUrl(BASE + (hash != null ? hash : ""));
+    if (cold) load(BASE + (hash != null ? hash : ""));
     else {
       if (hash != null) openHash(hash);
       runPendingCall();
@@ -224,6 +233,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onDestroy() {
     ui.removeCallbacksAndMessages(null);
+    listenNet(false);
     if (current == this) current = null;
     CallService.stop(this);
     ScreenShareService.end(this);
@@ -465,7 +475,111 @@ public class MainActivity extends Activity {
     return (HOST.equals(h) && u.getPath() != null && u.getPath().startsWith("/buddy-app")) || h.endsWith(".supabase.co");
   }
 
+  // ---------- 2.0.23: opening without internet ----------
+  /** every start of the app goes through here: with no network, use the saved copy straight away */
+  void load(String url) {
+    lastUrl = url;
+    triedCache = false;
+    if (web == null) return;
+    if (!online()) { web.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK); triedCache = true; }
+    web.loadUrl(url);
+  }
+
+  boolean online() {
+    try {
+      android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+      android.net.Network n = cm.getActiveNetwork();
+      if (n == null) return false;
+      android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+      return nc != null && nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
+    } catch (Exception e) { return true; }
+  }
+
+  boolean darkUi() {
+    SharedPreferences p = getSharedPreferences("buddy", MODE_PRIVATE);
+    boolean night = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    return p.getString("bar", null) != null ? p.getBoolean("bar_dark", false) : night;
+  }
+
+  /** the main page failed: cover the web view at once, then try the saved copy, then Buddy's own offline screen */
+  void mainFailed() {
+    mainError = true;
+    if (offline == null) {
+      offline = new OfflineView(this, darkUi(), () -> retryNow(true));
+      root.addView(offline, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+    listenNet(true);
+    ui.removeCallbacks(retryRun);
+    if (!triedCache) {
+      triedCache = true;
+      offline.connecting();
+      retryPending = true;
+      ui.post(() -> {
+        retryPending = false;
+        if (web == null) return;
+        web.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        web.loadUrl(lastUrl);
+      });
+      return;
+    }
+    offline.offline(online());
+    // tries again by itself: 3 s, 6 s, 12 s, then every 20 s
+    long wait = retryN < 3 ? 3000L << retryN : 20000L;
+    retryN++;
+    ui.postDelayed(retryRun, wait);
+  }
+
+  final Runnable retryRun = () -> retryNow(false);
+
+  void retryNow(boolean tapped) {
+    ui.removeCallbacks(retryRun);
+    if (web == null || offline == null || retryPending) return;
+    if (tapped) { offline.connecting(); retryN = 0; }
+    web.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+    web.loadUrl(lastUrl);
+  }
+
+  /** the page opened: remove Buddy's offline screen and go back to normal loading */
+  void mainOk() {
+    retryN = 0;
+    if (web != null) web.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+    ui.removeCallbacks(retryRun);
+    listenNet(false);
+    if (offline != null) { root.removeView(offline); offline = null; }
+  }
+
+  /** while the offline screen shows: open Buddy as soon as the phone is back online */
+  void listenNet(boolean on) {
+    try {
+      android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+      if (on && netCb == null) {
+        netCb = new android.net.ConnectivityManager.NetworkCallback() {
+          @Override public void onAvailable(android.net.Network n) {
+            ui.post(() -> { if (offline != null) ui.postDelayed(() -> { if (offline != null) retryNow(false); }, 700); });
+          }
+        };
+        cm.registerDefaultNetworkCallback(netCb);
+      } else if (!on && netCb != null) {
+        cm.unregisterNetworkCallback(netCb);
+        netCb = null;
+      }
+    } catch (Exception e) { netCb = null; }
+  }
+
   class Client extends WebViewClient {
+    @Override public void onPageStarted(WebView v, String url, Bitmap icon) {
+      if (url != null && url.startsWith("https://" + HOST + "/")) mainError = false;
+    }
+
+    @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+      if (r.isForMainFrame() && ours(r.getUrl())) mainFailed();
+    }
+
+    @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse res) {
+      // the site itself is down (its server error page would show instead of Buddy)
+      if (r.isForMainFrame() && ours(r.getUrl()) && res != null && res.getStatusCode() >= 500) mainFailed();
+    }
+
     @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
       Uri u = r.getUrl();
       if (ours(u)) return false;
@@ -475,10 +589,17 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onPageFinished(WebView v, String url) {
-      loaded = true;
-      v.evaluateJavascript(shim(), null);
-      runPendingCall();
-      pushToken();
+      if (mainError || retryPending) return;
+      // only Buddy's own page counts as opened (the phone's error page has no Buddy security header)
+      v.evaluateJavascript("!!document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')", res -> {
+        if (web != v || mainError || retryPending) return;
+        if (!"true".equals(res)) { mainFailed(); return; }
+        mainOk();
+        loaded = true;
+        v.evaluateJavascript(shim(), null);
+        runPendingCall();
+        pushToken();
+      });
     }
 
     @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
