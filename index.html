@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-FmU2b3QKPRkxFPSJGRFzojTUXh3mIlAwRJMNu6CVaFo='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-HBPfHzwGfbn6RSG42Atx/FztWcNNFnLXd/OGHCWF0GM='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3447,7 +3447,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.207',APP_BUILT='2026-12-15';
+const APP_VER='1.0.208',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -6603,14 +6603,14 @@ const ABR={bps:0,st:[],BR:null,
    if(pe>=0&&e>pe+.05)this.feed((e-pe)/((now-pt)/1000)*(v._q==='lo'?this.loBr(r):this.hiBr(r)));pe=e;pt=now;
    if(v._q==='lo'&&!up&&Date.now()-t0>4000&&!this.weak()&&this.stalls(20000)===0&&this.bps>=this.hiBr(r)*1.4&&isFinite(v.duration)&&v.duration-v.currentTime>6){up=1;this.go(v,el,r,'hi','fast')}},1000)}};
 // the uploader's phone makes the lighter copy of its own big Buds, one at a time, after they are published
-const LO={MIN:10*1048576,mem:{},busy:0,
+const LO={MIN:6*1048576,mem:{},busy:0,
  key(){return 'buddy_lo_'+((CLOUD.user&&CLOUD.user.id)||'')},
  q(){try{return JSON.parse(ls.get(this.key())||'[]')||[]}catch(e){return []}},
  setq(a){try{ls.set(this.key(),JSON.stringify(a.slice(0,30)))}catch(e){}},
  add(id,path,blob){if(blob)this.mem[id]=blob;const a=this.q();if(!a.some(x=>x.id===id))a.push({id,path,n:0});this.setq(a);setTimeout(()=>this.run(),4000)},
  netOk(){const c=navigator.connection;if(!c)return true;if(c.saveData)return false;return c.type==='wifi'||c.type==='ethernet'||((!c.type||c.type==='unknown')&&c.effectiveType==='4g')},
  // once a day: find own big Buds that have no lighter copy yet
- async scan(){try{if(!CLOUD.on||!CLOUD.sb||!CLOUD.user||!WCL.ok())return;const me=CLOUD.user.id,k='buddy_lo_scan_'+me;if(Date.now()-(+ls.get(k)||0)<86400e3)return;
+ async scan(){try{if(!CLOUD.on||!CLOUD.sb||!CLOUD.user||!WCL.ok())return;const me=CLOUD.user.id,k='buddy_lo_scan_'+me;if(Date.now()-(+ls.get(k)||0)<21600e3)return;
   const mine=S.reels.filter(r=>r.uid===me&&r.kind==='video'&&r.rpath&&(!r.aud||r.aud==='all'));if(!mine.length){ls.set(k,String(Date.now()));return}
   const {data,error}=await CLOUD.sb.storage.from('reels').list(me,{limit:1000});if(error||!data)return;const by={};data.forEach(o=>{by[o.name]=o});
   for(const r of mine){const nm=r.rpath.split('/').pop();const o=by[nm];const sz=o&&o.metadata&&o.metadata.size||0;if(sz>=this.MIN&&!by[nm+'.lo'])this.add(r.id,r.rpath)}
@@ -7002,7 +7002,7 @@ const SPLIT={PART:59,MAX:Infinity,IN_MAX:200*1048576,ac:null,
 function splitPoster(cv){try{const k=Math.min(1,720/Math.max(cv.width,cv.height));const c=document.createElement('canvas');c.width=cv.width*k|0;c.height=cv.height*k|0;c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}catch(e){return null}}
 // returns [{video,data,dur}] (one item when no split is needed), [] when the video can't be used, null when cancelled
 async function storyVideoParts(blob){const pp=blob.size<=REEL_MAX?videoPoster(blob):null;const d=await mediaDur(blob);
- if(!(d>SPLIT.PART+.5)&&blob.size<=REEL_MAX){let v=blob;if(blob.size>=LITE.MIN&&!RSAVE.busy&&WCL.ok()){const r=await WCL.run(blob,{story:1});if(r)v=r}return [{video:v,data:await pp,dur:Math.max(3000,(d*1000)||15000)}]}
+ if(!(d>SPLIT.PART+.5)&&blob.size<=REEL_MAX){let v=blob;if((blob.size>=LITE.MIN||blob.size>=3*1048576&&blob.size*8/Math.max(d||0,1)>STV_BR*1.4)&&!RSAVE.busy&&WCL.ok()){const r=await WCL.run(blob,{story:1});if(r&&r.size<blob.size)v=r;try{CLOG.add('story_lite',{mb:+(blob.size/1048576).toFixed(1),out:+(v.size/1048576).toFixed(1)})}catch(e){}}return [{video:v,data:await pp,dur:Math.max(3000,(d*1000)||15000)}]}
  if(blob.size>SPLIT.IN_MAX){toastMsg('الفيديو كبير جداً — الحد 200 ميجابايت');return []}
  if(!RSAVE.busy&&WCL.ok()){const r=await WCL.split(blob,d);if(r!==undefined)return r}
  const mime=rsMime();
@@ -7078,6 +7078,7 @@ const FASTV={
   return ok?out:b}catch(e){try{CLOG.add('bud_fast_err',{m:String(e&&e.message||e).slice(0,120)})}catch(x){}return b}}};
 // 1.0.91: a large reel video is re-recorded once at 720p (about 2.5 Mbit/s) before it goes up, so it uploads faster and starts at once for friends
 const LITE={MIN:12*1048576};
+const STV_BR=1.6e6;
 const VSEND_MAX=46*1048576; // a chat video up to this size goes as it is, in its own quality
 const vfitBr=(W,H,d)=>Math.round(Math.max(1.2e6,Math.min(W*H>=700000?3.6e6:2.4e6,(44*1048576*8)/Math.max(d,1)-200000)));
 // 1.0.142: shrink a big video frame by frame with the phone's own video encoder (WebCodecs, through Mediabunny
@@ -7091,7 +7092,7 @@ const WCL={src:'vendor/mediabunny-1.66.7.min.mjs',mb:null,
   try{const MB=await this.lib();const input=new MB.Input({source:new MB.BlobSource(blob),formats:MB.ALL_FORMATS});
    const vt=await input.getPrimaryVideoTrack();if(!vt)throw new Error('novideo');d=await input.computeDuration();if(!(d>.5)||d>185)throw new Error('dur');
    const vw=vt.displayWidth||720,vh=vt.displayHeight||1280,k=Math.min(1,1280/Math.max(vw,vh),720/Math.min(vw,vh));W=Math.round(vw*k/2)*2;H=Math.round(vh*k/2)*2;
-   const br=vfitBr(W,H,d);if(!(await MB.canEncodeVideo('avc',{width:W,height:H,bitrate:br})))throw new Error('noavc');
+   const br=o.story?Math.min(STV_BR,vfitBr(W,H,d)):vfitBr(W,H,d);if(!(await MB.canEncodeVideo('avc',{width:W,height:H,bitrate:br})))throw new Error('noavc');
    const hadA=!!(await input.getPrimaryAudioTrack());
    const output=new MB.Output({format:new MB.Mp4OutputFormat({fastStart:'in-memory'}),target:new MB.BufferTarget()});
    conv=await MB.Conversion.init({input,output,video:{width:W,height:H,fit:'contain',codec:'avc',bitrate:br,forceTranscode:true},audio:{}});
@@ -7112,7 +7113,7 @@ const WCL={src:'vendor/mediabunny-1.66.7.min.mjs',mb:null,
   try{const MB=await this.lib();const mk=()=>new MB.Input({source:new MB.BlobSource(blob),formats:MB.ALL_FORMATS});const in0=mk();
    const vt=await in0.getPrimaryVideoTrack();if(!vt)throw new Error('novideo');d=await in0.computeDuration();if(!(d>.5))throw new Error('dur');
    const vw=vt.displayWidth||720,vh=vt.displayHeight||1280,k=Math.min(1,1280/Math.max(vw,vh),720/Math.min(vw,vh));W=Math.round(vw*k/2)*2;H=Math.round(vh*k/2)*2;
-   const br=Math.min(4e6,vfitBr(W,H,SPLIT.PART));if(!(await MB.canEncodeVideo('avc',{width:W,height:H,bitrate:br})))throw new Error('noavc');
+   const br=Math.min(STV_BR,vfitBr(W,H,SPLIT.PART));if(!(await MB.canEncodeVideo('avc',{width:W,height:H,bitrate:br})))throw new Error('noavc');
    const hadA=!!(await in0.getPrimaryAudioTrack());const len=Math.min(d,SPLIT.MAX);n=Math.max(1,Math.ceil((len-.3)/SPLIT.PART));
    ui=rsUI(null);{const q=$('#rsv');if(q){q.querySelector('.rsvl').textContent='جارٍ تجهيز القصة…';q.querySelector('.rsvh').textContent=n>1?`يُقسَّم الفيديو إلى ${n} قصص من 59 ثانية · أبقِ Buddy مفتوحاً`:'أبقِ Buddy مفتوحاً حتى ينتهي التجهيز'}}
    if(d>SPLIT.MAX)toastMsg('الفيديو أطول من 3 دقائق، ستُضاف أول 3 دقائق');
@@ -8629,7 +8630,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   clearTimeout(this.retryT);const d=[2000,5000,10000][this.fails-1]||20000;this.retryT=setTimeout(()=>{this.retryPending=0;this.tryNow()},d);
   if(!this.retryOn){this.retryOn=1;addEventListener('online',()=>this.tryNow());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this.tryNow();else{this.offSince=0;this.warned=0}})}},
  tryNow(){if(this.live||!this.on||document.visibilityState!=='visible')return;this.retryPending=0;clearTimeout(this.retryT);const c=this.cfg();if(c)this.connect(c,true)},
- markLive(){if(!RV.idleOn){RV.idleOn=1;setTimeout(()=>{try{LO.scan()}catch(e){}},45000);setInterval(()=>{try{LO.run()}catch(e){}},600000);setTimeout(()=>RV.idle(),4000);setInterval(()=>{try{if(S.tab!=='reels')RV.idle()}catch(e){}},90000)}const was=this.warned;this.live=true;this.fails=0;this.offSince=0;this.warned=0;this.retryPending=0;clearTimeout(this.retryT);if(this.dirty.size){clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),200)}if(was)toastMsg('عاد الاتصال ✓')},
+ markLive(){if(!RV.idleOn){RV.idleOn=1;setTimeout(()=>{try{LO.scan()}catch(e){}},45000);setInterval(()=>{try{LO.scan();LO.run()}catch(e){}},600000);setTimeout(()=>RV.idle(),4000);setInterval(()=>{try{if(S.tab!=='reels')RV.idle()}catch(e){}},90000)}const was=this.warned;this.live=true;this.fails=0;this.offSince=0;this.warned=0;this.retryPending=0;clearTimeout(this.retryT);if(this.dirty.size){clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),200)}if(was)toastMsg('عاد الاتصال ✓')},
  authMode(){const ok=!!this.sb;const pv=ok?(this.prov||{}):{google:1,apple:1};$('#gBtn').classList.toggle('hide',!pv.google);$('#apBtn').classList.toggle('hide',!pv.apple);const anyP=pv.google||pv.apple;$('.sso').classList.toggle('hide',!anyP);$('.or').classList.toggle('hide',!anyP);$('#aUser').placeholder=ok?'البريد الإلكتروني':'اسم المستخدم';$('#aUser').maxLength=ok?80:24;$('#aUser').type=ok?'email':'text';
   $('#aDemo').classList.toggle('hide',ok);$('#aForgot').classList.toggle('hide',!ok||regMode);try{BLOGIN.btn()}catch(e){}$('#aCloud').innerHTML=ok?'☁️ متصل بخادم Supabase':this.cfg()?'⚠️ الخادم السحابي غير متاح':'☁️ ربط خادم Supabase'},
  async authSubmit(name,email,pass,err){if(!this.sb)return err('الخادم السحابي غير متاح');if(!/^\S+@\S+\.\S+$/.test(email))return err('اكتب بريداً إلكترونياً صحيحاً');if(pass.length<(regMode?8:6))return err(regMode?'كلمة المرور 8 أحرف على الأقل':'كلمة المرور 6 أحرف على الأقل');
