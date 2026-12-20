@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-Haydc5r9MlK615zaSG3be1oNyVOx1oPrXRKumtgBDtE='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-xk6MLlYSIRlcXYUsW5eTWFjTV056ybxjwAT8Rqdu9tg='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1553,6 +1553,36 @@ button.gicam{padding:0;cursor:pointer}.chvb{display:block;padding:0;border:0;bac
 .ddl{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;color:var(--b1)}.ddl svg{width:18px;height:18px}
 .m.me .dmeta small{color:rgba(255,255,255,.82)}.m.me .ddl{background:rgba(255,255,255,.2);color:#fff}.m.me .dic{box-shadow:0 0 0 2px rgba(255,255,255,.45)}
 .docfr{width:100%;height:65vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+#dview{z-index:44;background:var(--bg)}
+#dview .dvh{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 6px) 6px 6px;border-bottom:1px solid var(--line);flex:none}
+#dview .dvh b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dview .dvb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;position:relative}
+#dview .dvb>.nload{position:absolute;inset:0;display:grid;place-items:center}
+#dview .dvpdf{background:light-dark(#e9edf2,#11151c)}
+#dview .dvpages{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;width:max-content;min-width:100%;box-sizing:border-box}
+#dview .dvpg{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);display:block}
+#dview .dvz{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(20,24,32,.82);color:#fff;border-radius:22px;padding:4px 8px;font-size:13px;direction:ltr}
+#dview .dvz button{width:34px;height:34px;border-radius:50%;color:#fff;font-size:20px;line-height:1}
+#dview .dvz .dvzp{min-width:44px;text-align:center}#dview .dvz .dvpn{opacity:.75;padding-inline-start:6px;white-space:nowrap}
+#dview .dvdoc{padding:16px 18px 40px;line-height:1.7;font-size:15px;overflow-wrap:anywhere}
+#dview .dvdoc :is(p,li,h1,h2,h3,h4,h5,h6,td,th){unicode-bidi:plaintext;text-align:start}
+#dview .dvdoc img{max-width:100%;height:auto}#dview .dvdoc table{border-collapse:collapse;margin:10px 0;max-width:100%;display:block;overflow:auto}
+#dview .dvdoc td,#dview .dvdoc th{border:1px solid var(--line);padding:4px 8px;vertical-align:top}
+#dview .dvdoc a{color:#2F80ED}
+#dview .dvtabs{display:flex;gap:6px;overflow:auto;padding:8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+#dview .dvtabs button{padding:6px 12px;border-radius:16px;background:var(--soft);white-space:nowrap;font-size:13px}#dview .dvtabs button.on{background:#1F9D55;color:#fff}
+#dview .dvtw{overflow:auto}
+#dview .dvt{border-collapse:collapse;font-size:13px;min-width:100%}
+#dview .dvt td,#dview .dvt th{border:1px solid var(--line);padding:5px 8px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+#dview .dvt thead th,#dview .dvt tbody th{background:var(--soft);color:var(--mut);font-weight:500;position:sticky}
+#dview .dvt thead th{top:0;z-index:1}#dview .dvt tbody th{inset-inline-start:0}
+#dview .dvslides{padding:12px;display:grid;gap:12px}
+#dview .dvsl{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
+#dview .dvsl small{color:var(--mut)}#dview .dvsl h3{margin:6px 0;font-size:17px}#dview .dvsl p{margin:4px 0;line-height:1.6}
+#dview .dvsl img{display:block;max-width:100%;border-radius:8px;margin-top:8px}
+#dview .dvpre{white-space:pre-wrap;margin:0;padding:14px 16px 40px;font-size:13px;unicode-bidi:plaintext;overflow-wrap:anywhere}
+#dview .dverr{padding:40px 24px;text-align:center;color:var(--mut);display:grid;gap:14px;justify-items:center}
+
 .docpre{white-space:pre-wrap;max-height:60vh;overflow:auto;padding:12px 16px;margin:0 16px;background:var(--soft);border-radius:12px;font-size:13px;unicode-bidi:plaintext}
 .locc{width:260px;max-width:100%;white-space:normal}
 .lmap{position:relative;height:130px;border-radius:14px;overflow:hidden;margin:-1px -3px 8px;border:1px solid light-dark(rgba(16,32,60,.06),rgba(255,255,255,.06))}
@@ -3448,7 +3478,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.209',APP_BUILT='2026-12-15';
+const APP_VER='1.0.210',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -4451,7 +4481,7 @@ async function origImg(f,im){try{const t=(f.type||'').toLowerCase();const W=im.n
   if(/^image\/(jpe?g|png)$/.test(t)&&f.size<=20e6&&W&&Math.max(W,H)<=8192){const b=new Uint8Array(await f.arrayBuffer());const bl=t==='image/png'?pngClean(b):jpgClean(b);
    if(bl){const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(bl)});if(typeof d==='string'&&d.startsWith('data:image/'))return {d,raw:true}}}}catch(e){}
  return {d:hiImg(im),raw:false}}
-function closeAll(){stopReels();['#pv','#chat','#cam','#ed','#sv','#snapV','#iv'].forEach(s=>$(s).classList.add('hide'));stopCam();S.open=null;closeSheet()}
+function closeAll(){try{DV.close()}catch(e){}stopReels();['#pv','#chat','#cam','#ed','#sv','#snapV','#iv'].forEach(s=>$(s).classList.add('hide'));stopCam();S.open=null;closeSheet()}
 
 /* ---------- FRIENDS / GROUPS ---------- */
 /* ---------- QR CODES: show my code / scan a friend's code to add them ---------- */
@@ -4903,9 +4933,9 @@ box.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.client
 box.addEventListener('contextmenu',e=>{const b=e.target.closest('.bub');if(!b)return;e.preventDefault();if(SEL.on)return;msgMenu(b.parentElement.dataset.m)});
 {let lt=0,lid=null,lx=0,ly=0;box.addEventListener('click',e=>{const b=e.target.closest('.bub');if(!b||e.target.closest('a,button,audio,video,input,.vn,[data-doc],[data-cmsg],[data-cadd],[data-ccopy]'))return;const id=b.parentElement.dataset.m;const now=Date.now();
   if(id===lid&&now-lt<330&&Math.hypot(e.clientX-lx,e.clientY-ly)<30){lid=null;const m=findMsg(id);if(!m||m.deleted)return;e.preventDefault();if(m.from===me().id)nudge(m);else react(id,'❤️');return}lid=id;lt=now;lx=e.clientX;ly=e.clientY},true)}
-box.addEventListener('click',async e=>{const dl=e.target.closest('[data-dl]');if(dl){const m=findMsg(dl.dataset.dl);if(m&&await dlMsg(m,dl)){renderMsgs();if(m.type==='video')openVP(m)}return}
+box.addEventListener('click',async e=>{const dl=e.target.closest('[data-dl]');if(dl){const m=findMsg(dl.dataset.dl);if(m&&await dlMsg(m,dl)){renderMsgs();if(m.type==='video')openVP(m);else if(m.type==='doc'&&DV.can(m))DV.open(m)}return}
  if(e.target.closest('[data-spd]'))return nextSpeed();const vnp=e.target.closest('[data-vnp]');if(vnp)return VN.toggle(vnp.closest('.vn'));const vns=e.target.closest('[data-vns]');if(vns)return VN.seek(vns.closest('.vn'),e);const vp=e.target.closest('[data-vp]');if(vp){const m=findMsg(vp.dataset.vp);if(m)openVP(m);return}});
-box.addEventListener('click',e=>{const mnb=e.target.closest('[data-mn]');if(mnb&&U(mnb.dataset.mn))return openProfile(mnb.dataset.mn);const jq=e.target.closest('[data-jq]');if(jq)return jumpTo(jq.dataset.jq);const dc=e.target.closest('[data-doc]');if(dc){const m=findMsg(dc.dataset.doc);if(m)docSheet(m);return}const cm=e.target.closest('[data-cmsg]');if(cm){ensureDM(cm.dataset.cmsg).then(c=>openChat(c.id));return}const ca=e.target.closest('[data-cadd]');if(ca){doAddContact(ca.dataset.cadd).then(()=>renderMsgs());return}const cc=e.target.closest('[data-ccopy]');if(cc)return copy(cc.dataset.ccopy,'تم النسخ');const ls=e.target.closest('[data-lstop]');if(ls){const m=findMsg(ls.dataset.lstop);if(m)stopLive(m);return}const mj=e.target.closest('[data-meet]');if(mj)return MTG.act(mj);const pv=e.target.closest('[data-poll]');if(pv){const m=findMsg(pv.dataset.poll);if(m&&chatById(S.open)?.type!=='channel'||m&&chatById(S.open).members.includes(me().id))votePoll(m,me().id,pv.dataset.o);else toastMsg('تابع القناة لتصلك المنشورات');return}const rr=e.target.closest('[data-reel]');if(rr)return openReel(rr.dataset.reel);const k=e.target.closest('[data-call]');if(k)return startCall(k.dataset.call);const s=e.target.closest('[data-snap]');if(s)return openSnap(s.dataset.snap);const i=e.target.closest('[data-iv]');if(i)showImg(i.src)});
+box.addEventListener('click',e=>{const mnb=e.target.closest('[data-mn]');if(mnb&&U(mnb.dataset.mn))return openProfile(mnb.dataset.mn);const jq=e.target.closest('[data-jq]');if(jq)return jumpTo(jq.dataset.jq);const dc=e.target.closest('[data-doc]');if(dc){const m=findMsg(dc.dataset.doc);if(m){if(e.target.closest('.ddl'))docSheet(m);else if(DV.can(m))DV.open(m);else docSheet(m)}return}const cm=e.target.closest('[data-cmsg]');if(cm){ensureDM(cm.dataset.cmsg).then(c=>openChat(c.id));return}const ca=e.target.closest('[data-cadd]');if(ca){doAddContact(ca.dataset.cadd).then(()=>renderMsgs());return}const cc=e.target.closest('[data-ccopy]');if(cc)return copy(cc.dataset.ccopy,'تم النسخ');const ls=e.target.closest('[data-lstop]');if(ls){const m=findMsg(ls.dataset.lstop);if(m)stopLive(m);return}const mj=e.target.closest('[data-meet]');if(mj)return MTG.act(mj);const pv=e.target.closest('[data-poll]');if(pv){const m=findMsg(pv.dataset.poll);if(m&&chatById(S.open)?.type!=='channel'||m&&chatById(S.open).members.includes(me().id))votePoll(m,me().id,pv.dataset.o);else toastMsg('تابع القناة لتصلك المنشورات');return}const rr=e.target.closest('[data-reel]');if(rr)return openReel(rr.dataset.reel);const k=e.target.closest('[data-call]');if(k)return startCall(k.dataset.call);const s=e.target.closest('[data-snap]');if(s)return openSnap(s.dataset.snap);const i=e.target.closest('[data-iv]');if(i)showImg(i.src)});
 function findMsg(id){return msgsOf(S.open).find(m=>m.id===id)}
 /* ---------- FORWARD ---------- */
 const FWDOK=['text','image','video','audio','doc','sticker','contact','location','reel'];
@@ -7920,14 +7950,100 @@ SHO.msg=async function(m){try{if(needsDl(m)){toastMsg('جارٍ تجهيز ال�
 $('#ivSh').onclick=async()=>{const img=$('#ivImg'),src=img.src;if(!src)return;try{let b;try{b=await fetchBlob(src)}catch(e){b=await imgByCanvas(img)}if(!b||!b.size)throw new Error('empty');if(!/^image\//.test(b.type||''))b=new Blob([b],{type:'image/jpeg'});
  const ext=({'image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic'})[b.type]||'jpg';await SHO.file('Buddy-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.'+ext,b)}catch(e){toastMsg('تعذّرت المشاركة')}};
 $('#vpSh').onclick=async()=>{if(!VPM)return;const src=$('#vpV').src;try{let b=VPM.blob||await fetchBlob(src);if(!b||!b.size)throw new Error('empty');if(!/^video\//.test(b.type||''))b=new Blob([b],{type:'video/mp4'});await SHO.file('Buddy-video-'+VPM.id+'.mp4',b)}catch(e){toastMsg('تعذّرت المشاركة')}};
-function docSheet(m){if(!m.blob)return;const [c,tag]=docInfo(m.name);const img=/^image\//.test(m.mime)||/\.(png|jpe?g|gif|webp)$/i.test(m.name),txt=/^text\//.test(m.mime)||/\.(txt|csv|json)$/i.test(m.name),pdf=/pdf/.test(m.mime)||/\.pdf$/i.test(m.name);
- sheet(`<div class="ssoh"><span class="dic" style="background:${c}">${I.doc}<b>${tag}</b></span><div style="min-width:0"><h3 class="nt" style="margin:6px 0 2px;overflow-wrap:anywhere">${esc(m.name)}</h3><small style="color:var(--mut)">${tag} · ${fmtSize(m.size)}</small></div></div><div class="pad" style="display:grid;gap:10px;margin-top:12px">${img||txt||pdf?`<button class="btn alt" data-x="prev">${I.eye} معاينة</button>`:''}${SHO.ok()?`<button class="btn alt" data-x="sh"><svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> مشاركة</button>`:''}<button class="btn" data-x="dl">${I.download} تنزيل</button></div>`,
+// 1.0.210 DOCUMENTS OPEN INSIDE THE APP: PDF (pdf.js), Word .docx (Mammoth), Excel .xlsx and .csv, PowerPoint .pptx (text and pictures of each slide), text.
+// The readers are kept on Buddy's own site in vendor/ and loaded only when a document is opened. Older formats (.doc .xls .ppt) and archives keep Download and Share.
+const DV={el:null,doc:null,z:1,io:null,seq:0,
+ PJ:'vendor/pdfjs-4.10.38/',
+ kind(m){const n=String(m&&m.name||'').toLowerCase(),t=String(m&&m.mime||'').toLowerCase();
+  if(/^image\/(png|jpe?g|gif|webp)/.test(t)||/\.(png|jpe?g|gif|webp)$/.test(n))return 'img';
+  if(/pdf/.test(t)||/\.pdf$/.test(n))return 'pdf';
+  if(/\.docx$/.test(n)||/wordprocessingml/.test(t))return 'docx';
+  if(/\.xlsx$/.test(n)||/spreadsheetml/.test(t))return 'xlsx';
+  if(/\.pptx$/.test(n)||/presentationml/.test(t))return 'pptx';
+  if(/\.csv$/.test(n)||/text\/csv/.test(t))return 'csv';
+  if(/^text\//.test(t)||/\.(txt|json|md|log|xml)$/.test(n)||/json/.test(t))return 'txt';
+  return null},
+ can(m){return !!(m&&m.blob&&this.kind(m))},
+ async pdfjs(){if(this.pj)return this.pj;const P=await import(new URL(this.PJ+'pdf.min.mjs',location.href).href);P.GlobalWorkerOptions.workerSrc=new URL(this.PJ+'pdf.worker.min.mjs',location.href).href;return this.pj=P},
+ async zip(){if(!window.JSZip)await loadScript('./vendor/jszip-3.10.1.min.js');return window.JSZip},
+ async mammoth(){if(!window.mammoth)await loadScript('./vendor/mammoth-1.13.1.browser.min.js');return window.mammoth},
+ async open(m){if(!m||!m.blob)return;const k=this.kind(m);if(k==='img'){return showImg(blobSrc(m))}if(!k)return docSheet(m,true);
+  this.close();const sq=++this.seq;const el=document.createElement('div');el.id='dview';el.className='full';el.dataset.k=k;
+  el.innerHTML=`<div class="dvh"><button class="ib" data-v="x" aria-label="${escU(nT('رجوع','Back'))}"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><b class="nt">${esc(m.name||nT('مستند','Document'))}</b>${SHO.ok()?`<button class="ib" data-v="sh" aria-label="${escU(nT('مشاركة','Share'))}"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>`:''}<button class="ib" data-v="dl" aria-label="${escU(nT('تنزيل','Download'))}">${I.download}</button></div><div class="dvb" dir="auto"><div class="nload"><i></i></div></div>${k==='pdf'?`<div class="dvz"><button data-v="zo" aria-label="${escU(nT('تصغير','Zoom out'))}">−</button><span class="dvzp">100%</span><button data-v="zi" aria-label="${escU(nT('تكبير','Zoom in'))}">+</button><span class="dvpn"></span></div>`:''}`;
+  $('#app').appendChild(el);this.el=el;this.m=m;this.z=1;
+  el.onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;if(v==='x')return this.close();if(v==='dl')return saveFile(m.name,m.blob);if(v==='sh')return SHO.file(m.name,m.blob);if(v==='zi'||v==='zo')return this.zoom(v==='zi'?1:-1);const t=e.target.closest('[data-sheet]');if(t)return this.sheetShow(+t.dataset.sheet)};
+  const box=el.querySelector('.dvb'),t0=performance.now();let ok=1,why='';
+  try{await this[k](m.blob,box,sq)}catch(e){ok=0;why=String(e&&(e.name||e.message)||e).slice(0,60);if(this.seq===sq&&this.el){box.innerHTML=`<div class="dverr"><p>${esc(nT('تعذّر عرض هذا المستند داخل التطبيق.','Couldn\'t show this document in the app.'))}</p><button class="btn" data-v="dl">${I.download} ${esc(nT('تنزيل','Download'))}</button></div>`}}
+  try{CLOG.add('doc_view',{k,ok,ms:Math.round(performance.now()-t0),mb:+((m.blob.size||0)/1048576).toFixed(1),why})}catch(e){}},
+ close(){this.seq++;try{this.io&&this.io.disconnect()}catch(e){}for(const u of this.urls||[])try{URL.revokeObjectURL(u)}catch(e){}this.urls=[];this.io=null;try{this.doc&&this.doc.destroy()}catch(e){}this.doc=null;if(this.el){this.el.remove();this.el=null}this.xl=null},
+ live(sq){return this.seq===sq&&this.el},
+ // PDF: every page gets its place at once; a page is drawn when it comes near the screen and let go when it is far away
+ async pdf(b,box,sq){const P=await this.pdfjs();const data=new Uint8Array(await b.arrayBuffer());
+  const doc=await P.getDocument({data,isEvalSupported:false,standardFontDataUrl:new URL(this.PJ+'standard_fonts/',location.href).href,disableAutoFetch:true,disableStream:true}).promise;
+  if(!this.live(sq)){try{doc.destroy()}catch(e){}return}this.doc=doc;box.innerHTML='';box.classList.add('dvpdf');
+  const p1=await doc.getPage(1);const v1=p1.getViewport({scale:1});this.ar=v1.height/v1.width;
+  const pages=document.createElement('div');pages.className='dvpages';box.appendChild(pages);
+  for(let i=1;i<=doc.numPages;i++){const c=document.createElement('canvas');c.className='dvpg';c.dataset.p=i;pages.appendChild(c)}
+  this.size();const pn=this.el.querySelector('.dvpn');if(pn)pn.textContent=doc.numPages+' '+nT('صفحة','pages');
+  this.io=new IntersectionObserver(es=>{for(const e of es){const c=e.target;if(e.isIntersecting)this.draw(c);else if(c.dataset.r){c.width=1;c.height=1;delete c.dataset.r}}},{root:box,rootMargin:'900px 0px'});
+  pages.querySelectorAll('canvas').forEach(c=>this.io.observe(c))},
+ W(){const b=this.el&&this.el.querySelector('.dvb');return Math.max(200,((b&&b.clientWidth)||innerWidth)-16)*this.z},
+ size(){if(!this.el)return;const w=this.W();this.el.querySelectorAll('.dvpg').forEach(c=>{const ar=+c.dataset.ar||this.ar||1.414;c.style.width=w+'px';c.style.height=Math.round(w*ar)+'px'})},
+ async draw(c){if(!this.doc||c.dataset.r||c.dataset.busy)return;c.dataset.busy=1;const doc=this.doc;try{const pg=await doc.getPage(+c.dataset.p);if(this.doc!==doc)return;const v0=pg.getViewport({scale:1});c.dataset.ar=v0.height/v0.width;const w=this.W();c.style.width=w+'px';c.style.height=Math.round(w*v0.height/v0.width)+'px';
+   const dpr=Math.min(2,devicePixelRatio||1);const vp=pg.getViewport({scale:w/v0.width*dpr});c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;c.dataset.r=1}catch(e){}finally{delete c.dataset.busy}},
+ zoom(d){const z=Math.max(1,Math.min(3,Math.round((this.z+d*.5)*10)/10));if(z===this.z)return;const box=this.el.querySelector('.dvb');const f=box.scrollTop/Math.max(1,box.scrollHeight);this.z=z;this.el.querySelector('.dvzp').textContent=Math.round(z*100)+'%';
+  this.el.querySelectorAll('.dvpg').forEach(c=>{c.width=1;c.height=1;delete c.dataset.r});this.size();box.scrollTop=f*box.scrollHeight;try{this.io&&this.el.querySelectorAll('.dvpg').forEach(c=>{this.io.unobserve(c);this.io.observe(c)})}catch(e){}},
+ // Word: Mammoth turns the document into plain HTML; only plain tags are kept, links open outside, pictures stay as they are in the file
+ async docx(b,box,sq){const M=await this.mammoth();const r=await M.convertToHtml({arrayBuffer:await b.arrayBuffer()});if(!this.live(sq))return;const d=this.clean(r.value||'');box.innerHTML='';const w=document.createElement('div');w.className='dvdoc';w.dir='auto';w.append(...d.childNodes);if(!w.textContent.trim()&&!w.querySelector('img'))throw new Error('empty');box.appendChild(w)},
+ clean(html){const doc=new DOMParser().parseFromString('<div>'+html+'</div>','text/html');const root=doc.body.firstChild||doc.body;
+  const OK=new Set(['P','H1','H2','H3','H4','H5','H6','STRONG','B','EM','I','U','S','SUB','SUP','UL','OL','LI','TABLE','THEAD','TBODY','TR','TD','TH','BR','A','IMG','SPAN','BLOCKQUOTE','PRE','CODE','DIV']),DROP=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','FORM','INPUT','BUTTON','TEXTAREA','SELECT','SVG','MATH','TEMPLATE','NOSCRIPT','BASE','FRAME','FRAMESET','AUDIO','VIDEO','SOURCE']);
+  const walk=n=>{for(const c of [...n.children]){if(DROP.has(c.tagName)){c.remove();continue}walk(c);if(!OK.has(c.tagName)){c.replaceWith(...c.childNodes);continue}
+   for(const a of [...c.attributes]){const k=a.name.toLowerCase(),v=String(a.value||'').trim();if(c.tagName==='A'&&k==='href'&&/^(https?:|mailto:)/i.test(v))continue;if(c.tagName==='IMG'&&k==='src'&&/^data:image\/(png|jpe?g|gif|webp|bmp);base64,/i.test(v))continue;if((c.tagName==='TD'||c.tagName==='TH')&&(k==='colspan'||k==='rowspan')&&/^\d{1,3}$/.test(v))continue;c.removeAttribute(a.name)}
+   if(c.tagName==='A'&&c.hasAttribute('href')){c.setAttribute('target','_blank');c.setAttribute('rel','noopener noreferrer')}if(c.tagName==='IMG'){c.setAttribute('loading','lazy');c.setAttribute('alt','')}}};
+  walk(root);return root},
+ // Excel: read straight from the file (the cells, the shared texts and the sheet names); up to 1000 rows and 60 columns of each sheet
+ T(n,t){return n?[...n.getElementsByTagNameNS('*',t)]:[]},
+ X(s){return new DOMParser().parseFromString(s||'<x/>','application/xml')},
+ rid(n){return n.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||n.getAttribute('r:id')||''},
+ rels(x){const m={};for(const r of this.T(x,'Relationship'))m[r.getAttribute('Id')]=r.getAttribute('Target')||'';return m},
+ path(base,t){if(!t)return '';if(t[0]==='/')return t.slice(1);const a=base.split('/');a.pop();for(const p of t.split('/')){if(p==='..')a.pop();else if(p&&p!=='.')a.push(p)}return a.join('/')},
+ async xlsx(b,box,sq){const Z=await this.zip();const z=await Z.loadAsync(await b.arrayBuffer());const rd=p=>z.file(p)?z.file(p).async('string'):Promise.resolve(null);
+  const ss=[];const sx=await rd('xl/sharedStrings.xml');if(sx)for(const si of this.T(this.X(sx),'si'))ss.push(this.T(si,'t').map(t=>t.textContent).join(''));
+  const wb=this.X(await rd('xl/workbook.xml')),rm=this.rels(this.X(await rd('xl/_rels/workbook.xml.rels')));
+  const sh=this.T(wb,'sheet').map(s=>({name:s.getAttribute('name')||'',path:this.path('xl/workbook.xml',rm[this.rid(s)])})).filter(s=>s.path&&z.file(s.path));if(!sh.length)throw new Error('nosheet');
+  if(!this.live(sq))return;this.xl={z,ss,sh,rd};box.innerHTML=`${sh.length>1?`<div class="dvtabs">${sh.map((s,i)=>`<button data-v="t" data-sheet="${i}">${esc(s.name)}</button>`).join('')}</div>`:''}<div class="dvtw"></div>`;await this.sheetShow(0)},
+ col(r){const m=/^([A-Z]+)/.exec(r||'');if(!m)return -1;let n=0;for(const ch of m[1])n=n*26+ch.charCodeAt(0)-64;return n-1},
+ cname(i){let s='';i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s},
+ async sheetShow(i){const x=this.xl;if(!x||!this.el)return;const s=x.sh[i];if(!s)return;this.el.querySelectorAll('.dvtabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  const d=this.X(await x.rd(s.path));const rows=[];let mc=0;const RM=1000,CM=60;
+  for(const r of this.T(d,'row')){if(rows.length>=RM)break;const out=[];let ci=0;for(const c of this.T(r,'c')){const k=this.col(c.getAttribute('r'));const j=k>=0?k:ci;ci=j+1;if(j>=CM)continue;const t=c.getAttribute('t');const v=this.T(c,'v')[0];let val='';
+    if(t==='s')val=v?(x.ss[+v.textContent]??''):'';else if(t==='inlineStr')val=this.T(c,'t').map(y=>y.textContent).join('');else if(t==='b')val=v?(v.textContent==='1'?'TRUE':'FALSE'):'';else if(v){const n=v.textContent;val=t!=='str'&&t!=='e'&&n!==''&&isFinite(n)?String(+(+n).toPrecision(12)):n}
+    out[j]=val;mc=Math.max(mc,j+1)}const ri=+r.getAttribute('r');rows.push({n:ri>0?ri:rows.length+1,c:out})}
+  this.el.querySelector('.dvtw').innerHTML=this.table(rows,mc,true)},
+ table(rows,mc,nums){mc=Math.min(mc,60);if(!rows.length||!mc)return `<p class="dverr">${esc(nT('الورقة فارغة','The sheet is empty'))}</p>`;
+  return `<table class="dvt" dir="auto"><thead><tr><th></th>${Array.from({length:mc},(_,j)=>`<th>${this.cname(j)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${r.n}</th>${Array.from({length:mc},(_,j)=>`<td>${esc(r.c[j]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`},
+ async csv(b,box,sq){const t=await b.text();if(!this.live(sq))return;const rows=[];let row=[],f='',q=false,mc=0;
+  for(let i=0;i<t.length&&rows.length<1000;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===','||ch===';'&&!t.includes(',')){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';rows.push({n:rows.length+1,c:row});mc=Math.max(mc,row.length);row=[]}else f+=ch}
+  if(f||row.length){row.push(f);rows.push({n:rows.length+1,c:row});mc=Math.max(mc,row.length)}
+  box.innerHTML=`<div class="dvtw">${this.table(rows,mc,true)}</div>`},
+ // PowerPoint: each slide's text in order, with its pictures
+ async pptx(b,box,sq){const Z=await this.zip();const z=await Z.loadAsync(await b.arrayBuffer());const rd=p=>z.file(p)?z.file(p).async('string'):Promise.resolve(null);
+  const pr=this.X(await rd('ppt/presentation.xml')),rm=this.rels(this.X(await rd('ppt/_rels/presentation.xml.rels')));
+  let paths=this.T(pr,'sldId').map(s=>this.path('ppt/presentation.xml',rm[this.rid(s)])).filter(p=>p&&z.file(p));
+  if(!paths.length)paths=Object.keys(z.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);if(!paths.length)throw new Error('noslide');
+  const out=[];this.urls=this.urls||[];
+  for(let i=0;i<paths.length&&i<300;i++){const p=paths[i];const x=this.X(await rd(p));const paras=this.T(x,'p').map(pp=>this.T(pp,'t').map(t=>t.textContent).join('')).filter(s=>s.trim());
+   const sr=this.rels(this.X(await rd(p.replace(/slides\/(slide\d+\.xml)$/,'slides/_rels/$1.rels'))));const imgs=[];
+   for(const bl of this.T(x,'blip')){if(imgs.length>=6)break;const id=bl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed')||bl.getAttribute('r:embed');const ip=this.path(p,sr[id]);if(!ip||!/\.(png|jpe?g|gif|webp|bmp)$/i.test(ip)||!z.file(ip))continue;const bb=await z.file(ip).async('blob');const ty=/\.png$/i.test(ip)?'image/png':/\.gif$/i.test(ip)?'image/gif':/\.webp$/i.test(ip)?'image/webp':/\.bmp$/i.test(ip)?'image/bmp':'image/jpeg';const u=URL.createObjectURL(new Blob([bb],{type:ty}));this.urls.push(u);imgs.push(u)}
+   out.push(`<section class="dvsl"><small>${esc(nT('شريحة','Slide'))} ${i+1}</small>${paras.map((t,j)=>j===0?`<h3 dir="auto">${esc(t)}</h3>`:`<p dir="auto">${esc(t)}</p>`).join('')}${imgs.map(u=>`<img src="${escU(u)}" alt="" loading="lazy">`).join('')}</section>`)}
+  if(!this.live(sq))return;box.innerHTML=`<div class="dvslides">${out.join('')}</div>`},
+ async txt(b,box,sq){let t=await b.text();if(!this.live(sq))return;if(/\.json$/i.test(this.m&&this.m.name||'')||/json/.test(this.m&&this.m.mime||'')){try{t=JSON.stringify(JSON.parse(t),null,2)}catch(e){}}box.innerHTML=`<pre class="dvpre nt">${esc(t.slice(0,200000))}</pre>`}};
+function docSheet(m,np){if(!m.blob)return;const [c,tag]=docInfo(m.name);const img=/^image\//.test(m.mime)||/\.(png|jpe?g|gif|webp)$/i.test(m.name),txt=/^text\//.test(m.mime)||/\.(txt|csv|json)$/i.test(m.name),pdf=/pdf/.test(m.mime)||/\.pdf$/i.test(m.name);
+ sheet(`<div class="ssoh"><span class="dic" style="background:${c}">${I.doc}<b>${tag}</b></span><div style="min-width:0"><h3 class="nt" style="margin:6px 0 2px;overflow-wrap:anywhere">${esc(m.name)}</h3><small style="color:var(--mut)">${tag} · ${fmtSize(m.size)}</small></div></div><div class="pad" style="display:grid;gap:10px;margin-top:12px">${DV.kind(m)?`<button class="btn alt" data-x="prev">${I.eye} معاينة</button>`:`<p style="margin:0;color:var(--mut);font-size:13px;text-align:center">${esc(nT('لا يمكن عرض هذا النوع داخل التطبيق. يمكنك تنزيله أو مشاركته.','This type can\'t be shown in the app. You can download or share it.'))}</p>`}${SHO.ok()?`<button class="btn alt" data-x="sh"><svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> مشاركة</button>`:''}<button class="btn" data-x="dl">${I.download} تنزيل</button></div>`,
  async e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;
   if(x==='dl')return saveFile(m.name,m.blob);
   if(x==='sh')return SHO.file(m.name,m.blob);
-  if(img){closeSheet();return showImg(blobSrc(m))}
-  if(txt){const t=await m.blob.text();return sheet(`<h3 class="nt">${esc(m.name)}</h3><pre class="docpre nt">${esc(t.slice(0,20000))}</pre>`)}
-  sheet(`<h3 class="nt">${esc(m.name)}</h3><div class="pad"><iframe class="docfr" src="${escU(blobSrc(m))}" title="PDF"></iframe></div>`)})}
+  if(x==='prev'){closeSheet();return DV.open(m)}})}
 /* contacts */
 // 1.0.205: inside the Android app the web contact picker fails, so the phone's own picker is used (Android app 2.0.26 and later)
 const NCP={p:{},has(){return !!(window.BuddyAndroid&&typeof BuddyAndroid.pickContact==='function')},
@@ -9141,7 +9257,7 @@ addEventListener('error',e=>{try{DIAG.add('error '+String(e.message||'').slice(0
 const BACK={depth:0,skip:0,
  vis:q=>{const e=$(q);return !!e&&!e.classList.contains('hide')},
  layers(){return [
-  ['#txs:not(.hide)',()=>TXS.close(true)],['#gmk.on',()=>$('#gmk')?._close?.()],['#sheetBack.on',()=>closeSheet()],['#cmP.on',()=>CMT.close()],['#chat.selon',()=>SEL.end()],['#chat.stkon',()=>STKP.close(false)],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#trc',()=>TRC.close()],['#vmap',()=>VMAP.close()],['#dial',()=>dialClose()],
+  ['#txs:not(.hide)',()=>TXS.close(true)],['#dview',()=>DV.close()],['#gmk.on',()=>$('#gmk')?._close?.()],['#sheetBack.on',()=>closeSheet()],['#cmP.on',()=>CMT.close()],['#chat.selon',()=>SEL.end()],['#chat.stkon',()=>STKP.close(false)],['#shs',()=>closeShare()],['#smenu',()=>closeStoryMenu()],['#trc',()=>TRC.close()],['#vmap',()=>VMAP.close()],['#dial',()=>dialClose()],
   ['sc',()=>SC.close()],['ed',()=>$('#edX').click()],['cam',()=>$('#camX').click()],['snapV',()=>$('#snapV').onclick&&$('#snapV').onclick()],
   ['vp',()=>closeVP()],['iv',()=>$('#ivX').click()],['sv',()=>closeSV()],['pv',()=>closeProfile()],['chat',()=>closeChat()]]},
  top(){for(const [q,f] of this.layers()){if(q[0]==='#'?document.querySelector(q):this.vis('#'+q))return f}
