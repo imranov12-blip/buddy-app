@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-u5wG1GgbUUw2edDmvsQdc5v5uK1cmcoEES4cDp32L94='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-fxfZ+BcCA2nI1mO7Ym7Ly4aiGYTBVG9J9MOh89+mEEM='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3283,7 +3283,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.194',APP_BUILT='2026-12-15';
+const APP_VER='1.0.195',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -6330,10 +6330,10 @@ function reelVideo(el,r,box){const v=document.createElement('video');v.setAttrib
    {const ok=()=>{if(v.readyState>=2)requestAnimationFrame(()=>v.classList.add('vok'))};v.addEventListener('playing',()=>v.classList.add('vok'));v.addEventListener('loadeddata',ok);v.addEventListener('emptied',()=>v.classList.remove('vok'))}
    el.classList.add('loading');const ready=()=>el.classList.remove('loading','stuck');v.addEventListener('playing',()=>{ready();el.classList.remove('needtap');if(RL.cur===el&&el._ta&&!el._tm){el._tm=1;CLOG.add('reel_ttp',{id:r.id,ms:Math.round(performance.now()-el._ta),w:el._w,src:v._src||''})}if(RL.cur===el)setTimeout(()=>reelGo(el),300)});['loadedmetadata','canplay','loadeddata'].forEach(ev=>v.addEventListener(ev,ready));
    const play=()=>{if(RL.cur!==el)return;v.muted=RL.muted;v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(!(er&&er.name==='AbortError'))CLOG.add('reel_play_rejected',{id:r.id,name:er&&er.name,msg:er&&String(er.message||'').slice(0,100)});if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})})};
-   const useStream=async()=>{const u=r.rpath&&navigator.onLine!==false?await CLOUD.reelUrl(r):null;if(u){v._src='net';v.src=u;play();return true}return false};
+   const useStream=async()=>{const u=r.rpath&&navigator.onLine!==false?await CLOUD.reelUrl(r):null;if(!u)return false;const lo=CLOUD.loUrl(r);ABR._hi[r.rpath]=u;const q=lo?ABR.pick(r):'hi';v._q=q;v._src=q==='lo'?'net-lo':'net';v.src=q==='lo'?lo:u;play();ABR.watch(v,el,r);return true};
    const useCached=async()=>{if(!RV.has(r))return false;let u=PWA.ios?'':await RV.blobUrl(r);if(!u)u=RV.use(r);else RV.use(r);v._rv=r.rpath;v._src=u.startsWith('blob:')?'phone':'cache';v.src=u;rep('src_cache',{bl:u.startsWith('blob:')?1:0});play();return true};
    const useBlob=async()=>{if(!r.blob)return false;v._src='blob';v.src=RL.urls[r.id]||(RL.urls[r.id]=await playableURL(r.blob,'r'+r.id));play();return true};
-   let tried=0;v.addEventListener('error',async()=>{if((v._rv||v.src.includes('/__vid/rv-'))&&r.rpath){v._rv=0;RV.drop(r.rpath);CLOG.add('rv_bad',{id:r.id});if(RL.cur===el&&await useStream())return}if(RL.cur!==el||tried++>1)return;// try the other source once
+   let tried=0;v.addEventListener('error',async()=>{if(v._q==='lo'&&RL.cur===el){v._q='hi';CLOG.add('abr_lo_bad',{id:r.id});const t=v.currentTime||0;const u=await CLOUD.reelUrl(r);if(u&&RL.cur===el){v._src='net';v.src=u;ABR.seekTo(v,t);play();return}}if((v._rv||v.src.includes('/__vid/rv-'))&&r.rpath){v._rv=0;RV.drop(r.rpath);CLOG.add('rv_bad',{id:r.id});if(RL.cur===el&&await useStream())return}if(RL.cur!==el||tried++>1)return;// try the other source once
      if(!/^https?:/.test(v.src)||v.src.includes('/__vid/')){if(!(await useStream()))el.classList.add('stuck')}else if(!(await (PWA.ios?useDownloaded():useBlob())))el.classList.add('stuck')});
    const rep=(k,d)=>CLOG.add('reel_'+k,{id:r.id,src:(v.src||'').slice(0,5),rs:v.readyState,ns:v.networkState,t:+(v.currentTime||0).toFixed(2),w:v.videoWidth,h:v.videoHeight,...(d||{})});
    ['loadedmetadata','canplay','playing','stalled','suspend','abort','emptied'].forEach(ev=>v.addEventListener(ev,()=>rep(ev)));v.addEventListener('waiting',()=>{if(v.currentTime>0.3){el.classList.add('loading');rep('waiting')}});v.addEventListener('error',()=>rep('error',{code:v.error&&v.error.code,msg:v.error&&String(v.error.message||'').slice(0,120)}));
@@ -6344,6 +6344,68 @@ function reelVideo(el,r,box){const v=document.createElement('video');v.setAttrib
 // Bdz kept on the phone: once a reel has been downloaded in full it plays from the phone's own copy
 // (served with byte ranges by the service worker), so opening it again starts at once. The next two
 // reels are downloaded in the background while the current one plays. Not on Data Saver or slow networks.
+// 1.0.195: Bud quality follows the network. A big Bud also has a lighter copy (about 1.2 Mbit/s, 540p) made on
+// the uploader's phone. A Bud starts in the copy the network can carry, drops to the lighter copy when playback
+// waits more than a second, and moves up to the original once the connection is clearly fast enough.
+const ABR={bps:0,st:[],BR:null,
+ init(){if(this.bps)return;const c=navigator.connection;this.bps=c&&c.downlink?Math.min(c.downlink,10)*1e6:4e6},
+ feed(b){if(!(b>0)||!isFinite(b))return;this.init();this.bps=Math.round(this.bps*.6+Math.min(b,8e7)*.4)},
+ stall(){const n=Date.now();this.st=this.st.filter(t=>n-t<120000);this.st.push(n)},
+ stalls(ms){const n=Date.now();return this.st.filter(t=>n-t<ms).length},
+ weak(){const c=navigator.connection;return !!(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')))},
+ brs(){if(!this.BR){try{this.BR=JSON.parse(ls.get('buddy_rbr')||'{}')||{}}catch(e){this.BR={}}}return this.BR},
+ hiBr(r){return this.brs()[r.rpath]||5e6},
+ loBr(r){return this.brs()[r.rpath+'.lo']||1.2e6},
+ pick(r){this.init();if(this.weak()||this.stalls(60000)>=2)return 'lo';return this.bps>=this.hiBr(r)*1.3?'hi':'lo'},
+ // a Bud made ready in advance is checked again when it comes on screen, since the network may have changed
+ recheck(v,r){if(!v._abr||!/^https?:/.test(v.src||''))return;const lo=CLOUD.loUrl(r);if(!lo)return;const q=this.pick(r);if(q===v._q)return;const go=()=>{v._q=q;v._src=q==='lo'?'net-lo':'net';v.src=q==='lo'?lo:this._hi[r.rpath]};if(q==='hi'&&!this._hi[r.rpath])return;go()},
+ _hi:{},
+ seekTo(v,t){if(!(t>.2))return;const f=()=>{try{v.currentTime=t}catch(e){}};if(v.readyState>=1)f();else v.addEventListener('loadedmetadata',f,{once:true})},
+ // learn the real bit rate of a copy from its size, so the choice is right next time
+ async learn(v,r){try{const k=v._q==='lo'?r.rpath+'.lo':r.rpath,B=this.brs();if(B[k]||!(v.duration>1)||!/^https?:/.test(v.src))return;const res=await fetch(v.src,{method:'HEAD'});const n=+res.headers.get('Content-Length')||0;if(!n)return;B[k]=Math.round(n*8/v.duration);const ks=Object.keys(B);if(ks.length>300)delete B[ks[0]];ls.set('buddy_rbr',JSON.stringify(B))}catch(e){}},
+ async go(v,el,r,q,why){if(RL.cur!==el||v._q===q||v._sw)return;v._sw=1;try{const t=v.currentTime||0;const u=q==='lo'?(CLOUD.loUrl(r)||await CLOUD.loFetch(r)):await CLOUD.reelUrl(r);if(!u||RL.cur!==el)return;
+  v._q=q;v._src=q==='lo'?'net-lo':'net';v.src=u;this.seekTo(v,t);if(!RL.paused){v.muted=RL.muted;v.play().catch(()=>{})}
+  CLOG.add('abr',{id:r.id,to:q,why,kbps:Math.round(this.bps/1000),t:+t.toFixed(1)})}finally{v._sw=0}},
+ watch(v,el,r){if(v._abr)return;v._abr=1;let pe=-1,pt=0,wt=null,up=0,ps='';const t0=Date.now();
+  const ahead=()=>{try{const b=v.buffered,t=v.currentTime;for(let i=0;i<b.length;i++)if(b.start(i)<=t+.3&&b.end(i)>=t)return [b.end(i)-t,b.end(i)]}catch(e){}return [0,0]};
+  v.addEventListener('loadedmetadata',()=>{this.learn(v,r)});
+  v.addEventListener('waiting',()=>{if(v.currentTime<.3)return;clearTimeout(wt);wt=setTimeout(()=>{if(RL.cur!==el||v.readyState>=3||v.paused)return;this.stall();if(v._q==='hi'){this.bps=Math.min(this.bps,Math.round(this.hiBr(r)*.8));this.go(v,el,r,'lo','stall')}},1000)});
+  v.addEventListener('playing',()=>clearTimeout(wt));
+  const iv=setInterval(()=>{if(!v.isConnected){clearInterval(iv);clearTimeout(wt);return}if(RL.cur!==el||v.paused||v._sw||!/^https?:/.test(v.src)||v.src!==ps){pe=-1;ps=v.src;return}
+   const [a,e]=ahead(),now=performance.now();
+   if(pe>=0&&e>pe+.05)this.feed((e-pe)/((now-pt)/1000)*(v._q==='lo'?this.loBr(r):this.hiBr(r)));pe=e;pt=now;
+   if(v._q==='lo'&&!up&&Date.now()-t0>4000&&!this.weak()&&this.stalls(20000)===0&&this.bps>=this.hiBr(r)*1.4&&isFinite(v.duration)&&v.duration-v.currentTime>6){up=1;this.go(v,el,r,'hi','fast')}},1000)}};
+// the uploader's phone makes the lighter copy of its own big Buds, one at a time, after they are published
+const LO={MIN:10*1048576,mem:{},busy:0,
+ key(){return 'buddy_lo_'+((CLOUD.user&&CLOUD.user.id)||'')},
+ q(){try{return JSON.parse(ls.get(this.key())||'[]')||[]}catch(e){return []}},
+ setq(a){try{ls.set(this.key(),JSON.stringify(a.slice(0,30)))}catch(e){}},
+ add(id,path,blob){if(blob)this.mem[id]=blob;const a=this.q();if(!a.some(x=>x.id===id))a.push({id,path,n:0});this.setq(a);setTimeout(()=>this.run(),4000)},
+ netOk(){const c=navigator.connection;if(!c)return true;if(c.saveData)return false;return c.type==='wifi'||c.type==='ethernet'||((!c.type||c.type==='unknown')&&c.effectiveType==='4g')},
+ // once a day: find own big Buds that have no lighter copy yet
+ async scan(){try{if(!CLOUD.on||!CLOUD.sb||!CLOUD.user||!WCL.ok())return;const me=CLOUD.user.id,k='buddy_lo_scan_'+me;if(Date.now()-(+ls.get(k)||0)<86400e3)return;
+  const mine=S.reels.filter(r=>r.uid===me&&r.kind==='video'&&r.rpath&&(!r.aud||r.aud==='all'));if(!mine.length){ls.set(k,String(Date.now()));return}
+  const {data,error}=await CLOUD.sb.storage.from('reels').list(me,{limit:1000});if(error||!data)return;const by={};data.forEach(o=>{by[o.name]=o});
+  for(const r of mine){const nm=r.rpath.split('/').pop();const o=by[nm];const sz=o&&o.metadata&&o.metadata.size||0;if(sz>=this.MIN&&!by[nm+'.lo'])this.add(r.id,r.rpath)}
+  ls.set(k,String(Date.now()));this.run()}catch(e){}},
+ async run(){if(this.busy||!CLOUD.on||!CLOUD.sb||!WCL.ok())return;this.busy=1;try{let a=this.q();
+  while(a.length){const it=a[0];if(!S.reels.some(r=>r.id===it.id&&(!r.aud||r.aud==='all'))){a.shift();this.setq(a);continue}
+   if(RSAVE.busy)break;let b=this.mem[it.id];const t0=performance.now();
+   try{if(!b){if(!this.netOk())break;const u=await CLOUD.reelUrl({rpath:it.path});if(!u)break;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),900000);const res=await fetch(u,{signal:ac.signal});if(!res.ok)throw new Error('get '+res.status);b=await res.blob();clearTimeout(to)}
+    const out=await this.make(b);
+    if(out){await CLOUD.up('reels',it.path+'.lo',out);const c=CLOUD.rurlsLoad();delete c[it.path+'.lo'];CLOUD.rurlsSave();CLOG.add('lite_up',{id:it.id,mb:+(b.size/1048576).toFixed(1),out:+(out.size/1048576).toFixed(1),s:Math.round((performance.now()-t0)/1000)})}
+    else CLOG.add('lite_skip',{id:it.id,mb:+(b.size/1048576).toFixed(1)});
+    delete this.mem[it.id];a=this.q().filter(x=>x.id!==it.id);this.setq(a)}
+   catch(e){it.n=(it.n||0)+1;CLOG.add('lite_err',{id:it.id,n:it.n,m:String(e&&e.message||e).slice(0,100)});a=this.q().map(x=>x.id===it.id?it:x).filter(x=>(x.n||0)<3);this.setq(a);if(!a.some(x=>x.id===it.id))delete this.mem[it.id];break}}}
+  finally{this.busy=0}},
+ // 540p at about 1.2 Mbit/s with a constant rate, which phone encoders keep to; tried once more lower if it comes out too big
+ async make(b){const MB=await WCL.lib();const mk=()=>new MB.Input({source:new MB.BlobSource(b),formats:MB.ALL_FORMATS});const in0=mk();const vt=await in0.getPrimaryVideoTrack();if(!vt)return null;const d=await in0.computeDuration();if(!(d>1)||d>900)return null;
+  const ob=b.size*8/d;if(ob<2.2e6)return null;const vw=vt.displayWidth||540,vh=vt.displayHeight||960,k=Math.min(1,960/Math.max(vw,vh),540/Math.min(vw,vh));const W=Math.round(vw*k/2)*2,H=Math.round(vh*k/2)*2;
+  for(const f of [1,.55]){const br=Math.round(Math.max(5e5,Math.min(1.2e6,ob*.4))*f);if(!(await MB.canEncodeVideo('avc',{width:W,height:H,bitrate:br})))return null;
+   const output=new MB.Output({format:new MB.Mp4OutputFormat({fastStart:'in-memory'}),target:new MB.BufferTarget()});
+   const conv=await MB.Conversion.init({input:f===1?in0:mk(),output,video:{width:W,height:H,fit:'contain',codec:'avc',bitrate:new MB.Quality({bitrate:br,bitrateMode:'constant'}),forceTranscode:true},audio:{}});
+   if(!conv.isValid)return null;await conv.execute();const buf=output.target.buffer;if(!buf||!buf.byteLength)return null;const out=new Blob([buf],{type:'video/mp4'});
+   if(out.size>200000&&out.size<b.size*.55)return out}return null}};
 const RV={idx:null,q:[],busy:false,cap:600*1024*1024,
  wifi(){const c=navigator.connection;return !!(c&&c.type==='wifi')},
  maxB(){return this.wifi()?160*1048576:60*1048576},
@@ -6360,37 +6422,51 @@ const RV={idx:null,q:[],busy:false,cap:600*1024*1024,
  async drop(p){try{if(this.bu[p]){try{URL.revokeObjectURL(this.bu[p])}catch(x){}delete this.bu[p]}delete this.load()[p];this.save();const c=await caches.open('buddy-vid');await c.delete(this.url(p))}catch(e){}},
  // keep the list in step with what the phone really holds (the browser may clear storage)
  async sync(){try{if(!this.ok())return;const c=await caches.open('buddy-vid');const have=new Set((await c.keys()).map(q=>q.url));const ix=this.load();let ch=0;for(const p of Object.keys(ix))if(!have.has(this.url(p))){delete ix[p];ch=1}if(ch)this.save()}catch(e){}},
+ sk(){if(this._sk)return this._sk;try{this._sk=JSON.parse(localStorage.getItem('rv_skip')||'{}')||{}}catch(e){this._sk={}}const n=Date.now();for(const k of Object.keys(this._sk))if(!(this._sk[k]>n))delete this._sk[k];return this._sk},
+ skipped(p){return (this.sk()[p]||0)>Date.now()},
+ noteSkip(p,ms){this.sk()[p]=Date.now()+ms;try{localStorage.setItem('rv_skip',JSON.stringify(this._sk))}catch(e){}},
+ // 1.0.195: a background download stops as soon as a bud starts playing, so it never competes with the one being watched
+ hush(){const c=this.cur;if(c&&c.idle&&!c.ab){c.ab=1;try{c.ac.abort()}catch(e){}}},
  slow(){const c=navigator.connection;return !!(c&&c.saveData)||navigator.onLine===false},
  // called when a reel becomes the one on screen: fetch the next two first, then the one being watched
  plan(el){if(!this.ok()||this.slow()||!CLOUD.on)return;const ids=[];let n=el.nextElementSibling;for(let i=0;i<3&&n;i++,n=n.nextElementSibling)if(n.dataset&&n.dataset.r)ids.push(n.dataset.r);ids.push(el.dataset.r);
-  this.q=ids.map(id=>S.reels.find(x=>x.id===id)).filter(r=>r&&r.kind==='video'&&r.rpath&&!r.blob&&!this.load()[r.rpath]&&!(this.skip||{})[r.rpath]);this.run()},
+  this.q=ids.map(id=>S.reels.find(x=>x.id===id)).filter(r=>r&&r.kind==='video'&&r.rpath&&!r.blob&&!this.load()[r.rpath]&&!this.skipped(r.rpath));this.run()},
  async run(){if(this.busy)return;this.busy=true;try{while(this.q.length){const r=this.q.shift();if(this.load()[r.rpath]||this.slow())continue;await this.fetch1(r,S.tab==='reels'?20*1048576:this.maxB())}}finally{this.busy=false}},
  async room(need){const ix=this.load();let tot=Object.values(ix).reduce((a,e)=>a+(e.b||0),0);const old=Object.keys(ix).sort((a,b)=>(ix[a].ts||0)-(ix[b].ts||0));
   while(tot+need>this.cap&&old.length){const p=old.shift();tot-=ix[p].b||0;await this.drop(p)}
   try{const es=await navigator.storage?.estimate?.();if(es&&es.quota&&es.quota-es.usage<need+150*1024*1024)return false}catch(e){}return true},
 // 1.0.116: after the app connects, download the two newest buds ahead of time
- idle(){try{if(!this.ok()||this.slow()||!CLOUD.on||!S.me||this.idling)return;const feed=reelFeed().map(e=>e.r);try{CLOUD.signReels(feed.slice(0,12))}catch(e){}const q=feed.filter(r=>r.kind==='video'&&r.rpath&&!r.blob&&!this.load()[r.rpath]&&!(this.skip||{})[r.rpath]).slice(0,6);if(!q.length)return;this.idling=1;(async()=>{try{for(const r of q){if(this.slow()||(S.tab==='reels'))return;await this.fetch1(r,this.maxB())}}finally{this.idling=0}})()}catch(e){}},
- async fetch1(r,max){const t0=Date.now();try{const u=await CLOUD.reelUrl(r);if(!u)return;const ac=new AbortController();const to=setTimeout(()=>ac.abort(),600000);
+ idle(){try{if(!this.ok()||this.slow()||!CLOUD.on||!S.me||this.idling)return;const feed=reelFeed().map(e=>e.r);try{CLOUD.signReels(feed.slice(0,12))}catch(e){}const q=feed.filter(r=>r.kind==='video'&&r.rpath&&!r.blob&&!this.load()[r.rpath]&&!this.skipped(r.rpath)).slice(0,6);if(!q.length)return;this.idling=1;(async()=>{try{for(const r of q){if(this.slow()||(S.tab==='reels'))return;await this.fetch1(r,this.maxB(),1)}}finally{this.idling=0}})()}catch(e){}},
+ async fetch1(r,max,idle){const t0=Date.now();const cur={idle:!!idle,ab:0};try{if(idle&&RL.cur)return;const u=await CLOUD.reelUrl(r);if(!u)return;const ac=new AbortController();cur.ac=ac;this.cur=cur;if(idle&&RL.cur)return;const to=setTimeout(()=>ac.abort(),600000);
   const res=await fetch(u,{signal:ac.signal});if(!res.ok||!res.body){clearTimeout(to);return}const len=+res.headers.get('Content-Length')||0;
-  if(len>(max||this.maxB())||(max&&!len)||!(await this.room(len||20*1024*1024))){clearTimeout(to);try{ac.abort()}catch(e){}if(len>this.maxB())(this.skip||(this.skip={}))[r.rpath]=1;return}
+  if(len>(max||this.maxB())||(max&&!len)||!(await this.room(len||20*1024*1024))){clearTimeout(to);try{ac.abort()}catch(e){}if(len>this.maxB())this.noteSkip(r.rpath,6*3600e3);return}
   const type=(res.headers.get('Content-Type')||'').startsWith('video/')?res.headers.get('Content-Type'):'video/mp4';const h={'Content-Type':type};if(len)h['Content-Length']=String(len);
   const c=await caches.open('buddy-vid');await c.put(this.url(r.rpath),new Response(res.body,{headers:h}));clearTimeout(to);
   if(len){const hit=await c.match(this.url(r.rpath));const b=hit?(await hit.blob()).size:0;if(b!==len){await c.delete(this.url(r.rpath));CLOG.add('rv_short',{id:r.id,b,len});return}}
-  this.load()[r.rpath]={b:len,ts:Date.now()};this.save();CLOG.add('rv_saved',{id:r.id,b:len,ms:Date.now()-t0})}
-  catch(e){CLOG.add('rv_fail',{id:r.id,m:String(e&&e.message||e).slice(0,100)})}}};
+  this.load()[r.rpath]={b:len,ts:Date.now()};this.save();CLOG.add('rv_saved',{id:r.id,b:len,ms:Date.now()-t0});if(len&&Date.now()-t0>1500)ABR.feed(len*8000/(Date.now()-t0))}
+  catch(e){if(cur.ab){CLOG.add('rv_yield',{id:r.id,ms:Date.now()-t0});return}this.noteSkip(r.rpath,12*3600e3);CLOG.add('rv_fail',{id:r.id,m:String(e&&e.message||e).slice(0,100)})}
+  finally{if(this.cur===cur)this.cur=null}}};
 setTimeout(()=>RV.sync(),4000);
 // get the next reel ready while this one plays, so swiping to it starts at once
 function warmNext(el){if(RL.cur!==el)return;const nx=el.nextElementSibling,pv=PWA.ios?null:el.previousElementSibling;const nx2=PWA.ios||!nx?null:nx.nextElementSibling;const main=$('#main');
  main.querySelectorAll('.reel .rmedia video').forEach(v=>{const owner=v.closest('.reel');if(owner!==RL.cur&&owner!==nx&&owner!==pv&&owner!==nx2){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();owner.classList.remove('loading','stuck')}});
- const prep=n=>{if(!n||!n.matches('.reel[data-r]'))return;const r=S.reels.find(x=>x.id===n.dataset.r);if(!r||r.kind!=='video')return;const box=n.querySelector('.rmedia');if(!box||box.querySelector('video'))return;reelVideo(n,r,box)};prep(nx);if(nx2)setTimeout(()=>{if(RL.cur===el)prep(nx2)},600)}
+ const prep=(n,lv)=>{if(!n||!n.matches('.reel[data-r]'))return;const r=S.reels.find(x=>x.id===n.dataset.r);if(!r||r.kind!=='video')return;const box=n.querySelector('.rmedia');if(!box)return;let w=box.querySelector('video');if(!w){w=reelVideo(n,r,box);w.preload='metadata'}if(lv&&w.preload!=='auto')w.preload='auto'};
+ const v=el.querySelector('.rmedia video');const t0=Date.now();
+ // ahead: seconds of the bud on screen already downloaded beyond where it is playing
+ const ahead=()=>{if(!v||!v.src||v.src.includes('/__vid/')||v.src.startsWith('blob:'))return 1e9;try{const b=v.buffered,d=v.duration,t=v.currentTime;if(isFinite(d)&&d>0&&b.length&&b.end(b.length-1)>=d-.4)return 1e9;for(let i=0;i<b.length;i++)if(b.start(i)<=t+.3&&b.end(i)>=t)return b.end(i)-t}catch(e){return 1e9}return 0};
+ prep(nx,0);let step=0;
+ const tick=()=>{if(RL.cur!==el)return;const a=ahead();
+  if(step===0&&a>=10){step=1;prep(nx,1);RV.plan(el);if(!nx2){step=2;return}}
+  if(step===1&&a>=25){step=2;prep(nx2,0);setTimeout(()=>{if(RL.cur===el)prep(nx2,1)},800);return}
+  if(step<2)setTimeout(tick,a>=10||Date.now()-t0<60000?700:2000)};tick()}
 // 1.0.116: the next bud and the background downloads start only once the bud on screen is playing (or after 4 s), so they no longer slow its start
 function reelGo(el){if(RL.cur!==el||el._went)return;el._went=1;const v=el.querySelector('.rmedia video');const t0=Date.now();
  const full=()=>{if(!v||!v.src||v.src.includes('/__vid/')||v.src.startsWith('blob:'))return true;try{const b=v.buffered,d=v.duration;return isFinite(d)&&d>0&&b.length&&b.end(b.length-1)>=d-.4}catch(e){return true}};
- warmNext(el);RV.plan(el)}
-function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;el._went=0;el._ta=performance.now();el._tm=0;el._w=-1;setTimeout(()=>reelGo(el),1500);const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
+ warmNext(el)}
+function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;RV.hush();el._went=0;el._ta=performance.now();el._tm=0;el._w=-1;setTimeout(()=>reelGo(el),1500);const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
 if(r.kind==='video'){let v=box.querySelector('video');el._w=v?v.readyState:-1;
   if(!v){v=reelVideo(el,r,box)}
-  else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});if(v.readyState>=3)setTimeout(()=>reelGo(el),300)}}
+  else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}try{ABR.recheck(v,r)}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});if(v.readyState>=3)setTimeout(()=>reelGo(el),300)}}
  else{let c=box.querySelector('canvas');if(!c){c=document.createElement('canvas');c.width=PERF.lite?360:540;c.height=PERF.lite?640:960;box.appendChild(c)}if(r.kind==='photo'&&!RL.imgs[r.id]){const i=new Image();i.src=r.img;RL.imgs[r.id]=i}
   const x=c.getContext('2d',{alpha:false});let acc=0,last=performance.now();const step=t=>{if(RL.cur!==el)return;if(!RL.paused)acc+=t-last;last=t;drawReel(x,c.width,c.height,acc,r);if(!c._ok&&(r.kind!=='photo'||RL.imgs[r.id]?.complete)){c._ok=1;c.classList.add('vok')}RL.raf=requestAnimationFrame(step)};RL.raf=requestAnimationFrame(step)}
  if(!RL.seen.has(r.id)){RL.seen.add(r.id);r.views++;if(CLOUD.on&&isU(r.uid)){if(r.uid!==me().id&&!CLOUD.sig['rv:'+r.id]){CLOUD.sig['rv:'+r.id]=1;CLOUD.sb?.rpc('bump_reel_view',{p_id:r.id}).then(()=>{},()=>{})}}else DB.put('reels',r)}}
@@ -6749,16 +6825,16 @@ const TUSUP={MIN:8*1048576,CH:6*1048576,test:null,
   let r=await fetch(host+'/storage/v1/upload/resumable',{method:'POST',headers:{...H(),'Upload-Length':String(b.size),'Upload-Metadata':meta,'x-upsert':'true'}});
   if(r.status!==201){const tx=await r.text().catch(()=>'');const e=new Error('create '+r.status+' '+tx.slice(0,100));if(r.status===413||/maximum|too large|exceed/i.test(tx)){e.final=1;e.message='Payload too large '+tx.slice(0,100)}throw e}
   let loc=r.headers.get('Location');if(!loc)throw new Error('noloc');if(loc.startsWith('/'))loc=host+loc;
-  let off=0,fails=0;this.prog(bucket,0,b.size);
+  let off=0,fails=0;this.prog(/\.lo$/.test(path)?'':bucket,0,b.size);
   try{while(off<b.size){const end=Math.min(b.size,off+this.CH);
    try{r=await fetch(loc,{method:'PATCH',headers:{...H(),'Upload-Offset':String(off),'Content-Type':'application/offset+octet-stream'},body:b.slice(off,end)});
-    if(r.status===204){const o=parseInt(r.headers.get('Upload-Offset'),10);off=o>=0?o:end;fails=0;this.prog(bucket,off,b.size);continue}
+    if(r.status===204){const o=parseInt(r.headers.get('Upload-Offset'),10);off=o>=0?o:end;fails=0;this.prog(/\.lo$/.test(path)?'':bucket,off,b.size);continue}
     if(r.status===404||r.status===410){const e=new Error('gone '+r.status);e.final=off>0?1:0;throw e}
     if(r.status===413){const e=new Error('Payload too large');e.final=1;throw e}
     throw new Error('patch '+r.status)}
    catch(e){if(e.final!==undefined)throw e;if(++fails>6){if(off>0)e.final=1;throw e}await new Promise(res=>setTimeout(res,Math.min(15000,800*2**fails)));
     try{tok=await this.tok(C)||tok;const h=await fetch(loc,{method:'HEAD',headers:H()});const o=parseInt(h.headers.get('Upload-Offset'),10);if(h.ok&&o>=0)off=o}catch(x){}}}}
-  finally{this.prog(bucket,-1)}
+  finally{this.prog(/\.lo$/.test(path)?'':bucket,-1)}
   try{CLOG.add('tus_ok',{b:bucket,mb:+(b.size/1048576).toFixed(1),s:Math.round((performance.now()-t0)/1000)})}catch(e){}return path}};
 // 1.0.191: put an MP4's index (moov) before the picture data without re-encoding, so playback starts at once
 const FASTV={
@@ -8235,7 +8311,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   clearTimeout(this.retryT);const d=[2000,5000,10000][this.fails-1]||20000;this.retryT=setTimeout(()=>{this.retryPending=0;this.tryNow()},d);
   if(!this.retryOn){this.retryOn=1;addEventListener('online',()=>this.tryNow());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this.tryNow();else{this.offSince=0;this.warned=0}})}},
  tryNow(){if(this.live||!this.on||document.visibilityState!=='visible')return;this.retryPending=0;clearTimeout(this.retryT);const c=this.cfg();if(c)this.connect(c,true)},
- markLive(){if(!RV.idleOn){RV.idleOn=1;setTimeout(()=>RV.idle(),4000);setInterval(()=>{try{if(S.tab!=='reels')RV.idle()}catch(e){}},90000)}const was=this.warned;this.live=true;this.fails=0;this.offSince=0;this.warned=0;this.retryPending=0;clearTimeout(this.retryT);if(this.dirty.size){clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),200)}if(was)toastMsg('عاد الاتصال ✓')},
+ markLive(){if(!RV.idleOn){RV.idleOn=1;setTimeout(()=>{try{LO.scan()}catch(e){}},45000);setInterval(()=>{try{LO.run()}catch(e){}},600000);setTimeout(()=>RV.idle(),4000);setInterval(()=>{try{if(S.tab!=='reels')RV.idle()}catch(e){}},90000)}const was=this.warned;this.live=true;this.fails=0;this.offSince=0;this.warned=0;this.retryPending=0;clearTimeout(this.retryT);if(this.dirty.size){clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),200)}if(was)toastMsg('عاد الاتصال ✓')},
  authMode(){const ok=!!this.sb;const pv=ok?(this.prov||{}):{google:1,apple:1};$('#gBtn').classList.toggle('hide',!pv.google);$('#apBtn').classList.toggle('hide',!pv.apple);const anyP=pv.google||pv.apple;$('.sso').classList.toggle('hide',!anyP);$('.or').classList.toggle('hide',!anyP);$('#aUser').placeholder=ok?'البريد الإلكتروني':'اسم المستخدم';$('#aUser').maxLength=ok?80:24;$('#aUser').type=ok?'email':'text';
   $('#aDemo').classList.toggle('hide',ok);$('#aForgot').classList.toggle('hide',!ok||regMode);try{BLOGIN.btn()}catch(e){}$('#aCloud').innerHTML=ok?'☁️ متصل بخادم Supabase':this.cfg()?'⚠️ الخادم السحابي غير متاح':'☁️ ربط خادم Supabase'},
  async authSubmit(name,email,pass,err){if(!this.sb)return err('الخادم السحابي غير متاح');if(!/^\S+@\S+\.\S+$/.test(email))return err('اكتب بريداً إلكترونياً صحيحاً');if(pass.length<(regMode?8:6))return err(regMode?'كلمة المرور 8 أحرف على الأقل':'كلمة المرور 6 أحرف على الأقل');
@@ -8267,8 +8343,10 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   const job=this.sb.storage.from(bucket).upload(path,b,{upsert:true,contentType:b.type||'application/octet-stream'});
   const r=await Promise.race([job,new Promise((_,no)=>{tm=setTimeout(()=>no(new Error('upload timed out')),ms)})]).finally(()=>clearTimeout(tm));const error=r&&r.error;if(error)throw error;return path},
  // REELS: show a new reel at once and stream its video; the full file is saved in the background for offline replay
- async signReels(list){try{if(!this.sb||!this.user)return;const c=this.rurlsLoad();const need=[...new Set(list.filter(r=>r.kind==='video'&&r.rpath&&!(c[r.rpath]&&c[r.rpath].exp>Date.now())).map(r=>r.rpath))].slice(0,60);if(!need.length)return;
-  const {data}=await this.sb.storage.from('reels').createSignedUrls(need,3600);(data||[]).forEach(x=>{if(x.signedUrl&&x.path)c[x.path]={u:x.signedUrl,exp:Date.now()+3300e3}});this.rurlsSave()}catch(e){}},
+ async signReels(list){try{if(!this.sb||!this.user)return;const c=this.rurlsLoad();const vids=list.filter(r=>r.kind==='video'&&r.rpath);const need=[...new Set([...vids.filter(r=>!(c[r.rpath]&&c[r.rpath].exp>Date.now())).map(r=>r.rpath),...vids.filter(r=>(!r.aud||r.aud==='all')&&!(c[r.rpath+'.lo']&&c[r.rpath+'.lo'].exp>Date.now())).map(r=>r.rpath+'.lo')])].slice(0,90);if(!need.length)return;
+  const {data}=await this.sb.storage.from('reels').createSignedUrls(need,3600);(data||[]).forEach((x,i)=>{const p=(x&&x.path)||need[i];if(x&&x.signedUrl&&p)c[p]={u:x.signedUrl,exp:Date.now()+3300e3};else if(need[i]&&/\.lo$/.test(need[i]))c[need[i]]={none:1,exp:Date.now()+600e3}});this.rurlsSave()}catch(e){}},
+ loUrl(r){if(!r||!r.rpath||(r.aud&&r.aud!=='all'))return null;const e=this.rurlsLoad()[r.rpath+'.lo'];return e&&e.u&&e.exp>Date.now()?e.u:null},
+ async loFetch(r){if(!r||!r.rpath||(r.aud&&r.aud!=='all')||!this.sb)return null;const k=r.rpath+'.lo',c=this.rurlsLoad();if(c[k]&&c[k].exp>Date.now())return c[k].u||null;try{const {data}=await this.sb.storage.from('reels').createSignedUrl(k,3600);if(data&&data.signedUrl){c[k]={u:data.signedUrl,exp:Date.now()+3300e3};this.rurlsSave();return data.signedUrl}}catch(e){}c[k]={none:1,exp:Date.now()+600e3};this.rurlsSave();return null},
  rurlsLoad(){if(!this.rurls){this.rurls={};try{const o=JSON.parse(ls.get('buddy_rurls')||'{}');for(const k in o)if(o[k].exp>Date.now()+60e3)this.rurls[k]=o[k]}catch(e){}}return this.rurls},
  rurlsSave(){try{const o={};for(const k in this.rurls)if(this.rurls[k].exp>Date.now())o[k]=this.rurls[k];ls.set('buddy_rurls',JSON.stringify(o))}catch(e){}},
  async reelUrl(r){const c=this.rurlsLoad();const k=r.rpath;if(!k)return null;if(c[k]&&c[k].exp>Date.now())return c[k].u;try{const {data}=await this.sb.storage.from('reels').createSignedUrl(k,3600);if(data?.signedUrl){c[k]={u:data.signedUrl,exp:Date.now()+3300e3};this.rurlsSave();return data.signedUrl}}catch(e){}return null},
@@ -8492,7 +8570,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  // 1.0.155: a deleted Bud is remembered on the phone, so a copy the server still sends never comes back, and the delete is tried again
  rg(){if(!this.rgone){try{this.rgone=new Set(JSON.parse(ls.get('buddy_reel_gone')||'[]'))}catch(e){this.rgone=new Set()}}return this.rgone},
  reelDel(id){const me=this.user.id;this.rg().add(id);ls.set('buddy_reel_gone',JSON.stringify([...this.rgone].slice(-300)));this.known.reels.delete(id);
-  this.run(async()=>{const r=await this.sb.from('reels').delete().eq('id',id).eq('user_id',me);if(r&&r.error)throw r.error;CLOG.add('reel_del',{id})})},
+  this.run(async()=>{const r=await this.sb.from('reels').delete().eq('id',id).eq('user_id',me);if(r&&r.error)throw r.error;CLOG.add('reel_del',{id});try{this.sb.storage.from('reels').remove([me+'/'+id+'.lo']).then(()=>{},()=>{})}catch(e){}})},
  flush(){const items=[...this.dirty.values()];this.dirty.clear();for(const [s,v] of items)(s==='stories'||s==='reels'?this.runSlow:this.run).call(this,async()=>{try{await this.push(s,v)}catch(e){
    if(this.netErr(e)){const k=s+'|'+v.id;if(!this.dirty.has(k))this.dirty.set(k,[s,v]);clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),this.live?4000:15000);this.live=false;this.retryLater()}else throw e}})},
  chatOK(c){return c&&(c.members||[]).length&&c.members.every(isU)&&(c.type!=='channel'||isU(c.owner))},
@@ -8561,7 +8639,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
       if(error)DIAG.add('story like '+(error.message||error));else this.sig['sl:'+v.id]=this.noEmo&&lk?'L:':want}}return}
   if(s==='reels'){if(v.uid===me&&!this.known.reels.has(v.id)){const f=v.blob?'blob':v.img?'img':null;let path=null;if(f){path=`${me}/${v.id}`;await this.up('reels',path,v[f])}
     const poster=typeof v.poster==='string'&&v.poster.length<80000?v.poster:null;
-    chk(await sb.from('reels').insert({id:v.id,user_id:me,kind:v.kind||(v.blob?'video':'photo'),scene:v.scene||null,caption:v.caption||null,media_path:path,poster,created_at:iso(v.ts),...(v.aud&&v.aud!=='all'?{audience:v.aud}:{})}));this.known.reels.add(v.id);this.sig['r:'+v.id]=this.reelSig({})}
+    chk(await sb.from('reels').insert({id:v.id,user_id:me,kind:v.kind||(v.blob?'video':'photo'),scene:v.scene||null,caption:v.caption||null,media_path:path,poster,created_at:iso(v.ts),...(v.aud&&v.aud!=='all'?{audience:v.aud}:{})}));this.known.reels.add(v.id);try{if(f==='blob'&&path&&(!v.aud||v.aud==='all')&&v.blob&&v.blob.size>=LO.MIN)LO.add(v.id,path,v.blob)}catch(e){}this.sig['r:'+v.id]=this.reelSig({})}
    if(!this.known.reels.has(v.id))return;
    if(v.uid!==me&&RL.seen.has(v.id)&&!this.sig['rv:'+v.id]){this.sig['rv:'+v.id]=1;await sb.rpc('bump_reel_view',{p_id:v.id})}
    const sig=this.reelSig(v);const old=JSON.parse(this.sig['r:'+v.id]||'[false,null,[]]');if(this.sig['r:'+v.id]===sig)return;const [lk,note,cms]=JSON.parse(sig);
