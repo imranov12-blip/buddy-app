@@ -43,7 +43,7 @@ import java.util.List;
 public class MainActivity extends Activity {
   static final String HOST = "imranov12-blip.github.io";
   static final String BASE = "https://" + HOST + "/buddy-app/";
-  static final int RQ_FILE = 1, RQ_MEDIA = 2, RQ_GEO = 3, RQ_NOTIF = 4, RQ_SCREEN = 5;
+  static final int RQ_FILE = 1, RQ_MEDIA = 2, RQ_GEO = 3, RQ_NOTIF = 4, RQ_SCREEN = 5, RQ_CONTACT = 6;
   static volatile MainActivity current;
   static volatile boolean foreground;
 
@@ -388,6 +388,26 @@ public class MainActivity extends Activity {
   }
 
   // ---------- screen sharing in a video call: Android asks the person first ----------
+  // 2.0.26: the web page's contact picker does not exist inside the app, so the phone's own contact picker is opened instead.
+  // Picking one contact gives access to that contact only; no permission to read all contacts is needed.
+  String contactReq;
+  void pickContact(String req) {
+    contactReq = req;
+    try {
+      Intent i = new Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+      startActivityForResult(i, RQ_CONTACT);
+    } catch (Exception e) { contactReq = null; contactDone(req, "error", null, null); }
+  }
+  void contactDone(String req, String st, String name, String phone) {
+    try {
+      JSONObject o = new JSONObject();
+      o.put("st", st);
+      if (name != null) o.put("name", name);
+      if (phone != null) o.put("phone", phone);
+      js("window.BuddyContactIn&&BuddyContactIn(" + JSONObject.quote(req == null ? "" : req) + "," + o.toString() + ")");
+    } catch (Exception ignored) {}
+  }
+
   String screenReq;
   boolean screenAudio;
   void screenStart(String req) { screenStart(req, false); }
@@ -403,6 +423,19 @@ public class MainActivity extends Activity {
 
   @Override protected void onActivityResult(int rq, int code, Intent data) {
     super.onActivityResult(rq, code, data);
+    if (rq == RQ_CONTACT) {
+      String req = contactReq; contactReq = null;
+      if (code != RESULT_OK || data == null || data.getData() == null) { contactDone(req, "cancel", null, null); return; }
+      String name = null, phone = null;
+      try (android.database.Cursor c = getContentResolver().query(data.getData(), new String[]{
+          android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+          android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null)) {
+        if (c != null && c.moveToFirst()) { name = c.getString(0); phone = c.getString(1); }
+      } catch (Exception e) { contactDone(req, "error", null, null); return; }
+      if (phone == null && name == null) { contactDone(req, "error", null, null); return; }
+      contactDone(req, "ok", name, phone);
+      return;
+    }
     if (rq == RQ_SCREEN) {
       String req = screenReq; screenReq = null;
       if (req == null) return;

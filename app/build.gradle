@@ -8,8 +8,8 @@ android {
   defaultConfig {
     minSdk 24
     targetSdk 34
-    versionCode 31
-    versionName '2.0.25'
+    versionCode 32
+    versionName '2.0.26'
   }
   flavorDimensions 'channel'
   productFlavors {

@@ -38,6 +38,7 @@ final class Bridge {
   }
 
   // 2.0.24: messages fetched while Buddy was closed (see Inbox)
+  @JavascriptInterface public void pickContact(String req) { main.post(() -> a.pickContact(req == null ? "" : req)); }
   @JavascriptInterface public String inboxPeek() { return Inbox.peek(app); }
   @JavascriptInterface public void inboxAck(String idsJson) { Inbox.ack(app, idsJson); }
   @JavascriptInterface public void inboxClear() { Inbox.clear(app); }
