@@ -37,6 +37,11 @@ final class Bridge {
     } catch (Exception e) { return "{}"; }
   }
 
+  // 2.0.24: messages fetched while Buddy was closed (see Inbox)
+  @JavascriptInterface public String inboxPeek() { return Inbox.peek(app); }
+  @JavascriptInterface public void inboxAck(String idsJson) { Inbox.ack(app, idsJson); }
+  @JavascriptInterface public void inboxClear() { Inbox.clear(app); }
+
   @JavascriptInterface public void notify(String json) {
     try { Notifier.message(app, new JSONObject(json)); } catch (Exception e) { }
   }
