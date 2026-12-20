@@ -202,6 +202,55 @@ final class Bridge {
     } catch (Exception e) { return "err:close"; }
   }
 
+  // ---------- 2.0.22: sharing a photo, video or file from a chat to another app, in pieces ----------
+  static final class Out { OutputStream out; File file; String mime; }
+  final Map<String, Out> outs = new HashMap<>();
+
+  @JavascriptInterface public synchronized String shareStart(String name, String mime) {
+    try {
+      ShareOut.tidy(app);
+      name = name == null || name.trim().isEmpty() ? "buddy" : name.replaceAll("[\\\\/:*?\"<>|\\n\\r]", "_");
+      if (name.length() > 120) name = name.substring(name.length() - 120);
+      Out o = new Out();
+      o.mime = mime == null || mime.isEmpty() ? ShareOut.mime(name) : mime;
+      o.file = new File(ShareOut.dir(app), System.currentTimeMillis() + "_" + name);
+      o.out = new FileOutputStream(o.file);
+      String t = "o" + (++seq);
+      outs.put(t, o);
+      return t;
+    } catch (Exception e) { return "err:" + e.getClass().getSimpleName(); }
+  }
+
+  @JavascriptInterface public synchronized String shareChunk(String t, String b64) {
+    Out o = outs.get(t);
+    if (o == null) return "err:token";
+    try { o.out.write(Base64.decode(b64, Base64.DEFAULT)); return "ok"; }
+    catch (Exception e) { outs.remove(t); try { o.out.close(); } catch (Exception x) { } o.file.delete(); return "err:write"; }
+  }
+
+  @JavascriptInterface public synchronized String shareEnd(String t, String text) {
+    Out o = outs.remove(t);
+    if (o == null) return "err:token";
+    try { o.out.close(); } catch (Exception e) { o.file.delete(); return "err:close"; }
+    final Uri u = ShareOut.uri(app, o.file);
+    final String mime = o.mime;
+    main.post(() -> {
+      try {
+        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND).setType(mime)
+            .putExtra(android.content.Intent.EXTRA_STREAM, u)
+            .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (text != null && !text.trim().isEmpty() && text.length() < 4000) i.putExtra(android.content.Intent.EXTRA_TEXT, text);
+        i.setClipData(android.content.ClipData.newRawUri("", u));
+        android.content.Intent ch = android.content.Intent.createChooser(i, "مشاركة عبر");
+        ch.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        a.startActivity(ch);
+      } catch (Exception e) {
+        Toast.makeText(app, "تعذّر فتح المشاركة", Toast.LENGTH_SHORT).show();
+      }
+    });
+    return "ok";
+  }
+
   void abort(String t) {
     Save s = saves.remove(t);
     if (s == null) return;

@@ -61,6 +61,8 @@
     <service android:name=".FcmService" android:exported="false">
       <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter>
     </service>
+    <!-- 2.0.22: a chat's photo, video or file shared out to another app (read-only, one file at a time) -->
+    <provider android:name=".ShareOut" android:authorities="${applicationId}.shareout" android:exported="false" android:grantUriPermissions="true"/>
     <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="msgs_v1"/>
   </application>
 </manifest>
