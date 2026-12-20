@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-CURR5OImCNY+KyFOEAGHVIb3oPxwMqHQqYUDLz/Xtmo='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-lFLiIVPFWRQ2RzvzKPz5yqyn8MNFU36zqFQTXmSKgm4='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1400,6 +1400,26 @@ html.lite .bub{box-shadow:none!important}
 .fwdp{margin:0 16px 10px;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:13.5px;color:var(--mut);border-inline-start:3px solid var(--b2)}
 .aud{display:flex;align-items:center;gap:6px}.aud audio{max-width:210px}
 .vn{gap:10px;min-width:228px;max-width:272px;padding:2px 0}.vn audio{display:none}
+.vdadd{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 11px;border-radius:16px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.8;font-size:12.5px;cursor:pointer}
+.vdadd svg{width:15px;height:15px}
+.vd{min-width:236px;max-width:286px;display:grid;gap:8px;padding:2px 0}
+.vdh{display:flex;align-items:center;gap:9px}
+.vdp{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(28,123,192,.32);cursor:pointer}
+.vdp svg{width:22px;height:22px;fill:currentColor;stroke:none}
+.vdbar{flex:1;display:flex;gap:3px;height:10px;direction:ltr}
+.vdseg{position:relative;border-radius:5px;background:color-mix(in srgb,var(--c) 32%,transparent);overflow:hidden;cursor:pointer;min-width:8px}
+.vdseg i{position:absolute;inset:0 auto 0 0;width:0;background:var(--c);border-radius:5px}
+.vdt{font-size:12px;opacity:.8;min-width:34px;text-align:center;direction:ltr}
+.vdl{display:grid;gap:4px}
+.vdr{display:flex;align-items:center;gap:7px;padding:3px 7px;border-radius:12px;border-inline-start:3px solid var(--c);cursor:pointer;font-size:13px}
+.vdr.cur{background:color-mix(in srgb,var(--c) 16%,transparent)}
+.vdr b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vdr small{opacity:.75;direction:ltr}
+.vdav .av{width:22px!important;height:22px!important;font-size:10px}
+.vdx{border:0;background:transparent;color:inherit;opacity:.6;font-size:17px;line-height:1;padding:0 4px;cursor:pointer}
+.vdf{display:flex;gap:8px;flex-wrap:wrap}.vdf .vdadd{margin-top:0}
+.vdsv{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:16px;border:0;background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font-size:12.5px;cursor:pointer}
+.vdsv svg{width:15px;height:15px}
+
 .vnb{flex:none;position:relative;width:44px;height:44px;border-radius:50%;border:0;padding:0;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(28,123,192,.32);cursor:pointer}
 .vnb>svg{width:19px;height:19px;fill:currentColor;stroke:none}
 .vnmi{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:#17A398;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)}
@@ -3478,7 +3498,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.211',APP_BUILT='2026-12-15';
+const APP_VER='1.0.212',APP_BUILT='2026-12-15';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -4257,7 +4277,7 @@ function stripHTML(){const gs=storyGroups();const mine=gs.find(g=>g.uid===me().i
 /* ---------- CHATS TAB ---------- */
 function preview(m){if(!m)return '';if(m.deleted)return '🚫 تم حذف الرسالة';if(m.type==='gcall')return (m.kind==='video'?'🎥 ':'📞 ')+'مكالمة جماعية';if(m.cap)return '🎁 '+capT('كبسولة زمنية','Time capsule');if(m.type==='card')return m.text||'';if(m.nrep&&m.type==='text')return '💭 '+(m.text||'');
  if(m.type==='call')return (m.kind==='video'?'🎥 ':'📞 ')+(m.status==='done'?(m.kind==='video'?'مكالمة فيديو':'مكالمة صوتية'):m.from===me().id?'لم يتم الرد':'مكالمة فائتة');
- const p={text:m.srx?m.srx+' تفاعل مع قصة':(S.me&&(m.mentions||[]).includes(S.me.id)&&m.from!==S.me.id?'@ ':'')+(m.text||''),video:m.vstk?'🎞️ ملصق GIF':'🎬 فيديو',doc:'📄 '+(m.name||''),contact:'👤 '+(m.name||''),location:m.live?'📍 موقع مباشر':'📍 '+(m.name||'الموقع'),image:m.gstk?'🎞️ ملصق GIF':m.gif?'🎞️ GIF':'📷 صورة',audio:'🎤 رسالة صوتية',ping:'🔔 PING!!!',snap:m.kind==='video'?'👻 فيديو مؤقت':m.kind==='audio'?'👻 رسالة صوتية مؤقتة':'👻 سناب',reel:'🎬 بدز',sticker:m.srx?'🎞️ تفاعل مع قصة':m.gid?'🎞️ ملصق GIF':m.sid?'🏷️ ملصق':m.text,poll:'📊 '+(m.q||''),sys:m.text}[m.type]||'';return p}
+ const p={text:m.srx?m.srx+' تفاعل مع قصة':(S.me&&(m.mentions||[]).includes(S.me.id)&&m.from!==S.me.id?'@ ':'')+(m.text||''),video:m.vstk?'🎞️ ملصق GIF':'🎬 فيديو',doc:'📄 '+(m.name||''),contact:'👤 '+(m.name||''),location:m.live?'📍 موقع مباشر':'📍 '+(m.name||'الموقع'),image:m.gstk?'🎞️ ملصق GIF':m.gif?'🎞️ GIF':'📷 صورة',audio:m.vj?'🎤 '+L('ردّ صوتي في حوار'):'🎤 رسالة صوتية',ping:'🔔 PING!!!',snap:m.kind==='video'?'👻 فيديو مؤقت':m.kind==='audio'?'👻 رسالة صوتية مؤقتة':'👻 سناب',reel:'🎬 بدز',sticker:m.srx?'🎞️ تفاعل مع قصة':m.gid?'🎞️ ملصق GIF':m.sid?'🏷️ ملصق':m.text,poll:'📊 '+(m.q||''),sys:m.text}[m.type]||'';return p}
 function lastOf(c){const a=vis(c);return a[a.length-1]}
 function notifBar(){try{if(!CLOUD.on||!PWA.hosted||!('Notification' in window)||!('PushManager' in window))return '';if(Notification.permission==='granted'&&ls.get('buddy_push')==='1')return '';if(+(ls.get('buddy_nbar')||0)>Date.now())return '';
   return `<div class="nbar">${I.bell}<span>${L(DESK?'الإشعارات متوقفة على هذا الكمبيوتر، فلن تصلك الرسائل وBuddy في الخلفية':'الإشعارات متوقفة على هذا الهاتف، فلن تصلك الرسائل والتطبيق مغلق')}</span><button data-act="notif">${L('تفعيل')}</button><button data-act="nbarHide" aria-label="×">×</button></div>`}catch(e){return ''}}
@@ -4623,6 +4643,53 @@ document.addEventListener('play',e=>{const t=e.target;if(t&&(t.matches?.('#msgs 
 const VNI={play:'<svg viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 001.52.85l10.3-6.4a1 1 0 000-1.7L9.52 4.75A1 1 0 008 5.6z"/></svg>',pause:'<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>'};
 function vnBars(m,n=30){const w=Array.isArray(m.wf)&&m.wf.length>2?m.wf:null;let h=7;for(const ch of String(m.id||''))h=(h*31+ch.charCodeAt(0))>>>0;const out=[];
  for(let i=0;i<n;i++){let v;if(w)v=(+w[Math.floor(i*w.length/n)]||1)/9;else{h=(Math.imul(h,1103515245)+12345)>>>0;v=(.3+((h>>>16)%1000)/1000*.7)*(.55+.45*Math.sin((i+.5)/n*Math.PI))}out.push(`<i style="height:${Math.max(14,Math.min(100,Math.round(v*100)))}%"></i>`)}return out.join('')}
+// 1.0.212 VOICE CONVERSATION: a friend can answer inside a voice note. Each answer is its own voice message (meta.vj = the first note's id),
+// so it is sent, stored and delivered like any voice note; the chat shows them all inside the first note and plays them one after another.
+// Older versions of the app simply show the answers as ordinary voice notes.
+const DUET={pend:null,cur:null,MAX:20,cols:['#2F80ED','#E8742C','#1F9D55','#9B51E0','#E5484D','#0EA5A4','#C2185B','#7A5C2E'],
+ parts(m){return msgsOf(m.chatId).filter(x=>x.vj===m.id&&x.type==='audio'&&!x.deleted&&!hiddenMsg(x)).sort((a,b)=>a.ts-b.ts)},
+ can(c,m){return !!(c&&c.type!=='channel'&&m&&m.type==='audio'&&!m.vj&&!m.deleted)},
+ html(c,m){if(!this.can(c,m))return vnHTML(m);const ps=this.parts(m);const btn=ps.length<this.MAX-1?`<button class="vdadd" data-vda="${escU(m.id)}">${I.mic}<span>${esc(L('ردّ صوتي هنا'))}</span></button>`:'';
+  if(!ps.length)return vnHTML(m)+btn;const segs=[m,...ps];const who=[];const col=u=>{let i=who.indexOf(u);if(i<0){who.push(u);i=who.length-1}return this.cols[i%this.cols.length]};const tot=segs.reduce((a,x)=>a+(+x.dur||0),0);
+  return `<div class="vd" data-vd="${escU(m.id)}"><div class="vdh"><button class="vdp" data-vdp="1" aria-label="${escU(L('تشغيل الحوار الصوتي'))}">${VNI.play}</button><div class="vdbar">${segs.map((x,i)=>`<span class="vdseg" data-vdi="${i}" style="flex:${Math.max(1,Math.round(+x.dur||1))};--c:${col(x.from)}"><i></i></span>`).join('')}</div><span class="vdt">${fmtDur(tot)}</span><button class="spd" data-spd="1" aria-label="سرعة التشغيل">${spdLabel(SPEED)}</button></div>`+
+   `<div class="vdl">${segs.map((x,i)=>{const u=U(x.from);return `<div class="vdr" data-vdi="${i}" style="--c:${col(x.from)}"><span class="vdav">${av(u||{name:'?'},22)}</span><b class="nt">${esc(x.from===me().id?L('أنت'):(u?nk(u):''))}</b><small>${fmtDur(+x.dur||0)}</small>${i>0&&x.from===me().id?`<button class="vdx" data-vdx="${escU(x.id)}" aria-label="${escU(L('حذف مقطعي'))}">×</button>`:''}</div>`}).join('')}</div>`+
+   `<div class="vdf">${btn}<button class="vdsv" data-vdsv="${escU(m.id)}">${I.download}<span>${esc(L('حفظ الحوار'))}</span></button></div>`+
+   `<div hidden>${segs.map((x,i)=>`<audio preload="none" data-vda-i="${i}" src="${escU(typeof x.data==='string'?x.data:'')}"></audio>`).join('')}</div></div>`},
+ // rows of the chat: an answer is shown inside its first note, not as a bubble of its own
+ top(all){const p=new Set();for(const m of all)if(m.type==='audio'&&!m.vj&&!m.deleted)p.add(m.id);return all.filter(m=>!(m.vj&&p.has(m.vj)))},
+ take(){const p=this.pend;this.pend=null;return p},
+ vjo(){const p=this.take();return p?{vj:p}:{}},
+ rec(pid){const m=findMsg(pid);const c=m&&chatById(m.chatId);if(!this.can(c,m))return;if(this.parts(m).length>=this.MAX-1)return toastMsg(L('اكتمل الحوار: 20 مقطعاً'));if(typeof rec!=='undefined'&&rec)return;
+  if(S.replyTo){S.replyTo=null;S.replyMany=null;$('#replyBar').classList.add('hide')}this.pend=pid;toastMsg(L('سجّل ردّك، وسيُضاف داخل الرسالة الصوتية'));startRec()},
+ el(id){return document.querySelector(`.vd[data-vd="${CSS.escape(id)}"]`)},
+ auds(el){return [...el.querySelectorAll('audio[data-vda-i]')]},
+ async play(el,i,off){const id=el.dataset.vd;const m=findMsg(id);if(!m)return;const segs=[m,...this.parts(m)];const x=segs[i];if(!x)return this.done(el);
+  if(needsDl(x)){if(!(await dlMsg(x)))return;renderMsgs();el=this.el(id);if(!el)return}
+  const as=this.auds(el);const a=as[i];if(!a||!a.getAttribute('src'))return i+1<as.length?this.play(el,i+1,0):this.done(el);as.forEach(y=>{if(y!==a&&!y.paused)y.pause()});this.cur={id,i};soloPlay(a);a.playbackRate=SPEED;if(off!=null){try{a.currentTime=off}catch(e){}}
+  a.play().catch(()=>toastMsg('تعذّر تشغيل الرسالة الصوتية'));this.ui(el)},
+ ui(el){const on=this.auds(el).some(a=>!a.paused);el.classList.toggle('on',on);const b=el.querySelector('.vdp');if(b){b.firstElementChild.outerHTML=on?VNI.pause:VNI.play}const i=this.cur&&this.cur.id===el.dataset.vd?this.cur.i:-1;el.querySelectorAll('.vdr').forEach((r,j)=>r.classList.toggle('cur',j===i))},
+ tick(a){const el=a.closest('.vd');if(!el)return;const i=+a.dataset.vdaI;const m=findMsg(el.dataset.vd);const segs=m?[m,...this.parts(m)]:[];const d=isFinite(a.duration)&&a.duration>0?a.duration:(+(segs[i]||{}).dur||0);const p=d?Math.min(1,(a.currentTime||0)/d):0;
+  el.querySelectorAll('.vdseg i').forEach((f,j)=>{f.style.width=(j<i?100:j===i?p*100:0)+'%'});let t=0;for(let j=0;j<i;j++)t+=+(segs[j]||{}).dur||0;const tx=el.querySelector('.vdt');if(tx)tx.textContent=fmtDur(t+(a.currentTime||0))},
+ ended(a){const el=a.closest('.vd');if(!el)return;const i=+a.dataset.vdaI;if(i+1<this.auds(el).length)this.play(el,i+1,0);else this.done(el)},
+ done(el){this.cur=null;this.ui(el);el.querySelectorAll('.vdseg i').forEach(f=>f.style.width='0%');const m=findMsg(el.dataset.vd);const tx=el.querySelector('.vdt');if(m&&tx)tx.textContent=fmtDur([m,...this.parts(m)].reduce((a,x)=>a+(+x.dur||0),0))},
+ click(e){if(typeof SEL!=='undefined'&&SEL.on)return false;const t=e.target;
+  const ad=t.closest('[data-vda]');if(ad){this.rec(ad.dataset.vda);return true}
+  const sv=t.closest('[data-vdsv]');if(sv){this.save(sv.dataset.vdsv);return true}
+  const x=t.closest('[data-vdx]');if(x){const m=findMsg(x.dataset.vdx);if(m&&m.from===me().id)ask(L('حذف مقطعك من الحوار؟'),L('يُحذف لدى الجميع.'),L('حذف'),async()=>{await delForAll(m);renderMsgs()});return true}
+  const el=t.closest('.vd');if(!el||t.closest('[data-spd]'))return false;
+  if(t.closest('[data-vdp]')){const as=this.auds(el);const pl=as.findIndex(a=>!a.paused);if(pl>=0){as[pl].pause();this.ui(el)}else this.play(el,this.cur&&this.cur.id===el.dataset.vd?this.cur.i:0);return true}
+  const sg=t.closest('[data-vdi]');if(sg){this.play(el,+sg.dataset.vdi,0);return true}return false},
+ // the whole conversation as one sound file, with a short pause between voices
+ async save(pid){const m=findMsg(pid);if(!m)return;const segs=[m,...this.parts(m)];toastMsg(L('جارٍ تجهيز الملف…'));
+  try{for(const x of segs)if(needsDl(x)&&!(await dlMsg(x)))throw new Error('dl');const AC=window.AudioContext||window.webkitAudioContext;const sr=24000;const ac=new AC({sampleRate:sr});const bufs=[];
+   try{for(const x of segs){if(typeof x.data!=='string'||!x.data)continue;const ab=await (await fetch(x.data)).arrayBuffer();bufs.push(await ac.decodeAudioData(ab))}}finally{try{ac.close()}catch(e){}}
+   if(!bufs.length)throw new Error('empty');const gap=Math.round(sr*.35);let n=0;for(const b of bufs)n+=b.length+gap;const pcm=new Int16Array(n);let o=0;
+   for(const b of bufs){const c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):null;for(let i=0;i<b.length;i++){let v=c1?(c0[i]+c1[i])/2:c0[i];v=Math.max(-1,Math.min(1,v));pcm[o++]=v<0?v*32768:v*32767}o+=gap}
+   const d=new Date(m.ts),p2=k=>String(k).padStart(2,'0');await saveFile(`Buddy-voice-${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.wav`,this.wav(pcm,sr));try{CLOG.add('duet_save',{n:segs.length})}catch(e){}}
+  catch(e){toastMsg(L('تعذّر حفظ الحوار'))}},
+ wav(pcm,sr){const b=new ArrayBuffer(44+pcm.length*2);const v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length*2,true);new Int16Array(b,44).set(pcm);return new Blob([b],{type:'audio/wav'})}};
+for(const [ev,f] of [['timeupdate','tick'],['ended','ended'],['play','ui'],['pause','ui']])document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches('.vd audio')){try{if(f==='ui'){const el=t.closest('.vd');if(el)DUET.ui(el)}else DUET[f](t)}catch(x){}}},true);
+
 function vnHTML(m){return `<div class="aud vn" data-vn="${escU(m.id)}"><button class="vnb" data-vnp="1" aria-label="تشغيل الرسالة الصوتية">${VNI.play}<span class="vnmi">${I.mic}</span></button><div class="vnw"><div class="vnbars" data-vns="1">${vnBars(m)}</div><div class="vnmeta"><span class="vnt">${m.dur?fmtDur(m.dur):'0:00'}</span><button class="spd" data-spd="1" aria-label="سرعة التشغيل">${spdLabel(SPEED)}</button></div></div><audio preload="metadata" src="${escU(m.data||'')}"></audio></div>`}
 const VN={dur(a){const v=a.closest('.vn');const m=v&&findMsg(v.dataset.vn);return isFinite(a.duration)&&a.duration>0?a.duration:(m&&m.dur)||0},
  sync(a){const v=a.closest('.vn');if(!v)return;const d=this.dur(a),ct=a.currentTime||0;const p=d?Math.min(1,ct/d):0;const bars=v.querySelectorAll('.vnbars i');const k=Math.round(p*bars.length);bars.forEach((b,i)=>b.classList.toggle('on',i<k));const t=v.querySelector('.vnt');if(t)t.textContent=fmtDur(!a.paused||ct>0?ct:d)},
@@ -4641,7 +4708,7 @@ function bodyOf(c,m){if(m.deleted)return `<span class="del">🚫 ${m.from===me()
    if(!m.story&&!m.fwd&&!(m.mentions||[]).length){const j=emoOnly(m.text);if(j)return `<span class="jemw n${j.length}">${j.map(e=>NOTO.img(e)).join('')}</span>`}
    return fw+(m.story?`<img class="mimg" src="${escU(m.story)}" style="max-width:90px;max-height:140px" alt=""><div class="q" style="margin-top:4px"><b>ردّ على قصة</b></div>`:'')+`<span class="nt">${mnText(m)}</span>`;
   case 'image':if(m.gstk&&m.data)return fw+`<img class="gstkimg" data-iv="${escU(m.id)}" src="${escU(mediaSrc(m))}" alt="GIF">`;return fw+`<span class="gifw"><img class="mimg" data-iv="${escU(m.id)}" src="${escU(mediaSrc(m))}" alt="صورة">${m.gif?'<b class="gifb">GIF</b>':''}</span>${m.text?`<span class="nt">${esc(m.text)}</span>`:''}`;
-  case 'audio':return fw+vnHTML(m);
+  case 'audio':return fw+DUET.html(c,m);
   case 'ping':return `<span class="ping">PING!!!</span>`;
   case 'gcall':return gcallCard(c,m);
   case 'call':{const mine=m.from===me().id,ok=m.status==='done';const lbl=m.kind==='video'?'مكالمة فيديو':'مكالمة صوتية';
@@ -4672,11 +4739,11 @@ const PERF={get lite(){const v=ls.get('buddy_lite');if(v==='1')return true;if(v=
  apply(){document.documentElement.classList.toggle('lite',this.lite)}};PERF.apply();
 const WIN={n:100,step:100};
 function renderMsgs(toBottom,keepTop){const c=chatById(S.open);if(!c)return;delete RCPT.c[c.id];const box=$('#msgs');const near=STICK.on||box.scrollHeight-box.scrollTop-box.clientHeight<140;const prevH=box.scrollHeight,prevT=box.scrollTop;
- const all=vis(c);const from=Math.max(0,all.length-WIN.n);const a=from?all.slice(from):all;GC.last={};if(c.type==='group'&&c.cards){const seen=new Set();for(let i=a.length-1;i>=0;i--){const m=a[i];const k=c.cards[m.from];if(!seen.has(m.from)&&k&&(k.y>0||k.red)&&m.type!=='sys'&&m.type!=='card'){GC.last[m.id]=1;seen.add(m.from)}}}let h='',lastDay='';a.forEach((m,i)=>{const d=dayKey(m.ts);if(d!==lastDay){h+=`<div class="day">${fmtDay(m.ts)}</div>`;lastDay=d}h+=msgHTML(c,m,a[i-1])});
+ const all=DUET.top(vis(c));const from=Math.max(0,all.length-WIN.n);const a=from?all.slice(from):all;GC.last={};if(c.type==='group'&&c.cards){const seen=new Set();for(let i=a.length-1;i>=0;i--){const m=a[i];const k=c.cards[m.from];if(!seen.has(m.from)&&k&&(k.y>0||k.red)&&m.type!=='sys'&&m.type!=='card'){GC.last[m.id]=1;seen.add(m.from)}}}let h='',lastDay='';a.forEach((m,i)=>{const d=dayKey(m.ts);if(d!==lastDay){h+=`<div class="day">${fmtDay(m.ts)}</div>`;lastDay=d}h+=msgHTML(c,m,a[i-1])});
  if(!a.length)h=`<div class="sys">ابدأ المحادثة 👋</div>`;if(from)h=`<button class="more" data-more="1">⬆ عرض الرسائل الأقدم (${from})</button>`+h;
  if(!keepTop&&box._h===h&&box._cid===c.id){if(toBottom){STICK.on=true;box.scrollTop=box.scrollHeight}if(SEL.on)SEL.bar();return}
  box.innerHTML=h;box._h=h;box._cid=c.id;MSZ.apply(box);vstkHyd(box);if(keepTop)box.scrollTop=prevT+(box.scrollHeight-prevH);else if(toBottom||near){STICK.on=true;box.scrollTop=box.scrollHeight;stickNow()}if(SEL.on)SEL.bar()}
-function moreMsgs(){const c=chatById(S.open);if(!c||WIN.busy)return;if(vis(c).length<=WIN.n)return;WIN.busy=1;WIN.n+=WIN.step;renderMsgs(false,true);setTimeout(()=>WIN.busy=0,150)}
+function moreMsgs(){const c=chatById(S.open);if(!c||WIN.busy)return;if(DUET.top(vis(c)).length<=WIN.n)return;WIN.busy=1;WIN.n+=WIN.step;renderMsgs(false,true);setTimeout(()=>WIN.busy=0,150)}
 // stay at the newest message while pictures and videos above it finish loading and grow.
 // Only a real finger/mouse/keyboard scroll may unstick or load older messages; scrolls caused by
 // layout (media loading, re-render) never do, so the chat can't bounce between top and bottom.
@@ -4933,6 +5000,7 @@ box.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.client
 box.addEventListener('contextmenu',e=>{const b=e.target.closest('.bub');if(!b)return;e.preventDefault();if(SEL.on)return;msgMenu(b.parentElement.dataset.m)});
 {let lt=0,lid=null,lx=0,ly=0;box.addEventListener('click',e=>{const b=e.target.closest('.bub');if(!b||e.target.closest('a,button,audio,video,input,.vn,[data-doc],[data-cmsg],[data-cadd],[data-ccopy]'))return;const id=b.parentElement.dataset.m;const now=Date.now();
   if(id===lid&&now-lt<330&&Math.hypot(e.clientX-lx,e.clientY-ly)<30){lid=null;const m=findMsg(id);if(!m||m.deleted)return;e.preventDefault();if(m.from===me().id)nudge(m);else react(id,'❤️');return}lid=id;lt=now;lx=e.clientX;ly=e.clientY},true)}
+box.addEventListener('click',e=>{if(DUET.click(e))e.stopImmediatePropagation()});
 box.addEventListener('click',async e=>{const dl=e.target.closest('[data-dl]');if(dl){const m=findMsg(dl.dataset.dl);if(m&&await dlMsg(m,dl)){renderMsgs();if(m.type==='video')openVP(m);else if(m.type==='doc'&&DV.can(m))DV.open(m)}return}
  if(e.target.closest('[data-spd]'))return nextSpeed();const vnp=e.target.closest('[data-vnp]');if(vnp)return VN.toggle(vnp.closest('.vn'));const vns=e.target.closest('[data-vns]');if(vns)return VN.seek(vns.closest('.vn'),e);const vp=e.target.closest('[data-vp]');if(vp){const m=findMsg(vp.dataset.vp);if(m)openVP(m);return}});
 box.addEventListener('click',e=>{const mnb=e.target.closest('[data-mn]');if(mnb&&U(mnb.dataset.mn))return openProfile(mnb.dataset.mn);const jq=e.target.closest('[data-jq]');if(jq)return jumpTo(jq.dataset.jq);const dc=e.target.closest('[data-doc]');if(dc){const m=findMsg(dc.dataset.doc);if(m){if(e.target.closest('.ddl'))docSheet(m);else if(DV.can(m))DV.open(m);else docSheet(m)}return}const cm=e.target.closest('[data-cmsg]');if(cm){ensureDM(cm.dataset.cmsg).then(c=>openChat(c.id));return}const ca=e.target.closest('[data-cadd]');if(ca){doAddContact(ca.dataset.cadd).then(()=>renderMsgs());return}const cc=e.target.closest('[data-ccopy]');if(cc)return copy(cc.dataset.ccopy,'تم النسخ');const ls=e.target.closest('[data-lstop]');if(ls){const m=findMsg(ls.dataset.lstop);if(m)stopLive(m);return}const mj=e.target.closest('[data-meet]');if(mj)return MTG.act(mj);const pv=e.target.closest('[data-poll]');if(pv){const m=findMsg(pv.dataset.poll);if(m&&chatById(S.open)?.type!=='channel'||m&&chatById(S.open).members.includes(me().id))votePoll(m,me().id,pv.dataset.o);else toastMsg('تابع القناة لتصلك المنشورات');return}const rr=e.target.closest('[data-reel]');if(rr)return openReel(rr.dataset.reel);const k=e.target.closest('[data-call]');if(k)return startCall(k.dataset.call);const s=e.target.closest('[data-snap]');if(s)return openSnap(s.dataset.snap);const i=e.target.closest('[data-iv]');if(i)showImg(i.src)});
@@ -5210,14 +5278,14 @@ function jumpTo(id){if(!glowMsg(id,'#1FA39A',true))toastMsg('الرسالة ال
 /* voice */
 let rec=null;
 async function startRec(){try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw 0;const st=await navigator.mediaDevices.getUserMedia({audio:true});
- const mr=new MediaRecorder(st);const chunks=[];mr.ondataavailable=e=>chunks.push(e.data);rec={mr,st,chunks,t0:Date.now(),iv:setInterval(()=>{if(!rec)return;const s=(Date.now()-rec.t0)/1000|0;$('#recT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},250),send:false,once:false,lv:[]};const R=rec;
+ const mr=new MediaRecorder(st);const chunks=[];mr.ondataavailable=e=>chunks.push(e.data);rec={mr,st,chunks,t0:Date.now(),iv:setInterval(()=>{if(!rec)return;const s=(Date.now()-rec.t0)/1000|0;$('#recT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},250),send:false,once:false,lv:[],vj:DUET.take()};const R=rec;
  try{const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const buf=new Uint8Array(an.fftSize);R.ac=ac;R.wi=setInterval(()=>{an.getByteTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++){const d=(buf[i]-128)/128;q+=d*d}R.lv.push(Math.sqrt(q/buf.length))},80)}catch(e){}
  mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());clearInterval(R.iv);clearInterval(R.wi);try{R.ac&&R.ac.close()}catch(e){}const ok=R.send,dur=Math.round((Date.now()-R.t0)/100)/10;rec=null;$('#rec').classList.add('hide');$('#comp').classList.remove('hide');
-  if(ok){const d=await fileToData(new Blob(chunks,{type:mr.mimeType||'audio/webm'}));const o={data:d,dur};const wf=wfPack(R.lv);if(wf)o.wf=wf;sendMsg(R.once?{type:'snap',kind:'audio',...o}:{type:'audio',...o})}};
+  if(ok){const d=await fileToData(new Blob(chunks,{type:mr.mimeType||'audio/webm'}));const o={data:d,dur};const wf=wfPack(R.lv);if(wf)o.wf=wf;sendMsg(R.once&&!R.vj?{type:'snap',kind:'audio',...o}:{type:'audio',...o,...(R.vj?{vj:R.vj}:{})})}};
  const ro=$('#recOnce');ro.classList.remove('on');ro.setAttribute('aria-pressed','false');ro.classList.toggle('hide',chatById(S.open)?.type==='channel');
  mr.start();$('#recT').textContent='0:00';$('#comp').classList.add('hide');$('#rec').classList.remove('hide')}
- catch(e){const f=await pickFile('audio/*','user');if(!f)return toastMsg('اختر أو سجّل مقطعاً صوتياً من جهازك');if(f.size>6e6)return toastMsg('الملف الصوتي كبير جداً');sendMsg({type:'audio',data:await fileToData(f)})}}
-$('#recX').onclick=()=>{if(rec){rec.send=false;rec.mr.stop()}};
+ catch(e){const f=await pickFile('audio/*','user');if(!f)return toastMsg('اختر أو سجّل مقطعاً صوتياً من جهازك');if(f.size>6e6)return toastMsg('الملف الصوتي كبير جداً');sendMsg({type:'audio',data:await fileToData(f),...DUET.vjo()})}}
+$('#recX').onclick=()=>{DUET.pend=null;if(rec){rec.send=false;rec.mr.stop()}};
 function wfPack(a,n=30){if(!a||a.length<4)return null;const out=[];for(let i=0;i<n;i++){const s0=Math.floor(i*a.length/n),e0=Math.max(s0+1,Math.floor((i+1)*a.length/n));let mx=0;for(let j=s0;j<e0&&j<a.length;j++)mx=Math.max(mx,a[j]);out.push(mx)}const top=Math.max(...out);if(!top)return null;return out.map(v=>Math.max(1,Math.round(v/top*9)))}
 $('#recOnce').innerHTML=I.ghost+'<b>1</b>';$('#recOnce').onclick=()=>{if(!rec)return;rec.once=!rec.once;const b=$('#recOnce');b.classList.toggle('on',rec.once);b.setAttribute('aria-pressed',String(rec.once));toastMsg(rec.once?'ستُرسل رسالة صوتية تُسمع مرة واحدة':'ستُرسل رسالة صوتية عادية')};$('#recOk').onclick=()=>{if(rec){rec.send=true;rec.mr.stop()}};
 
@@ -7510,6 +7578,7 @@ Object.assign(SET,{
  rmore:b=>{const r=S.reels.find(x=>x.id===b.closest('.reel').dataset.r);if(!r)return;sheet(`<h3>البدز</h3><button class="opt" data-x="hide">${I.eye} إخفاء هذا البدز</button>${U(r.uid)?.official?'':`<button class="opt red" data-x="blk">${I.block} حظر الناشر</button>`}<button class="opt red" data-x="rep">${I.flag} الإبلاغ عن البدز</button>`,async e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;
   if(x==='rep')return reportSheet({type:'reel',id:r.id,user:r.uid});closeSheet();if(x==='blk')return blockAsk(r.uid);(me().hidden||=[]).push(r.id);await saveUser(me());toastMsg('تم إخفاء البدز');render()})}
 });
+Object.assign(EN,{'ردّ صوتي هنا':'Reply by voice here','تشغيل الحوار الصوتي':'Play the voice conversation','أنت':'You','حذف مقطعي':'Delete my part','حفظ الحوار':'Save conversation','اكتمل الحوار: 20 مقطعاً':'This conversation is full: 20 parts','سجّل ردّك، وسيُضاف داخل الرسالة الصوتية':'Record your reply. It will be added inside the voice note','حذف مقطعك من الحوار؟':'Delete your part of the conversation?','يُحذف لدى الجميع.':'It will be deleted for everyone.','جارٍ تجهيز الملف…':'Preparing the file…','تعذّر حفظ الحوار':'Couldn\'t save the conversation','ردّ صوتي في حوار':'Voice reply in a conversation'});
 Object.assign(EN,{'مسودة:':'Draft:','القنوات':'Channels','قنواتي':'My channels','قناتي':'Mine','اكتشف القنوات':'Discover channels','إنشاء قناة':'Create channel','ابحث في القنوات':'Search channels','تابع':'Follow','متابعة القناة':'Follow channel','إلغاء المتابعة':'Unfollow','أنت تتابع هذه القناة':'You follow this channel','تابع القناة لتصلك المنشورات':'Follow the channel to get its posts','معلومات القناة':'Channel info','تعديل اسم القناة':'Rename channel','نشر استطلاع':'Post a poll','حذف القناة':'Delete channel','الإبلاغ عن القناة':'Report channel','حذف القناة؟':'Delete channel?','اسم القناة':'Channel name','وصف القناة (اختياري)':'Channel description (optional)','القناة أداة بث باتجاه واحد: أنت تنشر، ومتابعوك يقرؤون ويتفاعلون.':'A channel is one-way broadcasting: you post, your followers read and react.','إنشاء القناة':'Create channel','اكتب اسم القناة':'Enter a channel name','متابعون جدد لقناتك':'New followers on your channel','لا توجد قنوات':'No channels','المالك':'Owner','قناة موثّقة':'Verified channel','قناة':'Channel','قنوات':'Channels',
  'استطلاع':'Poll','استطلاعات':'Polls','استطلاع جديد':'New poll','اكتب سؤالك…':'Ask a question…','الخيارات':'Options','إضافة خيار':'Add option','السماح بأكثر من إجابة':'Allow multiple answers','إرسال الاستطلاع':'Send poll','اكتب سؤال الاستطلاع':'Enter the poll question','أضف خيارين على الأقل':'Add at least two options','اختر إجابة أو أكثر':'Select one or more','اختر إجابة واحدة':'Select one','اضغط لتغيير صوتك':'tap to change your vote','إرفاق':'Attach','ملصقات المناسبات':'Occasion stickers',
  'رموز':'Emoji','عُمانية':'Omani','خليجية':'Gulf','عالمية':'Global','ملصقات سريعة':'Quick stickers','ملصقات عُمانية':'Omani stickers','ملصقات خليجية وإسلامية':'Gulf & Islamic stickers','ملصقات عالمية':'Global stickers','مقترح لهذا الشهر':'Suggested this month',
