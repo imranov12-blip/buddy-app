@@ -89,6 +89,10 @@ public class MainActivity extends Activity {
     s.setDomStorageEnabled(true);
     s.setDatabaseEnabled(true);
     s.setMediaPlaybackRequiresUserGesture(false);
+    // 2.0.25: two-finger zoom on Buddy's screens (the page allows up to 4x); no on-screen zoom buttons
+    s.setSupportZoom(true);
+    s.setBuiltInZoomControls(true);
+    s.setDisplayZoomControls(false);
     s.setAllowFileAccess(false);
     s.setAllowContentAccess(false);
     s.setSupportMultipleWindows(false);
