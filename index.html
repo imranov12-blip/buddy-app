@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-QK4gLBxpITNG053fu31m8KUM0+UyvTge2hLz2JSaUZ4='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-CijleXozeEjikDchJ+j/9AdNBRwYBa1pBmPVYTd0mYE='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3498,7 +3498,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.216',APP_BUILT='2026-12-21';
+const APP_VER='1.0.217',APP_BUILT='2026-12-21';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -4671,7 +4671,7 @@ const DUET={pend:null,cur:null,MAX:20,cols:['#2F80ED','#E8742C','#1F9D55','#9B51
   if(needsDl(x)){if(!(await dlMsg(x)))return;renderMsgs();el=this.el(id);if(!el)return}
   if(VNX.any(el,segs)&&!(await VNX.prep(el,segs)))return;
   const as=this.auds(el);const a=as[i];if(!a||!a.getAttribute('src'))return i+1<as.length?this.play(el,i+1,0):this.done(el);as.forEach(y=>{if(y!==a&&!y.paused)y.pause()});this.cur={id,i};soloPlay(a);a.playbackRate=SPEED;if(off!=null){try{a.currentTime=off}catch(e){}}
-  a.play().catch(()=>{if(VNX.web(a.getAttribute('src'))&&!VNX.seen){VNX.seen=true;return this.play(el,i,off)}toastMsg('تعذّر تشغيل الرسالة الصوتية')});this.ui(el)},
+  a.play().catch(()=>{if(VNX.retry(a))return this.play(el,i,off);toastMsg('تعذّر تشغيل الرسالة الصوتية')});this.ui(el)},
  ui(el){const on=this.auds(el).some(a=>!a.paused);el.classList.toggle('on',on);const b=el.querySelector('.vdp');if(b){b.firstElementChild.outerHTML=on?VNI.pause:VNI.play}const i=this.cur&&this.cur.id===el.dataset.vd?this.cur.i:-1;el.querySelectorAll('.vdr').forEach((r,j)=>r.classList.toggle('cur',j===i))},
  tick(a){const el=a.closest('.vd');if(!el)return;const i=+a.dataset.vdaI;const m=findMsg(el.dataset.vd);const segs=m?[m,...this.parts(m)]:[];const d=isFinite(a.duration)&&a.duration>0?a.duration:(+(segs[i]||{}).dur||0);const p=d?Math.min(1,(a.currentTime||0)/d):0;
   VW.mark(el);let t=0;for(let j=0;j<i;j++)t+=+(segs[j]||{}).dur||0;const tx=el.querySelector('.vdt');if(tx)tx.textContent=fmtDur(t+(a.currentTime||0))},
@@ -4700,7 +4700,7 @@ function vnHTML(m,foot=''){return `<div class="aud vn vx" data-vn="${escU(m.id)}
 // 1.0.215 VOICE CARD: every voice note and voice conversation. The card keeps the bubble's own colour.
 // The wave is a row of rounded bars; each speaker's part has its own colours and their picture pinned where they start;
 // a ring marks where the note is now, and what is still to play is paler.
-const VW={raf:0,ICO:'<svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
+const VW={raf:0,act:new Set(),ICO:'<svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
  PAL:[['#7DE8EE','#1FBACF'],['#FFA24C','#A35BFF'],['#5BE39A','#1FA36B'],['#FF8FB1','#E0407A'],['#FFD25C','#F08A24'],['#8FB6FF','#4766E8']],
  segs(el){const id=el.dataset.vd||el.dataset.vn;const m=findMsg(id);if(!m)return [];return el.dataset.vd?[m,...DUET.parts(m)]:[m]},
  cols(segs){const who=[];return segs.map(x=>{let i=who.indexOf(x.from);if(i<0){who.push(x.from);i=who.length-1}return this.PAL[i%this.PAL.length]})},
@@ -4714,9 +4714,10 @@ const VW={raf:0,ICO:'<svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16
   if(el.dataset.vd){const tot=segs.reduce((a,x)=>a+(+x.dur||0),0)||1;const as=DUET.auds(el);const on=as.some(a=>!a.paused&&!a.dataset.vxs);const cur=DUET.cur&&DUET.cur.id===el.dataset.vd?DUET.cur.i:-1;if(cur<0)return {p:0,on,segs};
    let t=0;for(let j=0;j<cur;j++)t+=+(segs[j]||{}).dur||0;const a=as[cur];if(a&&!a.dataset.vxs)t+=a.currentTime||0;return {p:Math.min(1,t/tot),on,segs}}
   const a=el.querySelector('audio');if(!a||a.dataset.vxs)return {p:0,on:false,segs};const d=VN.dur(a);return {p:d?Math.min(1,(a.currentTime||0)/d):0,on:!a.paused,segs}},
- mark(el){if(el)el._dirty=1;this.kick()},
+ mark(el){if(el){el._dirty=1;this.act.add(el)}this.kick()},
+ scan(){document.querySelectorAll('#msgs .vx').forEach(el=>{if(!el._drawn)this.act.add(el)});this.kick()},
  kick(){if(!this.raf)this.raf=requestAnimationFrame(t=>this.frame(t))},
- frame(t){this.raf=0;let again=false;document.querySelectorAll('#msgs .vx').forEach(el=>{let s;try{s=this.state(el)}catch(e){return}if(s.on||el._dirty||!el._drawn){el._dirty=0;try{this.draw(el,s)}catch(e){}if(s.on)again=true}});if(again)this.kick()},
+ frame(t){this.raf=0;let again=false;for(const el of [...this.act]){if(!el.isConnected){this.act.delete(el);continue}let s;try{s=this.state(el)}catch(e){this.act.delete(el);continue}if(s.on||el._dirty||!el._drawn){el._dirty=0;try{this.draw(el,s)}catch(e){}}if(s.on)again=true;else this.act.delete(el)}if(again)this.kick()},
  draw(el,s){const cv=el.querySelector('.vxw canvas');if(!cv)return;const W0=cv.clientWidth,H0=cv.clientHeight;if(!W0||!H0)return;const dpr=Math.min(3,window.devicePixelRatio||1);const W=Math.round(W0*dpr),H=Math.round(H0*dpr);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const g=cv.getContext('2d');if(!g)return;g.clearRect(0,0,W,H);const segs=s.segs;if(!segs.length)return;el._drawn=1;
   const cols=this.cols(segs),durs=segs.map(x=>Math.max(.4,+x.dur||1)),tot=durs.reduce((a,b)=>a+b,0);
@@ -4729,14 +4730,22 @@ const VW={raf:0,ICO:'<svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16
   let acc=0;for(let i=0;i<segs.length;i++){const xr=W*(1-acc/tot);acc+=durs[i];const xl=W*(1-acc/tot);const col=cols[i][1];
    for(const [l,r,al] of [[Math.max(xl,px),xr,a0],[xl,Math.min(xr,px),a1]]){if(r-l<=0)continue;g.save();g.globalAlpha=al*.9;g.strokeStyle=col;g.lineWidth=1.6*dpr;g.lineCap='round';g.beginPath();g.moveTo(l,mid);g.lineTo(r,mid);g.stroke();g.restore()}}
   // the bars
-  const step=W/B.length;for(let j=0;j<B.length;j++){const b=B[j];const x=W-(j+.5)*step;const h=Math.max(3*dpr,b.v*maxh);const [c1,c2]=cols[b.k];
-   const gr=g.createLinearGradient(0,mid-h,0,mid+h);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.save();g.globalAlpha=x>=px?a0:a1;g.strokeStyle=gr;g.lineWidth=bw;g.lineCap='round';g.beginPath();g.moveTo(x,mid-h+bw/2);g.lineTo(x,mid+h-bw/2);g.stroke();g.restore()}
+  const grs=cols.map(([c1,c2])=>{const gr=g.createLinearGradient(0,mid-maxh,0,mid+maxh);gr.addColorStop(0,c1);gr.addColorStop(1,c2);return gr});const step=W/B.length;for(let j=0;j<B.length;j++){const b=B[j];const x=W-(j+.5)*step;const h=Math.max(3*dpr,b.v*maxh);
+   const gr=grs[b.k];g.save();g.globalAlpha=x>=px?a0:a1;g.strokeStyle=gr;g.lineWidth=bw;g.lineCap='round';g.beginPath();g.moveTo(x,mid-h+bw/2);g.lineTo(x,mid+h-bw/2);g.stroke();g.restore()}
   // the ring where the note is now
   if(started){let k=0,a=0;const f=s.p*tot;for(;k<segs.length-1&&f>a+durs[k];k++)a+=durs[k];const [c1]=cols[k];g.save();g.shadowColor=c1;g.shadowBlur=PERF.lite?0:12*dpr;
    g.fillStyle='#fff';g.strokeStyle=c1;g.lineWidth=2.4*dpr;g.beginPath();g.arc(px,mid,5*dpr,0,Math.PI*2);g.fill();g.stroke();g.restore()}},
- init(){const box=$('#msgs');if(!box||this.on)return;this.on=1;new MutationObserver(()=>this.kick()).observe(box,{childList:true,subtree:true});
-  addEventListener('resize',()=>{document.querySelectorAll('#msgs .vx').forEach(el=>{el._dirty=1;el._bars=null});this.kick()});this.kick()}};
+ init(){const box=$('#msgs');if(!box||this.on)return;this.on=1;new MutationObserver(()=>this.scan()).observe(box,{childList:true,subtree:true});
+  addEventListener('resize',()=>{document.querySelectorAll('#msgs .vx').forEach(el=>{el._dirty=1;el._bars=null;this.act.add(el)});this.kick()});this.scan()}};
 setTimeout(()=>VW.init(),0);
+// 1.0.217 EAR: while a voice note plays, the Android app (2.0.27+) watches the proximity sensor: at the ear the screen turns off
+// and the sound moves to the earpiece. The page only says when a voice note starts and stops.
+const EAR={on:false,t:0,ok(){try{return !!(window.BuddyEar&&BuddyEar.ok())}catch(e){return false}},
+ playing(){return [...document.querySelectorAll('.vn audio,.vd audio')].some(a=>!a.paused&&!a.dataset.vxs)},
+ sync(){clearTimeout(this.t);if(this.playing()){if(!this.on){this.on=true;try{BuddyEar.start()}catch(e){}}}
+  else if(this.on)this.t=setTimeout(()=>{if(!this.playing()){this.on=false;try{BuddyEar.stop()}catch(e){}}},900)}};
+window.BuddyEarIn=near=>{if(!near)return;const a=[...document.querySelectorAll('.vn audio,.vd audio')].find(x=>!x.paused&&!x.dataset.vxs);if(a){try{a.currentTime=Math.max(0,a.currentTime-1)}catch(e){}}try{CLOG.add('ear',{})}catch(e){}};
+['play','pause','ended'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches('.vn audio,.vd audio')&&EAR.ok())setTimeout(()=>EAR.sync(),0)},true));
 
 // 1.0.213: iPhones (Safari and Chrome both run Apple's engine) can't play voice notes recorded on Android, which are WebM/Opus.
 // The phone turns such a note into a WAV once, keeps it for the session, and plays that instead.
@@ -4744,8 +4753,9 @@ const VNX={u:{},p:{},sil:'',seen:false,logged:{},
  ios(){const n=navigator;return /iPhone|iPad|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoints>1)},
  cp(){if(this._cp==null){try{this._cp=document.createElement('audio').canPlayType('audio/webm; codecs="opus"')}catch(e){this._cp=''}}return this._cp},
  web(s){return /^data:(audio|video)\/(webm|ogg)/i.test(s||'')},
- bad(){return this.ios()||this.seen||this.cp()===''||!!window.__VNX_FORCE},
- need(a){const s=a&&a.getAttribute('src');return !!s&&this.web(s)&&this.bad()},
+ bad(){return this.ios()||this.cp()===''||!!window.__VNX_FORCE},badk:new Set(),key(s){return (s||'').length+':'+(s||'').slice(-48)},
+ retry(a){const s=a&&a.getAttribute('src');if(!this.web(s))return false;const k=this.key(s);if(this.badk.has(k))return false;this.badk.add(k);return true},
+ need(a){const s=a&&a.getAttribute('src');return !!s&&this.web(s)&&(this.bad()||this.badk.has(this.key(s)))},
  log(k,o){const key=k+(o&&o.mt||'');if(this.logged[key]>2)return;this.logged[key]=(this.logged[key]||0)+1;try{CLOG.add(k,{...o,cp:this.cp(),ios:this.ios()?1:0})}catch(e){}},
  silent(){if(!this.sil){try{this.sil=URL.createObjectURL(DUET.wav(new Int16Array(8000),8000))}catch(e){}}return this.sil},
  // in the tap itself, so the phone lets this element play later
@@ -4758,7 +4768,7 @@ const VNX={u:{},p:{},sil:'',seen:false,logged:{},
   for await(const w of sink.buffers()){const b=w.buffer;sr=sr||b.sampleRate;const f=this.mix(b);parts.push(f);n+=f.length}
   if(!n)throw new Error('empty');const f=new Float32Array(n);let o=0;for(const p of parts){f.set(p,o);o+=p.length}return {f,sr,how:'mb'}},
  async make(src){const t0=performance.now();const ab=await (await fetch(src)).arrayBuffer();const {f,sr,how}=await this.pcm(ab);
-  const k=sr>24000?Math.round(sr/24000):1;const n=Math.floor(f.length/k);const pcm=new Int16Array(n);
+  const k=1;const n=Math.floor(f.length/k);const pcm=new Int16Array(n);
   for(let i=0;i<n;i++){let v=0;for(let j=0;j<k;j++)v+=f[i*k+j];v=Math.max(-1,Math.min(1,v/k));pcm[i]=v<0?v*32768:v*32767}
   const u=URL.createObjectURL(DUET.wav(pcm,Math.round(sr/k)));this.log('vn_fix',{how,ms:Math.round(performance.now()-t0),s:Math.round(n/(sr/k)*10)/10});return u},
  get(id,src){if(this.u[id])return Promise.resolve(this.u[id]);return this.p[id]||(this.p[id]=this.make(src).then(u=>{this.u[id]=u;delete this.p[id];return u},e=>{delete this.p[id];throw e}))},
@@ -4767,21 +4777,21 @@ const VNX={u:{},p:{},sil:'',seen:false,logged:{},
  fail(e,src){this.log('vn_fix_fail',{m:String(e&&e.message||e).slice(0,120),mt:((src||'').match(/^data:([^;,]+)/)||[])[1]||''});toastMsg(L('تعذّر تشغيل الرسالة الصوتية على هذا الهاتف'))},
  // a plain voice note
  play(v,a){const id=v.dataset.vn;const src=a.getAttribute('src');if(this.u[id]){a.src=this.u[id];a.dataset.vx='1';a.playbackRate=SPEED;return a.play().catch(()=>toastMsg('تعذّر تشغيل الرسالة الصوتية'))}
-  this.unlock(a);if(!this.u[id])toastMsg(L('جارٍ تجهيز الرسالة الصوتية…'));
+  this.unlock(a);setTimeout(()=>{if(!this.u[id]&&this.p[id])toastMsg(L('جارٍ تجهيز الرسالة الصوتية…'))},700);
   this.swap(a,id,src).then(()=>{a.playbackRate=SPEED;return a.play().catch(()=>toastMsg(L('اضغط مرة أخرى للتشغيل')))},e=>{if(a.dataset.vxs){delete a.dataset.vxs;try{a.pause()}catch(x){}}a.src=src;this.fail(e,src)})},
  any(el,segs){return DUET.auds(el).some((a,i)=>segs[i]&&(this.need(a)||(!!this.u[segs[i].id]&&this.web(a.getAttribute('src')))))},
  // every part of a voice conversation, before the first one starts
  async prep(el,segs){const as=DUET.auds(el);const todo=[];as.forEach((a,i)=>{const x=segs[i];if(x&&this.need(a)&&!this.u[x.id])todo.push([a,x])});if(!todo.length){as.forEach((a,i)=>{const x=segs[i];if(x&&this.u[x.id]&&this.web(a.getAttribute('src'))){a.src=this.u[x.id];a.dataset.vx='1'}});return true}
-  todo.forEach(([a])=>this.unlock(a));toastMsg(L('جارٍ تجهيز الرسالة الصوتية…'));
-  try{for(const [a,x] of todo)await this.swap(a,x.id,x.data);as.forEach((a,i)=>{const x=segs[i];if(x&&this.u[x.id]&&this.web(a.getAttribute('src'))){a.src=this.u[x.id];a.dataset.vx='1'}});return true}
-  catch(e){todo.forEach(([a,x])=>{if(a.dataset.vxs){delete a.dataset.vxs;try{a.pause()}catch(y){}a.src=x.data}});this.fail(e,todo[0][1].data);return false}}};
+  todo.forEach(([a])=>this.unlock(a));const tt=setTimeout(()=>toastMsg(L('جارٍ تجهيز الرسالة الصوتية…')),700);
+  try{for(const [a,x] of todo)await this.swap(a,x.id,x.data);clearTimeout(tt);as.forEach((a,i)=>{const x=segs[i];if(x&&this.u[x.id]&&this.web(a.getAttribute('src'))){a.src=this.u[x.id];a.dataset.vx='1'}});return true}
+  catch(e){clearTimeout(tt);todo.forEach(([a,x])=>{if(a.dataset.vxs){delete a.dataset.vxs;try{a.pause()}catch(y){}a.src=x.data}});this.fail(e,todo[0][1].data);return false}}};
 // a note that fails to load says why, once per kind, and turns on the WAV path for the rest of the session
-document.addEventListener('error',e=>{const t=e.target;if(!t||!t.matches||!t.matches('.vn audio,.vd audio'))return;if(t.dataset.vxs)return;const s=t.getAttribute('src')||'';if(VNX.web(s))VNX.seen=true;
+document.addEventListener('error',e=>{const t=e.target;if(!t||!t.matches||!t.matches('.vn audio,.vd audio'))return;if(t.dataset.vxs)return;const s=t.getAttribute('src')||'';if(VNX.web(s))VNX.badk.add(VNX.key(s));
  VNX.log('vn_err',{code:t.error&&t.error.code||0,mt:(s.match(/^data:([^;,]+)/)||[])[1]||s.slice(0,5),vx:t.dataset.vx?1:0})},true);
 const VN={dur(a){const v=a.closest('.vn');const m=v&&findMsg(v.dataset.vn);return isFinite(a.duration)&&a.duration>0?a.duration:(m&&m.dur)||0},
  sync(a){const v=a.closest('.vn');if(!v)return;const d=this.dur(a),ct=a.currentTime||0;const t=v.querySelector('.vnt');if(t)t.textContent=fmtDur(!a.paused||ct>0?ct:d);VW.mark(v)},
  ui(a,on){const v=a.closest('.vn');if(!v)return;v.classList.toggle('on',on);const b=v.querySelector('.vnb');if(b){b.firstElementChild.outerHTML=on?VNI.pause:VNI.play;b.setAttribute('aria-label',on?'إيقاف مؤقت':'تشغيل الرسالة الصوتية')}},
- toggle(v){const a=v.querySelector('audio');if(!a||!a.getAttribute('src'))return;if(a.paused){if(VNX.need(a)||VNX.u[v.dataset.vn])return VNX.play(v,a);a.playbackRate=SPEED;a.play().catch(()=>{if(VNX.web(a.getAttribute('src'))&&!VNX.seen){VNX.seen=true;return VNX.play(v,a)}toastMsg('تعذّر تشغيل الرسالة الصوتية')})}else a.pause()},
+ toggle(v){const a=v.querySelector('audio');if(!a||!a.getAttribute('src'))return;if(a.paused){if(VNX.need(a)||VNX.u[v.dataset.vn])return VNX.play(v,a);a.playbackRate=SPEED;a.play().catch(()=>{if(VNX.retry(a))return VNX.play(v,a);toastMsg('تعذّر تشغيل الرسالة الصوتية')})}else a.pause()},
  seek(v,e){const a=v.querySelector('audio'),bar=v.querySelector('[data-vns]');if(!a||!bar)return;const r=bar.getBoundingClientRect();const f=Math.min(1,Math.max(0,(r.right-e.clientX)/r.width));const d=this.dur(a);if(d){try{a.currentTime=f*d}catch(x){}}this.sync(a);if(a.paused)this.toggle(v)}};
 function soloPlay(t){document.querySelectorAll('audio,#snapVid').forEach(a=>{if(a!==t&&!a.paused){try{a.pause()}catch(e){}}})}
 document.addEventListener('play',e=>{const t=e.target;if(!t||!t.matches)return;if(t.matches('.vn audio,#snapAudio,#snapVid'))soloPlay(t);if(t.matches('.vn audio')&&!t.dataset.vxs)VN.ui(t,true)},true);
