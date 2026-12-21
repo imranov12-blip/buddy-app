@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-SLD+Qa/LVg0fAbPWTeluAd3YTXRXD3n3x34owpDzOVY='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-emppnyUw1+EZ6C6X3fn5K6mZGfCQixoUZ94p9sPWhkc='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1759,7 +1759,7 @@ html.kb #app{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%);max-height:va
 #sv img.nemo.srxp{position:absolute;left:var(--x);bottom:110px;top:auto;right:auto;width:44px;height:44px}
 .svpe .nemo{width:40px;height:40px;vertical-align:middle}.svq .nemo{width:30px;height:30px;vertical-align:middle}
 .jemw{display:flex;gap:2px;line-height:1}.jemw .nemo,.jemw .nemo-f{width:76px;height:76px;font-size:62px;line-height:76px;text-align:center}.jemw.n2 .nemo,.jemw.n3 .nemo,.jemw.n2 .nemo-f,.jemw.n3 .nemo-f{width:56px;height:56px;font-size:46px;line-height:56px}
-.bub.jem .meta{justify-content:flex-end}
+.bub.jem .meta{justify-content:flex-end} .bub.stk~.rx{margin-top:4px}
 .rx .nemo{width:1.25em;height:1.25em}.srxb .nemo{width:64px;height:64px}.vwrx .nemo{width:30px;height:30px}.svrxn .nemo{width:20px;height:20px}
 /* 1.0.66 chat emoji panel: every emoji, by category, with a raised 3D look */
 .ecats{display:flex;gap:2px;overflow-x:auto;padding:0 10px 6px;scrollbar-width:none;position:sticky;top:-8px;background:var(--card);z-index:1}.ecats::-webkit-scrollbar{display:none}
@@ -3498,7 +3498,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.213',APP_BUILT='2026-12-21';
+const APP_VER='1.0.214',APP_BUILT='2026-12-21';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -5039,7 +5039,7 @@ box.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b||e
 box.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>box.addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null}}));
 box.addEventListener('contextmenu',e=>{const b=e.target.closest('.bub');if(!b)return;e.preventDefault();if(SEL.on)return;msgMenu(b.parentElement.dataset.m)});
-{let lt=0,lid=null,lx=0,ly=0;box.addEventListener('click',e=>{const b=e.target.closest('.bub');if(!b||e.target.closest('a,button,audio,video,input,.vn,[data-doc],[data-cmsg],[data-cadd],[data-ccopy]'))return;const id=b.parentElement.dataset.m;const now=Date.now();
+{let lt=0,lid=null,lx=0,ly=0;box.addEventListener('click',e=>{const b=e.target.closest('.bub');if(!b||e.target.closest('a,button,audio,video,input,[data-vns],[data-vdi],.vdbar,[data-doc],[data-cmsg],[data-cadd],[data-ccopy]'))return;const id=b.parentElement.dataset.m;const now=Date.now();
   if(id===lid&&now-lt<330&&Math.hypot(e.clientX-lx,e.clientY-ly)<30){lid=null;const m=findMsg(id);if(!m||m.deleted)return;e.preventDefault();if(m.from===me().id)nudge(m);else react(id,'❤️');return}lid=id;lt=now;lx=e.clientX;ly=e.clientY},true)}
 box.addEventListener('click',e=>{if(DUET.click(e))e.stopImmediatePropagation()});
 box.addEventListener('click',async e=>{const dl=e.target.closest('[data-dl]');if(dl){const m=findMsg(dl.dataset.dl);if(m&&await dlMsg(m,dl)){renderMsgs();if(m.type==='video')openVP(m);else if(m.type==='doc'&&DV.can(m))DV.open(m)}return}
