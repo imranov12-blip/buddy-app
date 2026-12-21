@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-eVVmSqDecrs+rtVtmhZjtxQ3s3cOFyvsWlbwZO1oaqc='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-bYqPXTV0N1nxtZbRMg/Si9fJZuHe8B6Ye4ReaTwjvaw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3172,6 +3172,10 @@ html[dir=ltr] #auth.lgv .lgh{font-size:calc(54*var(--u));line-height:calc(90*var
 :root:not([data-theme=light]) #auth.lgv .lgpill{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#eef2fb}
 :root:not([data-theme=light]) #auth.lgv #aDemo{background:rgba(255,255,255,.08);color:#5fd3ea;border-color:rgba(255,255,255,.14)}
 }
+
+/* 1.0.227: red-card countdown 5 to 1, large and clear */
+.cardmsg.k-red .cdn{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;margin-inline-start:6px;border-radius:50%;background:#FF3B30;color:#fff;font-weight:800;font-size:1.15em;animation:gcdp 1s ease-in-out infinite}
+@keyframes gcdp{0%{transform:scale(1.25)}60%{transform:scale(1)}100%{transform:scale(1)}}
 </style>
 
 <script>
@@ -3655,7 +3659,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.226',APP_BUILT='2026-12-21';
+const APP_VER='1.0.227',APP_BUILT='2026-12-21';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -5137,9 +5141,9 @@ async function groupAct(c,t,act){const u=U(t);const nm=u?.name||'';
  else if(act==='dismiss_admin'){c.admins=(c.admins||[]).filter(x=>x!==t);await saveChat(c);await sysMsg(c.id,`${me().name} ألغى إشراف ${nm}`)}
  else if(act==='remove'){c.members=c.members.filter(x=>x!==t);delete c.cards[t];await saveChat(c);await sysMsg(c.id,`${me().name} أزال ${nm} من المجموعة`)}
  else{if(k.red)return toastMsg(GERR.ALREADY_RED),false;let kind=act,n=k.y,txt;
-  if(act==='yellow'){n=k.y+1;if(n>=3){kind='red';n=3;txt=`🟥 بطاقة حمراء لـ ${nm} بعد ثلاث بطاقات صفراء — سيُطرد من المجموعة خلال 5 ثوانٍ`}else txt=`🟨 بطاقة صفراء لـ ${nm} (${n} من 3)`}
-  else if(act==='unyellow'){if(!k.y)return toastMsg(GERR.NO_CARD),false;n=k.y-1;txt=`↩️ ألغى المشرف بطاقة صفراء لـ ${nm} (${n} من 3)`}
-  else{txt=`🟥 بطاقة حمراء لـ ${nm} — سيُطرد من المجموعة خلال 5 ثوانٍ`}
+  if(act==='yellow'){n=k.y+1;if(n>=2){kind='red';n=2;txt=`🟥 بطاقة حمراء لـ ${nm} بعد بطاقتين صفراوين — سيُطرد من المجموعة بعد العد التنازلي`}else txt=`🟨 بطاقة صفراء لـ ${nm} — إنذار`}
+  else if(act==='unyellow'){if(!k.y)return toastMsg(GERR.NO_CARD),false;n=k.y-1;txt=`↩️ ألغى المشرف البطاقة الصفراء لـ ${nm}`}
+  else{txt=`🟥 بطاقة حمراء لـ ${nm} — سيُطرد من المجموعة بعد العد التنازلي`}
   const cm=mk(c.id,me().id,'card',{target:t,kind,n,red:kind==='red',text:txt});await saveMsg(cm);cardFx(c.id,cm);await saveChat(c)}
  if(S.open===c.id){renderMsgs(true);renderChatTop();syncBar(c)}return true}
 function groupInfo(c){const adm=isAdm(c)&&!c.removed;
@@ -5150,7 +5154,7 @@ function groupInfo(c){const adm=isAdm(c)&&!c.removed;
    <small>مجموعة · ${c.members.length} ${c.members.length>10?'عضواً':'أعضاء'}</small></div>
    ${adm?`<button class="opt" data-g="add">${I.addu} إضافة أعضاء</button>`:''}<input type="file" accept="image/*" id="giPic" hidden>
    <div class="sect">الأعضاء (${ms.length})</div>`+ms.map(u=>`<button class="opt gim" data-gm="${escU(u.id)}">${av(u,42)}<span style="flex:1;min-width:0"><span class="nt">${u.id===me().id?'أنت':esc(nk(u))}</span><small style="display:block;color:var(--mut);font-size:12.5px">${esc(u.status||'')}</small></span>${cardBadge(c.cards?.[u.id])}${isOwner(c,u.id)?'<span class="tag">المنشئ</span>':isAdm(c,u.id)?'<span class="tag">مشرف</span>':''}</button>`).join('')+
-   (adm?`<p class="pad note" style="font-size:12.5px">بصفتك مشرفاً: اضغط على أي عضو لتعيينه مشرفاً أو إزالته أو تنبيهه ببطاقة صفراء 🟨 — ثلاث بطاقات صفراء تساوي بطاقة حمراء 🟥 وطرداً تلقائياً بعد 5 ثوانٍ.</p>`:''),
+   (adm?`<p class="pad note" style="font-size:12.5px">بصفتك مشرفاً: اضغط على أي عضو لتعيينه مشرفاً أو إزالته أو تنبيهه ببطاقة صفراء 🟨 — البطاقة الصفراء الأولى إنذار، والثانية تتحول تلقائياً إلى بطاقة حمراء 🟥 وطرد من المجموعة بعد العد التنازلي من 5 إلى 1.</p>`:''),
   async e=>{const g=e.target.closest('[data-g]')?.dataset.g;
    if(g==='add'){return groupSheet(c.id)}
    if(g==='name')return inputSheet('اسم المجموعة',c.name,async v=>{v=v.trim().slice(0,60);if(!v)return;c.name=v;await saveChat(c);await sysMsg(c.id,`${me().name} غيّر اسم المجموعة إلى «${v}»`);renderChatTop();renderMsgs(true);groupInfo(c)});
@@ -5163,16 +5167,16 @@ function memberSheet(c,t){const u=U(t);if(!u)return;const adm=isAdm(c)&&!c.remov
   <button class="opt" data-a="msg">${I.chat} مراسلة ${esc(nk(u))}</button><button class="opt" data-a="prof">${I.me} عرض الملف الشخصي</button>
   ${adm?`<div class="sect">إجراءات المشرف</div>
   <button class="opt" data-a="${escU(isAdm(c,t)?'dismiss_admin':'make_admin')}">${I.shield} ${isAdm(c,t)?'إلغاء الإشراف':'تعيين مشرفاً للمجموعة'}</button>
-  ${k.red?'':`<button class="opt" data-a="yellow"><i class="gcy big"></i> تنبيه ببطاقة صفراء<span class="ck" style="font-weight:600">${k.y} / 3</span></button>
+  ${k.red?'':`<button class="opt" data-a="yellow"><i class="gcy big"></i> تنبيه ببطاقة صفراء<span class="ck" style="font-weight:600">${k.y} / 2</span></button>
   ${k.y?`<button class="opt" data-a="unyellow"><i class="gcy big off"></i> إلغاء بطاقة صفراء</button>`:''}
-  <button class="opt red" data-a="red"><i class="gcr big"></i> بطاقة حمراء (طرد بعد 5 ثوانٍ)</button>`}
+  <button class="opt red" data-a="red"><i class="gcr big"></i> بطاقة حمراء (طرد بعد العد التنازلي)</button>`}
   <button class="opt red" data-a="remove">${I.out} إزالة ${esc(nk(u))} من المجموعة</button>`:''}`,
  async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
   if(a==='msg'){closeSheet();const d=await ensureDM(t);return openChat(d.id)}if(a==='prof'){closeSheet();return openProfile(t)}
   const go=async()=>{closeSheet();await groupAct(c,t,a)};
   if(a==='remove')return ask(`إزالة ${u.name}؟`,'سيُزال من المجموعة ولن يتمكن من رؤية الرسائل الجديدة.','إزالة',go);
-  if(a==='red')return ask(`بطاقة حمراء لـ ${u.name}؟`,'ستضيء رسائله باللون الأحمر ثم يُطرد من المجموعة تلقائياً بعد 5 ثوانٍ.','بطاقة حمراء',go);
-  if(a==='yellow'&&k.y>=2)return ask('البطاقة الصفراء الثالثة','الصفراء الثالثة تتحول إلى بطاقة حمراء ويُطرد العضو بعد 5 ثوانٍ.','متابعة',go);
+  if(a==='red')return ask(`بطاقة حمراء لـ ${u.name}؟`,'ستضيء رسائله باللون الأحمر ثم يُطرد من المجموعة تلقائياً بعد العد التنازلي من 5 إلى 1.','بطاقة حمراء',go);
+  if(a==='yellow'&&k.y>=1)return ask('البطاقة الصفراء الثانية','الصفراء الثانية تتحول تلقائياً إلى بطاقة حمراء ويُطرد العضو بعد العد التنازلي من 5 إلى 1.','متابعة',go);
   go()})}
 
 /* ---------- NUDGE: double-tap your own message → their phone rings & vibrates and that bubble lights up in your colour ---------- */
@@ -8706,6 +8710,7 @@ async function deleteAccountSheet(){if(!CLOUD.on)return toastMsg('حذف الح�
    BLOGIN.full=1;BLOGIN.off();await CLOUD.signOut();CLOUD.applying=true;await DB.clearAll();ls.set('buddy_session',null);try{sessionStorage.setItem('buddy_deleted','1')}catch(e){}location.reload()}
   catch(err){btn.disabled=false;btn.textContent='حذف حسابي';toastMsg('تعذّر الحذف: '+(err.message||err))}}}
 Object.assign(EN,{'دردشة، مكالمات، قصص وكاميرا بفلاتر – في تطبيق واحد':'Chats, calls, stories and a filter camera – in one app','سجّل الدخول بكلمة المرور أولاً، ثم فعّل «الدخول بالبصمة أو الوجه» من الإعدادات':'Sign in with your password first, then turn on “Sign in with fingerprint” in Settings'});
+Object.assign(EN,{'🟨 بطاقة صفراء لـ':'🟨 Yellow card for','— إنذار':'— warning','بعد بطاقتين صفراوين — سيُطرد من المجموعة بعد العد التنازلي':'after two yellow cards — they\'ll be removed from the group after the countdown','— سيُطرد من المجموعة بعد العد التنازلي':'— they\'ll be removed from the group after the countdown','بطاقة حمراء (طرد بعد العد التنازلي)':'Red card (removed after the countdown)','البطاقة الصفراء الثانية':'Second yellow card','الصفراء الثانية تتحول تلقائياً إلى بطاقة حمراء ويُطرد العضو بعد العد التنازلي من 5 إلى 1.':'The second yellow turns into a red card and the member is removed after a countdown from 5 to 1.','ستضيء رسائله باللون الأحمر ثم يُطرد من المجموعة تلقائياً بعد العد التنازلي من 5 إلى 1.':'Their messages light up red, then they\'re removed from the group after a countdown from 5 to 1.'});
 function legalHash(){const h=location.hash.slice(1);if(h==='privacy'||h==='terms')legalSheet(h)}
 addEventListener('hashchange',legalHash);
 Object.assign(SET,{privacy:()=>legalSheet('privacy'),terms:()=>legalSheet('terms'),delAcc:deleteAccountSheet});
