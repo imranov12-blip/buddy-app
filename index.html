@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-DEpsw/A3Qagx/poHrHoannN9rXXWwgXXFIqe+ifSxYY='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-eVVmSqDecrs+rtVtmhZjtxQ3s3cOFyvsWlbwZO1oaqc='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3076,6 +3076,7 @@ html body #app:not(.dme) #main.rl{padding-bottom:0;margin-bottom:calc(env(safe-a
 
 /* 1.0.225: sign-in page as in Imran's design (sizes in points of the 1449-wide picture) */
 #app:has(#auth:not(.hide)){max-width:none!important;border-radius:0!important;box-shadow:none!important;background:#1c6f86}
+html body #auth.lgv.hide{display:none!important}
 html body #auth.lgv{--w:min(100vw,480px);--u:calc(var(--w)/1449);padding:0!important;margin:0;display:block!important;grid-template-columns:none!important;background:#1c6f86!important;overflow-x:hidden;overflow-y:auto;color:#1d2a4a;text-align:start}
 html body #auth.lgv::before,html body #auth.lgv::after{content:none!important;display:none!important}
 #auth.lgv .lgbg{position:fixed;inset:-60px;background:#1c6f86 url(login-bg.webp) center/cover no-repeat;filter:blur(28px) saturate(1.15);pointer-events:none}
@@ -3654,7 +3655,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.225',APP_BUILT='2026-12-21';
+const APP_VER='1.0.226',APP_BUILT='2026-12-21';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
