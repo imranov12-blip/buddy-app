@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-VZLnC5m4G1h4z8wDCZ1funKj3mztJoufJnMb2KcEyWQ='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-IIcAYV5tNcpARMk3TFmqIcUtNYpYpeCubfyVt9zwJGk='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -350,6 +350,10 @@ body.scron #call .cinfo{margin-top:56px}
 .nt .nemi{width:1.35em;height:1.35em;vertical-align:-.32em;margin:0 .04em}
 .rxrow .nemo,.rxrow .nemo-f{width:34px;height:34px;vertical-align:middle;pointer-events:none}
 .bnrx .nemo,.bnrx .nemo-f{width:28px;height:28px;vertical-align:middle;pointer-events:none}
+
+/* 1.0.222: tap-for-sound pill on a Bud that the iPhone started silently */
+.rsnd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:0;white-space:nowrap;background:rgba(0,0,0,.55);color:#fff;font:600 14px "Readex Pro",system-ui,sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:auto}
+.rsnd svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
 </style>
 </head>
 <body>
@@ -3538,7 +3542,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.221',APP_BUILT='2026-12-21';
+const APP_VER='1.0.222',APP_BUILT='2026-12-21';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -5776,10 +5780,24 @@ const CAMREC={mr:null,t:0,lp:null,justRec:false,max:30000,STORY:180000,LONG:1800
  const up=()=>{clearTimeout(CAMREC.lp);if(CAMREC.mr&&PRO.mode!=='video')CAMREC.stop()};['pointerup','pointercancel','pointerleave'].forEach(ev=>sh.addEventListener(ev,up));sh.addEventListener('contextmenu',e=>e.preventDefault())}
 // 1.0.197: while a Bud plays muted, the Android app hands the volume buttons to the page (as it already does for the
 // camera shutter). The first press turns the Bud's sound on; the buttons then go back to changing the volume as usual.
+
+// 1.0.222: Buds sound on iPhone (see the note above SNDL)
+const SNDL={
+ lock(el,v){if(!el||!v)return;el.classList.add('sndlock');this.icons();if(!el.querySelector('.rsnd')){const b=document.createElement('button');b.className='rsnd';b.dataset.act='rsnd';b.type='button';b.innerHTML=I.volx+'<span>'+esc(L('اضغط لتشغيل الصوت'))+'</span>';el.appendChild(b)}try{CLOG.add('reel_snd_lock',{id:el.dataset.r})}catch(e){}},
+ cur(){return RL.cur&&RL.cur.querySelector('.rmedia video')},
+ // the sound actually heard on the Bud on screen
+ on(){const v=this.cur();return v?!v.muted:!RL.muted},
+ icons(){const on=this.on();document.querySelectorAll('[data-act=rmute] i').forEach(i=>i.innerHTML=on?I.vol:I.volx)},
+ // called from a tap: every Bud video on the page gets the person's choice; with sound on, the iPhone is also told
+ // (play then pause, inside the tap) that the Buds already prepared below may start with sound when swiped to
+ apply(){const want=!RL.muted;const cv=this.cur();
+  document.querySelectorAll('.reel video').forEach(v=>{v.muted=!want;if(!want||v===cv)return;try{if(v.paused&&v.getAttribute('src')){const p=v.play();v.pause();if(p&&p.catch)p.catch(()=>{})}}catch(e){}});
+  if(want&&cv&&cv.paused&&!RL.paused)cv.play().catch(()=>{});
+  document.querySelectorAll('.reel.sndlock').forEach(r=>{r.classList.remove('sndlock');r.querySelector('.rsnd')?.remove()});this.icons()}};
 const VOLB={story(){try{const sv=$('#sv');return !!sv&&!sv.classList.contains('hide')&&!!$('#svSnd')&&SVX.muted()&&!document.hidden&&!$('#sheetBack').classList.contains('on')}catch(e){return false}},
  active(){return this.story()||this.bud()},
  bud(){try{return S.tab==='reels'&&RL.muted&&$('#sv').classList.contains('hide')&&!!RL.cur&&!document.hidden&&!$('#main').classList.contains('hide')&&!$('#sheetBack').classList.contains('on')&&$('#cam').classList.contains('hide')&&!!RL.cur.querySelector('.rmedia video')}catch(e){return false}},
- unmute(){if(this.story()){SVX.toggleMute();try{CLOG.add('vol_unmute',{sv:1})}catch(e){}setTimeout(()=>{try{VOLK.sync()}catch(e){}},0);return true}if(!this.bud())return false;RL.muted=false;document.querySelectorAll('.reel video').forEach(v=>v.muted=false);document.querySelectorAll('[data-act=rmute] i').forEach(i=>i.innerHTML=I.vol);
+ unmute(){if(this.story()){SVX.toggleMute();try{CLOG.add('vol_unmute',{sv:1})}catch(e){}setTimeout(()=>{try{VOLK.sync()}catch(e){}},0);return true}if(!this.bud())return false;RL.muted=false;SNDL.apply();
   try{const v=RL.cur.querySelector('.rmedia video');if(v&&v.paused&&!RL.paused)v.play().catch(()=>{})}catch(e){}try{CLOG.add('vol_unmute',{})}catch(e){}setTimeout(()=>{try{VOLK.sync()}catch(e){}},0);return true}};
 const VOLK={on:false,lp:null,held:false,seen:false,
  active(){try{return !!(CAM.live&&!$('#cam').classList.contains('hide')&&!$('#sheetBack').classList.contains('on'))}catch(e){return false}},
@@ -6823,7 +6841,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('.reel.needtap,.
 function reelVideo(el,r,box){const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.playsInline=true;v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.loop=true;v.preload='auto';if(r.poster)v.poster=r.poster;box.appendChild(v);
    {const ok=()=>{if(v.readyState>=2)requestAnimationFrame(()=>v.classList.add('vok'))};v.addEventListener('playing',()=>v.classList.add('vok'));v.addEventListener('loadeddata',ok);v.addEventListener('emptied',()=>v.classList.remove('vok'))}
    el.classList.add('loading');const ready=()=>el.classList.remove('loading','stuck');v.addEventListener('playing',()=>{ready();el.classList.remove('needtap');if(RL.cur===el&&el._ta&&!el._tm){el._tm=1;CLOG.add('reel_ttp',{id:r.id,ms:Math.round(performance.now()-el._ta),w:el._w,src:v._src||''})}if(RL.cur===el)setTimeout(()=>reelGo(el),300)});['loadedmetadata','canplay','loadeddata'].forEach(ev=>v.addEventListener(ev,ready));
-   const play=()=>{if(RL.cur!==el)return;v.muted=RL.muted;v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(!(er&&er.name==='AbortError'))CLOG.add('reel_play_rejected',{id:r.id,name:er&&er.name,msg:er&&String(er.message||'').slice(0,100)});if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})})};
+   const play=()=>{if(RL.cur!==el)return;v.muted=RL.muted;v.play().catch(()=>{if(RL.cur!==el)return;const snd=!v.muted;v.muted=true;if(snd)SNDL.lock(el,v);v.play().catch(er=>{if(!(er&&er.name==='AbortError'))CLOG.add('reel_play_rejected',{id:r.id,name:er&&er.name,msg:er&&String(er.message||'').slice(0,100)});if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})})};
    const useStream=async()=>{const u=r.rpath&&navigator.onLine!==false?await CLOUD.reelUrl(r):null;if(!u)return false;const lo=CLOUD.loUrl(r);ABR._hi[r.rpath]=u;const q=lo?ABR.pick(r):'hi';v._q=q;v._src=q==='lo'?'net-lo':'net';v.src=q==='lo'?lo:u;play();ABR.watch(v,el,r);return true};
    const useCached=async()=>{if(!RV.has(r))return false;let u=PWA.ios?'':await RV.blobUrl(r);if(!u){if(!PWA.ios||!(await RV.there(r))){RV.drop(r.rpath);CLOG.add('rv_gone1',{id:r.id,sw:navigator.serviceWorker&&navigator.serviceWorker.controller?1:0});return false}u=RV.use(r)}else RV.use(r);v._rv=r.rpath;v._src=u.startsWith('blob:')?'phone':'cache';v.src=u;rep('src_cache',{bl:u.startsWith('blob:')?1:0});play();return true};
    const useBlob=async()=>{if(!r.blob)return false;v._src='blob';v.src=RL.urls[r.id]||(RL.urls[r.id]=await playableURL(r.blob,'r'+r.id));play();return true};
@@ -6958,10 +6976,10 @@ function warmNext(el){if(RL.cur!==el)return;const nx=el.nextElementSibling,pv=PW
 function reelGo(el){if(RL.cur!==el||el._went)return;el._went=1;const v=el.querySelector('.rmedia video');const t0=Date.now();
  const full=()=>{if(!v||!v.src||v.src.includes('/__vid/')||v.src.startsWith('blob:'))return true;try{const b=v.buffered,d=v.duration;return isFinite(d)&&d>0&&b.length&&b.end(b.length-1)>=d-.4}catch(e){return true}};
  warmNext(el)}
-function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;RV.hush();el._went=0;el._ta=performance.now();el._tm=0;el._w=-1;setTimeout(()=>reelGo(el),1500);const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
+function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;setTimeout(()=>{try{if(RL.cur===el)SNDL.icons()}catch(e){}},700);RV.hush();el._went=0;el._ta=performance.now();el._tm=0;el._w=-1;setTimeout(()=>reelGo(el),1500);const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
 if(r.kind==='video'){let v=box.querySelector('video');el._w=v?v.readyState:-1;
   if(!v){v=reelVideo(el,r,box)}
-  else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}try{ABR.recheck(v,r)}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{RL.muted=true;v.muted=true;v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});if(v.readyState>=3)setTimeout(()=>reelGo(el),300)}}
+  else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}try{ABR.recheck(v,r)}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{if(RL.cur!==el)return;const snd=!v.muted;v.muted=true;if(snd)SNDL.lock(el,v);v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});if(v.readyState>=3)setTimeout(()=>reelGo(el),300)}}
  else{let c=box.querySelector('canvas');if(!c){c=document.createElement('canvas');c.width=PERF.lite?360:540;c.height=PERF.lite?640:960;box.appendChild(c)}if(r.kind==='photo'&&!RL.imgs[r.id]){const i=new Image();i.src=r.img;RL.imgs[r.id]=i}
   const x=c.getContext('2d',{alpha:false});let acc=0,last=performance.now();const step=t=>{if(RL.cur!==el)return;if(!RL.paused)acc+=t-last;last=t;drawReel(x,c.width,c.height,acc,r);if(!c._ok&&(r.kind!=='photo'||RL.imgs[r.id]?.complete)){c._ok=1;c.classList.add('vok')}RL.raf=requestAnimationFrame(step)};RL.raf=requestAnimationFrame(step)}
  if(!RL.seen.has(r.id)){RL.seen.add(r.id);r.views++;if(CLOUD.on&&isU(r.uid)){if(r.uid!==me().id&&!CLOUD.sig['rv:'+r.id]){CLOUD.sig['rv:'+r.id]=1;CLOUD.sb?.rpc('bump_reel_view',{p_id:r.id}).then(()=>{},()=>{})}}else DB.put('reels',r)}}
@@ -6987,7 +7005,7 @@ function updCounts(r){const el=document.querySelector(`.reel[data-r="${escU(r.id
 async function likeReel(el,force,ev){const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;const i=r.likes.indexOf(me().id);if(i<0)r.likes.push(me().id);else if(!force)r.likes.splice(i,1);
  await DB.put('reels',r);bcast({t:'reels'});updCounts(r);
  if(force&&ev){const hb=document.createElement('div');hb.className='burst';hb.innerHTML=I.heart;const rc=el.getBoundingClientRect();hb.style.left=(ev.clientX-rc.left)+'px';hb.style.top=(ev.clientY-rc.top)+'px';el.appendChild(hb);setTimeout(()=>hb.remove(),900)}}
-{let tap=0,tt=null;$('#main').addEventListener('click',e=>{if(S.tab!=='reels')return;const m=e.target.closest('.rmedia,.rpause');if(!m)return;const el=m.closest('.reel');const now=Date.now();
+{let tap=0,tt=null;$('#main').addEventListener('click',e=>{if(S.tab!=='reels')return;const m=e.target.closest('.rmedia,.rpause');if(!m)return;const el=m.closest('.reel');if(el&&el.classList.contains('sndlock')&&!RL.paused){RL.muted=false;SNDL.apply();return}const now=Date.now();
  if(now-tap<320){clearTimeout(tt);tap=0;likeReel(el,true,e);return}tap=now;const v0=el.querySelector('video');if(!RL.hide&&!RL.paused){tt=setTimeout(()=>{if(RL.cur===el&&!RL.hide)setRside(false)},320);return}if(RL.cur===el&&RL.paused&&v0){RL.paused=false;el.classList.remove('paused');v0.play().catch(()=>{});return}tt=setTimeout(()=>{if(RL.cur!==el)return;RL.paused=!RL.paused;el.classList.toggle('paused',RL.paused);const v=el.querySelector('video');if(v)RL.paused?v.pause():v.play().catch(()=>{})},320)})}
 // 1.0.118 BUDS COMMENTS: a panel under the shrunken bud (the video moves up), pinned comments by the bud's author, replies, likes,
 // GIF and photo comments, quick emoji, and a menu on each comment: reply, copy, edit or delete your own, pin (author), report.
@@ -7450,7 +7468,7 @@ Object.assign(SET,{
  goFriends:()=>{const f=S.tab;S.tab='friends';renderNav();render();$('#main').scrollTop=0;if(f==='me')TABFROM={from:'me',to:'friends'}},goReels:()=>myReelsPage(),
  theme:()=>toggleTheme(),lang:b=>setLang(b.dataset.l),linkGoogle:()=>linkProv('google'),linkApple:()=>linkProv('apple'),
  reelAdd:()=>reelAddSheet(),rlike:b=>likeReel(b.closest('.reel')),rcom:b=>commentsSheet(b.closest('.reel').dataset.r),rshare:b=>shareReel(b.closest('.reel').dataset.r),rsave:b=>downloadReel(b.closest('.reel').dataset.r),
- rmute:b=>{RL.muted=!RL.muted;document.querySelectorAll('.reel video').forEach(v=>v.muted=RL.muted);document.querySelectorAll('[data-act=rmute] i').forEach(i=>i.innerHTML=RL.muted?I.volx:I.vol)},
+ rmute:b=>{RL.muted=SNDL.on();SNDL.apply()},rsnd:b=>{RL.muted=false;SNDL.apply()},
  rdots:b=>setRside(!!RL.hide),
   // 1.0.201: only the person who posted a Bud can change its caption
   rcapEd:b=>{const r=S.reels.find(x=>x.id===b.closest('.reel').dataset.r);if(!r||r.uid!==me().id)return;
