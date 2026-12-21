@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
   WebChromeClient.CustomViewCallback customCb;
   String pendingAction, pendingCall;
   Bridge bridge;
+  EarBridge ear;
   /** 2.0.19: Buddy's own call screen is showing over the lock screen (opened by an incoming call) */
   boolean lockCall;
   /** 2.0.20: Buddy's camera is open in the page, so the volume buttons work as its shutter */
@@ -103,6 +104,8 @@ public class MainActivity extends Activity {
     bridge = new Bridge(this);
     web.addJavascriptInterface(bridge, "BuddyAndroid");
     web.addJavascriptInterface(new VolumeBridge(this), "BuddyNativeVolume");
+    ear = new EarBridge(this);
+    web.addJavascriptInterface(ear, "BuddyEar");
     share = new ShareIn(this);
     web.addJavascriptInterface(share, "BuddyShare");
     web.setWebViewClient(new Client());
@@ -239,6 +242,7 @@ public class MainActivity extends Activity {
     ui.removeCallbacksAndMessages(null);
     listenNet(false);
     if (current == this) current = null;
+    if (ear != null) ear.end();
     CallService.stop(this);
     ScreenShareService.end(this);
     if (web != null) { root.removeView(web); web.destroy(); web = null; }
