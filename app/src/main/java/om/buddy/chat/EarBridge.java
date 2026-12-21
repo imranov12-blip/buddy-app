@@ -23,7 +23,8 @@ final class EarBridge implements SensorEventListener {
   final PowerManager pm;
   PowerManager.WakeLock lock;
   boolean on, near, oldSpk;
-  int oldMode = -2;
+  int oldMode = -2, savedMusic = -1, savedVoice = -1;
+  final Runnable loudR = this::loud;
 
   EarBridge(MainActivity a) {
     this.a = a;
@@ -78,6 +79,25 @@ final class EarBridge implements SensorEventListener {
 
   @Override public void onAccuracyChanged(Sensor s, int x) { }
 
+  void loud() {
+    if (!near) return;
+    try {
+      if (savedVoice < 0) savedVoice = am.getStreamVolume(AudioManager.STREAM_VOICE_CALL);
+      am.setStreamVolume(AudioManager.STREAM_VOICE_CALL, am.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL), 0);
+    } catch (Exception ignored) { }
+    try {
+      if (savedMusic < 0) savedMusic = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+      int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+      am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(savedMusic, Math.round(max * 0.9f)), 0);
+    } catch (Exception ignored) { }
+  }
+
+  void quiet() {
+    try { if (savedMusic >= 0) am.setStreamVolume(AudioManager.STREAM_MUSIC, savedMusic, 0); } catch (Exception ignored) { }
+    try { if (savedVoice >= 0) am.setStreamVolume(AudioManager.STREAM_VOICE_CALL, savedVoice, 0); } catch (Exception ignored) { }
+    savedMusic = -1; savedVoice = -1;
+  }
+
   void setNear(boolean n) {
     if (n == near) return;
     if (n && (inCall() || headset())) return;
@@ -101,9 +121,13 @@ final class EarBridge implements SensorEventListener {
         }
         if (!set) am.setSpeakerphoneOn(false);
       } catch (Exception ignored) { }
+      // 2.0.28: the earpiece keeps its own, much lower volume; raise it while the phone is at the ear, put it back after
+      a.ui.postDelayed(loudR, 300);
     } else {
       try { if (lock != null && lock.isHeld()) lock.release(); } catch (Exception ignored) { }
       lock = null;
+      a.ui.removeCallbacks(loudR);
+      quiet();
       try {
         if (Build.VERSION.SDK_INT >= 31) am.clearCommunicationDevice();
         am.setSpeakerphoneOn(oldSpk);
