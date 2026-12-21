@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-IIcAYV5tNcpARMk3TFmqIcUtNYpYpeCubfyVt9zwJGk='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-fsixbC74tyYlDL9WDPEktg+BWXuqHSDvnq/JGQVj1ag='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -338,7 +338,7 @@ body.pvon #pvBody{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
 .pvvb.gold{background:#fff;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.25)}
 
 /* 1.0.141: the person sharing their screen sees a stop button */
-#scrBar{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(20,22,28,.88);color:#fff;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);backdrop-filter:blur(8px);white-space:nowrap;max-width:calc(100vw - 24px)}
+#scrBar{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(20,22,28,.88);color:#fff;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);white-space:nowrap;max-width:calc(100vw - 24px)}
 #scrBar i{width:10px;height:10px;border-radius:50%;background:#E5484D;flex:none;animation:scrPulse 1.4s ease-in-out infinite}
 #scrBar button{border:0;border-radius:999px;background:#E5484D;color:#fff;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}
 @keyframes scrPulse{50%{opacity:.35}}
@@ -869,7 +869,7 @@ audio{max-width:230px;height:40px;display:block}
 #call:not(.vid).lv #callLocal{top:auto;bottom:calc(env(safe-area-inset-bottom) + 178px);width:112px;height:160px}
 .cctls{position:absolute;bottom:0;left:0;right:0;z-index:3;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:18px 16px calc(env(safe-area-inset-bottom) + 34px);background:linear-gradient(transparent,rgba(0,0,0,.45))}
 .cb{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#E6EEF5;width:68px}
-.cb i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);backdrop-filter:blur(6px)}
+.cb i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .cb i svg{width:26px;height:26px}
 .cb.on i{background:#fff;color:#14406A}
 .cb.end i{background:#E04848}.cb.ok i{background:#22B573}
@@ -1128,7 +1128,7 @@ audio{max-width:230px;height:40px;display:block}
 /* auth extras */
 .ahero{position:relative}
 .atop{position:absolute;top:calc(env(safe-area-inset-top) + 12px);inset-inline-end:14px;display:flex;gap:8px}
-.mini{height:36px;min-width:36px;padding:0 10px;border-radius:18px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;backdrop-filter:blur(6px)}
+.mini{height:36px;min-width:36px;padding:0 10px;border-radius:18px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mini svg{width:17px;height:17px}
 .sso{width:100%;max-width:360px;display:grid;gap:10px}
 .ssob{height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:15.5px;border:1.5px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
@@ -1383,7 +1383,7 @@ svg{stroke-width:1.85}
 #hdr small{font-size:11.5px}
 .prof h3{font-size:19px}
 .prof h3 .vbi svg{width:17px;height:17px}
-.thm,.lmini{box-shadow:none;background:var(--glass);backdrop-filter:blur(10px)}
+.thm,.lmini{box-shadow:none;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .stats{border-radius:var(--r);box-shadow:var(--shadow);margin:12px 12px 4px}
 .stats b{font-size:21px;font-weight:700}
 .card{border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line);margin:0 12px}
@@ -1540,17 +1540,17 @@ button.gicam{padding:0;cursor:pointer}.chvb{display:block;padding:0;border:0;bac
 .bub{border-radius:20px;border-start-start-radius:6px;padding:8px 13px 6px;background:var(--card);box-shadow:0 1px 2px light-dark(rgba(16,32,60,.06),rgba(0,0,0,.3));border:1px solid light-dark(rgba(16,32,60,.04),rgba(255,255,255,.04));font-size:15px;line-height:1.55}
 .m.me .bub{background:var(--grad);border:0;border-radius:20px;border-start-end-radius:6px;box-shadow:0 6px 16px rgba(28,123,192,.22)}
 .bub.stk{border:0}
-.day,.sys{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:none;font-size:11.5px;border-radius:12px;padding:4px 12px}
+.day,.sys{background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:none;font-size:11.5px;border-radius:12px;padding:4px 12px}
 .sys{color:var(--b1)}
 .rx{border:1px solid var(--line);box-shadow:0 2px 6px rgba(16,32,60,.08)}
 #comp{background:transparent;border:0;padding:6px 10px calc(env(safe-area-inset-bottom) + 10px)}
 #comp .box{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
 #comp .send{background:var(--grad2);box-shadow:0 8px 18px rgba(28,123,192,.35)}
-#chanBar,#rec{background:var(--glass);backdrop-filter:blur(16px)}
+#chanBar,#rec{background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #replyBar{background:var(--card)}
 
 /* sheets & toast */
-#sheetBack{background:rgba(8,16,32,.42);backdrop-filter:blur(2px)}
+#sheetBack{background:rgba(8,16,32,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 #sheet{border-radius:30px 30px 0 0;box-shadow:0 -12px 40px rgba(8,16,32,.18)}
 #sheet h3{font-size:19px;font-weight:700}
 .opt{font-size:15.5px;padding:12px 18px}
@@ -1881,7 +1881,7 @@ html.lite .svpe button{animation:none}
 #trc .trbg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,#22304a,#05070c)}
 #trc .trtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:3}
 #trc .trtop b{font-size:17px;flex:1}#trc .vmx{color:#fff}
-#trc .trtop b{font-size:21px}#trc .trbtn{width:50px;height:50px;border-radius:50%;border:0;background:rgba(28,28,30,.72);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer;margin-inline-start:auto}#trc .trbtn svg{width:24px;height:24px;stroke:#fff}
+#trc .trtop b{font-size:21px}#trc .trbtn{width:50px;height:50px;border-radius:50%;border:0;background:rgba(28,28,30,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer;margin-inline-start:auto}#trc .trbtn svg{width:24px;height:24px;stroke:#fff}
 #trL{position:absolute;inset:0;z-index:2;pointer-events:none}
 .trn{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;will-change:transform;transition:opacity .25s;display:flex;flex-direction:column;align-items:center}
 .trn.out{opacity:0;pointer-events:none}
@@ -3534,7 +3534,7 @@ async function loadAll(){let us,allC0,ct0,dbS0,allM0,rl0;try{[us,allC0,ct0,dbS0,
  if(!S.chats.length&&!S.reels.length&&!CLOUD.last)SNAP.use('empty');else{S.fromSnap=0;SNAP.later()}}
 async function start(u,fresh){S.me=u;ls.set('buddy_session',u.id);if(!isU(u.id)){await ensureBotStories();await ensureBotReels();await ensureBotReposts();await ensureChannels(u)}await loadAll();await ensureStreakSeed();
  me().lastSeen=Date.now();await saveUser(me());setTimeout(()=>PRES.start(),1500);try{const st=navigator.storage;if(st&&st.persist&&st.persisted)st.persisted().then(p=>p||st.persist()).then(p=>{if(!p)DB.note('persist_no',{})},()=>{})}catch(e){}try{const st=navigator.storage;if(st&&st.estimate)setTimeout(()=>st.estimate().then(e=>DB.note('stor',{u:Math.round((e.usage||0)/1048576),q:Math.round((e.quota||0)/1048576),c:e.usageDetails?Math.round((e.usageDetails.caches||0)/1048576):undefined,i:e.usageDetails?Math.round((e.usageDetails.indexedDB||0)/1048576):undefined})).catch(()=>{}),6000)}catch(e){}
- $('#auth').classList.add('hide');['#hdr','#main','#nav'].forEach(s=>$(s).classList.remove('hide'));S.tab='chats';S.cview='chats';renderNav();render();try{const t=Math.round(performance.now());setTimeout(()=>{try{CLOG.add('boot',{ms:t,sw:!!navigator.serviceWorker?.controller,mem:DB.mem?1:0,why:DB.memWhy||undefined,c:S.chats.length,r:S.reels.length})}catch(e){}},3000)}catch(e){}if(fresh)LK.freshAt=Date.now();if(!fresh&&me().settings.lock)showLock('unlock');setTimeout(openFromHash,400);setTimeout(callFromNotes,1200);setTimeout(notifPrompt,2500);setTimeout(()=>NOTIF.popHint(),9000);
+ $('#auth').classList.add('hide');['#hdr','#main','#nav'].forEach(s=>$(s).classList.remove('hide'));S.tab='chats';S.cview='chats';renderNav();render();try{const t=Math.round(performance.now());setTimeout(()=>{try{DEVI.send();DEVI.watch()}catch(e){}try{CLOG.add('boot',{ms:t,sw:!!navigator.serviceWorker?.controller,mem:DB.mem?1:0,why:DB.memWhy||undefined,c:S.chats.length,r:S.reels.length})}catch(e){}},3000)}catch(e){}if(fresh)LK.freshAt=Date.now();if(!fresh&&me().settings.lock)showLock('unlock');setTimeout(openFromHash,400);setTimeout(callFromNotes,1200);setTimeout(notifPrompt,2500);setTimeout(()=>NOTIF.popHint(),9000);
  // 1.0.159: the chats are on screen first; messages addressed to me are marked delivered just after
  setTimeout(async()=>{try{const id=me()&&me().id;if(!id)return;for(const c of S.chats)for(const m of msgsOf(c.id))if(m.from!==id&&m.from!=='sys'&&!m.dlv[id]){m.dlv[id]=Date.now();await saveMsg(m)}}catch(e){}},300)}
 function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!('Notification' in window)||Notification.permission!=='default')return;ls.set('buddy_notif_asked','1');
@@ -3542,7 +3542,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.222',APP_BUILT='2026-12-21';
+const APP_VER='1.0.223',APP_BUILT='2026-12-21';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -9558,6 +9558,17 @@ Object.assign(EN,{'إغلاق':'Close','حركة النص':'Text motion','محا
 'بحث':'Search','بحث في الملصقات':'Search stickers','ابحث عن ملصق أو GIF':'Search stickers or GIFs','اكتب كلمة مثل «مبروك» أو «رمضان» أو «شكراً»':'Type a word such as «مبروك», «رمضان» or «شكراً»','لا توجد ملصقات بهذا الاسم':'No stickers with that name'});
 /* ---------- ERROR REPORTING ---------- */
 const DIAG={log:[],add(t){const line=new Date().toLocaleTimeString('en-GB')+' '+String(t).slice(0,220);this.log.push(line);if(this.log.length>30)this.log.shift();try{ls.set('buddy_diag',JSON.stringify(this.log))}catch(e){}try{CLOG.add('diag',{t:String(t).slice(0,220)})}catch(e){}}};
+
+// 1.0.223: device details for the admin panel (see p223 note)
+const DEVI={
+ id(){let k=ls.get('buddy_dk');if(!k){k=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);try{ls.set('buddy_dk',k)}catch(e){}}return k},
+ net(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;if(!c)return {n:'?'};return {n:c.type||'',e:c.effectiveType||'',dl:typeof c.downlink==='number'?c.downlink:undefined,rtt:typeof c.rtt==='number'?c.rtt:undefined,sd:c.saveData?1:0}},
+ app(){const ua=navigator.userAgent;if(typeof APKV!=='undefined'&&APKV)return 'apk';if(/BuddyDesktop|Electron/.test(ua))return 'desktop';try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return 'pwa'}catch(e){}return 'web'},
+ async get(){const o={dk:this.id(),app:this.app(),...this.net(),scr:Math.round(screen.width)+'x'+Math.round(screen.height)+'@'+(Math.round((window.devicePixelRatio||1)*100)/100),tp:navigator.maxTouchPoints||0,tz:(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})(),lang:navigator.language||''};
+  try{const d=navigator.userAgentData;if(d&&d.getHighEntropyValues){const h=await d.getHighEntropyValues(['model','platformVersion','fullVersionList']);o.model=h.model||'';o.os=d.platform||'';o.osv=h.platformVersion||'';o.mob=d.mobile?1:0;const b=(h.fullVersionList||[]).find(x=>!/Not|Chromium/i.test(x.brand))||(h.fullVersionList||[]).find(x=>/Chromium/i.test(x.brand));if(b){o.br=b.brand;o.brv=b.version}}}catch(e){}
+  return o},
+ send(){this.get().then(o=>{try{CLOG.add('dev',o)}catch(e){}}).catch(()=>{})},
+ watch(){const c=navigator.connection;if(!c||!c.addEventListener||this.w)return;this.w=1;let t=0;c.addEventListener('change',()=>{const n=Date.now();if(n-t<300000)return;t=n;try{CLOG.add('dev_net',{dk:this.id(),...this.net()})}catch(e){}})}};
 // technical reports (never message text) so problems on a user's phone can be found and fixed
 const CLOG={q:[],n:0,seen:{},T:0,
  add(kind,detail){if(this.n>800)return;const key=kind+JSON.stringify(detail||{}).slice(0,120);if(this.seen[key]&&Date.now()-this.seen[key]<20000)return;this.seen[key]=Date.now();this.n++;
