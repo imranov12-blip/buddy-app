@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-ODeTUZm1YrY7qluVTJb6p1zvuCdFNQPRd7w6RAQM4Pg='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-DEpsw/A3Qagx/poHrHoannN9rXXWwgXXFIqe+ifSxYY='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -529,25 +529,29 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .shacts i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s}.shacts button:active i{transform:scale(.9)}
 .shacts i svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.shacts i svg[fill]{fill:currentColor;stroke:none}
 </style>
-<section id="auth" class="hide">
-  <div class="ahero"><div class="atop"><button class="mini" id="aTheme" type="button" aria-label="تبديل الوضع الليلي/النهاري"></button><button class="mini" id="aLang" type="button" aria-label="اللغة"></button></div><div class="atile"><img class="logo" id="authLogo" alt="Buddy"></div><h1>تواصل مع من تحب، ببساطة</h1><p class="sub">دردشة، مكالمات، قصص وكاميرا بفلاتر — في تطبيق واحد</p></div>
-  <div class="apanel">
+<section id="auth" class="hide lgv">
+  <div class="lgbg" aria-hidden="true"></div>
+  <div class="lgwrap"><div class="lgcol">
+  <div class="lgtop atop"><button class="lgpill" id="aTheme" type="button" aria-label="تبديل الوضع الليلي/النهاري"></button><button class="lgpill lgen" id="aLang" type="button" aria-label="اللغة"></button></div>
+  <img class="logo" id="authLogo" alt="" aria-hidden="true">
+  <h1 class="lgh">تواصل مع من تحب، ببساطة</h1><p class="lgs">دردشة، مكالمات، قصص وكاميرا بفلاتر – في تطبيق واحد</p>
+  <div class="lgcard">
   <div class="sso"><button class="ssob g" id="gBtn" type="button"><span class="gi"></span>المتابعة باستخدام Google</button><button class="ssob ap" id="apBtn" type="button"><span class="gi"></span>المتابعة باستخدام Apple (iCloud)</button></div><div class="or">أو</div>
-  <div class="seg"><button id="tLogin" class="on">تسجيل الدخول</button><button id="tReg">حساب جديد</button></div>
+  <div class="lgseg"><button id="tLogin" class="on" type="button">تسجيل الدخول</button><button id="tReg" type="button">حساب جديد</button></div>
   <form id="authForm" autocomplete="off">
-    <input class="in hide" id="aName" placeholder="الاسم الظاهر" maxlength="30">
-    <input class="in" id="aUser" placeholder="اسم المستخدم" maxlength="24" autocapitalize="off">
-    <span class="pw"><input class="in" id="aPass" type="password" placeholder="كلمة المرور" maxlength="72" autocomplete="current-password"><button class="pwEye" type="button" aria-label="إظهار كلمة المرور"></button></span>
+    <span class="lgf"><input class="in hide" id="aName" placeholder="الاسم الظاهر" maxlength="30"><svg class="lgi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+    <span class="lgf"><input class="in" id="aUser" placeholder="اسم المستخدم" maxlength="24" autocapitalize="off"><svg class="lgi" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+    <span class="lgf pw"><input class="in" id="aPass" type="password" placeholder="كلمة المرور" maxlength="72" autocomplete="current-password"><svg class="lgi" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></g></svg><button class="pwEye" type="button" aria-label="إظهار كلمة المرور"></button></span>
     <button class="afg" id="aForgot" type="button">نسيت كلمة المرور؟</button>
     <div id="authErr"></div>
-    <button class="btn" id="aGo" type="submit">دخول</button>
-    <button class="btn alt hide" id="aBio" type="button"></button>
+    <div class="lgrow"><button class="btn" id="aGo" type="submit">دخول</button><button class="btn alt hide" id="aBio" type="button" aria-label="الدخول بالبصمة أو الوجه"></button></div>
     <button class="btn alt" id="aDemo" type="button">جرّب الآن بحساب تجريبي</button>
     <button class="acl" id="aCloud" type="button"></button>
     <p class="acons">بالمتابعة فإنك توافق على <a href="#terms" data-legal="terms">شروط الاستخدام</a> و <a href="#privacy" data-legal="privacy">سياسة الخصوصية</a></p>
   </form>
-  <div class="feat" id="feat"></div>
+  <div class="feat" id="feat" hidden></div>
   </div>
+  </div></div>
 </section>
 <div id="wel" class="hide"><canvas id="welC" aria-hidden="true"></canvas>
   <div class="wtx"><div class="wword nt" aria-label="Buddy"><span style="--i:0">B</span><span style="--i:1">u</span><span style="--i:2">d</span><span style="--i:3">d</span><span style="--i:4">y</span></div><div class="wtag">تواصل مع من تحب، ببساطة</div></div>
@@ -3069,6 +3073,104 @@ html body #app:not(.dme) #main.rl{padding-bottom:0;margin-bottom:calc(env(safe-a
 @supports (-webkit-touch-callout:none){@media (display-mode:standalone){html,body{height:100vh}#app{bottom:auto;height:100vh}}}
 
 .rmedia video.vcov{object-fit:cover}
+
+/* 1.0.225: sign-in page as in Imran's design (sizes in points of the 1449-wide picture) */
+#app:has(#auth:not(.hide)){max-width:none!important;border-radius:0!important;box-shadow:none!important;background:#1c6f86}
+html body #auth.lgv{--w:min(100vw,480px);--u:calc(var(--w)/1449);padding:0!important;margin:0;display:block!important;grid-template-columns:none!important;background:#1c6f86!important;overflow-x:hidden;overflow-y:auto;color:#1d2a4a;text-align:start}
+html body #auth.lgv::before,html body #auth.lgv::after{content:none!important;display:none!important}
+#auth.lgv .lgbg{position:fixed;inset:-60px;background:#1c6f86 url(login-bg.webp) center/cover no-repeat;filter:blur(28px) saturate(1.15);pointer-events:none}
+@media (max-width:480px){#auth.lgv .lgbg{display:none}}
+#auth.lgv .lgwrap{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:linear-gradient(90deg,#137d8a,#1d7387 25%,#3b6b8b 50%,#3a4e7d 75%,#423877) top/100% 50% no-repeat,linear-gradient(90deg,#bfdae3,#c4d6e3 50%,#c4d5e2) bottom/100% 50% no-repeat}
+#auth.lgv .lgcol{position:relative;width:var(--w);margin:0 auto;min-height:calc(2576*var(--u));padding:calc(1288*var(--u)) 0 calc(150*var(--u));box-sizing:border-box;background:url(login-bg.webp) center top/100% auto no-repeat,linear-gradient(90deg,#bedce4,#c3d4e0);flex:none}
+/* taller screens: the top and the bottom edge of the picture continue as their own mirror, fading into its colours */
+#auth.lgv .lgcol::before,#auth.lgv .lgcol::after{content:"";position:absolute;left:0;width:100%;height:calc(420*var(--u));background:url(login-bg.webp) center top/100% auto no-repeat;transform:scaleY(-1);pointer-events:none;-webkit-mask-image:linear-gradient(#000 calc(120*var(--u)),transparent calc(400*var(--u)));mask-image:linear-gradient(#000 calc(120*var(--u)),transparent calc(400*var(--u)))}
+#auth.lgv .lgcol::before{bottom:100%}
+#auth.lgv .lgcol::after{top:100%;height:calc(170*var(--u));background:url(login-bg.webp) center bottom/100% auto no-repeat;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}
+@media (min-width:481px){#auth.lgv .lgwrap{background:none}}
+#auth.lgv #authLogo{display:none!important}
+/* language and night-mode buttons */
+#auth.lgv .lgtop{position:absolute;top:max(calc(157*var(--u)),calc(env(safe-area-inset-top) + 6px));inset-inline-end:calc(168*var(--u));inset-inline-start:auto;display:flex;gap:calc(31*var(--u));z-index:2}
+#auth.lgv .lgpill{height:calc(126*var(--u));min-width:calc(126*var(--u));padding:0;border-radius:calc(63*var(--u));display:inline-flex;align-items:center;justify-content:center;gap:calc(22*var(--u));background:rgba(255,255,255,.26);border:calc(3*var(--u)) solid rgba(255,255,255,.5);box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(20,50,90,.12),inset 0 calc(2*var(--u)) 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#1c2f52;font-weight:700;font-size:calc(54*var(--u));line-height:1;font-family:inherit}
+#auth.lgv .lgpill.lgen{width:calc(229*var(--u))}
+#auth.lgv .lgpill svg{width:calc(58*var(--u));height:calc(58*var(--u));stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* the line and the subtitle */
+#auth.lgv .lgh{position:absolute;left:0;right:0;width:auto;max-width:none;top:calc(1050*var(--u));margin:0;padding:0 calc(60*var(--u));font-size:calc(72*var(--u));line-height:calc(100*var(--u));font-weight:800;color:#fff;text-align:center;text-shadow:0 calc(4*var(--u)) calc(16*var(--u)) rgba(10,30,80,.35)}
+html[dir=ltr] #auth.lgv .lgh{font-size:calc(54*var(--u));line-height:calc(90*var(--u));top:calc(1058*var(--u));padding:0 calc(40*var(--u))}
+#auth.lgv .lgs{position:absolute;left:0;right:0;width:auto;max-width:none;top:calc(1160*var(--u));margin:0;padding:0 calc(40*var(--u));font-size:calc(45*var(--u));line-height:calc(64*var(--u));font-weight:400;color:#e2e5f6;text-align:center;text-shadow:0 calc(2*var(--u)) calc(10*var(--u)) rgba(10,30,80,.25)}
+/* the frosted card */
+#auth.lgv .lgcard{position:relative;width:calc(1167*var(--u));margin:0 auto;box-sizing:border-box;padding:calc(61*var(--u)) calc(60*var(--u)) calc(40*var(--u));border-radius:calc(62*var(--u));border:calc(6*var(--u)) solid transparent;background:linear-gradient(180deg,rgba(229,238,246,.8),rgba(224,235,244,.82)) padding-box,linear-gradient(135deg,#c2f1fb,#edf2fb 45%,#e6e2fb 70%,#c3b2f4) border-box;-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);box-shadow:0 0 calc(30*var(--u)) rgba(170,225,250,.55),0 calc(24*var(--u)) calc(60*var(--u)) rgba(30,50,110,.16);display:block;min-height:0;max-height:none;overflow:visible}
+#auth.lgv .lgcard .sso{display:flex;flex-direction:column;gap:calc(24*var(--u));margin:0 0 calc(24*var(--u))}
+#auth.lgv .lgcard .sso.hide,#auth.lgv .lgcard .or.hide{display:none}
+#auth.lgv .lgcard .ssob{height:calc(140*var(--u));border-radius:calc(70*var(--u));font-size:calc(46*var(--u));margin:0;width:100%}
+#auth.lgv .lgcard .or{margin:0 0 calc(24*var(--u));font-size:calc(40*var(--u));color:#5b6580;text-align:center}
+#auth.lgv .lgseg{display:flex;height:calc(149*var(--u));box-sizing:border-box;padding:calc(13*var(--u));border-radius:calc(75*var(--u));background:#d6dce8;box-shadow:inset 0 calc(3*var(--u)) calc(8*var(--u)) rgba(40,60,110,.12),0 calc(2*var(--u)) 0 rgba(255,255,255,.7);margin:0}
+#auth.lgv .lgseg button{flex:1;height:100%;border-radius:calc(62*var(--u));font-size:calc(56*var(--u));font-weight:800;color:#1d2a4a;background:none;box-shadow:none;font-family:inherit;padding:0}
+#auth.lgv .lgseg button.on{background:linear-gradient(90deg,#02dcf2,#02a0d7);color:#fff;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(0,170,220,.35),inset 0 calc(2*var(--u)) 0 rgba(255,255,255,.35);text-shadow:0 1px 2px rgba(0,80,120,.25)}
+#auth.lgv #authForm{display:block;width:100%;max-width:none;margin:0}
+#auth.lgv .lgf{position:relative;display:block;margin-top:calc(39*var(--u))}
+#auth.lgv .lgf:first-child{margin-top:calc(53*var(--u))}
+#auth.lgv .lgf:has(>input.hide){display:none}
+#auth.lgv .lgf:has(>#aName.hide)+.lgf{margin-top:calc(53*var(--u))}
+#auth.lgv .lgf>input.in{display:block;width:100%;height:calc(150*var(--u));box-sizing:border-box;margin:0;border-radius:calc(75*var(--u));border:calc(5*var(--u)) solid rgba(255,255,255,.95);background:rgba(238,241,248,.92);box-shadow:inset 0 calc(3*var(--u)) calc(8*var(--u)) rgba(40,60,110,.08),0 calc(5*var(--u)) calc(14*var(--u)) rgba(40,60,110,.10);padding:0 calc(152*var(--u)) 0 calc(60*var(--u));padding-inline-start:calc(152*var(--u));padding-inline-end:calc(60*var(--u));font-size:calc(54*var(--u));color:#1d2a4a;font-family:inherit;outline:none}
+#auth.lgv .lgf.pw>input.in{padding-inline-end:calc(150*var(--u))}
+#auth.lgv .lgf>input.in::placeholder{color:#4b5570;opacity:1}
+#auth.lgv .lgf>input.in:focus{border-color:#8fe3f5;box-shadow:inset 0 calc(3*var(--u)) calc(8*var(--u)) rgba(40,60,110,.10),0 0 0 calc(5*var(--u)) rgba(2,200,240,.22)}
+#auth.lgv .lgf .lgi{position:absolute;top:50%;inset-inline-start:calc(54*var(--u));width:calc(60*var(--u));height:calc(60*var(--u));transform:translateY(-50%);stroke:#3c4766;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#auth.lgv .lgf>input.hide+.lgi{display:none}
+#auth.lgv .lgf .pwEye{position:absolute;top:50%;inset-inline-end:calc(44*var(--u));inset-inline-start:auto;transform:translateY(-50%);width:calc(90*var(--u));height:calc(90*var(--u));display:grid;place-items:center;color:#3c4766;background:none;border:0;padding:0}
+#auth.lgv .lgf .pwEye svg{width:calc(64*var(--u));height:calc(64*var(--u))}
+#auth.lgv .afg{display:block;width:100%;margin:calc(26*var(--u)) 0 0;padding:0!important;height:calc(70*var(--u));min-height:0!important;line-height:calc(70*var(--u));text-align:start;font-size:calc(50*var(--u));font-weight:400;color:#1b87ab;background:none;font-family:inherit}
+#auth.lgv .afg.hide{display:none}
+#auth.lgv #authErr{color:#d6334a;font-size:calc(40*var(--u));text-align:center;margin:calc(12*var(--u)) 0 0;min-height:0;line-height:1.5}
+#auth.lgv #authErr:empty{margin:0}
+#auth.lgv .lgrow{display:flex;gap:calc(37*var(--u));align-items:center;margin-top:calc(55*var(--u))}
+#auth.lgv .afg.hide+#authErr+.lgrow,#auth.lgv .afg.hide+#authErr:empty+.lgrow{margin-top:calc(60*var(--u))}
+#auth.lgv #aGo{flex:1;min-width:0;height:calc(165*var(--u));margin:0;border-radius:calc(83*var(--u));background:linear-gradient(90deg,#02caf1 0%,#17aef0 40%,#5b7ef0 72%,#8b4af0 100%);color:#fff;font-size:calc(66*var(--u));font-weight:700;font-family:inherit;border:0;box-shadow:0 calc(12*var(--u)) calc(30*var(--u)) rgba(40,140,240,.32),inset 0 calc(3*var(--u)) 0 rgba(255,255,255,.3);text-shadow:0 1px 2px rgba(20,40,120,.2)}
+#auth.lgv #aBio{flex:none;width:calc(168*var(--u));height:calc(168*var(--u));min-width:0;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 30%,#fbfeff 0%,#e3f3f6 55%,#cfe8ee 100%);border:calc(4*var(--u)) solid rgba(255,255,255,.95);box-shadow:0 calc(10*var(--u)) calc(24*var(--u)) rgba(30,70,110,.18);color:#17a6b9}
+#auth.lgv #aBio.hide{display:none}
+#auth.lgv #aBio svg{width:calc(88*var(--u));height:calc(88*var(--u));stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#auth.lgv #aBio.busy{opacity:.6}
+#auth.lgv #aDemo{width:100%;height:calc(140*var(--u));margin:calc(30*var(--u)) 0 0;border-radius:calc(70*var(--u));font-size:calc(46*var(--u));background:rgba(255,255,255,.75);color:#1b87ab;border:calc(3*var(--u)) solid rgba(255,255,255,.95);box-shadow:none}
+#auth.lgv #aDemo.hide,#auth.lgv #aCloud.hide{display:none}
+#auth.lgv #aCloud{display:block;margin:calc(24*var(--u)) auto 0;font-size:calc(40*var(--u));color:#5b6580;background:none}
+#auth.lgv .acons{margin:calc(62*var(--u)) 0 0;padding:0;font-size:calc(37*var(--u));line-height:calc(60*var(--u));white-space:nowrap;color:#3a435c;text-align:center}
+#auth.lgv .acons a{color:inherit;font-weight:400;text-decoration:underline;text-underline-offset:calc(10*var(--u));text-decoration-thickness:1px}
+#auth.lgv #feat{display:none!important}
+/* night mode */
+:root[data-theme=dark] #auth.lgv .lgcol{background:linear-gradient(rgba(6,10,30,.42),rgba(6,10,30,.42)),url(login-bg.webp) center top/100% auto no-repeat,linear-gradient(90deg,#2a3f52,#2c3a52)}
+:root[data-theme=dark] #auth.lgv .lgcol::before,:root[data-theme=dark] #auth.lgv .lgcol::after{filter:brightness(.58)}
+:root[data-theme=dark] #auth.lgv .lgwrap{filter:none;background:linear-gradient(90deg,#0d4d5c,#292552) top/100% 50% no-repeat,linear-gradient(90deg,#717f8e,#737f8f) bottom/100% 50% no-repeat}
+:root[data-theme=dark] #auth.lgv .lgcard{background:linear-gradient(180deg,rgba(22,30,54,.86),rgba(18,26,48,.88)) padding-box,linear-gradient(135deg,rgba(120,220,245,.55),rgba(255,255,255,.08) 45%,rgba(160,130,240,.55)) border-box;box-shadow:0 0 calc(30*var(--u)) rgba(40,160,220,.25),0 calc(24*var(--u)) calc(60*var(--u)) rgba(0,0,0,.35)}
+:root[data-theme=dark] #auth.lgv .lgseg{background:rgba(255,255,255,.08);box-shadow:inset 0 calc(3*var(--u)) calc(8*var(--u)) rgba(0,0,0,.25)}
+:root[data-theme=dark] #auth.lgv .lgseg button{color:#d3dbf0}
+:root[data-theme=dark] #auth.lgv .lgseg button.on{color:#fff}
+:root[data-theme=dark] #auth.lgv .lgf>input.in{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#eef2fb;box-shadow:none}
+:root[data-theme=dark] #auth.lgv .lgf>input.in::placeholder{color:#a9b2ca}
+:root[data-theme=dark] #auth.lgv .lgf .lgi{stroke:#b5bfd8}
+:root[data-theme=dark] #auth.lgv .lgf .pwEye{color:#b5bfd8}
+:root[data-theme=dark] #auth.lgv .afg{color:#5fd3ea}
+:root[data-theme=dark] #auth.lgv .acons{color:#aab3cc}
+:root[data-theme=dark] #auth.lgv #aBio{background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.18),rgba(255,255,255,.06));border-color:rgba(255,255,255,.18);color:#4fd6e6}
+:root[data-theme=dark] #auth.lgv .lgpill{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#eef2fb}
+:root[data-theme=dark] #auth.lgv #aDemo{background:rgba(255,255,255,.08);color:#5fd3ea;border-color:rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme=light]) #auth.lgv .lgcol{background:linear-gradient(rgba(6,10,30,.42),rgba(6,10,30,.42)),url(login-bg.webp) center top/100% auto no-repeat,linear-gradient(90deg,#2a3f52,#2c3a52)}
+:root:not([data-theme=light]) #auth.lgv .lgcol::before,:root:not([data-theme=light]) #auth.lgv .lgcol::after{filter:brightness(.58)}
+:root:not([data-theme=light]) #auth.lgv .lgwrap{filter:none;background:linear-gradient(90deg,#0d4d5c,#292552) top/100% 50% no-repeat,linear-gradient(90deg,#717f8e,#737f8f) bottom/100% 50% no-repeat}
+:root:not([data-theme=light]) #auth.lgv .lgcard{background:linear-gradient(180deg,rgba(22,30,54,.86),rgba(18,26,48,.88)) padding-box,linear-gradient(135deg,rgba(120,220,245,.55),rgba(255,255,255,.08) 45%,rgba(160,130,240,.55)) border-box;box-shadow:0 0 calc(30*var(--u)) rgba(40,160,220,.25),0 calc(24*var(--u)) calc(60*var(--u)) rgba(0,0,0,.35)}
+:root:not([data-theme=light]) #auth.lgv .lgseg{background:rgba(255,255,255,.08);box-shadow:inset 0 calc(3*var(--u)) calc(8*var(--u)) rgba(0,0,0,.25)}
+:root:not([data-theme=light]) #auth.lgv .lgseg button{color:#d3dbf0}
+:root:not([data-theme=light]) #auth.lgv .lgseg button.on{color:#fff}
+:root:not([data-theme=light]) #auth.lgv .lgf>input.in{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#eef2fb;box-shadow:none}
+:root:not([data-theme=light]) #auth.lgv .lgf>input.in::placeholder{color:#a9b2ca}
+:root:not([data-theme=light]) #auth.lgv .lgf .lgi{stroke:#b5bfd8}
+:root:not([data-theme=light]) #auth.lgv .lgf .pwEye{color:#b5bfd8}
+:root:not([data-theme=light]) #auth.lgv .afg{color:#5fd3ea}
+:root:not([data-theme=light]) #auth.lgv .acons{color:#aab3cc}
+:root:not([data-theme=light]) #auth.lgv #aBio{background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.18),rgba(255,255,255,.06));border-color:rgba(255,255,255,.18);color:#4fd6e6}
+:root:not([data-theme=light]) #auth.lgv .lgpill{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#eef2fb}
+:root:not([data-theme=light]) #auth.lgv #aDemo{background:rgba(255,255,255,.08);color:#5fd3ea;border-color:rgba(255,255,255,.14)}
+}
 </style>
 
 <script>
@@ -3457,7 +3559,7 @@ const BLOGIN={full:0,busy:0,cb:{},
  on(){return this.ok()&&!!this.info()&&this.sealed()},
  status(){try{return typeof window.BuddyAndroid.bioSealStatus==='function'?String(window.BuddyAndroid.bioSealStatus()):'ok'}catch(e){return 'ok'}},
  sealTok(uid,tok){const i=this.info();if(!tok||!i||i.uid!==uid||!this.ok())return;try{const r=String(window.BuddyAndroid.bioSeal(tok));if(r!=='ok')CLOG.add('biologin_seal_err',{r:r.slice(0,40)})}catch(e){}},
- btn(){const b=$('#aBio');if(!b)return;const on=!regMode&&sbOn()&&this.on();b.classList.toggle('hide',!on);if(on){const i=this.info();b.textContent=tL('الدخول بالبصمة أو الوجه')+(i.label?' · '+i.label:'')}},
+ btn(){const b=$('#aBio');if(!b)return;const on=!regMode&&sbOn()&&this.ok();b.classList.toggle('hide',!on);b.classList.remove('busy');if(!b.firstElementChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';if(on){const i=this.on()&&this.info();const t=tL('الدخول بالبصمة أو الوجه')+(i&&i.label?' · '+i.label:'');b.setAttribute('aria-label',t);b.title=t}},
  unseal(title){return new Promise(res=>{const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);let done=0;const fin=(ok,code,sec)=>{if(done)return;done=1;delete this.cb[id];res({ok:!!ok,code:String(code||''),sec:sec?String(sec):''})};this.cb[id]=fin;
   try{window.BuddyAndroid.bioUnseal(id,tL(title))}catch(e){fin(false,'error')}setTimeout(()=>fin(false,'timeout'),120000)})},
  off(){try{window.BuddyAndroid&&window.BuddyAndroid.bioClear&&window.BuddyAndroid.bioClear()}catch(e){}ls.set('buddy_biologin',null)},
@@ -3471,11 +3573,11 @@ const BLOGIN={full:0,busy:0,cb:{},
    toastMsg(L('تم تفعيل الدخول بالبصمة أو الوجه ✓'));try{CLOG.add('biologin_on',{})}catch(e){}render()}
   finally{this.busy=0;BIOM.busy=0}},
  toggle(){if(this.info()){this.off();toastMsg(L('تم إيقاف الدخول بالبصمة أو الوجه'));render();return}this.enable()},
- async login(){if(this.busy||!CLOUD.sb)return;const i=this.info();if(!i)return;this.busy=1;const b=$('#aBio');b.disabled=true;
+ async login(){if(this.busy||!CLOUD.sb)return;const i=this.info();if(!i||!this.on()){$('#authErr').textContent=L('سجّل الدخول بكلمة المرور أولاً، ثم فعّل «الدخول بالبصمة أو الوجه» من الإعدادات');return}this.busy=1;const b=$('#aBio');b.disabled=true;
   try{const r=await this.unseal('الدخول إلى Buddy');if(!r.ok){if(r.code==='lockout')$('#authErr').textContent=L('محاولات بصمة كثيرة — سجّل الدخول بكلمة المرور');
     else if(r.code==='invalidated'||r.code==='empty'){this.off();this.btn();$('#authErr').textContent=L('تغيّرت بصمات الهاتف — سجّل الدخول بكلمة المرور مرة واحدة')}
     else if(r.code!=='cancel'&&r.code!=='timeout')$('#authErr').textContent=L('تعذّر التحقق بالبصمة أو الوجه — سجّل الدخول بكلمة المرور');return}
-   b.textContent=L('جارٍ الدخول…');const {data,error}=await CLOUD.sb.auth.refreshSession({refresh_token:r.sec});
+   b.classList.add('busy');const {data,error}=await CLOUD.sb.auth.refreshSession({refresh_token:r.sec});
    if(error||!data||!data.session){const m=String(error&&error.message||'');if(CLOUD.netErr(m)){$('#authErr').textContent=L('تعذّر الاتصال بالخادم — تحقق من الإنترنت وحاول مجدداً');return}
     this.off();$('#authErr').textContent=L('انتهت صلاحية الدخول بالبصمة أو الوجه — سجّل الدخول بكلمة المرور مرة واحدة');try{CLOG.add('biologin_stale',{m:m.slice(0,60)})}catch(e){}return}
    try{CLOG.add('biologin_ok',{})}catch(e){}$('#authErr').textContent='';await CLOUD.enter(data.session.user||data.user)}
@@ -3552,7 +3654,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.224',APP_BUILT='2026-12-21';
+const APP_VER='1.0.225',APP_BUILT='2026-12-21';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -8602,6 +8704,7 @@ async function deleteAccountSheet(){if(!CLOUD.on)return toastMsg('حذف الح�
    const {error}=await sb.rpc('delete_my_account');if(error)throw error;
    BLOGIN.full=1;BLOGIN.off();await CLOUD.signOut();CLOUD.applying=true;await DB.clearAll();ls.set('buddy_session',null);try{sessionStorage.setItem('buddy_deleted','1')}catch(e){}location.reload()}
   catch(err){btn.disabled=false;btn.textContent='حذف حسابي';toastMsg('تعذّر الحذف: '+(err.message||err))}}}
+Object.assign(EN,{'دردشة، مكالمات، قصص وكاميرا بفلاتر – في تطبيق واحد':'Chats, calls, stories and a filter camera – in one app','سجّل الدخول بكلمة المرور أولاً، ثم فعّل «الدخول بالبصمة أو الوجه» من الإعدادات':'Sign in with your password first, then turn on “Sign in with fingerprint” in Settings'});
 function legalHash(){const h=location.hash.slice(1);if(h==='privacy'||h==='terms')legalSheet(h)}
 addEventListener('hashchange',legalHash);
 Object.assign(SET,{privacy:()=>legalSheet('privacy'),terms:()=>legalSheet('terms'),delAcc:deleteAccountSheet});
