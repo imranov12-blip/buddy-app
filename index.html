@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-lFLiIVPFWRQ2RzvzKPz5yqyn8MNFU36zqFQTXmSKgm4='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-SLD+Qa/LVg0fAbPWTeluAd3YTXRXD3n3x34owpDzOVY='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3498,7 +3498,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.212',APP_BUILT='2026-12-15';
+const APP_VER='1.0.213',APP_BUILT='2026-12-21';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -4654,7 +4654,7 @@ const DUET={pend:null,cur:null,MAX:20,cols:['#2F80ED','#E8742C','#1F9D55','#9B51
   return `<div class="vd" data-vd="${escU(m.id)}"><div class="vdh"><button class="vdp" data-vdp="1" aria-label="${escU(L('تشغيل الحوار الصوتي'))}">${VNI.play}</button><div class="vdbar">${segs.map((x,i)=>`<span class="vdseg" data-vdi="${i}" style="flex:${Math.max(1,Math.round(+x.dur||1))};--c:${col(x.from)}"><i></i></span>`).join('')}</div><span class="vdt">${fmtDur(tot)}</span><button class="spd" data-spd="1" aria-label="سرعة التشغيل">${spdLabel(SPEED)}</button></div>`+
    `<div class="vdl">${segs.map((x,i)=>{const u=U(x.from);return `<div class="vdr" data-vdi="${i}" style="--c:${col(x.from)}"><span class="vdav">${av(u||{name:'?'},22)}</span><b class="nt">${esc(x.from===me().id?L('أنت'):(u?nk(u):''))}</b><small>${fmtDur(+x.dur||0)}</small>${i>0&&x.from===me().id?`<button class="vdx" data-vdx="${escU(x.id)}" aria-label="${escU(L('حذف مقطعي'))}">×</button>`:''}</div>`}).join('')}</div>`+
    `<div class="vdf">${btn}<button class="vdsv" data-vdsv="${escU(m.id)}">${I.download}<span>${esc(L('حفظ الحوار'))}</span></button></div>`+
-   `<div hidden>${segs.map((x,i)=>`<audio preload="none" data-vda-i="${i}" src="${escU(typeof x.data==='string'?x.data:'')}"></audio>`).join('')}</div></div>`},
+   `<div hidden>${segs.map((x,i)=>`<audio preload="none" data-vda-i="${i}" src="${escU(typeof x.data==='string'?(VNX.u[x.id]||x.data):'')}"></audio>`).join('')}</div></div>`},
  // rows of the chat: an answer is shown inside its first note, not as a bubble of its own
  top(all){const p=new Set();for(const m of all)if(m.type==='audio'&&!m.vj&&!m.deleted)p.add(m.id);return all.filter(m=>!(m.vj&&p.has(m.vj)))},
  take(){const p=this.pend;this.pend=null;return p},
@@ -4665,8 +4665,9 @@ const DUET={pend:null,cur:null,MAX:20,cols:['#2F80ED','#E8742C','#1F9D55','#9B51
  auds(el){return [...el.querySelectorAll('audio[data-vda-i]')]},
  async play(el,i,off){const id=el.dataset.vd;const m=findMsg(id);if(!m)return;const segs=[m,...this.parts(m)];const x=segs[i];if(!x)return this.done(el);
   if(needsDl(x)){if(!(await dlMsg(x)))return;renderMsgs();el=this.el(id);if(!el)return}
+  if(VNX.any(el,segs)&&!(await VNX.prep(el,segs)))return;
   const as=this.auds(el);const a=as[i];if(!a||!a.getAttribute('src'))return i+1<as.length?this.play(el,i+1,0):this.done(el);as.forEach(y=>{if(y!==a&&!y.paused)y.pause()});this.cur={id,i};soloPlay(a);a.playbackRate=SPEED;if(off!=null){try{a.currentTime=off}catch(e){}}
-  a.play().catch(()=>toastMsg('تعذّر تشغيل الرسالة الصوتية'));this.ui(el)},
+  a.play().catch(()=>{if(VNX.web(a.getAttribute('src'))&&!VNX.seen){VNX.seen=true;return this.play(el,i,off)}toastMsg('تعذّر تشغيل الرسالة الصوتية')});this.ui(el)},
  ui(el){const on=this.auds(el).some(a=>!a.paused);el.classList.toggle('on',on);const b=el.querySelector('.vdp');if(b){b.firstElementChild.outerHTML=on?VNI.pause:VNI.play}const i=this.cur&&this.cur.id===el.dataset.vd?this.cur.i:-1;el.querySelectorAll('.vdr').forEach((r,j)=>r.classList.toggle('cur',j===i))},
  tick(a){const el=a.closest('.vd');if(!el)return;const i=+a.dataset.vdaI;const m=findMsg(el.dataset.vd);const segs=m?[m,...this.parts(m)]:[];const d=isFinite(a.duration)&&a.duration>0?a.duration:(+(segs[i]||{}).dur||0);const p=d?Math.min(1,(a.currentTime||0)/d):0;
   el.querySelectorAll('.vdseg i').forEach((f,j)=>{f.style.width=(j<i?100:j===i?p*100:0)+'%'});let t=0;for(let j=0;j<i;j++)t+=+(segs[j]||{}).dur||0;const tx=el.querySelector('.vdt');if(tx)tx.textContent=fmtDur(t+(a.currentTime||0))},
@@ -4682,24 +4683,64 @@ const DUET={pend:null,cur:null,MAX:20,cols:['#2F80ED','#E8742C','#1F9D55','#9B51
  // the whole conversation as one sound file, with a short pause between voices
  async save(pid){const m=findMsg(pid);if(!m)return;const segs=[m,...this.parts(m)];toastMsg(L('جارٍ تجهيز الملف…'));
   try{for(const x of segs)if(needsDl(x)&&!(await dlMsg(x)))throw new Error('dl');const AC=window.AudioContext||window.webkitAudioContext;const sr=24000;const ac=new AC({sampleRate:sr});const bufs=[];
-   try{for(const x of segs){if(typeof x.data!=='string'||!x.data)continue;const ab=await (await fetch(x.data)).arrayBuffer();bufs.push(await ac.decodeAudioData(ab))}}finally{try{ac.close()}catch(e){}}
+   try{for(const x of segs){if(typeof x.data!=='string'||!x.data)continue;let sx=x.data;if(VNX.web(sx)&&VNX.bad())sx=await VNX.get(x.id,sx);const ab=await (await fetch(sx)).arrayBuffer();bufs.push(await ac.decodeAudioData(ab))}}finally{try{ac.close()}catch(e){}}
    if(!bufs.length)throw new Error('empty');const gap=Math.round(sr*.35);let n=0;for(const b of bufs)n+=b.length+gap;const pcm=new Int16Array(n);let o=0;
    for(const b of bufs){const c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):null;for(let i=0;i<b.length;i++){let v=c1?(c0[i]+c1[i])/2:c0[i];v=Math.max(-1,Math.min(1,v));pcm[o++]=v<0?v*32768:v*32767}o+=gap}
    const d=new Date(m.ts),p2=k=>String(k).padStart(2,'0');await saveFile(`Buddy-voice-${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.wav`,this.wav(pcm,sr));try{CLOG.add('duet_save',{n:segs.length})}catch(e){}}
   catch(e){toastMsg(L('تعذّر حفظ الحوار'))}},
  wav(pcm,sr){const b=new ArrayBuffer(44+pcm.length*2);const v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length*2,true);new Int16Array(b,44).set(pcm);return new Blob([b],{type:'audio/wav'})}};
-for(const [ev,f] of [['timeupdate','tick'],['ended','ended'],['play','ui'],['pause','ui']])document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches('.vd audio')){try{if(f==='ui'){const el=t.closest('.vd');if(el)DUET.ui(el)}else DUET[f](t)}catch(x){}}},true);
+for(const [ev,f] of [['timeupdate','tick'],['ended','ended'],['play','ui'],['pause','ui']])document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches('.vd audio')&&!t.dataset.vxs){try{if(f==='ui'){const el=t.closest('.vd');if(el)DUET.ui(el)}else DUET[f](t)}catch(x){}}},true);
 
-function vnHTML(m){return `<div class="aud vn" data-vn="${escU(m.id)}"><button class="vnb" data-vnp="1" aria-label="تشغيل الرسالة الصوتية">${VNI.play}<span class="vnmi">${I.mic}</span></button><div class="vnw"><div class="vnbars" data-vns="1">${vnBars(m)}</div><div class="vnmeta"><span class="vnt">${m.dur?fmtDur(m.dur):'0:00'}</span><button class="spd" data-spd="1" aria-label="سرعة التشغيل">${spdLabel(SPEED)}</button></div></div><audio preload="metadata" src="${escU(m.data||'')}"></audio></div>`}
+function vnHTML(m){return `<div class="aud vn" data-vn="${escU(m.id)}"><button class="vnb" data-vnp="1" aria-label="تشغيل الرسالة الصوتية">${VNI.play}<span class="vnmi">${I.mic}</span></button><div class="vnw"><div class="vnbars" data-vns="1">${vnBars(m)}</div><div class="vnmeta"><span class="vnt">${m.dur?fmtDur(m.dur):'0:00'}</span><button class="spd" data-spd="1" aria-label="سرعة التشغيل">${spdLabel(SPEED)}</button></div></div><audio preload="metadata" src="${escU(VNX.u[m.id]||m.data||'')}"></audio></div>`}
+// 1.0.213: iPhones (Safari and Chrome both run Apple's engine) can't play voice notes recorded on Android, which are WebM/Opus.
+// The phone turns such a note into a WAV once, keeps it for the session, and plays that instead.
+const VNX={u:{},p:{},sil:'',seen:false,logged:{},
+ ios(){const n=navigator;return /iPhone|iPad|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoints>1)},
+ cp(){if(this._cp==null){try{this._cp=document.createElement('audio').canPlayType('audio/webm; codecs="opus"')}catch(e){this._cp=''}}return this._cp},
+ web(s){return /^data:(audio|video)\/(webm|ogg)/i.test(s||'')},
+ bad(){return this.ios()||this.seen||this.cp()===''||!!window.__VNX_FORCE},
+ need(a){const s=a&&a.getAttribute('src');return !!s&&this.web(s)&&this.bad()},
+ log(k,o){const key=k+(o&&o.mt||'');if(this.logged[key]>2)return;this.logged[key]=(this.logged[key]||0)+1;try{CLOG.add(k,{...o,cp:this.cp(),ios:this.ios()?1:0})}catch(e){}},
+ silent(){if(!this.sil){try{this.sil=URL.createObjectURL(DUET.wav(new Int16Array(8000),8000))}catch(e){}}return this.sil},
+ // in the tap itself, so the phone lets this element play later
+ unlock(a){const s=this.silent();if(!s||!a.paused)return;try{a.dataset.vxs='1';a.src=s;const p=a.play();if(p&&p.then)p.then(()=>{try{a.pause()}catch(e){}},()=>{})}catch(e){}},
+ mix(b){const c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):null;const out=new Float32Array(b.length);for(let i=0;i<b.length;i++)out[i]=c1?(c0[i]+c1[i])/2:c0[i];return out},
+ async pcm(ab){
+  try{const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();try{const b=await ac.decodeAudioData(ab.slice(0));if(b&&b.length)return {f:this.mix(b),sr:b.sampleRate,how:'ac'}}finally{try{ac.close()}catch(e){}}}catch(e){}
+  const MB=await WCL.lib();const inp=new MB.Input({source:new MB.BufferSource(ab),formats:MB.ALL_FORMATS});const t=await inp.getPrimaryAudioTrack();if(!t)throw new Error('notrack');
+  if(t.canDecode&&!(await t.canDecode()))throw new Error('nodecode');const sink=new MB.AudioBufferSink(t);const parts=[];let n=0,sr=0;
+  for await(const w of sink.buffers()){const b=w.buffer;sr=sr||b.sampleRate;const f=this.mix(b);parts.push(f);n+=f.length}
+  if(!n)throw new Error('empty');const f=new Float32Array(n);let o=0;for(const p of parts){f.set(p,o);o+=p.length}return {f,sr,how:'mb'}},
+ async make(src){const t0=performance.now();const ab=await (await fetch(src)).arrayBuffer();const {f,sr,how}=await this.pcm(ab);
+  const k=sr>24000?Math.round(sr/24000):1;const n=Math.floor(f.length/k);const pcm=new Int16Array(n);
+  for(let i=0;i<n;i++){let v=0;for(let j=0;j<k;j++)v+=f[i*k+j];v=Math.max(-1,Math.min(1,v/k));pcm[i]=v<0?v*32768:v*32767}
+  const u=URL.createObjectURL(DUET.wav(pcm,Math.round(sr/k)));this.log('vn_fix',{how,ms:Math.round(performance.now()-t0),s:Math.round(n/(sr/k)*10)/10});return u},
+ get(id,src){if(this.u[id])return Promise.resolve(this.u[id]);return this.p[id]||(this.p[id]=this.make(src).then(u=>{this.u[id]=u;delete this.p[id];return u},e=>{delete this.p[id];throw e}))},
+ // swap the element to the WAV and start it
+ async swap(a,id,src){const u=await this.get(id,src);if(a.dataset.vxs){delete a.dataset.vxs;try{a.pause()}catch(e){}}a.src=u;a.dataset.vx='1';return u},
+ fail(e,src){this.log('vn_fix_fail',{m:String(e&&e.message||e).slice(0,120),mt:((src||'').match(/^data:([^;,]+)/)||[])[1]||''});toastMsg(L('تعذّر تشغيل الرسالة الصوتية على هذا الهاتف'))},
+ // a plain voice note
+ play(v,a){const id=v.dataset.vn;const src=a.getAttribute('src');if(this.u[id]){a.src=this.u[id];a.dataset.vx='1';a.playbackRate=SPEED;return a.play().catch(()=>toastMsg('تعذّر تشغيل الرسالة الصوتية'))}
+  this.unlock(a);if(!this.u[id])toastMsg(L('جارٍ تجهيز الرسالة الصوتية…'));
+  this.swap(a,id,src).then(()=>{a.playbackRate=SPEED;return a.play().catch(()=>toastMsg(L('اضغط مرة أخرى للتشغيل')))},e=>{if(a.dataset.vxs){delete a.dataset.vxs;try{a.pause()}catch(x){}}a.src=src;this.fail(e,src)})},
+ any(el,segs){return DUET.auds(el).some((a,i)=>segs[i]&&(this.need(a)||(!!this.u[segs[i].id]&&this.web(a.getAttribute('src')))))},
+ // every part of a voice conversation, before the first one starts
+ async prep(el,segs){const as=DUET.auds(el);const todo=[];as.forEach((a,i)=>{const x=segs[i];if(x&&this.need(a)&&!this.u[x.id])todo.push([a,x])});if(!todo.length){as.forEach((a,i)=>{const x=segs[i];if(x&&this.u[x.id]&&this.web(a.getAttribute('src'))){a.src=this.u[x.id];a.dataset.vx='1'}});return true}
+  todo.forEach(([a])=>this.unlock(a));toastMsg(L('جارٍ تجهيز الرسالة الصوتية…'));
+  try{for(const [a,x] of todo)await this.swap(a,x.id,x.data);as.forEach((a,i)=>{const x=segs[i];if(x&&this.u[x.id]&&this.web(a.getAttribute('src'))){a.src=this.u[x.id];a.dataset.vx='1'}});return true}
+  catch(e){todo.forEach(([a,x])=>{if(a.dataset.vxs){delete a.dataset.vxs;try{a.pause()}catch(y){}a.src=x.data}});this.fail(e,todo[0][1].data);return false}}};
+// a note that fails to load says why, once per kind, and turns on the WAV path for the rest of the session
+document.addEventListener('error',e=>{const t=e.target;if(!t||!t.matches||!t.matches('.vn audio,.vd audio'))return;if(t.dataset.vxs)return;const s=t.getAttribute('src')||'';if(VNX.web(s))VNX.seen=true;
+ VNX.log('vn_err',{code:t.error&&t.error.code||0,mt:(s.match(/^data:([^;,]+)/)||[])[1]||s.slice(0,5),vx:t.dataset.vx?1:0})},true);
 const VN={dur(a){const v=a.closest('.vn');const m=v&&findMsg(v.dataset.vn);return isFinite(a.duration)&&a.duration>0?a.duration:(m&&m.dur)||0},
  sync(a){const v=a.closest('.vn');if(!v)return;const d=this.dur(a),ct=a.currentTime||0;const p=d?Math.min(1,ct/d):0;const bars=v.querySelectorAll('.vnbars i');const k=Math.round(p*bars.length);bars.forEach((b,i)=>b.classList.toggle('on',i<k));const t=v.querySelector('.vnt');if(t)t.textContent=fmtDur(!a.paused||ct>0?ct:d)},
  ui(a,on){const v=a.closest('.vn');if(!v)return;v.classList.toggle('on',on);const b=v.querySelector('.vnb');if(b){b.firstElementChild.outerHTML=on?VNI.pause:VNI.play;b.setAttribute('aria-label',on?'إيقاف مؤقت':'تشغيل الرسالة الصوتية')}},
- toggle(v){const a=v.querySelector('audio');if(!a||!a.getAttribute('src'))return;if(a.paused){a.playbackRate=SPEED;a.play().catch(()=>toastMsg('تعذّر تشغيل الرسالة الصوتية'))}else a.pause()},
+ toggle(v){const a=v.querySelector('audio');if(!a||!a.getAttribute('src'))return;if(a.paused){if(VNX.need(a)||VNX.u[v.dataset.vn])return VNX.play(v,a);a.playbackRate=SPEED;a.play().catch(()=>{if(VNX.web(a.getAttribute('src'))&&!VNX.seen){VNX.seen=true;return VNX.play(v,a)}toastMsg('تعذّر تشغيل الرسالة الصوتية')})}else a.pause()},
  seek(v,e){const a=v.querySelector('audio'),bar=v.querySelector('.vnbars');if(!a||!bar)return;const r=bar.getBoundingClientRect();const f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));const d=this.dur(a);if(d){try{a.currentTime=f*d}catch(x){}}this.sync(a);if(a.paused)this.toggle(v)}};
 function soloPlay(t){document.querySelectorAll('audio,#snapVid').forEach(a=>{if(a!==t&&!a.paused){try{a.pause()}catch(e){}}})}
-document.addEventListener('play',e=>{const t=e.target;if(!t||!t.matches)return;if(t.matches('.vn audio,#snapAudio,#snapVid'))soloPlay(t);if(t.matches('.vn audio'))VN.ui(t,true)},true);
-['pause','ended'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches('.vn audio')){VN.ui(t,false);if(ev==='ended'){try{t.currentTime=0}catch(x){}}VN.sync(t)}},true));
-['timeupdate','loadedmetadata','durationchange'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches('.vn audio'))VN.sync(t)},true));
+document.addEventListener('play',e=>{const t=e.target;if(!t||!t.matches)return;if(t.matches('.vn audio,#snapAudio,#snapVid'))soloPlay(t);if(t.matches('.vn audio')&&!t.dataset.vxs)VN.ui(t,true)},true);
+['pause','ended'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches('.vn audio')&&!t.dataset.vxs){VN.ui(t,false);if(ev==='ended'){try{t.currentTime=0}catch(x){}}VN.sync(t)}},true));
+['timeupdate','loadedmetadata','durationchange'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches('.vn audio')&&!t.dataset.vxs)VN.sync(t)},true));
 function bodyOf(c,m){if(m.deleted)return `<span class="del">🚫 ${m.from===me().id?'حذفت هذه الرسالة':'تم حذف هذه الرسالة'}</span>`;
  if(needsDl(m)&&['image','audio','video','doc'].includes(m.type))return (m.fwd?FWDL:'')+dlBox(m);
  if(m.cap)return capHTML(c,m);if(m.meet&&m.meet.at)return MTG.card(c,m);const fw=m.fwd?FWDL:'';if(m.type==='video'&&m.vstk)return fw+vstkHTML(m);if(['video','doc','contact','location'].includes(m.type))return fw+attBody(c,m);
