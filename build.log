@@ -1,0 +1,69 @@
+
+Welcome to Gradle 8.9!
+
+Here are the highlights of this release:
+ - Enhanced Error and Warning Messages
+ - IDE Integration Improvements
+ - Daemon JVM Information
+
+For more details see https://docs.gradle.org/8.9/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preBetaReleaseBuild UP-TO-DATE
+> Task :app:mergeBetaReleaseJniLibFolders
+> Task :app:mergeBetaReleaseNativeLibs NO-SOURCE
+> Task :app:stripBetaReleaseDebugSymbols NO-SOURCE
+> Task :app:extractBetaReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeBetaReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:mergeBetaReleaseArtProfile
+> Task :app:desugarBetaReleaseFileDependencies
+> Task :app:generateBetaReleaseBuildConfig
+> Task :app:javaPreCompileBetaRelease
+> Task :app:checkBetaReleaseAarMetadata
+> Task :app:generateBetaReleaseResValues
+> Task :app:processBetaReleaseGoogleServices
+> Task :app:mapBetaReleaseSourceSetPaths
+> Task :app:generateBetaReleaseResources
+> Task :app:packageBetaReleaseResources
+> Task :app:mergeBetaReleaseResources
+> Task :app:createBetaReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksBetaRelease
+> Task :app:parseBetaReleaseLocalResources
+> Task :app:processBetaReleaseMainManifest
+> Task :app:processBetaReleaseManifest
+> Task :app:processBetaReleaseManifestForPackage
+> Task :app:checkBetaReleaseDuplicateClasses
+> Task :app:mergeBetaReleaseStartupProfile
+> Task :app:processBetaReleaseResources
+> Task :app:mergeExtDexBetaRelease
+
+> Task :app:compileBetaReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderBetaRelease
+> Task :app:mergeBetaReleaseGlobalSynthetics
+> Task :app:mergeBetaReleaseShaders
+> Task :app:compileBetaReleaseShaders NO-SOURCE
+> Task :app:generateBetaReleaseAssets UP-TO-DATE
+> Task :app:mergeBetaReleaseAssets
+> Task :app:compressBetaReleaseAssets
+> Task :app:extractBetaReleaseVersionControlInfo
+> Task :app:processBetaReleaseJavaRes NO-SOURCE
+> Task :app:collectBetaReleaseDependencies
+> Task :app:optimizeBetaReleaseResources
+> Task :app:sdkBetaReleaseDependencyData
+> Task :app:writeBetaReleaseAppMetadata
+> Task :app:writeBetaReleaseSigningConfigVersions
+> Task :app:mergeBetaReleaseJavaResource
+> Task :app:mergeDexBetaRelease
+> Task :app:compileBetaReleaseArtProfile
+> Task :app:packageBetaRelease
+> Task :app:createBetaReleaseApkListingFileRedirect
+> Task :app:assembleBetaRelease
+
+BUILD SUCCESSFUL in 1m 9s
+39 actionable tasks: 39 executed
+exit=0
