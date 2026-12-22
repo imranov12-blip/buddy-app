@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-XpBBZqVccmjhQZ4kBOaa+q8xDhU4efzSSZbJrJ4O0Dc='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-aYmiL76hTxBBmFSDp7WXMh/Ii+WdU3myyGQumEHjthE='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3659,7 +3659,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.228',APP_BUILT='2026-12-22';
+const APP_VER='1.0.229',APP_BUILT='2026-12-22';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -3775,10 +3775,11 @@ function pvNav(){const pv=$('#pv');const on=!!pv&&!pv.classList.contains('hide')
 {const mo=new MutationObserver(pvNav);document.querySelectorAll('section.full,#main').forEach(x=>mo.observe(x,{attributes:true,attributeFilter:['class']}))}
 /* 1.0.135: account state (suspend/ban) and verification requests */
 const VCAT={public:'شخصية عامة',creator:'صانع محتوى',brand:'علامة تجارية أو شركة',media:'جهة إعلامية',other:'أخرى'};
+const PCOLS='id,username,name,bio,status,avatar_ref,color,private,created_at,verified,verified_label';
 const ACCT={
  st(){const a=S.me&&S.me.acct;if(!a)return 'active';if(a.s==='banned')return 'banned';if(a.s==='suspended'&&(!a.until||a.until>Date.now()))return 'suspended';return 'active'},
  msg(){const a=S.me&&S.me.acct||{};const d=a.until?new Date(a.until).toLocaleString(LANG==='ar'?'ar':'en',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'';return (d?(LANG==='ar'?'حتى ':'Until ')+d:(LANG==='ar'?'حتى إشعار آخر':'Until further notice'))+(a.why?' · '+a.why:'')},
- block(){const s=this.st();if(s==='active')return false;toastMsg(s==='banned'?L('تم حظر حسابك'):L('حسابك موقوف مؤقتاً، ولا يمكنك النشر أو التعليق الآن'));return true},
+ block(){const s=this.st();if(s==='active')return false;toastMsg(s==='banned'?L('تم حظر حسابك'):L('حسابك موقوف مؤقتاً، ولا يمكنك النشر أو التعليق أو إرسال الرسائل الآن'));return true},
  gate(){const ban=!!S.me&&this.st()==='banned';let o=$('#banOv');
   if(ban&&!o){o=document.createElement('div');o.id='banOv';const why=S.me.acct.why;
    o.innerHTML=`<div class="bnc"><span class="bni">${I.block}</span><h2>تم حظر حسابك</h2><p>أوقف فريق Buddy هذا الحساب لمخالفته قواعد الاستخدام.</p>${why?`<p class="bnw nt">${esc(why)}</p>`:''}<p>إذا كنت ترى أن هذا خطأ، تواصل مع فريق Buddy.</p><button class="btn" data-x="out">تسجيل الخروج</button></div>`;
@@ -3903,7 +3904,7 @@ queueMicrotask(()=>Object.assign(EN,{'للمؤثرين ومن تختارهم ا�
  'في السنة':'per year','في الشهر':'per month','شروط الاشتراك':'Requirements','صورة هوية سارية أو سجل تجاري للتحقق من صاحب الحساب.':'A valid ID or commercial register to confirm the account owner.','حساب بلا مخالفات لقواعد Buddy.':'No breaches of Buddy’s rules.','بعد التوثيق لا يتغيّر الاسم إلا بمراجعة جديدة.':'After verification the name only changes with a new review.','اشترك الآن':'Subscribe now','اطلب الاشتراك':'Request subscription','لا يُخصم أي مبلغ الآن. يراجع فريق Buddy طلبك أولاً، ويمكنك سحبه في أي وقت.':'Nothing is charged now. The Buddy team reviews your request first, and you can withdraw it any time.',
  'طلب Buddy Pro':'Buddy Pro request','الخطة السنوية':'Yearly plan','الخطة الشهرية':'Monthly plan','اختر الوثيقة التي ستتحقق بها من حسابك':'Pick the document you’ll verify with','هوية شخصية أو جواز سفر':'ID card or passport','سجل تجاري':'Commercial register','اختر صورة الوثيقة':'Pick a photo of the document','نبذة عنك أو عن نشاطك':'A short bio about you or your work','اختر نوع الوثيقة':'Pick the document type','أرفق صورة الوثيقة':'Attach a photo of the document','اكتب نبذة قصيرة عنك':'Write a short bio','تم إرسال طلب Buddy Pro ✓':'Buddy Pro request sent ✓'}));
 queueMicrotask(()=>Object.assign(EN,{'لوحة التحكم':'Admin panel','إدارة المستخدمين والتوثيق والبلاغات':'Users, verification and reports','حسابك موثّق':'Your account is verified','طلب توثيق الحساب':'Request verification','اطلب الشارة الزرقاء لحسابك':'Request the blue badge for your account','الشارة الزرقاء ظاهرة في ملفك':'The blue badge shows on your profile','حسابك موقوف مؤقتاً':'Your account is suspended',
- 'تم حظر حسابك':'Your account has been banned','حسابك موقوف مؤقتاً، ولا يمكنك النشر أو التعليق الآن':'Your account is suspended, so you can’t post or comment right now','أوقف فريق Buddy هذا الحساب لمخالفته قواعد الاستخدام.':'The Buddy team suspended this account for breaking the rules of use.','إذا كنت ترى أن هذا خطأ، تواصل مع فريق Buddy.':'If you think this is a mistake, contact the Buddy team.','تسجيل الخروج':'Log out',
+ 'تم حظر حسابك':'Your account has been banned','حسابك موقوف مؤقتاً، ولا يمكنك النشر أو التعليق أو إرسال الرسائل الآن':'Your account is suspended, so you can’t post, comment or send messages right now','أوقف فريق Buddy هذا الحساب لمخالفته قواعد الاستخدام.':'The Buddy team suspended this account for breaking the rules of use.','إذا كنت ترى أن هذا خطأ، تواصل مع فريق Buddy.':'If you think this is a mistake, contact the Buddy team.','تسجيل الخروج':'Log out',
  'طلب التوثيق':'Verification request','طلبك قيد المراجعة':'Your request is under review','سحب الطلب':'Withdraw request','تظهر الشارة الزرقاء بجانب اسمك في ملفك الشخصي.':'The blue badge shows next to your name on your profile.','الشارة الزرقاء تعني أن الحساب حقيقي ويمثّل صاحبه. اختر الفئة الأقرب لحسابك.':'The blue badge means the account is real and represents its owner. Pick the category closest to your account.',
  'شخصية عامة':'Public figure','صانع محتوى':'Content creator','علامة تجارية أو شركة':'Brand or company','جهة إعلامية':'Media outlet','أخرى':'Other','إرسال الطلب':'Send request','جارٍ التحميل…':'Loading…',
  'طلب التوثيق متاح للحسابات السحابية':'Verification is available for cloud accounts','تعذّر الاتصال، حاول لاحقاً':'Couldn’t connect, try again later','تعذّر سحب الطلب':'Couldn’t withdraw the request','تم سحب طلب التوثيق':'Verification request withdrawn','اختر فئة الحساب':'Pick an account category','اكتب الرابط كاملاً ويبدأ بـ https://':'Enter the full link starting with https://','لديك طلب قيد المراجعة':'You already have a request under review','تعذّر إرسال الطلب، حاول لاحقاً':'Couldn’t send the request, try again later','تم إرسال طلب التوثيق ✓':'Verification request sent ✓'}));
@@ -4765,7 +4766,7 @@ const PRES={T:75000,beatT:0,watchT:0,
  async beat(){if(!S.me||this.hidden()||document.visibilityState!=='visible')return;me().lastSeen=Date.now();try{await CLOUD.rput('users',me())}catch(e){}this.send(me().lastSeen)},
  // the other person's status in the open chat, refreshed every 25 s
  async watch(){const c=chatById(S.open);const o=c&&c.type==='dm'&&other(c);if(!o||o.bot||!CLOUD.on||!isU(o.id)||document.visibilityState!=='visible')return;
-  try{const {data}=await CLOUD.sb.from('profiles').select('last_seen,name,avatar_ref,status,bio').eq('id',o.id).maybeSingle();if(data){const ls2=data.last_seen?Date.parse(data.last_seen):0;const ch=(data.avatar_ref||null)!==(o.avatar||null)||(data.name&&data.name!==o.name)||(data.status||'')!==(o.status||'')||(data.bio||'')!==(o.bio||'');if(ls2!==(o.lastSeen||0)||ch){o.lastSeen=ls2;if(ch){o.avatar=data.avatar_ref||null;if(data.name)o.name=data.name;o.status=data.status||'';o.bio=data.bio||''}try{await CLOUD.rput('users',o)}catch(e){}if(S.open===c.id)renderChatTop()}}}catch(e){}},
+  try{const {data}=await CLOUD.sb.from('profiles').select('name,avatar_ref,status,bio').eq('id',o.id).maybeSingle();if(data){{const S2=await CLOUD.seenOf([o.id]);data.last_seen=S2[o.id]!==undefined?S2[o.id]:(o.lastSeen?new Date(o.lastSeen).toISOString():null)}const ls2=data.last_seen?Date.parse(data.last_seen):0;const ch=(data.avatar_ref||null)!==(o.avatar||null)||(data.name&&data.name!==o.name)||(data.status||'')!==(o.status||'')||(data.bio||'')!==(o.bio||'');if(ls2!==(o.lastSeen||0)||ch){o.lastSeen=ls2;if(ch){o.avatar=data.avatar_ref||null;if(data.name)o.name=data.name;o.status=data.status||'';o.bio=data.bio||''}try{await CLOUD.rput('users',o)}catch(e){}if(S.open===c.id)renderChatTop()}}}catch(e){}},
  start(){clearInterval(this.beatT);clearInterval(this.watchT);this.beatT=setInterval(()=>this.beat(),30000);this.watchT=setInterval(()=>{this.watch();const c=chatById(S.open);if(c&&c.type==='dm')renderChatTop()},25000);this.beat()}};
 document.addEventListener('visibilitychange',()=>{if(!S.me)return;if(document.visibilityState==='visible'){PRES.beat();PRES.watch()}else if(!PRES.hidden()){me().lastSeen=Date.now()-PRES.T;PRES.send(me().lastSeen)}});
 addEventListener('pagehide',()=>{if(S.me&&!PRES.hidden())PRES.send(Date.now()-PRES.T)});
@@ -5106,7 +5107,7 @@ function chatInfo(){const c=chatById(S.open);if(c.type==='channel')return channe
   c.members.map(U).filter(Boolean).map(u=>`<div class="opt">${av(u,40)}<span style="flex:1">${u.id===me().id?'أنت':esc(nk(u))}<small style="display:block;color:var(--mut);font-size:13px">${esc(u.status||'')}</small></span>${c.admin===u.id?'<span class="tag">المشرف</span>':''}</div>`).join('')+`<button class="opt" data-x="a">${I.addu} إضافة أعضاء</button>`,e=>{if(e.target.closest('[data-x]'))groupSheet(c.id)})}
 function mediaSheet(){const im=msgsOf(S.open).filter(m=>m.type==='image'&&!m.deleted);sheet(`<h3>الوسائط</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 12px">${im.map(m=>`<img src="${escU(m.data)}" data-iv="${escU(m.id)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px" alt="">`).join('')||'<p style="color:var(--mut)">لا توجد صور</p>'}</div>`,e=>{const i=e.target.closest('[data-iv]');if(i){closeSheet();showImg(i.src)}})}
 
-async function sendMsg(o,chatId=S.open){const c=chatById(chatId);if(!c)return;
+async function sendMsg(o,chatId=S.open){const c=chatById(chatId);if(!c)return;if(CLOUD.on&&ACCT.st()!=='active'){ACCT.block();return}
  const m=mk(c.id,me().id,o.type,{...o});if(S.replyTo&&chatId===S.open){m.replyTo=S.replyTo;if(S.replyMany?.length>1)m.replyMany=S.replyMany.slice(0,MAXRQ);S.replyTo=null;S.replyMany=null;$('#replyBar').classList.add('hide')}
  if(c.ephemeral>0)m.expiresAt=Date.now()+c.ephemeral*1000;
  // real (non-bot) members get it delivered when they next log in
@@ -9153,7 +9154,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   finally{this.connecting=false}},
  // reconnect quietly: 2s, 5s, 10s, then every 20s; warn only if still offline after ~15s
  retryLater(){if(this.retryPending)return;this.retryPending=1;this.fails=(this.fails||0)+1;if(document.visibilityState!=='visible')this.offSince=0;else if(!this.offSince)this.offSince=Date.now();
-  if(!this.warned&&this.offSince&&Date.now()-this.offSince>15000){this.warned=1;toastMsg(navigator.onLine===false?'لا يوجد اتصال بالإنترنت — ستتم المزامنة عند عودته':'جارٍ إعادة الاتصال بالخادم…')}
+  let inCall=false;try{inCall=(CALL.st&&CALL.st.state==='active')||!!(GCALL.st&&Object.values(GCALL.st.peers||{}).some(p=>p.pc&&p.pc.connectionState==='connected'))}catch(e){}
+  if(!this.warned&&!inCall&&this.offSince&&Date.now()-this.offSince>15000){this.warned=1;toastMsg(navigator.onLine===false?'لا يوجد اتصال بالإنترنت — ستتم المزامنة عند عودته':'جارٍ إعادة الاتصال بالخادم…')}
   clearTimeout(this.retryT);const d=[2000,5000,10000][this.fails-1]||20000;this.retryT=setTimeout(()=>{this.retryPending=0;this.tryNow()},d);
   if(!this.retryOn){this.retryOn=1;addEventListener('online',()=>this.tryNow());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this.tryNow();else{this.offSince=0;this.warned=0}})}},
  tryNow(){if(this.live||!this.on||document.visibilityState!=='visible')return;this.retryPending=0;clearTimeout(this.retryT);const c=this.cfg();if(c)this.connect(c,true)},
@@ -9168,10 +9170,10 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    else{const {data,error}=await this.sb.auth.signInWithPassword({email,password:pass});if(error)return err(ar(error.message));await this.enter(data.user)}}
   finally{$('#aGo').disabled=false;$('#aGo').textContent=goTxt}},
  async oauth(prov){if(!this.sb)return toastMsg('الخادم السحابي غير متاح');const {error}=await this.sb.auth.signInWithOAuth({provider:prov==='apple'?'apple':'google',options:{redirectTo:location.origin+location.pathname}});if(error)toastMsg(error.message)},
- async enter(au,resumed){this.user=au;let p=null;this.osLogged=0;this.synced=0;if(resumed&&S.chats&&S.chats.length&&!this.live){this.early=1;Promise.resolve(this.poll(true)).finally(()=>{this.early=0})}for(let i=0;i<6&&!p;i++){const r=await this.sb.from('profiles').select('*').eq('id',au.id).maybeSingle();p=r.data;if(r.error&&this.netErr(r.error)&&resumed)break;if(!p)await new Promise(r=>setTimeout(r,500))}
+ async enter(au,resumed){this.user=au;let p=null;this.osLogged=0;this.synced=0;if(resumed&&S.chats&&S.chats.length&&!this.live){this.early=1;Promise.resolve(this.poll(true)).finally(()=>{this.early=0})}for(let i=0;i<6&&!p;i++){const r=await this.sb.from('profiles').select(PCOLS).eq('id',au.id).maybeSingle();p=r.data;if(r.error&&this.netErr(r.error)&&resumed)break;if(!p)await new Promise(r=>setTimeout(r,500))}
   if(p)this.profSig=[p.name,p.avatar_ref||'',p.status||'',p.bio||'',p.color|0].join('|');
   if(!p){if(resumed){this.retryLater();return}toastMsg('تعذّر تحميل الملف الشخصي من الخادم');return}
-  this.on=true;this.applying=true;try{const old=await DB.get('users',au.id);const u=this.userFrom(p,old);u.pin=(await this.sb.rpc('my_pin')).data||u.pin;
+  this.on=true;this.applying=true;try{const old=await DB.get('users',au.id);try{const ma=(await this.sb.rpc('my_acct')).data;if(ma)p={...p,...ma}}catch(e){}const u=this.userFrom(p,old);u.pin=(await this.sb.rpc('my_pin')).data||u.pin;
    const s=(await this.sb.from('user_settings').select('*').eq('user_id',au.id).maybeSingle()).data;u.settings={...(u.settings||{receipts:true,bbm:false,defTimer:0}),...(s?{receipts:s.receipts,bbm:s.bbm,defTimer:s.def_timer}:{})};if(s&&s.nicknames&&typeof s.nicknames==='object'&&Object.keys(s.nicknames).length)u.settings.nicks=s.nicknames;if(s&&s.notif&&typeof s.notif==='object'&&Object.keys(s.notif).length)u.settings.notif=s.notif;
    u.links=au.app_metadata?.provider&&au.app_metadata.provider!=='email'?{[au.app_metadata.provider==='apple'?'apple':'google']:{sub:au.id,email:au.email}}:u.links;await CLOUD.rput('users',u);S.me=u}finally{this.applying=false}
   if(!resumed)await start(S.me,true);else{S.users[au.id]=S.me;render()}
@@ -9179,9 +9181,10 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   this.tl=Date.now();if(!this.rtOk&&!this.pollT)this.pollT=setInterval(()=>this.poll(),2500);if(resumed)this.poll(true);await this.run(()=>this.pull(!resumed));this.tp=Date.now();this.synced=1;await this.listen();clearInterval(this.presence);this.presence=setInterval(()=>{if(typeof PRES!=='undefined'&&PRES.hidden())return;this.run(()=>this.sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',this.user.id))},120000)},
  async signOut(){if(!this.on)return;clearInterval(this.pollT);this.pollT=null;try{const reg=await navigator.serviceWorker?.getRegistration?.();const sub=await reg?.pushManager?.getSubscription();if(sub&&this.sb){await this.sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}this.on=false;this.live=false;this.dirty.clear();clearTimeout(this.ft);clearTimeout(this.retryT);clearInterval(this.presence);for(const c of this.chans)try{this.sb.removeChannel(c)}catch(e){}this.chans=[];this.peer={};const bi=BLOGIN.info();if(!BLOGIN.full&&bi&&this.user&&bi.uid===this.user.id&&BLOGIN.on()){try{const ses=(await this.sb.auth.getSession()).data?.session;if(ses)BLOGIN.sealTok(bi.uid,ses.refresh_token);await this.sb.auth._removeSession()}catch(e){try{await this.sb.auth.signOut({scope:'local'})}catch(e2){}}}else{if(bi&&this.user&&bi.uid===this.user.id)BLOGIN.off();try{await this.sb.auth.signOut({scope:'local'})}catch(e){}}BLOGIN.full=0},
  userFrom(p,old){return {...(old||{}),id:p.id,name:p.name,username:p.username,status:p.status||'',bio:p.bio||'',avatar:p.avatar_ref||null,color:p.color||0,private:!!p.private,
-  createdAt:Date.parse(p.created_at),lastSeen:p.last_seen?Date.parse(p.last_seen):0,cloud:1,follows:old?.follows||[],settings:old?.settings,
-  verified:!!p.verified,vlabel:p.verified_label||'',acct:{s:p.acct_state||'active',until:p.state_until?Date.parse(p.state_until):0,why:p.state_reason||''}}},
+  createdAt:Date.parse(p.created_at),lastSeen:p.last_seen!==undefined?(p.last_seen?Date.parse(p.last_seen):0):(old?.lastSeen||0),cloud:1,follows:old?.follows||[],settings:old?.settings,
+  verified:!!p.verified,vlabel:p.verified_label||'',acct:p.acct_state!==undefined?{s:p.acct_state||'active',until:p.state_until?Date.parse(p.state_until):0,why:p.state_reason||''}:(old?.acct||{s:'active',until:0,why:''})}},
  /* ---- helpers ---- */
+ async seenOf(ids){const out={};ids=[...new Set(ids)].filter(isU);for(let i=0;i<ids.length;i+=300){try{const {data,error}=await this.sb.rpc('seen_of',{p_ids:ids.slice(i,i+300)});if(error)return out;Object.assign(out,data||{})}catch(e){return out}}return out},
  async chunk(tbl,col,ids,sel='*'){const out=[];ids=[...ids];for(let i=0;i<ids.length;i+=150){const {data,error}=await this.sb.from(tbl).select(sel).in(col,ids.slice(i,i+150));if(error)throw error;out.push(...data)}return out},
  toBlob(d){if(d instanceof Blob)return d;const [h,b]=d.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime})},
  toData(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)})},
@@ -9201,7 +9204,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  async down(bucket,path,kind){try{const {data,error}=await this.sb.storage.from(bucket).download(path);if(error||!data)return null;return kind==='blob'?data:await this.toData(data)}catch(e){return null}},
  ts:x=>x?Date.parse(x):undefined,
  /* ---- PULL: server → local ---- */
- async pull(first){if(!this.on&&!first)return;const me=this.user.id,sb=this.sb;const newMsgs=[],lazy=[];
+ async pull(first){if(!this.on&&!first)return;const me=this.user.id,sb=this.sb;const newMsgs=[],lazy=[];const t0=Date.now();const light=!first&&!this.forceFull&&this.lastFull&&t0-this.lastFull<1800000&&this.lastPullAt;this.forceFull=0;const since=light?new Date(this.lastPullAt-600000).toISOString():null;
   // 1.0.159: stories and Buds are asked for at the same time as the chats, not one after the other
   const SRP=(async()=>{
   const stories=(await sb.from('stories').select('*').gt('expires_at',new Date().toISOString())).data||[];const sv=await this.chunk('story_views','story_id',stories.map(s=>s.id));let sl=null;try{sl=await this.chunk('story_likes','story_id',stories.map(s=>s.id))}catch(e){}
@@ -9214,17 +9217,17 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   const chatIds=new Set([...mem.map(x=>x.chat_id),...chs.map(x=>x.id)]);
   const chats=[...chs.filter(c=>chatIds.has(c.id)),...await this.chunk('chats','id',[...chatIds].filter(id=>!chs.some(c=>c.id===id)))];
   const members=await this.chunk('chat_members','chat_id',chatIds);const gcards=chatIds.size?await this.chunk('group_cards','chat_id',chatIds).catch(()=>[]):[];
-  const msgs=chatIds.size?(await sb.from('messages').select('*').in('chat_id',[...chatIds].slice(0,150)).order('created_at',{ascending:false}).limit(1500)).data||[]:[];
+  const msgs=chatIds.size?(await (light?sb.from('messages').select('*').in('chat_id',[...chatIds].slice(0,150)).gt('created_at',since):sb.from('messages').select('*').in('chat_id',[...chatIds].slice(0,150))).order('created_at',{ascending:false}).limit(1500)).data||[]:[];
   const mids=msgs.map(m=>m.id);const [rc,rx,po,pv,mv,so]=await Promise.all(['receipts','reactions','poll_options','poll_votes','message_views','snap_opens'].map(t=>this.chunk(t,'message_id',mids)));
   const {stories,sv,sl,rq,reels,reelsOk,rids,lk,cm,rp,cml}=await SRP;
   const uids=new Set([me,...ct.map(x=>x.other_id),...fo.flatMap(x=>[x.follower_id,x.followee_id]),...frq.flatMap(x=>[x.from_id,x.to_id]),...frr.flatMap(x=>[x.from_id,x.to_id]),
    ...members.map(x=>x.user_id),...msgs.map(m=>m.sender_id).filter(Boolean),...stories.map(s=>s.user_id),...reels.map(r=>r.user_id),...cm.map(x=>x.user_id),...lk.map(x=>x.user_id),...(sl||[]).map(x=>x.user_id),...rp.map(x=>x.user_id)]);
-  const sug=(await sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(30)).data||[];
-  const profs=[...sug,...await this.chunk('profiles','id',[...uids].filter(id=>!sug.some(p=>p.id===id)))];
+  const sug=(await sb.from('profiles').select(PCOLS).order('created_at',{ascending:false}).limit(30)).data||[];
+  const profs=[...sug,...await this.chunk('profiles','id',[...uids].filter(id=>!sug.some(p=>p.id===id)),PCOLS)];const SEEN=await this.seenOf(profs.map(p=>p.id));let MA=null;try{MA=(await sb.rpc('my_acct')).data}catch(e){}
   this.applying=true;try{
    // users + social graph
    const grp=(a,k)=>{const m={};for(const x of a)(m[x[k]]||=[]).push(x);return m};const folBy=grp(fo,'follower_id'),fReqTo=grp(frq,'to_id'),rReqTo=grp(frr,'to_id');
-   for(const p of profs){const old=S.users[p.id]||await DB.get('users',p.id);const u=this.userFrom(p,old);
+   for(let p of profs){if(SEEN[p.id]!==undefined)p={...p,last_seen:SEEN[p.id]};if(p.id===me&&MA)p={...p,...MA};const old=S.users[p.id]||await DB.get('users',p.id);const u=this.userFrom(p,old);
     if(p.id===me){Object.assign(u,{pin:S.me?.pin||old?.pin,settings:S.me?.settings||old?.settings,links:S.me?.links||old?.links});
       // a change of your own profile is still on its way to the server: keep what you just chose
       if((this.profPend&&Date.now()-this.profPend<90000)||this.dirty.has('users|'+me)){const L=S.me||old;if(L)Object.assign(u,{name:L.name,status:L.status,bio:L.bio,avatar:L.avatar,color:L.color,private:L.private})}u.follows=[...(old?.follows||[]).filter(x=>!isU(x)),...FINT.merge(me,'f',(folBy[me]||[]).map(x=>x.followee_id))];
@@ -9284,7 +9287,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   }finally{this.applying=false}
   try{SRV.load(sb)}catch(e){}
   if(S.me){if(!first)for(const m of newMsgs)await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud',cu:1});await onSync({t:'reload',tab:'cloud'});await onSync({t:'reels',tab:'cloud'})}
-  this.last=Date.now()},
+  this.last=Date.now();this.lastPullAt=t0;if(!light)this.lastFull=t0;try{if(this.lastFull===t0||!this._pl||t0-this._pl>600000){this._pl=t0;CLOG.add('pull',{light:light?1:0,m:msgs.length,ms:Date.now()-t0})}}catch(e){}},
  async fresh(){if(!this.sb)return null;if(this.freshP)return this.freshP;this.freshP=(async()=>{try{let {data}=await this.sb.auth.getSession();let ses=data?.session;
    if(ses&&ses.expires_at&&ses.expires_at*1000-Date.now()<300000){try{const r=await this.sb.auth.refreshSession();if(r.data?.session){ses=r.data.session;DIAG.add('token refreshed')}else if(r.error)DIAG.add('refresh '+r.error.message)}catch(e){DIAG.add('refresh '+(e&&e.message||e))}}
    if(ses){this.tok=ses.access_token;this.tokExp=(ses.expires_at||0)*1000;try{this.sb.realtime?.setAuth?.(ses.access_token)}catch(e){}}return ses}catch(e){DIAG.add('fresh '+(e&&e.message||e));return null}finally{setTimeout(()=>this.freshP=null,0)}})();return this.freshP},
@@ -9504,8 +9507,8 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
    else{const r=await sb.from(kind==='f'?'friend_requests':'follow_requests').delete().match({from_id:id,to_id:me});if(r.error)throw r.error}return 'ok'};
   if(!this.live||!sb){this.run(doIt);return 'queued'}
   try{const r=await doIt();this.run(()=>this.pull());return r}catch(e){if(this.netErr(e)){this.run(doIt);this.live=false;this.retryLater();return 'queued'}console.warn('cloud answer',e);return 'err'}},
- async fetchUsers(ids){if(!this.live||!this.sb||this.fetchingU)return;this.fetchingU=1;try{const ps=await this.chunk('profiles','id',ids.filter(isU));
-   this.applying=true;try{for(const p of ps){const u=this.userFrom(p,S.users[p.id]);await CLOUD.rput('users',u);S.users[u.id]=u}}finally{this.applying=false}if(ps.length)render()}catch(e){}finally{this.fetchingU=0}},
+ async fetchUsers(ids){if(!this.live||!this.sb||this.fetchingU)return;this.fetchingU=1;try{const ps=await this.chunk('profiles','id',ids.filter(isU),PCOLS);
+   this.applying=true;try{const SEEN=await this.seenOf(ps.map(p=>p.id));for(let p of ps){if(SEEN[p.id]!==undefined)p={...p,last_seen:SEEN[p.id]};const u=this.userFrom(p,S.users[p.id]);await CLOUD.rput('users',u);S.users[u.id]=u}}finally{this.applying=false}if(ps.length)render()}catch(e){}finally{this.fetchingU=0}},
  async findPin(pin){const {data,error}=await this.sb.rpc('find_user_by_pin',{p_pin:pin});if(error||!data||!data[0])return null;const p=data[0];
   this.applying=true;try{const u=this.userFrom(p,S.users[p.id]);await CLOUD.rput('users',u);S.users[u.id]=u}finally{this.applying=false}
   await this.run(async()=>{const r=await this.sb.rpc('add_contact_by_pin',{p_pin:pin});if(r.error)throw r.error});return p.id},
@@ -9525,7 +9528,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   <div class="pad" style="font-size:12.5px;color:var(--mut);line-height:1.7">١) أنشئ مشروعاً في Supabase ونفّذ ملف SQL في SQL Editor. ٢) انسخ Project URL و anon key من Settings → API. ٣) استضف ملف Buddy على نطاق HTTPS — صفحة المعاينة داخل Claude تمنع الاتصال بالخوادم الخارجية.</div>`,
   async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
    if(x==='sql')return saveFile('buddy_supabase_schema.sql',new Blob([SB_SQL],{type:'text/plain'}));
-   if(x==='sync'){closeSheet();toastMsg('جارٍ المزامنة…');await this.run(()=>this.pull());toastMsg('تمت المزامنة ✓');return}
+   if(x==='sync'){closeSheet();toastMsg('جارٍ المزامنة…');this.forceFull=1;await this.run(()=>this.pull());toastMsg('تمت المزامنة ✓');return}
    if(x==='off'){await this.signOut();ls.set('buddy_cloud',null);ls.set('buddy_session',null);location.reload()}});
   $('#sbF').onsubmit=e=>{e.preventDefault();const url=$('#sbU').value.trim().replace(/\/+$/,''),key=$('#sbK').value.trim();
    if(!/^https:\/\/[^\s/]+$/.test(url))return toastMsg('اكتب رابط المشروع بالشكل https://xxxx.supabase.co');if(key.length<30)return toastMsg('مفتاح anon غير صحيح');
