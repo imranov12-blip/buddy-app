@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-aYmiL76hTxBBmFSDp7WXMh/Ii+WdU3myyGQumEHjthE='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-lZi+YwbZBcdEzXwc+zLsumDsoSFBj9tviwvOcchXmTs='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3659,7 +3659,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.229',APP_BUILT='2026-12-22';
+const APP_VER='1.0.230',APP_BUILT='2026-12-22';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -4279,7 +4279,7 @@ const BK={MAGIC:'BUDDYBK1',CH:4*1048576,IT:310000,
    <div class="bkpw ${o.enc?'':'hide'}" id="bkPw"><div class="bkpi"><input class="in" id="bkP1" type="password" autocomplete="new-password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button type="button" class="bkeye" data-x="eye" aria-label="إظهار كلمة المرور">${I.eye}</button></div><div class="bkmeter sx" id="bkMt"><i></i><i></i><i></i><span></span></div><input class="in" id="bkP2" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></div></div>
   <button class="btn sxbtn" data-x="go">${I.download} <span>إنشاء نسخة احتياطية الآن</span></button>
   <div id="bkG" class="bkpg hide"><div class="stgprog"><i></i></div><small id="bkGt">جارٍ التجهيز…</small></div>
-  <div class="sxsec">الاستعادة</div><div class="sxcard"><button class="sxrow" data-x="rst"><i class="sxi" style="background:#22B07D">${I.download}</i><div class="mid"><b>استعادة من ملف</b><small>تُضاف الرسائل الناقصة فقط، ولا يُحذف شيء من هذا الجهاز</small></div><em>اختيار ملف</em></button></div>
+  <div class="sxsec">الاستعادة</div><div class="sxcard">${CLOUD.on?`<button class="sxrow" data-x="srv"><i class="sxi" style="background:#1F7FC4">${I.download}</i><div class="mid"><b>استعادة الدردشات من الخادم</b><small>يجلب إلى هذا الهاتف كل رسائلك المحفوظة في الخادم، مفيد بعد تغيير الهاتف</small></div><em>استعادة</em></button>`:''}<button class="sxrow" data-x="rst"><i class="sxi" style="background:#22B07D">${I.download}</i><div class="mid"><b>استعادة من ملف</b><small>تُضاف الرسائل الناقصة فقط، ولا يُحذف شيء من هذا الجهاز</small></div><em>اختيار ملف</em></button></div>
   ${hist.length?`<div class="sxsec">النسخ السابقة من هذا الجهاز</div><div class="sxcard">${hist.map(h=>`<div class="sxrow"><i class="sxi" style="background:${h.enc?'#5A3E9E':'#9AA3AF'}">${h.enc?I.lock:I.doc}</i><div class="mid"><b>${fmtDay(h.at)}</b><small><bdi dir="ltr">${fmtSize(h.size)}</bdi> · <bdi>${h.c} دردشة</bdi> · <bdi>${h.n} رسالة</bdi>${h.m?' · <span>مع الوسائط</span>':''}</small></div></div>`).join('')}</div>`:''}
   <div class="sxsec">تذكير بالنسخ الاحتياطي</div><div class="sxseg">${RM.map(([k,l])=>`<button data-rm="${k}" class="${(st.remind||'off')===k?'on':''}">${l}</button>`).join('')}</div>
   ${per&&st.last?`<p class="sxnote"><span>النسخة التالية مستحقة</span> <span>${fmtDay(st.last+per*864e5)}</span>.</p>`:''}
@@ -4290,6 +4290,8 @@ const BK={MAGIC:'BUDDYBK1',CH:4*1048576,IT:310000,
    if(x==='eye'){const t=$('#bkP1').type==='password'?'text':'password';$('#bkP1').type=t;$('#bkP2').type=t;return}
    if(x==='pick')return this.pickChats();
    if(x==='rst')return this.pickRestore();
+   if(x==='srv'){if(CLOUD.histBusy)return toastMsg('الاستعادة جارية…');CLOUD.histEnd={};const g=$('#bkG'),gt=$('#bkGt');g&&g.classList.remove('hide');if(gt)gt.textContent=L('جارٍ استعادة الدردشات من الخادم…');b.disabled=true;
+    CLOUD.histAll((p,n)=>{const i=g&&g.querySelector('i');if(i)i.style.width=Math.round(p*100)+'%';if(gt)gt.textContent=L('جارٍ استعادة الدردشات من الخادم…')+' '+n}).then(n=>{if(n>0){render();toastMsg(L('تمت الاستعادة')+' · '+n+' '+L('رسالة'))}else toastMsg('كل الرسائل موجودة على هذا الجهاز')}).catch(()=>toastMsg('تعذّرت الاستعادة، تحقّق من الاتصال وحاول مرة أخرى')).finally(()=>{g&&g.classList.add('hide');b.disabled=false});return}
    if(x==='go'){const oo={media:o.media,locked:o.locked,only:o.only,pass:''};if(o.only&&!o.only.size)return toastMsg('اختر دردشة واحدة على الأقل');
     if(o.enc){const p1=$('#bkP1').value,p2=$('#bkP2').value;if(p1.length<6)return toastMsg('كلمة المرور 6 أحرف على الأقل');if(p1!==p2)return toastMsg('كلمتا المرور غير متطابقتين');oo.pass=p1}
     const run=()=>this.make(oo,b);if(oo.locked)return CLM.verify(run);run()}});
@@ -5009,7 +5011,7 @@ function renderMsgs(toBottom,keepTop){const c=chatById(S.open);if(!c)return;dele
  if(!a.length)h=`<div class="sys">ابدأ المحادثة 👋</div>`;if(from)h=`<button class="more" data-more="1">⬆ عرض الرسائل الأقدم (${from})</button>`+h;
  if(!keepTop&&box._h===h&&box._cid===c.id){if(toBottom){STICK.on=true;box.scrollTop=box.scrollHeight}if(SEL.on)SEL.bar();return}
  box.innerHTML=h;box._h=h;box._cid=c.id;MSZ.apply(box);vstkHyd(box);if(keepTop)box.scrollTop=prevT+(box.scrollHeight-prevH);else if(toBottom||near){STICK.on=true;box.scrollTop=box.scrollHeight;stickNow()}if(SEL.on)SEL.bar()}
-function moreMsgs(){const c=chatById(S.open);if(!c||WIN.busy)return;if(DUET.top(vis(c)).length<=WIN.n)return;WIN.busy=1;WIN.n+=WIN.step;renderMsgs(false,true);setTimeout(()=>WIN.busy=0,150)}
+function moreMsgs(){const c=chatById(S.open);if(!c||WIN.busy)return;if(DUET.top(vis(c)).length<=WIN.n){if(CLOUD.on&&CLOUD.sb&&c.type!=='channel'&&c.members.every(isU)&&!CLOUD.histEnd[c.id]&&!CLOUD.histOne){CLOUD.histOne=1;WIN.busy=1;CLOUD.histPage(c.id).then(r=>{if(r.n&&S.open===c.id){WIN.n+=WIN.step;renderMsgs(false,true)}}).catch(()=>{}).finally(()=>{CLOUD.histOne=0;setTimeout(()=>WIN.busy=0,150)})}return}WIN.busy=1;WIN.n+=WIN.step;renderMsgs(false,true);setTimeout(()=>WIN.busy=0,150)}
 // stay at the newest message while pictures and videos above it finish loading and grow.
 // Only a real finger/mouse/keyboard scroll may unstick or load older messages; scrolls caused by
 // layout (media loading, re-render) never do, so the chat can't bounce between top and bottom.
@@ -8719,6 +8721,7 @@ async function deleteAccountSheet(){if(!CLOUD.on)return toastMsg('حذف الح�
   catch(err){btn.disabled=false;btn.textContent='حذف حسابي';toastMsg('تعذّر الحذف: '+(err.message||err))}}}
 Object.assign(EN,{'دردشة، مكالمات، قصص وكاميرا بفلاتر – في تطبيق واحد':'Chats, calls, stories and a filter camera – in one app','سجّل الدخول بكلمة المرور أولاً، ثم فعّل «الدخول بالبصمة أو الوجه» من الإعدادات':'Sign in with your password first, then turn on “Sign in with fingerprint” in Settings'});
 Object.assign(EN,{'🟨 بطاقة صفراء لـ':'🟨 Yellow card for','— إنذار':'— warning','بعد بطاقتين صفراوين — سيُطرد من المجموعة بعد العد التنازلي':'after two yellow cards — they\'ll be removed from the group after the countdown','— سيُطرد من المجموعة بعد العد التنازلي':'— they\'ll be removed from the group after the countdown','بطاقة حمراء (طرد بعد العد التنازلي)':'Red card (removed after the countdown)','البطاقة الصفراء الثانية':'Second yellow card','الصفراء الثانية تتحول تلقائياً إلى بطاقة حمراء ويُطرد العضو بعد العد التنازلي من 5 إلى 1.':'The second yellow turns into a red card and the member is removed after a countdown from 5 to 1.','ستضيء رسائله باللون الأحمر ثم يُطرد من المجموعة تلقائياً بعد العد التنازلي من 5 إلى 1.':'Their messages light up red, then they\'re removed from the group after a countdown from 5 to 1.'});
+Object.assign(EN,{'استعادة الدردشات من الخادم':'Restore chats from the server','يجلب إلى هذا الهاتف كل رسائلك المحفوظة في الخادم، مفيد بعد تغيير الهاتف':'Brings every message kept on the server to this phone, useful after changing phones','استعادة':'Restore','جارٍ استعادة الدردشات من الخادم…':'Restoring chats from the server…','استُعيدت رسائلك الأقدم من الخادم':'Your older messages were restored from the server','الاستعادة جارية…':'Restoring…','تعذّرت الاستعادة، تحقّق من الاتصال وحاول مرة أخرى':'Couldn’t restore, check the connection and try again'});
 function legalHash(){const h=location.hash.slice(1);if(h==='privacy'||h==='terms')legalSheet(h)}
 addEventListener('hashchange',legalHash);
 Object.assign(SET,{privacy:()=>legalSheet('privacy'),terms:()=>legalSheet('terms'),delAcc:deleteAccountSheet});
@@ -9287,7 +9290,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   }finally{this.applying=false}
   try{SRV.load(sb)}catch(e){}
   if(S.me){if(!first)for(const m of newMsgs)await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud',cu:1});await onSync({t:'reload',tab:'cloud'});await onSync({t:'reels',tab:'cloud'})}
-  this.last=Date.now();this.lastPullAt=t0;if(!light)this.lastFull=t0;try{if(this.lastFull===t0||!this._pl||t0-this._pl>600000){this._pl=t0;CLOG.add('pull',{light:light?1:0,m:msgs.length,ms:Date.now()-t0})}}catch(e){}},
+  this.last=Date.now();this.lastPullAt=t0;if(!light){this.lastFull=t0;try{this.histMaybe(msgs.length)}catch(e){}}try{if(this.lastFull===t0||!this._pl||t0-this._pl>600000){this._pl=t0;CLOG.add('pull',{light:light?1:0,m:msgs.length,ms:Date.now()-t0})}}catch(e){}},
  async fresh(){if(!this.sb)return null;if(this.freshP)return this.freshP;this.freshP=(async()=>{try{let {data}=await this.sb.auth.getSession();let ses=data?.session;
    if(ses&&ses.expires_at&&ses.expires_at*1000-Date.now()<300000){try{const r=await this.sb.auth.refreshSession();if(r.data?.session){ses=r.data.session;DIAG.add('token refreshed')}else if(r.error)DIAG.add('refresh '+r.error.message)}catch(e){DIAG.add('refresh '+(e&&e.message||e))}}
    if(ses){this.tok=ses.access_token;this.tokExp=(ses.expires_at||0)*1000;try{this.sb.realtime?.setAuth?.(ses.access_token)}catch(e){}}return ses}catch(e){DIAG.add('fresh '+(e&&e.message||e));return null}finally{setTimeout(()=>this.freshP=null,0)}})();return this.freshP},
@@ -9540,6 +9543,32 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
  CLOUD.rput=_put;CLOUD.rdel=function(s,id){try{const g=(window.LGONE||(window.LGONE={}));(g[s]||(g[s]=new Set())).add(id)}catch(e){}return _del(s,id)};
  DB.put=function(s,v){const r=_put(s,v);if(CLOUD.on)CLOUD.onPut(s,v);return r};
  DB.del=async function(s,id){try{const g=(window.LGONE||(window.LGONE={}));(g[s]||(g[s]=new Set())).add(id)}catch(e){}if(CLOUD.on){const v=s==='messages'||s==='reels'||s==='stories'?await DB.get(s,id):null;CLOUD.onDel(s,id,v)}return _del(s,id)}}
+
+// 1.0.230: chat history from the server (older than what this phone has), page by page, without notifications
+Object.assign(CLOUD,{histBusy:0,histEnd:{},
+ async histPage(cid,n=300){const c=chatById(cid);if(!c||!this.on||!this.sb||!this.user||!c.members.every(isU)||c.type==='channel'||this.histEnd[cid])return {n:0,more:false};
+  const a=msgsOf(cid);let before=Date.now()+60000;for(const x of a)if(x.ts&&x.ts<before)before=x.ts;
+  const {data,error}=await this.sb.from('messages').select('*').eq('chat_id',cid).lt('created_at',new Date(before).toISOString()).order('created_at',{ascending:false}).limit(n);
+  if(error)throw error;const all=data||[];if(all.length<n)this.histEnd[cid]=1;const rows=all.filter(r=>!this.gone.has(r.id));if(!rows.length)return {n:0,more:!this.histEnd[cid]};
+  const mids=rows.map(r=>r.id);const [rc,rx,po,pv,mv,so]=await Promise.all(['receipts','reactions','poll_options','poll_votes','message_views','snap_opens'].map(t=>this.chunk(t,'message_id',mids)));
+  const by=x=>{const o={};for(const r of x)(o[r.message_id]||=[]).push(r);return o};const RC=by(rc),RX=by(rx),PO=by(po),PV=by(pv),MV=by(mv),SO=by(so);const me=this.user.id;const add=[];
+  this.applying=true;try{for(const r of rows){if(await DB.get('messages',r.id))continue;const meta={...(r.meta||{})};const media=meta.media||{};delete meta.media;
+    const m={...meta,id:r.id,chatId:r.chat_id,from:r.sender_id||'sys',type:r.type,ts:this.ts(r.created_at),text:r.body??meta.text,dlv:{},read:{},reactions:{}};
+    if(meta.edited)m._eSent=meta.edited;if(r.reply_to)m.replyTo=r.reply_to;if(r.expires_at)m.expiresAt=this.ts(r.expires_at);if(r.deleted)m.deleted=true;
+    for(const x of RC[r.id]||[]){if(x.delivered_at)m.dlv[x.user_id]=this.ts(x.delivered_at);if(x.read_at&&this.ts(x.read_at)>946684800000)m.read[x.user_id]=this.ts(x.read_at)}
+    for(const x of RX[r.id]||[])m.reactions[x.user_id]=x.emoji;
+    if(PO[r.id])m.opts=PO[r.id].sort((p,q)=>p.ord-q.ord).map(o=>({id:o.id.split('|').pop(),t:o.text,v:(PV[r.id]||[]).filter(v=>v.option_id===o.id).map(v=>v.user_id)}));
+    if(MV[r.id])m.vw=MV[r.id].map(x=>x.user_id);if(SO[r.id])m.opened=Object.fromEntries(SO[r.id].map(x=>[x.user_id,this.ts(x.opened_at)]));
+    if(!(m.type==='snap'&&(m.opened||{})[me]))for(const [f,o] of Object.entries(media))(m.rmedia||={})[f]=o;
+    await CLOUD.rput('messages',m);this.known.msgs.add(r.id);this.sig['m:'+r.id]=this.msgSig(m);add.push(m)}}finally{this.applying=false}
+  if(add.length){const a2=msgsOf(cid);const have=new Set(a2.map(x=>x.id));for(const m of add)if(!have.has(m.id))a2.push(m);a2.sort((x,y)=>x.ts-y.ts)}
+  return {n:add.length,more:!this.histEnd[cid]}},
+ async histAll(prog){if(this.histBusy)return -1;this.histBusy=1;let tot=0;try{const cs=S.chats.filter(c=>c.members.every(isU)&&c.type!=='channel');let i=0;
+   for(const c of cs){i++;for(let k=0;k<40;k++){const r=await this.histPage(c.id);tot+=r.n;if(prog)try{prog(i/Math.max(1,cs.length),tot)}catch(e){}if(!r.more)break;await new Promise(z=>setTimeout(z,150))}}
+   try{CLOG.add('hist',{n:tot,c:cs.length})}catch(e){}}finally{this.histBusy=0}return tot},
+ // after the first full catch-up on this phone: if the server had more than the newest 1500, bring the rest in once
+ histMaybe(full){if(!this.user)return;const k='buddy_hist_'+this.user.id;if(ls.get(k)==='1')return;if(full<1500){ls.set(k,'1');return}
+  setTimeout(async()=>{try{const n=await this.histAll();if(n>=0){ls.set(k,'1');if(n>0){if(S.open)try{renderMsgs(false,true)}catch(e){}render();toastMsg(L('استُعيدت رسائلك الأقدم من الخادم')+' · '+n)}}}catch(e){}},8000)}});
 SET.cloud=()=>CLOUD.sheet();if(window.__mockSB)window.__CLOUD=CLOUD;window.__T={DB:()=>DB,S:()=>S,G:()=>({groupAct,isAdm,sendMsg,GC,NUDGE,swVideoURL})};
 {let hiddenAt=0;const back=()=>{const away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;CLOUD.resume(away);callFromNotes()};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}back()});
