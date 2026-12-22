@@ -1,0 +1,463 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-22 06:21:51.447 Df Buddy[10111:8937] [com.apple.xpc:connection] [0x600003d08000] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-12-22 06:21:51.467 Df Buddy[10111:893d] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-22 06:21:51.480 Df Buddy[10111:893b] [com.apple.runningboard:connection] Initializing connection
+2026-12-22 06:21:51.480 Df Buddy[10111:893b] [com.apple.runningboard:process] Removing all cached process handles
+2026-12-22 06:21:51.481 Df Buddy[10111:893b] [com.apple.xpc:connection] [0x1032063d0] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-22 06:21:51.494 Df Buddy[10111:8937] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-22 06:21:51.494 Df Buddy[10111:8937] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-22 06:21:51.494 Df Buddy[10111:8937] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.495 Df Buddy[10111:8937] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-12-22 06:21:51.496 Df Buddy[10111:8937] [com.apple.xpc:connection] [0x600003d080f0] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-22 06:21:51.496 Df Buddy[10111:893e] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-12-22 06:21:51.500 Df Buddy[10111:893e] [com.apple.runningboard:connection] Handshake succeeded
+2026-12-22 06:21:51.501 Df Buddy[10111:893e] [com.apple.runningboard:connection] Identity resolved as app<om.buddy.chat((null))>
+2026-12-22 06:21:51.505 Df Buddy[10111:8937] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.506 Df Buddy[10111:8937] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001705480>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 409 (elapsed = 0).
+2026-12-22 06:21:51.506 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2026-12-22 06:21:51.506 Df Buddy[10111:892a] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2026-12-22 06:21:51.509 E  Buddy[10111:0] [com.apple.os_debug_log:] assertion failed: 24H241 22F77: libxpc.dylib + 72720 [021C0BF8-EDD4-395A-B281-2CC7A26F742F]: 0x7d
+2026-12-22 06:21:51.509 Df Buddy[10111:892a] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2026-12-22 06:21:51.512 Df Buddy[10111:892a] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2026-12-22 06:21:51.512 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneOcclusionSettings> on FBSSceneSettings
+2026-12-22 06:21:51.513 Df Buddy[10111:892a] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2026-12-22 06:21:51.514 A  Buddy[10111:893f] (RunningBoardServices) didChangeInheritances
+2026-12-22 06:21:51.514 A  Buddy[10111:8938] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-22 06:21:51.515 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneInterfaceProtectionSceneSettings> on FBSSceneSettings
+2026-12-22 06:21:51.516 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIHomeAffordanceHostSceneSettings> on FBSSceneSettings
+2026-12-22 06:21:51.517 Df Buddy[10111:892a] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x600001706240; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2026-12-22 06:21:51.517 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2026-12-22 06:21:51.517 Df Buddy[10111:892a] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x600002c06f00 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2026-12-22 06:21:51.518 Df Buddy[10111:892a] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x600002c06f00 com.apple.frontboard.systemappservices> sent handshake
+2026-12-22 06:21:51.518 Df Buddy[10111:892a] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x60000020e120>
+2026-12-22 06:21:51.518 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2026-12-22 06:21:51.520 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2026-12-22 06:21:51.523 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2026-12-22 06:21:51.525 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2026-12-22 06:21:51.530 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2026-12-22 06:21:51.530 Df Buddy[10111:892a] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x102f06920> for initial
+2026-12-22 06:21:51.531 Df Buddy[10111:892a] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x102f06920> for CADisplay KVO
+2026-12-22 06:21:51.532 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2026-12-22 06:21:51.533 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingEventDeferringSettings> on FBSSceneSettings
+2026-12-22 06:21:51.535 Df Buddy[10111:892a] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 1, category name = (null)
+2026-12-22 06:21:51.535 Df Buddy[10111:892a] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2026-12-22 06:21:51.537 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2026-12-22 06:21:51.539 Df Buddy[10111:8937] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2026-12-22 06:21:51.540 Df Buddy[10111:893e] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2026-12-22 06:21:51.541 Df Buddy[10111:892a] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-22 06:21:51.541 Df Buddy[10111:892a] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-22 06:21:51.542 Df Buddy[10111:892a] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-22 06:21:51.542 Df Buddy[10111:892a] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-22 06:21:51.548 Df Buddy[10111:892a] [com.apple.UIKit:UpdateScheduler] Selected display: name=LCD (PurpleMain), id=1
+2026-12-22 06:21:51.549 A  Buddy[10111:892a] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:51.549 Df Buddy[10111:893e] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2026-12-22 06:21:51.560 Df Buddy[10111:893e] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2026-12-22 06:21:51.561 Df Buddy[10111:893e] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2026-12-22 06:21:51.561 Df Buddy[10111:893e] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2026-12-22 06:21:51.570 Df Buddy[10111:892a] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: Persistent SceneSession Map Update, expirationHandler: <__NSGlobalBlock__: 0x1e6965d48>
+2026-12-22 06:21:51.570 Df Buddy[10111:892a] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.571 Df Buddy[10111:892a] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.571 Df Buddy[10111:892a] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001710780>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 409 (elapsed = 0).
+2026-12-22 06:21:51.571 Df Buddy[10111:892a] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 1024 -> 1056; animating application lifecycle event: 1
+2026-12-22 06:21:51.572 Df Buddy[10111:892a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444)
+2026-12-22 06:21:51.572 Df Buddy[10111:892a] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 1 -> 1, <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444)
+2026-12-22 06:21:51.574 Df Buddy[10111:892a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444)
+2026-12-22 06:21:51.574 Df Buddy[10111:892a] [com.apple.UIKit:HomeAffordanceObservation] Initializing: <_UIHomeAffordanceSceneNotifier: 0x600002905a40>; with scene: <UIWindowScene: 0x102f09d10>
+2026-12-22 06:21:51.575 Df Buddy[10111:892a] [com.apple.BacklightServices:scenes] 0x600000c10cc0 setDelegate:<0x600000c10240 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:om.buddy.chat-default
+2026-12-22 06:21:51.576 Df Buddy[10111:892a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444)
+2026-12-22 06:21:51.577 Df Buddy[10111:892a] [com.apple.UIKit:EventDeferring] [0x60000290c7e0] Initialized with scene: <UIWindowScene: 0x102f09d10>; behavior: <_UIEventDeferringBehavior_iOS: 0x600000219d00>; availableForProcess: 1, systemShellManagesKeyboardFocus: 1
+2026-12-22 06:21:51.579 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x103208830] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-22 06:21:51.583 Df Buddy[10111:892a] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x60000210ad00; process scope; status: target> was:none
+2026-12-22 06:21:51.584 Df Buddy[10111:892a] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-22 06:21:51.584 Df Buddy[10111:892a] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x102f09d10; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aom.buddy.chat-default
+2026-12-22 06:21:51.584 Df Buddy[10111:892a] [com.apple.UIKit:EventDeferring] [0x60000290c7e0] Scene target of event deferring environments did update: scene: 0x102f09d10; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-22 06:21:51.585 Df Buddy[10111:892a] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x102f09d10; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aom.buddy.chat-default
+2026-12-22 06:21:51.585 Df Buddy[10111:892a] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-22 06:21:51.586 Df Buddy[10111:892a] [com.apple.UIKit:KeyWindow] Key window needs update: 0; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x102f09d10; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x0; reason: UIWindowScene: 0x102f09d10: Window scene became target of keyboard environment
+2026-12-22 06:21:51.587 Df Buddy[10111:892a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444)
+2026-12-22 06:21:51.589 Df Buddy[10111:892a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444)
+2026-12-22 06:21:51.593 Df Buddy[10111:892a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444)
+2026-12-22 06:21:51.594 Df Buddy[10111:892a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444)
+2026-12-22 06:21:51.599 Df Buddy[10111:892a] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:om.buddy.chat-default  persistentID: 91062AC7-3C5C-4E9C-A05E-CC34B3FEC444
+2026-12-22 06:21:51.600 Df Buddy[10111:892a] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 1056
+2026-12-22 06:21:51.601 Df Buddy[10111:892a] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1056 -> 3104; animating application lifecycle event: 1
+2026-12-22 06:21:51.602 Df Buddy[10111:892a] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-22 06:21:51.603 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x103107f40] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-22 06:21:51.606 Df Buddy[10111:892a] [com.apple.UIKit:ViewServices] Launching as view service: NO
+2026-12-22 06:21:51.609 Df Buddy[10111:892a] [com.apple.UserNotifications:Connections] [om.buddy.chat] Creating a user notification center
+2026-12-22 06:21:51.683 A  Buddy[10111:892a] (TCC) TCCAccessRequest() IPC
+2026-12-22 06:21:51.684 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x600003d043c0] activating connection: mach=true listener=false peer=false name=com.apple.tccd
+2026-12-22 06:21:51.707 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x600003d043c0] invalidated after the last release of the connection object
+2026-12-22 06:21:51.720 A  Buddy[10111:892a] (libsystem_containermanager.dylib) container_system_group_path_for_identifier
+2026-12-22 06:21:51.720 Df Buddy[10111:892a] [com.apple.containermanager:xpc] Requesting container lookup; class = 13, identifier = (null), group_identifier = systemgroup.com.apple.configurationprofiles, create = 1, temp = 0, euid = 501, uid = 501
+2026-12-22 06:21:51.721 A  Buddy[10111:892a] (libsystem_containermanager.dylib) container_query_t
+2026-12-22 06:21:51.721 Df Buddy[10111:892a] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 13, identifier = [(null)](0), flags = 900000003
+2026-12-22 06:21:51.727 Df Buddy[10111:892a] [com.apple.containermanager:unspecified] container_query_get_single_result: success
+2026-12-22 06:21:51.727 A  Buddy[10111:892a] (libsystem_containermanager.dylib) container_copy_object
+2026-12-22 06:21:51.727 Df Buddy[10111:892a] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: success
+2026-12-22 06:21:51.728 Df Buddy[10111:892a] [com.apple.ManagedConfiguration:MC] Got system group container path from MCM for systemgroup.com.apple.configurationprofiles: /Users/runner/Library/Developer/CoreSimulator/Devices/30C6870E-AA68-44A7-B12E-03E531DF4DD1/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-22 06:21:51.740 Df Buddy[10111:892a] (WebKit) 0x113000400 - [PID=0] WebProcessCache::updateCapacity: Cache is disabled because process swap on navigation is disabled
+2026-12-22 06:21:51.758 Df Buddy[10111:892a] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-22 06:21:51.781 Df Buddy[10111:8938] [com.apple.network:] networkd_settings_read_from_file initialized networkd settings by reading plist directly
+2026-12-22 06:21:51.795 Df Buddy[10111:8941] [com.apple.xpc:connection] [0x600003d004b0] activating connection: mach=true listener=false peer=false name=com.apple.webprivacyd
+2026-12-22 06:21:51.804 Df Buddy[10111:892a] [com.apple.WebKit:ResourceLoading] 0x102f0ee00 - ResourceMonitorThrottler::Initialized with count: 5, duration: 86400, maxHosts: 100
+2026-12-22 06:21:51.805 Df Buddy[10111:892a] [com.apple.WebKit:Storage] 0x102f0ec08 - WebsiteDataStore::WebsiteDataStore sessionID=1
+2026-12-22 06:21:51.811 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x10310b898 - PageConfiguration::delaysWebProcessLaunchUntilFirstLoad() -> false because of associated processPool value
+2026-12-22 06:21:51.811 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x104029e08 - WebProcessPool::createWebPage: Not delaying WebProcess launch
+2026-12-22 06:21:51.814 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x113000b80 - [PID=0] WebProcessProxy::constructor:
+2026-12-22 06:21:51.818 Df Buddy[10111:8941] [com.apple.BackBoard:MousePointer] Activating Connection: <(null):0x600002109180>
+2026-12-22 06:21:51.819 Df Buddy[10111:8938] [com.apple.network:] networkd_settings_read_from_file initialized networkd settings by reading plist directly
+2026-12-22 06:21:51.838 Df Buddy[10111:893b] [com.apple.xpc:connection] [0x10320a5d0] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-22 06:21:51.856 Df Buddy[10111:893b] [com.apple.extensionkit:launch] Launching process with config: bundleID: com.apple.WebKit.WebContent instance ID: Optional([_EXExtensionInstanceIdentifier: DEB061AF-B809-41AA-BE73-66F63E1FB002])
+2026-12-22 06:21:51.869 Df Buddy[10111:892a] [com.apple.avkit:AVKit] +[AVPictureInPicturePlatformAdapter isPictureInPictureSupported]_block_invoke isPictureInPictureSupported NO
+2026-12-22 06:21:51.883 Df Buddy[10111:8938] [com.apple.network:path] nw_path_evaluator_start [0E89AFBB-C658-4F39-8B26-53025149E90F <NULL> generic, attribution: developer]
+	path: satisfied (Path is satisfied), interface: en0
+2026-12-22 06:21:51.884 Df Buddy[10111:892a] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-22 06:21:51.884 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x600003d01c20] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-22 06:21:51.887 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x60000171e1c0>
+2026-12-22 06:21:51.887 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.887 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.887 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001710980>: taskID = 3, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0).
+2026-12-22 06:21:51.887 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113001420 - [PID=0, throttler=0x113000c10] ProcessThrottler::Activity::Activity: Starting foreground activity / 'Process initialization'
+2026-12-22 06:21:51.890 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 3
+2026-12-22 06:21:51.890 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Ending task with identifier 3 and description: <_UIBackgroundTaskInfo: 0x600001710980>: taskID = 3, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x600001712600>
+2026-12-22 06:21:51.891 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002103750> (used by background task with identifier 3: <_UIBackgroundTaskInfo: 0x600001710980>: taskID = 3, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0))
+2026-12-22 06:21:51.891 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x60000171e400>
+2026-12-22 06:21:51.891 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.891 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.891 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x60000171e240>: taskID = 4, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0).
+2026-12-22 06:21:51.895 Df Buddy[10111:893f] [com.apple.xpc:connection] [0x600003d043c0] activating connection: mach=true listener=false peer=false name=com.apple.accessibility.mediaaccessibilityd
+2026-12-22 06:21:51.899 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 4
+2026-12-22 06:21:51.899 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Ending task with identifier 4 and description: <_UIBackgroundTaskInfo: 0x60000171e240>: taskID = 4, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x60000171e7c0>
+2026-12-22 06:21:51.899 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002103750> (used by background task with identifier 4: <_UIBackgroundTaskInfo: 0x60000171e240>: taskID = 4, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0))
+2026-12-22 06:21:51.899 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x600001704b80>
+2026-12-22 06:21:51.900 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.905 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.905 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001705bc0>: taskID = 5, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0).
+2026-12-22 06:21:51.905 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=0] WebPageProxy::constructor:
+2026-12-22 06:21:51.911 Df Buddy[10111:8937] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x60000171e240>
+2026-12-22 06:21:51.917 Df Buddy[10111:892a] [com.apple.WebKit:Media] PlaybackSessionManagerProxy::PlaybackSessionManagerProxy(C39945AA)
+2026-12-22 06:21:51.918 Df Buddy[10111:892a] [com.apple.WebKit:Fullscreen] PlaybackSessionManagerProxy::VideoPresentationManagerProxy(C39945AA)
+2026-12-22 06:21:51.922 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x113000b80 - [PID=0] WebProcessProxy::addExistingWebPage: webPage=0x104033818, pageProxyID=9, webPageID=10
+2026-12-22 06:21:51.923 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSwapping] 0x113000400 - [PID=0] WebProcessCache::updateCapacity: Cache is disabled by client
+2026-12-22 06:21:51.924 Df Buddy[10111:892a] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-22 06:21:51.924 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113001480 - [PID=0, throttler=0x113002390] ProcessThrottler::Activity::Activity: Starting foreground activity / 'Process initialization'
+2026-12-22 06:21:51.939 Df Buddy[10111:892a] [com.apple.WebKit:TextInteraction] Conforming to BrowserEngineKit text input protocol
+2026-12-22 06:21:51.955 Df Buddy[10111:8937] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.956 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 5
+2026-12-22 06:21:51.961 Df Buddy[10111:8937] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002103750>
+2026-12-22 06:21:51.963 Df Buddy[10111:8937] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x60000170d800>: taskID = 6, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0).
+2026-12-22 06:21:51.963 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Ending task with identifier 5 and description: <_UIBackgroundTaskInfo: 0x600001705bc0>: taskID = 5, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x600001704f40>
+2026-12-22 06:21:51.963 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002103750> (used by background task with identifier 5: <_UIBackgroundTaskInfo: 0x600001705bc0>: taskID = 5, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0))
+2026-12-22 06:21:51.963 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 6
+2026-12-22 06:21:51.973 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=0] WebPageProxy::loadRequest:
+2026-12-22 06:21:51.976 Df Buddy[10111:892a] [com.apple.runningboard:connection] Creating side-channel connection to com.apple.runningboard
+2026-12-22 06:21:51.976 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x600003d01ef0] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-22 06:21:51.977 Df Buddy[10111:892a] [com.apple.runningboard:process] Hit the server for a process handle 79146710000277f that resolved to: [app<om.buddy.chat((null))>:10111]
+2026-12-22 06:21:51.978 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x104033818 - [pageProxyID=9, webPageID=10, PID=0] WebPageProxy::WebPageProxy::shouldForceForegroundPriorityForClientNavigation() returns 1 based on PageClient::canTakeForegroundAssertions()
+2026-12-22 06:21:51.978 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113003fb0 - [PID=0, throttler=0x113000c10] ProcessThrottler::Activity::Activity: Starting foreground activity / 'Client navigation'
+2026-12-22 06:21:51.978 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=0] WebPageProxy::loadRequestWithNavigationShared:
+2026-12-22 06:21:51.984 A  Buddy[10111:892a] (libsystem_containermanager.dylib) container_system_group_path_for_identifier
+2026-12-22 06:21:51.985 Df Buddy[10111:892a] [com.apple.containermanager:xpc] Requesting container lookup; class = 13, identifier = com.apple.nsurlsessiond, group_identifier = systemgroup.com.apple.nsurlstoragedresources, create = 1, temp = 0, euid = 501, uid = 501
+2026-12-22 06:21:51.985 A  Buddy[10111:892a] (libsystem_containermanager.dylib) container_query_t
+2026-12-22 06:21:51.985 Df Buddy[10111:892a] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 13, identifier = [com.apple.nsurlsessiond](1), flags = 900000003
+2026-12-22 06:21:51.986 Df Buddy[10111:892a] [com.apple.containermanager:unspecified] container_query_get_single_result: success
+2026-12-22 06:21:51.986 A  Buddy[10111:892a] (libsystem_containermanager.dylib) container_copy_object
+2026-12-22 06:21:51.986 Df Buddy[10111:892a] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: success
+2026-12-22 06:21:51.988 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x1130057c0 - NetworkProcessProxy::NetworkProcessProxy
+2026-12-22 06:21:51.990 Df Buddy[10111:892a] [com.apple.CFNetwork:Default] Initializing CFHTTPCookieStorage singleton
+2026-12-22 06:21:51.991 Df Buddy[10111:892a] [com.apple.CFNetwork:Default] Creating default cookie storage with process/bundle identifier
+2026-12-22 06:21:51.993 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x1130059e0 - [PID=0, throttler=0x113005850] ProcessThrottler::Activity::Activity: Starting foreground activity / 'Process initialization'
+2026-12-22 06:21:51.998 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113004e30 - NavigationState is taking a process network assertion because a page load started
+2026-12-22 06:21:51.998 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113005c80 - [PID=0, throttler=0x113000c10] ProcessThrottler::Activity::Activity: Starting background activity / 'Page Load'
+2026-12-22 06:21:51.999 Df Buddy[10111:892a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIApplicationSceneDisplaySettings> on FBSSceneSettings
+2026-12-22 06:21:52.011 Df Buddy[10111:892a] [com.apple.WebKit:ViewState] 0x113000af0 - ApplicationStateTracker::ApplicationStateTracker(): m_isInBackground=0
+2026-12-22 06:21:52.011 Df Buddy[10111:892a] [com.apple.WebKit:ViewState] 0x10402ea00 - WKApplicationStateTrackingView: View with page [0x104033818, pageProxyID=9] was added to a window, _lastObservedStateWasBackground=0, isNowBackground=0
+2026-12-22 06:21:52.044 Df Buddy[10111:8937] [com.apple.xpc:connection] [0x10320fa60] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2026-12-22 06:21:52.045 Df Buddy[10111:892a] [com.apple.WebKit:ViewState] 0x104033818 - [pageProxyID=9, webPageID=10, PID=0] WebPageProxy::updateActivityState: view visibility state changed 0 -> 1
+2026-12-22 06:21:52.047 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Ending task with identifier 6 and description: <_UIBackgroundTaskInfo: 0x60000170d800>: taskID = 6, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x60000170fd80>
+2026-12-22 06:21:52.047 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002103750> (used by background task with identifier 6: <_UIBackgroundTaskInfo: 0x60000170d800>: taskID = 6, taskName = GDTCCTUploader-upload, creationTime = 409 (elapsed = 0))
+2026-12-22 06:21:52.049 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] Activating connection to server: (null)
+2026-12-22 06:21:52.049 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] server remote target <BSXPCServiceConnectionProxy<BKSKeyboardServiceClientToServerIPC>: 0x6000029168b0>
+2026-12-22 06:21:52.049 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] currently observing: YES
+2026-12-22 06:21:52.050 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] connected: (
+    "<BKSHIDKeyboardDevice: 0x600000252420> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-22 06:21:52.050 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] currently observing: NO
+2026-12-22 06:21:52.050 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] disconnected: (
+    "<BKSHIDKeyboardDevice: 0x600000252420> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-22 06:21:52.050 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] currently observing: YES
+2026-12-22 06:21:52.051 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] connected: (
+    "<BKSHIDKeyboardDevice: 0x600000222f40> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-22 06:21:52.051 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] currently observing: NO
+2026-12-22 06:21:52.051 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] disconnected: (
+    "<BKSHIDKeyboardDevice: 0x600000222f40> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-22 06:21:52.066 Df Buddy[10111:892a] [com.apple.UIKit:HardwareKeyboard] -[UIApplication GSKeyboardForHWLayout:senderID:forceRebuild:createIfNeeded:], New hardware layout is created with US layout and 0 standardType.
+2026-12-22 06:21:52.067 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] currently observing: YES
+2026-12-22 06:21:52.067 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] connected: (
+    "<BKSHIDKeyboardDevice: 0x600000222ee0> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-22 06:21:52.067 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] currently observing: NO
+2026-12-22 06:21:52.067 Df Buddy[10111:892a] [com.apple.BackBoard:Keyboard] disconnected: (
+    "<BKSHIDKeyboardDevice: 0x600000222ee0> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-22 06:21:52.067 Df Buddy[10111:892a] [com.apple.WebKit:ViewState] 0x104033818 - [pageProxyID=9, webPageID=10, PID=0] WebPageProxy::viewIsBecomingVisible:
+2026-12-22 06:21:52.067 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x104033818 - [pageProxyID=9, webPageID=10, PID=0] WebPageProxy::updateThrottleState: UIProcess is taking a foreground assertion because the view is visible
+2026-12-22 06:21:52.067 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113006cd0 - [PID=0, throttler=0x113000c10] ProcessThrottler::Activity::Activity: Starting foreground activity / 'View is visible'
+2026-12-22 06:21:52.069 Df Buddy[10111:892a] [com.apple.WebKit:ViewState] 0x104828e00 (pageProxyID=9) -[WKWebView _endLiveResize]
+2026-12-22 06:21:52.071 Df Buddy[10111:892a] [com.apple.UIKit:Orientation] <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444) Scene updated orientation preferences: none -> ( Pu )
+2026-12-22 06:21:52.072 Df Buddy[10111:892a] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-12-22 06:21:52.072 Df Buddy[10111:892a] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x102f09d10: Window became key in scene: UIWindow: 0x103207140; contextId: 0x6EF8C3A3: reason: UIWindowScene: 0x102f09d10: Window requested to become key in scene: 0x103207140
+2026-12-22 06:21:52.072 Df Buddy[10111:892a] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x102f09d10; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x103207140; reason: UIWindowScene: 0x102f09d10: Window requested to become key in scene: 0x103207140
+2026-12-22 06:21:52.072 Df Buddy[10111:892a] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x103207140; contextId: 0x6EF8C3A3; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aom.buddy.chat-default
+2026-12-22 06:21:52.072 Df Buddy[10111:892a] [com.apple.UIKit:EventDeferring] [0x60000290c7e0] Begin local event deferring requested for token: 0x600002606460; environments: 1; reason: UIWindowScene: 0x102f09d10: Begin event deferring in keyboardFocus for window: 0x103207140
+2026-12-22 06:21:52.074 Df Buddy[10111:892a] [com.apple.UserNotifications:Connections] [om.buddy.chat] Getting notification settings (async)
+2026-12-22 06:21:52.074 Df Buddy[10111:892a] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3104 -> 2080; animating application lifecycle event: 1
+2026-12-22 06:21:52.074 Df Buddy[10111:892a] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2026-12-22 06:21:52.074 Df Buddy[10111:892a] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2026-12-22 06:21:52.078 Df Buddy[10111:892a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444)
+2026-12-22 06:21:52.091 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 2
+2026-12-22 06:21:52.094 Df Buddy[10111:892a] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [FC84F62B-F279-4D10-B33C-B4FB5C829A75] (reporting strategy default)>
+2026-12-22 06:21:52.094 Df Buddy[10111:892a] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [D4B0F293-7BEB-4BCA-8FC6-F9E980175C2A] (reporting strategy default)>
+2026-12-22 06:21:52.094 Df Buddy[10111:892a] [com.apple.network:activity] Set activity <nw_activity 50:1 [FC84F62B-F279-4D10-B33C-B4FB5C829A75] (reporting strategy default)> as the global parent
+2026-12-22 06:21:52.094 Df Buddy[10111:892a] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-22 06:21:52.095 Df Buddy[10111:892a] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x600001705480>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 409 (elapsed = 0), _expireHandler: (null)
+2026-12-22 06:21:52.095 Df Buddy[10111:892a] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002103750> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x600001705480>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 409 (elapsed = 0))
+2026-12-22 06:21:52.095 Df Buddy[10111:892a] [com.apple.UIKit:EventBus] Event Timing Profile for Touch: not found, path="/System/Library/EventTimingProfiles/Sim.Touch.plist"
+2026-12-22 06:21:52.095 Df Buddy[10111:892a] [com.apple.UIKit:EventBus] Event Timing Profile for Pencil: not found, path="/System/Library/EventTimingProfiles/Sim.Pencil.plist"
+2026-12-22 06:21:52.096 Df Buddy[10111:892a] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2026-12-22 06:21:52.098 Df Buddy[10111:892a] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:om.buddy.chat-default  persistentID: 91062AC7-3C5C-4E9C-A05E-CC34B3FEC444
+2026-12-22 06:21:52.100 Df Buddy[10111:892a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x102f09d10> (91062AC7-3C5C-4E9C-A05E-CC34B3FEC444)
+2026-12-22 06:21:52.100 Df Buddy[10111:892a] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:om.buddy.chat-default  persistentID: 91062AC7-3C5C-4E9C-A05E-CC34B3FEC444
+2026-12-22 06:21:52.101 Df Buddy[10111:892a] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-22 06:21:52.101 Df Buddy[10111:892a] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2026-12-22 06:21:52.101 Df Buddy[10111:892a] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-22 06:21:52.101 Df Buddy[10111:892a] [com.apple.UserNotifications:Connections] [om.buddy.chat] Getting notification settings (async)
+2026-12-22 06:21:52.101 Df Buddy[10111:892a] [com.apple.UserNotifications:Connections] [om.buddy.chat] Setting badge count to 0
+2026-12-22 06:21:52.101 Df Buddy[10111:893e] [com.apple.xpc:connection] [0x102f0f9a0] activating connection: mach=true listener=false peer=false name=com.apple.usernotifications.listener
+2026-12-22 06:21:52.102 Df Buddy[10111:892a] [com.apple.WebKit:Fullscreen] PlaybackSessionManagerProxy::applicationDidBecomeActive(C39945AA)
+2026-12-22 06:21:52.103 Df Buddy[10111:892a] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-22 06:21:52.105 Df Buddy[10111:892a] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-22 06:21:52.105 Df Buddy[10111:892a] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2026-12-22 06:21:52.105 Df Buddy[10111:892a] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for: <(null): 0x0; > force: 1
+2026-12-22 06:21:52.105 Df Buddy[10111:892a] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-12-22 06:21:52.109 Df Buddy[10111:892a] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:om.buddy.chat-default  persistentID: 91062AC7-3C5C-4E9C-A05E-CC34B3FEC444
+2026-12-22 06:21:52.111 Df Buddy[10111:892a] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:om.buddy.chat-default  persistentID: 91062AC7-3C5C-4E9C-A05E-CC34B3FEC444
+2026-12-22 06:21:52.136 Df Buddy[10111:8937] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-22 06:21:52.142 Df Buddy[10111:892a] [com.apple.network:activity] <nw_activity 50:1 [FC84F62B-F279-4D10-B33C-B4FB5C829A75] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1554ms
+2026-12-22 06:21:52.142 Df Buddy[10111:892a] [com.apple.network:activity] <nw_activity 50:2 [D4B0F293-7BEB-4BCA-8FC6-F9E980175C2A] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1554ms
+2026-12-22 06:21:52.142 Df Buddy[10111:892a] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [FC84F62B-F279-4D10-B33C-B4FB5C829A75] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-22 06:21:52.142 Df Buddy[10111:892a] [com.apple.network:activity] Unset the global parent activity
+2026-12-22 06:21:52.150 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Ending task with identifier 2 and description: <_UIBackgroundTaskInfo: 0x600001710780>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 409 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1e6965d48>
+2026-12-22 06:21:52.156 Df Buddy[10111:8937] [com.apple.xpc:session] [0x60000211b660] Session created.
+2026-12-22 06:21:52.178 Df Buddy[10111:894b] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x60000210ad00; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aom.buddy.chat-default; status: ancestor> was:target
+2026-12-22 06:21:52.178 Df Buddy[10111:894b] [com.apple.BackBoard:EventDelivery] observerPolicyDidChange: 0x60000210ad00 -> <_UIKeyWindowSceneObserver: 0x600000c11650>
+2026-12-22 06:21:52.178 Df Buddy[10111:892a] [com.apple.UIKit:EventDeferring] [0x60000290c7e0] Scene target of event deferring environments did update: scene: 0x102f09d10; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-22 06:21:52.179 Df Buddy[10111:892a] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x102f09d10; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aom.buddy.chat-default
+2026-12-22 06:21:52.182 Df Buddy[10111:8937] [com.apple.xpc:session] [0x60000211b660] Session created from connection [0x600003d04690]
+2026-12-22 06:21:52.182 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002103750> (used by background task with identifier 2: <_UIBackgroundTaskInfo: 0x600001710780>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 409 (elapsed = 0))
+2026-12-22 06:21:52.188 A  Buddy[10111:894b] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:52.198 A  Buddy[10111:893c] (RunningBoardServices) didChangeInheritances
+2026-12-22 06:21:52.226 Df Buddy[10111:8937] [com.apple.xpc:connection] [0x600003d04690] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-22 06:21:52.228 Df Buddy[10111:8938] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x600002103750> for task identifier: 2
+2026-12-22 06:21:52.233 Df Buddy[10111:8937] [com.apple.xpc:session] [0x60000211b660] Session activated
+2026-12-22 06:21:52.237 A  Buddy[10111:894b] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:52.237 Df Buddy[10111:893b] [com.apple.runningboard:process] Starting death monitoring for handle [xpcservice<com.apple.WebKit.WebContent([app<om.buddy.chat((null))>:10111])>{vt hash: 71395982}[uuid:DEB061AF-B809-41AA-BE73-66F63E1FB002]:10113]
+2026-12-22 06:21:52.242 Df Buddy[10111:8937] [com.apple.UserNotifications:Connections] [om.buddy.chat] Got notification settings [ hasResult: 1 hasCompletionHandler: 1 ]
+2026-12-22 06:21:52.243 A  Buddy[10111:894b] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:52.252 A  Buddy[10111:894b] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:52.252 Df Buddy[10111:8938] [com.apple.UserNotifications:Connections] [om.buddy.chat] Got notification settings [ hasResult: 1 hasCompletionHandler: 1 ]
+2026-12-22 06:21:52.259 A  Buddy[10111:894b] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:52.264 Df Buddy[10111:8937] [com.apple.UserNotifications:Connections] [om.buddy.chat] Set badge count [ hasCompletionHandler: 0 hasError: 0 ]
+2026-12-22 06:21:52.277 A  Buddy[10111:894b] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:52.285 A  Buddy[10111:894b] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:52.287 A  Buddy[10111:894b] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:52.290 A  Buddy[10111:894b] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:52.292 A  Buddy[10111:894b] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-22 06:21:52.299 Df Buddy[10111:893b] [com.apple.extensionkit:launch] Created new process ExtensionProcess: bundleID: com.apple.WebKit.WebContent instance ID: Optional([_EXExtensionInstanceIdentifier: DEB061AF-B809-41AA-BE73-66F63E1FB002]) pid: 10113.
+2026-12-22 06:21:52.300 Df Buddy[10111:8938] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-22 06:21:52.300 Df Buddy[10111:893b] [com.apple.extensionkit:launch] Launching process with config: bundleID: com.apple.WebKit.GPU instance ID: Optional([_EXExtensionInstanceIdentifier: 4303306B-FE47-451C-9885-A78C650C11E6])
+2026-12-22 06:21:52.303 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x103105200] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-22 06:21:52.314 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x113000b80 - [PID=10113] WebProcessProxy::didFinishLaunching:
+2026-12-22 06:21:52.316 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113000c10 - [PID=10113] ProcessThrottler::didConnectToProcess
+2026-12-22 06:21:52.316 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113000c10 - [PID=10113] ProcessThrottler::setThrottleState: Updating process assertion type to 3 (foregroundActivities=3, backgroundActivities=4)
+2026-12-22 06:21:52.317 Df Buddy[10111:892a] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-22 06:21:52.319 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x600001728900 - WKProcessAssertionBackgroundTaskManager: beginBackgroundTaskWithName
+2026-12-22 06:21:52.319 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] WKProcessAssertionBackgroundTaskManager: Took a FinishTaskInterruptable assertion for own process
+2026-12-22 06:21:52.319 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113000b80 - [PID=10113] WebProcessProxy::didChangeThrottleState: type=2
+2026-12-22 06:21:52.319 Df Buddy[10111:8938] [com.apple.WebKit:ProcessSuspension] 0x113007a80 - ProcessAssertion::acquireSync Trying to take RBS assertion 'WebProcess Foreground Assertion' for process with PID=10113
+2026-12-22 06:21:52.319 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113000b80 - [PID=10113] WebProcessProxy::didChangeThrottleState(Foreground) Taking foreground assertion for network process
+2026-12-22 06:21:52.320 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113007b40 - [PID=0, throttler=0x113005850] ProcessThrottler::Activity::Activity: Starting foreground activity / 'Networking for foreground view(s)'
+2026-12-22 06:21:52.320 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113007b70 - [PID=0, throttler=0x113002390] ProcessThrottler::Activity::Activity: Starting foreground activity / 'GPU for foreground view(s)'
+2026-12-22 06:21:52.320 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x1130057c0 - NetworkProcessProxy::sendXPCEndpointToProcess(0x113000b80) state = 1 has connection = 1 XPC endpoint message = 0x0
+2026-12-22 06:21:52.325 Df Buddy[10111:8938] [com.apple.WebKit:ProcessSuspension] 0x113007a80 - ProcessAssertion() Successfully granted capability
+2026-12-22 06:21:52.362 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113001420 - [PID=10113, throttler=0x113000c10] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'Process initialization'
+2026-12-22 06:21:52.362 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x1130057c0 - NetworkProcessProxy::getNetworkProcessConnection: Taking a background assertion because web process pid 10113 (core identifier 8) is requesting a connection
+2026-12-22 06:21:52.540 A  Buddy[10111:8937] (RunningBoardServices) didChangeInheritances
+2026-12-22 06:21:52.592 Df Buddy[10111:893b] [com.apple.runningboard:process] Starting death monitoring for handle [xpcservice<com.apple.WebKit.GPU([app<om.buddy.chat((null))>:10111])>{vt hash: 223737757}[uuid:4303306B-FE47-451C-9885-A78C650C11E6]:10115]
+2026-12-22 06:21:52.606 Df Buddy[10111:893b] [com.apple.extensionkit:launch] Created new process ExtensionProcess: bundleID: com.apple.WebKit.GPU instance ID: Optional([_EXExtensionInstanceIdentifier: 4303306B-FE47-451C-9885-A78C650C11E6]) pid: 10115.
+2026-12-22 06:21:52.606 Df Buddy[10111:893b] [com.apple.extensionkit:launch] Launching process with config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: AFE2C528-3F9D-4B74-AF53-375CCB3F39F6])
+2026-12-22 06:21:52.607 Df Buddy[10111:8937] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-22 06:21:52.608 E  Buddy[10111:893b] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: AFE2C528-3F9D-4B74-AF53-375CCB3F39F6])
+2026-12-22 06:21:52.612 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x10320e840] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-22 06:21:52.705 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x113002300 - GPUProcessProxy::didFinishLaunching:
+2026-12-22 06:21:52.706 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x113002300 - GPUProcessProxy::connectionWillOpen:
+2026-12-22 06:21:52.706 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113002390 - [PID=10115] ProcessThrottler::didConnectToProcess
+2026-12-22 06:21:52.706 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113002390 - [PID=10115] ProcessThrottler::setThrottleState: Updating process assertion type to 3 (foregroundActivities=2, backgroundActivities=1)
+2026-12-22 06:21:52.706 Df Buddy[10111:892a] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-22 06:21:52.706 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x1130057c0 - NetworkProcessProxy::sendXPCEndpointToProcess(0x113002300) state = 1 has connection = 1 XPC endpoint message = 0x0
+2026-12-22 06:21:52.707 Df Buddy[10111:894b] [com.apple.WebKit:ProcessSuspension] 0x113007d20 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Foreground Assertion' for process with PID=10115
+2026-12-22 06:21:52.707 A  Buddy[10111:8937] (CoreServicesInternal) CFURLCreateBookmarkData
+2026-12-22 06:21:52.709 A  Buddy[10111:8941] (RunningBoardServices) didChangeInheritances
+2026-12-22 06:21:52.711 Df Buddy[10111:894b] [com.apple.WebKit:ProcessSuspension] 0x113007d20 - ProcessAssertion() Successfully granted capability
+2026-12-22 06:21:52.747 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113001480 - [PID=10115, throttler=0x113002390] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'Process initialization'
+2026-12-22 06:21:52.845 Df Buddy[10111:893b] [com.apple.runningboard:process] Starting death monitoring for handle [xpcservice<com.apple.WebKit.Networking([app<om.buddy.chat((null))>:10111])>{vt hash: 114736818}[uuid:AFE2C528-3F9D-4B74-AF53-375CCB3F39F6]:10117]
+2026-12-22 06:21:52.854 Df Buddy[10111:893b] [com.apple.extensionkit:launch] Created new process ExtensionProcess: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: AFE2C528-3F9D-4B74-AF53-375CCB3F39F6]) pid: 10117.
+2026-12-22 06:21:52.854 Df Buddy[10111:893b] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-22 06:21:52.856 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x10310b720] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-22 06:21:52.958 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x1130057c0 - NetworkProcessProxy::didFinishLaunching
+2026-12-22 06:21:52.958 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113005850 - [PID=10117] ProcessThrottler::didConnectToProcess
+2026-12-22 06:21:52.958 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113005850 - [PID=10117] ProcessThrottler::setThrottleState: Updating process assertion type to 3 (foregroundActivities=2, backgroundActivities=2)
+2026-12-22 06:21:52.958 Df Buddy[10111:892a] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-22 06:21:52.959 Df Buddy[10111:893b] [com.apple.WebKit:ProcessSuspension] 0x113007de0 - ProcessAssertion::acquireSync Trying to take RBS assertion 'NetworkProcess Foreground Assertion' for process with PID=10117
+2026-12-22 06:21:52.959 Df Buddy[10111:893b] [com.apple.WebKit:ProcessSuspension] 0x113007de0 - ProcessAssertion() Successfully granted capability
+2026-12-22 06:21:52.962 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x1130057c0 - NetworkProcessProxy::sendXPCEndpointToProcess(0x113000b80) state = 1 has connection = 1 XPC endpoint message = 0x600003d044b0
+2026-12-22 06:21:52.962 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x1130057c0 - NetworkProcessProxy::sendXPCEndpointToProcess(0x113002300) state = 1 has connection = 1 XPC endpoint message = 0x600003d044b0
+2026-12-22 06:21:52.994 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x1130059e0 - [PID=10117, throttler=0x113005850] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'Process initialization'
+2026-12-22 06:21:53.098 Df Buddy[10111:894b] [com.apple.xpc:connection] [0x103105200] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-22 06:21:53.417 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::decidePolicyForNavigationAction: frameID=13, isMainFrame=1, navigationID=15
+2026-12-22 06:21:53.421 A  Buddy[10111:893b] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-22 06:21:53.423 Df Buddy[10111:893b] [com.apple.xpc:connection] [0x600003d005a0] activating connection: mach=true listener=false peer=false name=com.apple.Safari.SafeBrowsing.Service
+2026-12-22 06:21:53.428 Df Buddy[10111:892a] [com.apple.WebKit:AppSSO] 0x1130019b0 - SOAuthorizationCoordinator::tryAuthorize
+2026-12-22 06:21:53.445 A  Buddy[10111:892a] (AppSSO) canPerformAuthorizationWithURL
+2026-12-22 06:21:53.447 A  Buddy[10111:892a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-22 06:21:53.447 A  Buddy[10111:892a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-22 06:21:53.447 A  Buddy[10111:892a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-22 06:21:53.454 Df Buddy[10111:892a] [com.apple.authkit:siwa] Should process URL called
+2026-12-22 06:21:53.456 Df Buddy[10111:892a] [com.apple.authkit:siwa] Fetching native takeover URLs
+2026-12-22 06:21:53.460 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x103104200] activating connection: mach=true listener=false peer=false name=com.apple.ak.authorizationservices.xpc
+2026-12-22 06:21:53.487 Df Buddy[10111:892a] [com.apple.authkit:siwa] Native takeover URLs fetched
+2026-12-22 06:21:53.488 Df Buddy[10111:892a] [com.apple.authkit:siwa] URL shouldn't be processed
+2026-12-22 06:21:53.488 Df Buddy[10111:892a] [com.apple.AppSSO:SOConfigurationClient] -[SOConfigurationClient init]  on <SOConfigurationClient: 0x600000221e80>
+2026-12-22 06:21:53.489 Df Buddy[10111:892a] [com.apple.xpc:connection] [0x10320e620] activating connection: mach=true listener=false peer=false name=com.apple.AppSSO.service-xpc
+2026-12-22 06:21:53.489 Df Buddy[10111:892a] [com.apple.AppSSO:SOServiceConnection] <SOServiceConnection: 0x600000222460>: new XPC connection
+2026-12-22 06:21:53.490 Df Buddy[10111:892a] [com.apple.AppSSO:SOConfigurationClient] -[SOConfigurationClient _reloadConfig]  on <SOConfigurationClient: 0x600000221e80>
+2026-12-22 06:21:53.490 Df Buddy[10111:892a] [com.apple.AppSSO:SOClient] -[SOClient configurationWithCompletion:]  on <SOClient: 0x600000008450>
+2026-12-22 06:21:54.176 Df Buddy[10111:892a] [com.apple.AppSSO:SOClient] configurationWithCompletion: success = YES, error = (null)
+2026-12-22 06:21:54.176 Df Buddy[10111:892a] [com.apple.WebKit:AppSSO] 0x1130019b0 - SOAuthorizationCoordinator::tryAuthorize: The requested URL is not registered for AppSSO handling. No further action needed.
+2026-12-22 06:21:54.177 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113002300 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2026-12-22 06:21:54.183 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x113002300 - GPUProcessProxy::didCreateContextForVisibilityPropagation: webPageProxyID: 9, pagePID: 10, contextID: 1317363819
+2026-12-22 06:21:54.184 Df Buddy[10111:892a] [com.apple.WebKit:Process] Created visibility propagation interaction <_UIVisibilityPropagationInteraction: 0x600002608a80> for process with PID=10115
+2026-12-22 06:21:54.871 E  Buddy[10111:892a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-22 06:21:54.871 E  Buddy[10111:892a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-22 06:21:54.872 E  Buddy[10111:892a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-22 06:21:55.401 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::decidePolicyForNavigationAction: listener called: frameID=13, isMainFrame=1, navigationID=15, policyAction=0, safeBrowsingWarning=0, isAppBoundDomain=0, wasNavigationIntercepted=0
+2026-12-22 06:21:55.402 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::receivedNavigationActionPolicyDecision: frameID=13, isMainFrame=1, navigationID=15, policyAction=0
+2026-12-22 06:21:55.403 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSwapping] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::decidePolicyForNavigationAction: keep using process 10113 for navigation, reason=Process has not yet committed any provisional loads
+2026-12-22 06:21:55.403 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x113000b80 - [PID=10113] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-22 06:21:55.406 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::didStartProvisionalLoadForFrame: frameID=13, isMainFrame=1
+2026-12-22 06:21:55.406 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x113000b80 - [PID=10113] WebProcessProxy::didStartProvisionalLoadForMainFrame:
+2026-12-22 06:21:55.587 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::didNavigateWithNavigationDataShared:
+2026-12-22 06:21:55.594 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::didCommitLoadForFrame: frameID=13, isMainFrame=1
+2026-12-22 06:21:55.628 E  Buddy[10111:892a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-22 06:21:56.644 Df Buddy[10111:892a] [com.apple.WebKit:Fullscreen] PlaybackSessionManagerProxy::requestHideAndExitFullscreen(C39945AA)
+2026-12-22 06:21:56.644 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::makeViewBlankIfUnpaintedSinceLastLoadCommit: Making the view blank because of a JS prompt before the first paint for its page
+2026-12-22 06:21:56.660 Df Buddy[10111:892a] [com.apple.WebKit:ViewState] 0x104828e00 (pageProxyID=9) -[WKWebView _updateVisibleContentRects:] - scroll view state is non-stable, bailing (shouldDeferGeometryUpdates 0, dynamicViewportUpdateMode 0, needsResetViewStateAfterCommitLoadForMainFrame 1, sizeChangedSinceLastVisibleContentRectUpdate 0, [_scrollView isZoomBouncing] 0, currentlyAdjustingScrollViewInsetsForKeyboard 0)
+2026-12-22 06:21:56.707 Df Buddy[10111:892a] [com.apple.WebKit:Fullscreen] PlaybackSessionManagerProxy::requestHideAndExitFullscreen(C39945AA)
+2026-12-22 06:21:56.707 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::makeViewBlankIfUnpaintedSinceLastLoadCommit: Making the view blank because of a JS prompt before the first paint for its page
+2026-12-22 06:21:56.731 Df Buddy[10111:892a] [com.apple.WebKit:Fullscreen] PlaybackSessionManagerProxy::requestHideAndExitFullscreen(C39945AA)
+2026-12-22 06:21:56.731 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::makeViewBlankIfUnpaintedSinceLastLoadCommit: Making the view blank because of a JS prompt before the first paint for its page
+2026-12-22 06:21:56.744 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::didFinishDocumentLoadForFrame: frameID=13, isMainFrame=1
+2026-12-22 06:21:56.813 Df Buddy[10111:892a] [com.apple.WebKit:Loading] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::didFinishLoadForFrame: frameID=13, isMainFrame=1
+2026-12-22 06:21:56.813 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113004e30 - NavigationState will release its process network assertion soon because the page load completed
+2026-12-22 06:21:56.813 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113003fb0 - [PID=10113, throttler=0x113000c10] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'Client navigation'
+2026-12-22 06:21:56.814 E  Buddy[10111:892a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-22 06:21:57.267 Df Buddy[10111:892a] [com.apple.WebKit:Process] 0x104033818 - [pageProxyID=9, webPageID=10, PID=10113] WebPageProxy::stopMakingViewBlankDueToLackOfRenderingUpdateIfNecessary:
+2026-12-22 06:21:57.268 Df Buddy[10111:892a] [com.apple.WebKit:ViewState] 0x104828e00 (pageProxyID=9) -[WKWebView _didCommitLayerTree:] - received a commit (3) while deferring visible content rect updates (dynamicViewportUpdateMode 0, needsResetViewStateAfterCommitLoadForMainFrame 1 (wants commit 3), sizeChangedSinceLastVisibleContentRectUpdate 0, [_scrollView isZoomBouncing] 0, currentlyAdjustingScrollViewInsetsForKeyboard 0)
+2026-12-22 06:21:57.270 Df Buddy[10111:892a] [com.apple.WebKit:ViewState] 0x104828e00 (pageProxyID=9) -[WKWebView _updateVisibleContentRects:] - performing first visible content rect update after deferring updates
+2026-12-22 06:21:57.576 Df Buddy[10111:892a] [com.apple.WebKit:ResourceLoadStatistics] StorageAccessPromptQuirkController::didUpdateCachedListData: Loaded 1 storage access prompt(s) quirks from WebPrivacy.
+2026-12-22 06:21:58.000 Df Buddy[10111:892a] [com.apple.WebKit:Fullscreen] PlaybackSessionManagerProxy::requestHideAndExitFullscreen(C39945AA)
+2026-12-22 06:21:58.004 Df Buddy[10111:892a] [com.apple.runningboard:process] Hit the server for a process handle 79146710000277f that resolved to: [app<om.buddy.chat((null))>:10111]
+2026-12-22 06:21:59.816 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113004e30 NavigationState is releasing background process assertion because a page load completed
+2026-12-22 06:21:59.816 Df Buddy[10111:892a] [com.apple.WebKit:ProcessSuspension] 0x113005c80 - [PID=10113, throttler=0x113000c10] ProcessThrottler::Activity::invalidate: Ending background activity / 'Page Load'
+2026-12-22 06:22:26.710 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x600001730740>
+2026-12-22 06:22:26.749 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-22 06:22:26.750 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-22 06:22:26.755 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x60000211ab20>
+2026-12-22 06:22:26.761 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x60000211ab20>
+2026-12-22 06:22:26.763 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x6000017349c0>: taskID = 7, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0).
+2026-12-22 06:22:26.775 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 7
+2026-12-22 06:22:26.777 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Ending task with identifier 7 and description: <_UIBackgroundTaskInfo: 0x6000017349c0>: taskID = 7, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x600001734800>
+2026-12-22 06:22:26.777 Df Buddy[10111:894f] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x600001734a80>
+2026-12-22 06:22:26.777 Df Buddy[10111:894f] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x60000211ab20>
+2026-12-22 06:22:26.777 Df Buddy[10111:894f] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x60000211ab20>
+2026-12-22 06:22:26.777 Df Buddy[10111:894f] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001738700>: taskID = 8, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0).
+2026-12-22 06:22:26.777 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x60000211ab20> (used by background task with identifier 7: <_UIBackgroundTaskInfo: 0x6000017349c0>: taskID = 7, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0))
+2026-12-22 06:22:26.782 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 8
+2026-12-22 06:22:26.782 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Ending task with identifier 8 and description: <_UIBackgroundTaskInfo: 0x600001738700>: taskID = 8, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x600001738740>
+2026-12-22 06:22:26.782 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x60000211ab20> (used by background task with identifier 8: <_UIBackgroundTaskInfo: 0x600001738700>: taskID = 8, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0))
+2026-12-22 06:22:26.782 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x60000211ab20> for task identifier: 8
+2026-12-22 06:22:26.783 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x600001738800>
+2026-12-22 06:22:26.783 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-22 06:22:26.788 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-22 06:22:26.789 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x600002104230>
+2026-12-22 06:22:26.793 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002104230>
+2026-12-22 06:22:26.794 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001734d00>: taskID = 9, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0).
+2026-12-22 06:22:26.796 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 9
+2026-12-22 06:22:26.796 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Ending task with identifier 9 and description: <_UIBackgroundTaskInfo: 0x600001734d00>: taskID = 9, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x600001734b00>
+2026-12-22 06:22:26.796 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002104230> (used by background task with identifier 9: <_UIBackgroundTaskInfo: 0x600001734d00>: taskID = 9, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0))
+2026-12-22 06:22:26.796 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x600002104230> for task identifier: 9
+2026-12-22 06:22:26.796 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x6000017307c0>
+2026-12-22 06:22:26.796 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-22 06:22:26.796 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-22 06:22:26.801 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x600002112df0>
+2026-12-22 06:22:26.806 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002112df0>
+2026-12-22 06:22:26.807 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x6000017389c0>: taskID = 10, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0).
+2026-12-22 06:22:26.808 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 10
+2026-12-22 06:22:26.808 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Ending task with identifier 10 and description: <_UIBackgroundTaskInfo: 0x6000017389c0>: taskID = 10, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x6000017386c0>
+2026-12-22 06:22:26.809 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002112df0> (used by background task with identifier 10: <_UIBackgroundTaskInfo: 0x6000017389c0>: taskID = 10, taskName = GDTCCTUploader-upload, creationTime = 444 (elapsed = 0))
+2026-12-22 06:22:26.809 Df Buddy[10111:894b] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x600002112df0> for task identifier: 10
+2026-12-22 06:22:56.712 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x6000017374c0>
+2026-12-22 06:22:56.713 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-22 06:22:56.713 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-22 06:22:56.713 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x6000021047d0>
+2026-12-22 06:22:56.715 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x6000021047d0>
+2026-12-22 06:22:56.715 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001737600>: taskID = 11, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0).
+2026-12-22 06:22:56.717 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 11
+2026-12-22 06:22:56.717 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Ending task with identifier 11 and description: <_UIBackgroundTaskInfo: 0x600001737600>: taskID = 11, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x600001737740>
+2026-12-22 06:22:56.717 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x6000021047d0> (used by background task with identifier 11: <_UIBackgroundTaskInfo: 0x600001737600>: taskID = 11, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0))
+2026-12-22 06:22:56.717 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x6000021047d0> for task identifier: 11
+2026-12-22 06:22:56.717 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x600001732f80>
+2026-12-22 06:22:56.718 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-22 06:22:56.718 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-22 06:22:56.718 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x600002111770>
+2026-12-22 06:22:56.719 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002111770>
+2026-12-22 06:22:56.719 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001733180>: taskID = 12, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0).
+2026-12-22 06:22:56.719 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 12
+2026-12-22 06:22:56.719 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Ending task with identifier 12 and description: <_UIBackgroundTaskInfo: 0x600001733180>: taskID = 12, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x6000017330c0>
+2026-12-22 06:22:56.719 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002111770> (used by background task with identifier 12: <_UIBackgroundTaskInfo: 0x600001733180>: taskID = 12, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0))
+2026-12-22 06:22:56.719 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x600002111770> for task identifier: 12
+2026-12-22 06:22:56.719 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x600001733080>
+2026-12-22 06:22:56.719 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-22 06:22:56.719 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-22 06:22:56.720 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x60000211b3e0>
+2026-12-22 06:22:56.721 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x60000211b3e0>
+2026-12-22 06:22:56.721 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001732f80>: taskID = 13, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0).
+2026-12-22 06:22:56.722 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 13
+2026-12-22 06:22:56.722 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Ending task with identifier 13 and description: <_UIBackgroundTaskInfo: 0x600001732f80>: taskID = 13, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x600001732fc0>
+2026-12-22 06:22:56.722 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x60000211b3e0> (used by background task with identifier 13: <_UIBackgroundTaskInfo: 0x600001732f80>: taskID = 13, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0))
+2026-12-22 06:22:56.722 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x60000211b3e0> for task identifier: 13
+2026-12-22 06:22:56.722 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x60000173a9c0>
+2026-12-22 06:22:56.722 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-22 06:22:56.722 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-22 06:22:56.723 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x600002119ef0>
+2026-12-22 06:22:56.724 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002119ef0>
+2026-12-22 06:22:56.724 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x60000173b0c0>: taskID = 14, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0).
+2026-12-22 06:22:56.725 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 14
+2026-12-22 06:22:56.725 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Ending task with identifier 14 and description: <_UIBackgroundTaskInfo: 0x60000173b0c0>: taskID = 14, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x60000173b080>
+2026-12-22 06:22:56.725 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002119ef0> (used by background task with identifier 14: <_UIBackgroundTaskInfo: 0x60000173b0c0>: taskID = 14, taskName = GDTCCTUploader-upload, creationTime = 474 (elapsed = 0))
+2026-12-22 06:22:56.725 Df Buddy[10111:893c] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x600002119ef0> for task identifier: 14
