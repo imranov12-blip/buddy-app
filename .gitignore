@@ -1,0 +1,6 @@
+Buddy.xcodeproj/
+Buddy/Info.plist
+Buddy/Buddy.entitlements
+build/
+*.p8
+*.mobileprovision

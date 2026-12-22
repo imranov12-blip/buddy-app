@@ -1,0 +1,81 @@
+name: ios-build
+# Builds Buddy for iPhone on GitHub's Mac. Every push to ios-native: a simulator build (no Apple account needed),
+# a picture of the app running in the iPhone simulator, and the logs, all put on the ios-build branch.
+# Run by hand with "testflight" ticked: a signed build goes to TestFlight (needs the four Apple secrets in README.md).
+on:
+  push:
+    branches: [ios-native]
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Also send the build to TestFlight (needs the Apple secrets)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - name: Get the code
+        run: git clone --depth 1 -b ios-native "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" src
+      - name: Tools
+        run: |
+          brew install xcodegen
+          xcodebuild -version
+      - name: Make the Xcode project
+        run: cd src && xcodegen generate
+      - name: Build for the iPhone simulator (no Apple account needed)
+        run: |
+          cd src
+          code=0
+          xcodebuild -project Buddy.xcodeproj -scheme Buddy -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ../dd CODE_SIGNING_ALLOWED=NO build > ../build.log 2>&1 || code=$?
+          echo "exit=$code" >> ../build.log
+          grep -E "error:|warning: .*/Buddy/|BUILD (SUCCEEDED|FAILED)" ../build.log | tail -60 || true
+          exit $code
+      - name: Open it in the iPhone simulator and take a picture
+        run: |
+          APP=$(find dd/Build/Products -maxdepth 3 -name Buddy.app | head -1)
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+          echo "app=$APP device=$UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" om.buddy.chat
+          sleep 45
+          xcrun simctl io "$UDID" screenshot shot.png
+          xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'process == "Buddy"' > sim.log 2>&1 || true
+      - name: Send to TestFlight
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.testflight }}
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          cd src
+          for v in TEAM KID ISS P8; do [ -n "${!v}" ] || { echo "missing secret: $v"; exit 1; }; done
+          echo "$P8" | base64 --decode > "$RUNNER_TEMP/asc.p8"
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/asc.p8 -authenticationKeyID $KID -authenticationKeyIssuerID $ISS"
+          sed "s/TEAM_ID/$TEAM/" ci/ExportOptions.plist > "$RUNNER_TEMP/export.plist"
+          xcodebuild -project Buddy.xcodeproj -scheme Buddy -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Buddy.xcarchive" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            $AUTH archive > ../archive.log 2>&1 || { tail -80 ../archive.log; rm -f "$RUNNER_TEMP/asc.p8"; exit 1; }
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Buddy.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" $AUTH > ../upload.log 2>&1 || { tail -80 ../upload.log; rm -f "$RUNNER_TEMP/asc.p8"; exit 1; }
+          rm -f "$RUNNER_TEMP/asc.p8"
+          tail -20 ../upload.log
+      - name: Put the results on the ios-build branch
+        if: always()
+        run: |
+          mkdir -p out
+          for f in build.log shot.png sim.log archive.log upload.log; do [ -f "$f" ] && cp "$f" out/ || true; done
+          echo "${GITHUB_SHA}" > out/source-commit.txt
+          cd out
+          git init -q
+          git checkout -q -b ios-build
+          git add -A
+          git -c user.name=buddy-ci -c user.email=buddy-ci@users.noreply.github.com commit -qm "iOS build of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" ios-build

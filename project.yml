@@ -1,0 +1,64 @@
+# Buddy for iPhone. "xcodegen generate" turns this file into Buddy.xcodeproj (done on GitHub's Mac, see .github/workflows/ios.yml).
+name: Buddy
+options:
+  bundleIdPrefix: om.buddy
+  deploymentTarget:
+    iOS: "15.0"
+  developmentLanguage: ar
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 11.15.0
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+targets:
+  Buddy:
+    type: application
+    platform: iOS
+    sources:
+      - path: Buddy
+        excludes: ["Web/**"]
+      - path: Buddy/Web
+        buildPhase: resources
+    scheme: {}
+    dependencies:
+      - package: Firebase
+        product: FirebaseMessaging
+    entitlements:
+      path: Buddy/Buddy.entitlements
+      properties:
+        aps-environment: development
+    info:
+      path: Buddy/Info.plist
+      properties:
+        CFBundleDisplayName: Buddy
+        CFBundleName: Buddy
+        CFBundleDevelopmentRegion: ar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIViewControllerBasedStatusBarAppearance: true
+        UIBackgroundModes: [remote-notification]
+        ITSAppUsesNonExemptEncryption: false
+        FirebaseAppDelegateProxyEnabled: false
+        LSApplicationQueriesSchemes: [whatsapp, tg, mailto, tel, sms]
+        NSCameraUsageDescription: يستخدم Buddy الكاميرا للصور والفيديو ومكالمات الفيديو والفلاتر.
+        NSMicrophoneUsageDescription: يستخدم Buddy الميكروفون للمكالمات والرسائل الصوتية والفيديو.
+        NSPhotoLibraryUsageDescription: يحتاج Buddy إلى صورك لتختار ما ترسله أو تنشره.
+        NSPhotoLibraryAddUsageDescription: يحفظ Buddy الصور والفيديو التي تختار حفظها في ألبوم الصور.
+        NSFaceIDUsageDescription: يستخدم Buddy بصمة الوجه لقفل التطبيق والدخول السريع.
+        NSLocationWhenInUseUsageDescription: يستخدم Buddy موقعك فقط عندما تختار مشاركته في محادثة.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: om.buddy.chat
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_BITCODE: NO
