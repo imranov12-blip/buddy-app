@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-EhjV/5ztfd2bwE46PXMVZ4bdsIAIZumTiFYR6cPg8Bk='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-uQCBrNJXr9X4xqdwF4Ebq6zIg5a9dXJ0VdIfqAwnafI='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -795,6 +795,7 @@ audio{max-width:230px;height:40px;display:block}
 <section id="ed" class="full hide">
   <div id="edStage"><canvas id="edBase"></canvas><canvas id="edDraw"></canvas><div id="edItems"></div><div id="edOv"></div><i class="txg v"></i><i class="txg h"></i><div id="edTrash" class="txtrash"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></div></div>
   <div class="etools"><button class="ib" id="edX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button><span style="flex:1"></span>
+    <button class="ib" id="edSave" aria-label="حفظ في الهاتف"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
     <button class="ib" id="edTxt" aria-label="نص">Aa</button>
     <button class="ib" id="edStk" aria-label="ملصق"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
     <button class="ib" id="edPen" aria-label="رسم"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>
@@ -3660,7 +3661,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.231',APP_BUILT='2026-12-22';
+const APP_VER='1.0.233',APP_BUILT='2026-12-22';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -5900,10 +5901,11 @@ const CAMREC={mr:null,t:0,lp:null,justRec:false,max:30000,STORY:180000,LONG:1800
  stop(){if(!this.mr)return;this.justRec=true;if(PRO.flash&&PRO.flashKind()==='torch'&&PRO.mode!=='video')PRO.setTorch(false);try{this.mr.stop()}catch(e){}$('#cam').classList.remove('rec');$('#camRT').classList.add('hide');$('#camShot').style.removeProperty('--p')},
  done(blob){if(blob.size<1000)return toastMsg('التسجيل قصير جداً');const opts=CAM.opts||{};let once=false;stopCam();$('#cam').classList.add('hide');const url=URL.createObjectURL(blob);
   sheet(`<h3>${I.video} فيديو جديد</h3><div class="pad"><video src="${escU(url)}" controls playsinline autoplay style="width:100%;max-height:52vh;border-radius:16px;background:#000"></video><small style="color:var(--mut)">${fmtSize(blob.size)}</small></div>
-   ${opts.chat&&chatById(opts.chat)?.type!=='channel'?`<button class="opt" data-v="once">${I.ghost}<span style="flex:1">عرض مرة واحدة<small style="display:block;color:var(--mut);font-size:13px">يختفي بعد مشاهدته مرة واحدة</small></span><span class="sw"></span></button>`:''}<div class="pad" style="display:grid;gap:8px">${opts.chat?`<button class="btn" data-v="send">${I.send} إرسال</button>`:`<button class="btn" data-v="to">${I.send} إرسال إلى…</button>`}<button class="btn alt" data-v="story">${I.story} إضافة إلى قصتي</button><button class="btn alt" data-v="again">${I.cam} إعادة التصوير</button></div>`,
+   ${opts.chat&&chatById(opts.chat)?.type!=='channel'?`<button class="opt" data-v="once">${I.ghost}<span style="flex:1">عرض مرة واحدة<small style="display:block;color:var(--mut);font-size:13px">يختفي بعد مشاهدته مرة واحدة</small></span><span class="sw"></span></button>`:''}<div class="pad" style="display:grid;gap:8px">${opts.chat?`<button class="btn" data-v="send">${I.send} إرسال</button>`:`<button class="btn" data-v="to">${I.send} إرسال إلى…</button>`}<button class="btn alt" data-v="story">${I.story} إضافة إلى قصتي</button><button class="btn alt" data-v="save">${I.download} <span>حفظ في الهاتف</span></button><button class="btn alt" data-v="again">${I.cam} إعادة التصوير</button></div>`,
   async e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;
    if(v==='once'){once=!once;e.target.closest('[data-v]').querySelector('.sw').classList.toggle('on',once);return}
    if(v==='again'){closeSheet();return openCam(opts)}
+   if(v==='save'){const bt=e.target.closest('[data-v]');if(await CSAVE.go(blob,'video')){const sp=bt&&bt.querySelector('span');if(sp)sp.textContent=L('حفظ مرة أخرى')}return}
    if(v==='send'||v==='to'){if(blob.size>VSEND_MAX){closeSheet();SPLIT.unlock();const b=await reelLite(blob,{min:VSEND_MAX,chat:1});if(!b)return;if(b.size>REEL_MAX)return toastMsg('تعذّر تجهيز الفيديو على هذا الجهاز، اختر فيديو أصغر من 50 ميغابايت');blob=b}}
    if(v==='send'){closeSheet();await sendMsg(once?{type:'snap',kind:'video',blob,mime:blob.type}:{type:'video',blob,mime:blob.type,text:''},opts.chat);return toastMsg(once?'تم إرسال فيديو يُشاهد مرة واحدة':'تم إرسال الفيديو')}
    if(v==='story'){closeSheet();return SC.open({kind:'video',video:new File([blob],'buddy.'+(blob.type.includes('mp4')?'mp4':'webm'),{type:blob.type})})}
@@ -6132,14 +6134,24 @@ txGest($('#edOv'),{stage:()=>$('#edStage'),list:()=>ED.ov,tap:o=>edText(o),del:o
 $('#edStage').addEventListener('click',e=>{if(ED.pen||TXS.on()||$('#ed').classList.contains('hide'))return;if(e.target.closest('.sct,.it'))return;edText()});
 $('#edStk').onclick=()=>stickerSheet(S.stkTab||'om',p=>{closeSheet();if(p.occ)addItem('img',p.occ);else addItem('stk',p.emoji||p.sticker)},{hint:'اسحب الملصق لتحريكه واضغطه لتغيير حجمه.',noGif:true});
 $('#edX').onclick=()=>ask('تجاهل الصورة؟','ستفقد التعديلات الحالية.','تجاهل',()=>$('#ed').classList.add('hide'));
-function flatten(){const W=ED.W,H=ED.H;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage($('#edBase'),0,0);x.drawImage(dcv,0,0);x.textAlign='center';x.textBaseline='middle';
+function flatten(full){const W=ED.W,H=ED.H;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage($('#edBase'),0,0);x.drawImage(dcv,0,0);x.textAlign='center';x.textBaseline='middle';
  for(const d of $('#edItems').children){const fs=d.dataset.s/100*W,y=d.dataset.y/100*H;
   if(d.dataset.k==='txt'){x.direction='rtl';x.font=`600 ${fs}px "Readex Pro",system-ui,sans-serif`;const lines=d.textContent.split('\n');const lh=fs*1.25;const bh=lh*lines.length+fs*.7;x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,y-bh/2,W,bh);x.fillStyle='#fff';lines.forEach((l,i)=>x.fillText(l,W/2,y-(lines.length-1)*lh/2+i*lh))}
   else if(d.dataset.k==='img'){const sz=d.dataset.s/100*W;x.drawImage(stkCanvas(d.dataset.sid),d.dataset.x/100*W-sz/2,y-sz/2,sz,sz)}
   else{x.font=`${fs}px ${EF}`;x.fillText(d.textContent,d.dataset.x/100*W,y)}}
- for(const o of ED.ov)txPaint(x,o,W,H);
+ for(const o of ED.ov)txPaint(x,o,W,H);if(full)return c;
  const k=Math.min(1,IMGQ.max/Math.max(W,H));let cc=c;if(k<1){cc=document.createElement('canvas');cc.width=W*k|0;cc.height=H*k|0;const sx=cc.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(c,0,0,cc.width,cc.height)}
  return IMGFMT.webp?cc.toDataURL('image/webp',.95):cc.toDataURL('image/jpeg',.95)}
+
+// 1.0.233: save a photo or video from Buddy's camera to the phone
+const CSAVE={busy:false,
+ name(ext){return 'Buddy-'+new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().replace(/\D/g,'').slice(0,14)+'.'+ext},
+ async go(blob,kind){if(this.busy)return false;if(!blob||!blob.size){toastMsg('تعذّر الحفظ في الهاتف');return false}this.busy=true;
+  try{const ext=kind==='video'?(String(blob.type).includes('mp4')?'mp4':'webm'):'jpg';const ok=await rsDeliver(blob,this.name(ext));
+   if(ok)CLOG.add('cam_saved',{k:kind,kb:Math.round(blob.size/1024),app:!!window.BuddyAndroid});return ok}
+  catch(e){toastMsg('تعذّر الحفظ في الهاتف');return false}finally{this.busy=false}}};
+$('#edSave').onclick=async()=>{if(CSAVE.busy)return;let c;try{c=flatten(true)}catch(e){return toastMsg('تعذّر حفظ الصورة')}
+ const b=await new Promise(r=>{try{c.toBlob(r,'image/jpeg',.95)}catch(e){r(null)}});await CSAVE.go(b,'photo')};
 const IMGFMT={get webp(){if(this._w==null)try{this._w=document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){this._w=false}return this._w}};
 $('#edAct').onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
  if(x==='to')return sendToSheet();const data=flatten();
@@ -6974,7 +6986,7 @@ function reelFit(v){try{const b=v.parentElement;if(!b||!v.videoWidth||!v.videoHe
 addEventListener('resize',()=>{document.querySelectorAll('.rmedia video').forEach(reelFit)});
 function reelVideo(el,r,box){const v=document.createElement('video');v.addEventListener('loadedmetadata',()=>reelFit(v));v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.playsInline=true;v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.loop=true;v.preload='auto';if(r.poster)v.poster=r.poster;box.appendChild(v);
    {const ok=()=>{if(v.readyState>=2)requestAnimationFrame(()=>v.classList.add('vok'))};v.addEventListener('playing',()=>v.classList.add('vok'));v.addEventListener('loadeddata',ok);v.addEventListener('emptied',()=>v.classList.remove('vok'))}
-   el.classList.add('loading');const ready=()=>el.classList.remove('loading','stuck');v.addEventListener('playing',()=>{ready();el.classList.remove('needtap');if(RL.cur===el&&el._ta&&!el._tm){el._tm=1;CLOG.add('reel_ttp',{id:r.id,ms:Math.round(performance.now()-el._ta),w:el._w,src:v._src||''})}if(RL.cur===el)setTimeout(()=>reelGo(el),300)});['loadedmetadata','canplay','loadeddata'].forEach(ev=>v.addEventListener(ev,ready));
+   el.classList.add('loading');const ready=()=>el.classList.remove('loading','stuck');v.addEventListener('playing',()=>{ready();el.classList.remove('needtap');if(RL.cur===el&&el._ta&&!el._tm){el._tm=1;CLOG.add('reel_ttp',{id:r.id,ms:Math.round(performance.now()-el._ta),w:el._w,src:v._src||''})}if(RL.cur===el)setTimeout(()=>reelGo(el),60)});['loadedmetadata','canplay','loadeddata'].forEach(ev=>v.addEventListener(ev,ready));
    const play=()=>{if(RL.cur!==el)return;v.muted=RL.muted;v.play().catch(()=>{if(RL.cur!==el)return;const snd=!v.muted;v.muted=true;if(snd)SNDL.lock(el,v);v.play().catch(er=>{if(!(er&&er.name==='AbortError'))CLOG.add('reel_play_rejected',{id:r.id,name:er&&er.name,msg:er&&String(er.message||'').slice(0,100)});if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})})};
    const useStream=async()=>{const u=r.rpath&&navigator.onLine!==false?await CLOUD.reelUrl(r):null;if(!u)return false;const lo=CLOUD.loUrl(r);ABR._hi[r.rpath]=u;const q=lo?ABR.pick(r):'hi';v._q=q;v._src=q==='lo'?'net-lo':'net';v.src=q==='lo'?lo:u;play();ABR.watch(v,el,r);return true};
    const useCached=async()=>{if(!RV.has(r))return false;let u=PWA.ios?'':await RV.blobUrl(r);if(!u){if(!PWA.ios||!(await RV.there(r))){RV.drop(r.rpath);CLOG.add('rv_gone1',{id:r.id,sw:navigator.serviceWorker&&navigator.serviceWorker.controller?1:0});return false}u=RV.use(r)}else RV.use(r);v._rv=r.rpath;v._src=u.startsWith('blob:')?'phone':'cache';v.src=u;rep('src_cache',{bl:u.startsWith('blob:')?1:0});play();return true};
@@ -7004,7 +7016,7 @@ const ABR={bps:0,st:[],BR:null,
  loBr(r){return this.brs()[r.rpath+'.lo']||1.2e6},
  pick(r){this.init();if(this.weak()||this.stalls(60000)>=2)return 'lo';return this.bps>=this.hiBr(r)*1.3?'hi':'lo'},
  // a Bud made ready in advance is checked again when it comes on screen, since the network may have changed
- recheck(v,r){if(!v._abr||!/^https?:/.test(v.src||''))return;const lo=CLOUD.loUrl(r);if(!lo)return;const q=this.pick(r);if(q===v._q)return;const go=()=>{v._q=q;v._src=q==='lo'?'net-lo':'net';v.src=q==='lo'?lo:this._hi[r.rpath]};if(q==='hi'&&!this._hi[r.rpath])return;go()},
+ recheck(v,r){if(v.readyState>=3||!v._abr||!/^https?:/.test(v.src||''))return;const lo=CLOUD.loUrl(r);if(!lo)return;const q=this.pick(r);if(q===v._q)return;const go=()=>{v._q=q;v._src=q==='lo'?'net-lo':'net';v.src=q==='lo'?lo:this._hi[r.rpath]};if(q==='hi'&&!this._hi[r.rpath])return;go()},
  _hi:{},
  seekTo(v,t){if(!(t>.2))return;const f=()=>{try{v.currentTime=t}catch(e){}};if(v.readyState>=1)f();else v.addEventListener('loadedmetadata',f,{once:true})},
  // learn the real bit rate of a copy from its size, so the choice is right next time
@@ -7101,16 +7113,16 @@ function warmNext(el){if(RL.cur!==el)return;const nx=el.nextElementSibling,pv=PW
  const v=el.querySelector('.rmedia video');const t0=Date.now();
  // ahead: seconds of the bud on screen already downloaded beyond where it is playing
  const ahead=()=>{if(!v||!v.src||v.src.includes('/__vid/')||v.src.startsWith('blob:'))return 1e9;try{const b=v.buffered,d=v.duration,t=v.currentTime;if(isFinite(d)&&d>0&&b.length&&b.end(b.length-1)>=d-.4)return 1e9;for(let i=0;i<b.length;i++)if(b.start(i)<=t+.3&&b.end(i)>=t)return b.end(i)-t}catch(e){return 1e9}return 0};
- prep(nx,0);let step=0;
+ const good=!ABR.weak()&&ABR.stalls(60000)===0;prep(nx,0);if(good&&pv)prep(pv,0);let step=0,rvp=0;
  const tick=()=>{if(RL.cur!==el)return;const a=ahead();
-  if(step===0&&a>=10){step=1;prep(nx,1);RV.plan(el);if(!nx2){step=2;return}}
-  if(step===1&&a>=25){step=2;prep(nx2,0);setTimeout(()=>{if(RL.cur===el)prep(nx2,1)},800);return}
-  if(step<2)setTimeout(tick,a>=10||Date.now()-t0<60000?700:2000)};tick()}
+  if(!rvp&&a>=10){rvp=1;RV.plan(el)}if(step===0&&a>=(good?3:10)){step=1;prep(nx,1);if(!nx2){step=2}}
+  if(step===1&&a>=(good?8:25)){step=2;prep(nx2,0);setTimeout(()=>{if(RL.cur===el)prep(nx2,1)},good?150:800)}
+  if(step<2||!rvp)setTimeout(tick,Date.now()-t0<6000?250:a>=10||Date.now()-t0<60000?700:2000)};tick()}
 // 1.0.116: the next bud and the background downloads start only once the bud on screen is playing (or after 4 s), so they no longer slow its start
 function reelGo(el){if(RL.cur!==el||el._went)return;el._went=1;const v=el.querySelector('.rmedia video');const t0=Date.now();
  const full=()=>{if(!v||!v.src||v.src.includes('/__vid/')||v.src.startsWith('blob:'))return true;try{const b=v.buffered,d=v.duration;return isFinite(d)&&d>0&&b.length&&b.end(b.length-1)>=d-.4}catch(e){return true}};
  warmNext(el)}
-function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;setTimeout(()=>{try{if(RL.cur===el)SNDL.icons()}catch(e){}},700);RV.hush();el._went=0;el._ta=performance.now();el._tm=0;el._w=-1;setTimeout(()=>reelGo(el),1500);const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
+function activateReel(el){if(RL.cur===el)return;deactivateReel();RL.cur=el;setTimeout(()=>{try{if(RL.cur===el)SNDL.icons()}catch(e){}},700);RV.hush();el._went=0;el._ta=performance.now();el._tm=0;el._w=-1;setTimeout(()=>reelGo(el),900);const r=S.reels.find(x=>x.id===el.dataset.r);if(!r)return;RL.paused=false;el.classList.remove('paused');const box=el.querySelector('.rmedia');
 if(r.kind==='video'){let v=box.querySelector('video');el._w=v?v.readyState:-1;
   if(!v){v=reelVideo(el,r,box)}
   else{v.muted=RL.muted;try{if(v.currentTime>0)v.currentTime=0}catch(e){}try{ABR.recheck(v,r)}catch(e){}if(!v.getAttribute('src')||v.error){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null;RL.cur=null;return activateReel(el)}v.play().catch(()=>{if(RL.cur!==el)return;const snd=!v.muted;v.muted=true;if(snd)SNDL.lock(el,v);v.play().catch(er=>{if(er&&er.name==='NotAllowedError'){el.classList.remove('loading','stuck');el.classList.add('needtap')}})});if(v.readyState>=3)setTimeout(()=>reelGo(el),300)}}
