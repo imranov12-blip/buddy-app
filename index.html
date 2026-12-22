@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-lZi+YwbZBcdEzXwc+zLsumDsoSFBj9tviwvOcchXmTs='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-EhjV/5ztfd2bwE46PXMVZ4bdsIAIZumTiFYR6cPg8Bk='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2943,6 +2943,7 @@ html body .ring.new.acf{background:#22C55E}html body .ring.new.afam{background:#
 .sxtg .sw{pointer-events:none}
 .bkh{display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#1F7FC4,#1FA39A)}
 .bkh.warn{background:linear-gradient(135deg,#E8930C,#F2B33B)}.bkh.bad,.bkh.none{background:linear-gradient(135deg,#D9485B,#E8735B)}
+.bkauto .bkwait{color:#E8930C;font-weight:700}
 .bkh>i{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}.bkh>i svg{width:26px;height:26px;color:#fff}
 .bkh b{display:block;font-size:16px;font-weight:800}.bkh small{display:block;margin-top:3px;font-size:12.5px;opacity:.92;line-height:1.5}
 .bkst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.bkst>div{padding:10px 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center;display:grid;gap:2px}
@@ -3659,7 +3660,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.230',APP_BUILT='2026-12-22';
+const APP_VER='1.0.231',APP_BUILT='2026-12-22';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -4263,11 +4264,11 @@ const BK={MAGIC:'BUDDYBK1',CH:4*1048576,IT:310000,
  meter(p){const el=$('#bkMt');if(!el)return;const s=this.strength(p);el.className='bkmeter s'+(p?s:'x');el.querySelector('span').textContent=p?['قصيرة جداً','ضعيفة','متوسطة','قوية'][s]:''},
  async open(){const st=this.st();const o=this.ui();const lk=S.chats.some(c=>CLM.locked(c.id));const e=this.est(o);const all=this.chats(o.locked).length;
   const age=st.last?Math.floor((Date.now()-st.last)/864e5):null;const per=st.remind==='week'?7:st.remind==='month'?30:0;
-  const lvl=age==null?'none':age<=7?'ok':age<=30?'warn':'bad';
-  const head=age==null?'لم تنشئ نسخة احتياطية بعد':age===0?'آخر نسخة: اليوم':age===1?'آخر نسخة: أمس':`آخر نسخة: قبل ${age} ${age<=10?'أيام':'يوماً'}`;
+  const lvl=age==null?(CLOUD.on?'ok':'none'):age<=7?'ok':age<=30?'warn':'bad';
+  const head=age==null?(CLOUD.on?'لا توجد نسخة في ملف بعد':'لم تنشئ نسخة احتياطية بعد'):age===0?'آخر نسخة: اليوم':age===1?'آخر نسخة: أمس':`آخر نسخة: قبل ${age} ${age<=10?'أيام':'يوماً'}`;
   const RM=[['off','بدون تذكير'],['week','كل أسبوع'],['month','كل شهر']];const hist=(st.hist||[]).slice(0,5);
   const sw=(k,on,t,d)=>`<button class="sxrow sxtg" data-tg="${k}"><div class="mid"><b>${t}</b><small>${d}</small></div><span class="sw ${on?'on':''}"></span></button>`;
-  sheet(`<h3>${I.download} النسخ الاحتياطي للدردشات</h3><div class="sx">
+  sheet(`<h3>${I.download} النسخ الاحتياطي للدردشات</h3><div class="sx">${this.autoCard()}
   <div class="bkh ${lvl}"><i>${I.shield||I.lock}</i><div><b>${head}</b><small>${st.last?`<span>${fmtDay(st.last)}</span>${st.size?` · <bdi dir="ltr">${fmtSize(st.size)}</bdi>`:''}${st.n?` · <bdi>${st.n} رسالة</bdi>`:''}${st.enc?' · <span>مشفّرة</span>':''}`:'احفظ دردشاتك في ملف على جهازك، واستعدها متى شئت'}</small></div></div>
   <div class="bkst" id="bkSt">${this.stats(e)}</div>
   <div class="sxsec">محتوى النسخة</div><div class="sxcard">
@@ -4283,7 +4284,7 @@ const BK={MAGIC:'BUDDYBK1',CH:4*1048576,IT:310000,
   ${hist.length?`<div class="sxsec">النسخ السابقة من هذا الجهاز</div><div class="sxcard">${hist.map(h=>`<div class="sxrow"><i class="sxi" style="background:${h.enc?'#5A3E9E':'#9AA3AF'}">${h.enc?I.lock:I.doc}</i><div class="mid"><b>${fmtDay(h.at)}</b><small><bdi dir="ltr">${fmtSize(h.size)}</bdi> · <bdi>${h.c} دردشة</bdi> · <bdi>${h.n} رسالة</bdi>${h.m?' · <span>مع الوسائط</span>':''}</small></div></div>`).join('')}</div>`:''}
   <div class="sxsec">تذكير بالنسخ الاحتياطي</div><div class="sxseg">${RM.map(([k,l])=>`<button data-rm="${k}" class="${(st.remind||'off')===k?'on':''}">${l}</button>`).join('')}</div>
   ${per&&st.last?`<p class="sxnote"><span>النسخة التالية مستحقة</span> <span>${fmtDay(st.last+per*864e5)}</span>.</p>`:''}
-  <p class="sxnote">تُحفظ النسخة في ملف على هذا الجهاز، ولا يُرفع شيء إلى الإنترنت. احتفظ بالملف في مكان آمن، ويمكنك استعادته على أي جهاز بعد تسجيل الدخول بحسابك.</p></div>`,ev=>{
+  <p class="sxnote">${CLOUD.on?'النسخة الإضافية تُحفظ في ملف على هذا الجهاز، ولا يُرفع الملف إلى الإنترنت. احتفظ بالملف في مكان آمن، ويمكنك استعادته على أي جهاز بعد تسجيل الدخول بحسابك.':'تُحفظ النسخة في ملف على هذا الجهاز، ولا يُرفع شيء إلى الإنترنت. احتفظ بالملف في مكان آمن، ويمكنك استعادته على أي جهاز بعد تسجيل الدخول بحسابك.'}</p></div>`,ev=>{
    const tg=ev.target.closest('[data-tg]');if(tg){const k=tg.dataset.tg;o[k]=!o[k];tg.querySelector('.sw').classList.toggle('on',o[k]);if(k==='enc')$('#bkPw').classList.toggle('hide',!o.enc);const box=$('#bkSt');if(box)box.innerHTML=this.stats(this.est(o));return}
    const rm=ev.target.closest('[data-rm]');if(rm){this.set({remind:rm.dataset.rm,nag:0});$('#sheet').querySelectorAll('[data-rm]').forEach(b=>b.classList.toggle('on',b===rm));return toastMsg(rm.dataset.rm==='off'?'أوقفت التذكير':'سنذكّرك بالنسخ الاحتياطي')}
    const b=ev.target.closest('[data-x]');if(!b||b.disabled)return;const x=b.dataset.x;
@@ -4346,6 +4347,10 @@ const BK={MAGIC:'BUDDYBK1',CH:4*1048576,IT:310000,
  tick(){try{if(!S.me)return;const st=this.st();if(!st.remind||st.remind==='off')return;const per=(st.remind==='week'?7:30)*864e5;const now=Date.now();
   if(now-(st.last||0)<per||now-(st.nag||0)<864e5)return;this.set({nag:now});toastMsg('حان وقت نسخة احتياطية لدردشاتك','',()=>this.open())}catch(e){}}
 };
+
+Object.assign(BK,{
+ autoCard(){if(!CLOUD.on)return '';const t=CLOUD.last||0;const n=CLOUD.user?CLOUD.unsent(Date.now()-14*864e5).length:0;
+  return `<div class="sxsec">النسخ الاحتياطي التلقائي</div><div class="sxcard"><div class="sxrow bkauto"><i class="sxi" style="background:#22B07D">${I.check}</i><div class="mid"><b>مفعّل دائماً</b><small>تُحفظ رسائلك وصورها وملفاتها في الخادم تلقائياً عند إرسالها، وتعود تلقائياً عند تسجيل الدخول من هاتف جديد. كل رسالة تُحفظ مرة واحدة فقط، فلا تتكرر.</small>${t?`<small><span>آخر مزامنة:</span> <span>${ago(t)}</span></small>`:''}${n?`<small class="bkwait"><span>رسائل بانتظار الرفع:</span> <bdi>${n}</bdi> · <span>تُرفع تلقائياً عند عودة الاتصال</span></small>`:''}</div></div></div><div class="sxsec">نسخة إضافية في ملف (اختياري)</div>`}});
 setTimeout(()=>BK.tick(),15000);setTimeout(()=>STG.auto(),25000);setInterval(()=>STG.auto(),6*36e5);setInterval(()=>BK.tick(),18e5);
 
 const BNOTE={
@@ -4579,7 +4584,7 @@ function renderMe(){const s=me().settings;const dk=isDark();const L=me().links||
  </div>
  <div class="sect">التخزين والنسخ الاحتياطي</div><div class="card" style="padding:0">
   <button class="set" data-act="stgOpen">${I.grid}<div class="mid">إدارة التخزين<small>المساحة التي تستخدمها كل دردشة، وحذف الوسائط من هذا الجهاز</small></div></button>
-  <button class="set" data-act="bkOpen">${I.download}<div class="mid">النسخ الاحتياطي للدردشات<small>${BK.st().last?`<span>آخر نسخة:</span> <span>${fmtDay(BK.st().last)}</span>`:'احفظ دردشاتك في ملف على جهازك'}</small></div></button>
+  <button class="set" data-act="bkOpen">${I.download}<div class="mid">النسخ الاحتياطي للدردشات<small>${CLOUD.on?`<span>تلقائي على الخادم</span>${CLOUD.last?` · <span>آخر مزامنة:</span> <span>${ago(CLOUD.last)}</span>`:''}`:BK.st().last?`<span>آخر نسخة:</span> <span>${fmtDay(BK.st().last)}</span>`:'احفظ دردشاتك في ملف على جهازك'}</small></div></button>
  </div>
  ${CLOUD.on?`<div class="sect">المساعدة</div><div class="card" style="padding:0"><button class="set" data-act="techRep">${I.bug}<div class="mid">الإبلاغ عن مشكلة تقنية<small>صِف المشكلة وأرفق لقطات الشاشة لفريق Buddy</small></div></button></div>`:''}
  <div class="sect">البيانات</div><div class="card" style="padding:0">
@@ -8722,6 +8727,7 @@ async function deleteAccountSheet(){if(!CLOUD.on)return toastMsg('حذف الح�
 Object.assign(EN,{'دردشة، مكالمات، قصص وكاميرا بفلاتر – في تطبيق واحد':'Chats, calls, stories and a filter camera – in one app','سجّل الدخول بكلمة المرور أولاً، ثم فعّل «الدخول بالبصمة أو الوجه» من الإعدادات':'Sign in with your password first, then turn on “Sign in with fingerprint” in Settings'});
 Object.assign(EN,{'🟨 بطاقة صفراء لـ':'🟨 Yellow card for','— إنذار':'— warning','بعد بطاقتين صفراوين — سيُطرد من المجموعة بعد العد التنازلي':'after two yellow cards — they\'ll be removed from the group after the countdown','— سيُطرد من المجموعة بعد العد التنازلي':'— they\'ll be removed from the group after the countdown','بطاقة حمراء (طرد بعد العد التنازلي)':'Red card (removed after the countdown)','البطاقة الصفراء الثانية':'Second yellow card','الصفراء الثانية تتحول تلقائياً إلى بطاقة حمراء ويُطرد العضو بعد العد التنازلي من 5 إلى 1.':'The second yellow turns into a red card and the member is removed after a countdown from 5 to 1.','ستضيء رسائله باللون الأحمر ثم يُطرد من المجموعة تلقائياً بعد العد التنازلي من 5 إلى 1.':'Their messages light up red, then they\'re removed from the group after a countdown from 5 to 1.'});
 Object.assign(EN,{'استعادة الدردشات من الخادم':'Restore chats from the server','يجلب إلى هذا الهاتف كل رسائلك المحفوظة في الخادم، مفيد بعد تغيير الهاتف':'Brings every message kept on the server to this phone, useful after changing phones','استعادة':'Restore','جارٍ استعادة الدردشات من الخادم…':'Restoring chats from the server…','استُعيدت رسائلك الأقدم من الخادم':'Your older messages were restored from the server','الاستعادة جارية…':'Restoring…','تعذّرت الاستعادة، تحقّق من الاتصال وحاول مرة أخرى':'Couldn’t restore, check the connection and try again'});
+Object.assign(EN,{'النسخ الاحتياطي التلقائي':'Automatic backup','مفعّل دائماً':'Always on','تُحفظ رسائلك وصورها وملفاتها في الخادم تلقائياً عند إرسالها، وتعود تلقائياً عند تسجيل الدخول من هاتف جديد. كل رسالة تُحفظ مرة واحدة فقط، فلا تتكرر.':'Your messages, photos and files are saved on the server automatically when you send them, and come back automatically when you sign in on a new phone. Each message is saved only once, so nothing is duplicated.','آخر مزامنة:':'Last sync:','رسائل بانتظار الرفع:':'Messages waiting to upload:','تُرفع تلقائياً عند عودة الاتصال':'they upload automatically when you are back online','نسخة إضافية في ملف (اختياري)':'Extra copy in a file (optional)','لا توجد نسخة في ملف بعد':'No file copy yet','تلقائي على الخادم':'Automatic on the server','النسخة الإضافية تُحفظ في ملف على هذا الجهاز، ولا يُرفع الملف إلى الإنترنت. احتفظ بالملف في مكان آمن، ويمكنك استعادته على أي جهاز بعد تسجيل الدخول بحسابك.':'The extra copy is saved in a file on this device and the file is not uploaded. Keep it somewhere safe; you can restore it on any device after signing in to your account.'});
 function legalHash(){const h=location.hash.slice(1);if(h==='privacy'||h==='terms')legalSheet(h)}
 addEventListener('hashchange',legalHash);
 Object.assign(SET,{privacy:()=>legalSheet('privacy'),terms:()=>legalSheet('terms'),delAcc:deleteAccountSheet});
@@ -9290,7 +9296,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
   }finally{this.applying=false}
   try{SRV.load(sb)}catch(e){}
   if(S.me){if(!first)for(const m of newMsgs)await onSync({t:'m',id:m.id,chatId:m.chatId,tab:'cloud',cu:1});await onSync({t:'reload',tab:'cloud'});await onSync({t:'reels',tab:'cloud'})}
-  this.last=Date.now();this.lastPullAt=t0;if(!light){this.lastFull=t0;try{this.histMaybe(msgs.length)}catch(e){}}try{if(this.lastFull===t0||!this._pl||t0-this._pl>600000){this._pl=t0;CLOG.add('pull',{light:light?1:0,m:msgs.length,ms:Date.now()-t0})}}catch(e){}},
+  this.last=Date.now();this.lastPullAt=t0;if(!light){this.lastFull=t0;try{this.histMaybe(msgs.length)}catch(e){}setTimeout(()=>{this.outSweep(msgs).catch(()=>{})},3000)}try{if(this.lastFull===t0||!this._pl||t0-this._pl>600000){this._pl=t0;CLOG.add('pull',{light:light?1:0,m:msgs.length,ms:Date.now()-t0})}}catch(e){}},
  async fresh(){if(!this.sb)return null;if(this.freshP)return this.freshP;this.freshP=(async()=>{try{let {data}=await this.sb.auth.getSession();let ses=data?.session;
    if(ses&&ses.expires_at&&ses.expires_at*1000-Date.now()<300000){try{const r=await this.sb.auth.refreshSession();if(r.data?.session){ses=r.data.session;DIAG.add('token refreshed')}else if(r.error)DIAG.add('refresh '+r.error.message)}catch(e){DIAG.add('refresh '+(e&&e.message||e))}}
    if(ses){this.tok=ses.access_token;this.tokExp=(ses.expires_at||0)*1000;try{this.sb.realtime?.setAuth?.(ses.access_token)}catch(e){}}return ses}catch(e){DIAG.add('fresh '+(e&&e.message||e));return null}finally{setTimeout(()=>this.freshP=null,0)}})();return this.freshP},
@@ -9547,7 +9553,7 @@ const CLOUD={sb:null,on:false,applying:false,err:'',user:null,q:Promise.resolve(
 // 1.0.230: chat history from the server (older than what this phone has), page by page, without notifications
 Object.assign(CLOUD,{histBusy:0,histEnd:{},
  async histPage(cid,n=300){const c=chatById(cid);if(!c||!this.on||!this.sb||!this.user||!c.members.every(isU)||c.type==='channel'||this.histEnd[cid])return {n:0,more:false};
-  const a=msgsOf(cid);let before=Date.now()+60000;for(const x of a)if(x.ts&&x.ts<before)before=x.ts;
+  const a=msgsOf(cid);let before=Date.now()+60000;for(const x of a)if(x.ts&&x.ts<before&&this.known.msgs.has(x.id))before=x.ts;
   const {data,error}=await this.sb.from('messages').select('*').eq('chat_id',cid).lt('created_at',new Date(before).toISOString()).order('created_at',{ascending:false}).limit(n);
   if(error)throw error;const all=data||[];if(all.length<n)this.histEnd[cid]=1;const rows=all.filter(r=>!this.gone.has(r.id));if(!rows.length)return {n:0,more:!this.histEnd[cid]};
   const mids=rows.map(r=>r.id);const [rc,rx,po,pv,mv,so]=await Promise.all(['receipts','reactions','poll_options','poll_votes','message_views','snap_opens'].map(t=>this.chunk(t,'message_id',mids)));
@@ -9569,6 +9575,19 @@ Object.assign(CLOUD,{histBusy:0,histEnd:{},
  // after the first full catch-up on this phone: if the server had more than the newest 1500, bring the rest in once
  histMaybe(full){if(!this.user)return;const k='buddy_hist_'+this.user.id;if(ls.get(k)==='1')return;if(full<1500){ls.set(k,'1');return}
   setTimeout(async()=>{try{const n=await this.histAll();if(n>=0){ls.set(k,'1');if(n>0){if(S.open)try{renderMsgs(false,true)}catch(e){}render();toastMsg(L('استُعيدت رسائلك الأقدم من الخادم')+' · '+n)}}}catch(e){}},8000)}});
+
+// 1.0.231: messages of mine that never reached the server (sent with no connection, app closed before the retry)
+Object.assign(CLOUD,{outN:0,
+ unsent(floor){const me=this.user&&this.user.id;if(!me)return [];const now=Date.now(),out=[];
+  for(const c of S.chats){if(!this.known.chats.has(c.id)||!this.chatOK(c)||c.removed||!(c.members||[]).includes(me)||(c.type==='channel'&&c.owner!==me)||BK.isRst(c.id))continue;
+   for(const m of msgsOf(c.id)){if(m.from!==me||this.known.msgs.has(m.id)||(this.sending&&this.sending.has(m.id))||this.dirty.has('messages|'+m.id)||this.gone.has(m.id)||BK.isRst(m.id)||m.deleted||m.expiresAt||!m.ts||m.ts<floor||now-m.ts<60000)continue;out.push(m)}}
+  return out.sort((a,b)=>a.ts-b.ts)},
+ async outSweep(msgs){if(!this.on||!this.sb||!this.user||this.outBusy)return;this.outBusy=1;
+  try{const now=Date.now();const oldest=msgs&&msgs.length>=1500?this.ts(msgs[msgs.length-1].created_at):0;const cand=this.unsent(Math.max(oldest,now-14*864e5)).slice(0,50);
+   if(!cand.length){this.outN=0;return}
+   const {data,error}=await this.sb.from('messages').select('id').in('id',cand.map(m=>m.id));if(error)return;const have=new Set((data||[]).map(r=>r.id));let n=0;
+   for(const m of cand){if(have.has(m.id)){this.known.msgs.add(m.id);this.sig['m:'+m.id]=this.msgSig(m);continue}n++;this.fastSend(m)}
+   this.outN=n;try{CLOG.add('outbox',{n,had:have.size})}catch(e){}}catch(e){}finally{this.outBusy=0}}});
 SET.cloud=()=>CLOUD.sheet();if(window.__mockSB)window.__CLOUD=CLOUD;window.__T={DB:()=>DB,S:()=>S,G:()=>({groupAct,isAdm,sendMsg,GC,NUDGE,swVideoURL})};
 {let hiddenAt=0;const back=()=>{const away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;CLOUD.resume(away);callFromNotes()};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}back()});
