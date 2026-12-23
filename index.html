@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-1jUkDcD3CRW9/3MkFPOwogXzJTRv9ldFynN0yl5Cboc='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-lYUC200k+GLOH6G8/FcahHjya8osXRUDm8QNUc3zchM='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3661,7 +3661,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.235',APP_BUILT='2026-12-23';
+const APP_VER='1.0.236',APP_BUILT='2026-12-23';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -7107,18 +7107,20 @@ const RV={idx:null,q:[],busy:false,cap:600*1024*1024,
   finally{if(this.cur===cur)this.cur=null}}};
 RV.sync();setTimeout(()=>RV.sync(),4000);
 // get the next reel ready while this one plays, so swiping to it starts at once
-function warmNext(el){if(RL.cur!==el)return;const nx=el.nextElementSibling,pv=PWA.ios?null:el.previousElementSibling;const nx2=PWA.ios||!nx?null:nx.nextElementSibling;const main=$('#main');
- main.querySelectorAll('.reel .rmedia video').forEach(v=>{const owner=v.closest('.reel');if(owner!==RL.cur&&owner!==nx&&owner!==pv&&owner!==nx2){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();owner.classList.remove('loading','stuck')}});
+function warmNext(el){if(RL.cur!==el)return;const nx=el.nextElementSibling,pv=PWA.ios?null:el.previousElementSibling;const nx2=PWA.ios||!nx?null:nx.nextElementSibling;const nx3=PWA.ios||!nx2?null:nx2.nextElementSibling;const main=$('#main');
+ main.querySelectorAll('.reel .rmedia video').forEach(v=>{const owner=v.closest('.reel');if(owner!==RL.cur&&owner!==nx&&owner!==pv&&owner!==nx2&&owner!==nx3){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();owner.classList.remove('loading','stuck')}});
  const prep=(n,lv)=>{if(!n||!n.matches('.reel[data-r]'))return;const r=S.reels.find(x=>x.id===n.dataset.r);if(!r||r.kind!=='video')return;const box=n.querySelector('.rmedia');if(!box)return;let w=box.querySelector('video');if(!w){w=reelVideo(n,r,box);w.preload='metadata'}if(lv&&w.preload!=='auto')w.preload='auto'};
  const v=el.querySelector('.rmedia video');const t0=Date.now();
  // ahead: seconds of the bud on screen already downloaded beyond where it is playing
  const ahead=()=>{if(!v||!v.src||v.src.includes('/__vid/')||v.src.startsWith('blob:'))return 1e9;try{const b=v.buffered,d=v.duration,t=v.currentTime;if(isFinite(d)&&d>0&&b.length&&b.end(b.length-1)>=d-.4)return 1e9;for(let i=0;i<b.length;i++)if(b.start(i)<=t+.3&&b.end(i)>=t)return b.end(i)-t}catch(e){return 1e9}return 0};
  const rdy=n=>{if(!n||!n.querySelector)return true;const w=n.querySelector('.rmedia video');if(!w)return true;try{if(w.readyState>=4)return true;const b=w.buffered;return !!(b&&b.length&&b.end(0)>=3)}catch(e){return true}};
+ const can=n=>{if(!n||!n.querySelector||!n.matches('.reel[data-r]'))return true;const w=n.querySelector('.rmedia video');if(!w){const r=S.reels.find(x=>x.id===n.dataset.r);return !r||r.kind!=='video'}return w.readyState>=3};
  const good=!ABR.weak()&&ABR.stalls(60000)===0;prep(nx,0);if(good&&pv)prep(pv,0);let step=0,rvp=0;
  const tick=()=>{if(RL.cur!==el)return;const a=ahead();
-  if(!rvp&&a>=10&&step===2&&rdy(nx)&&rdy(nx2)){rvp=1;RV.plan(el)}if(step===0&&(a>=(good?1.2:10)||(good&&v&&v._q==='lo'))){step=1;prep(nx,1);if(!nx2){step=2}}
-  if(step===1&&(a>=(good?5:25)||(good&&v&&v._q==='lo'&&Date.now()-t0>1000))){step=2;prep(nx2,0);setTimeout(()=>{if(RL.cur===el)prep(nx2,1)},good?150:800)}
-  if(step<2||!rvp)setTimeout(tick,Date.now()-t0<6000?250:a>=10||Date.now()-t0<60000?700:2000)};tick()}
+  if(!rvp&&a>=10&&step>=2&&rdy(nx)&&rdy(nx2)&&rdy(nx3)){rvp=1;RV.plan(el)}if(step===0&&(good||a>=10)){step=1;prep(nx,1);if(!nx2){step=3}}
+  if(step===1&&(good?can(nx)||a>=5:a>=25)){step=2;prep(nx2,0);setTimeout(()=>{if(RL.cur===el)prep(nx2,1)},good?0:800);if(!good||!nx3)step=3}
+  if(step===2&&can(nx2)){step=3;prep(nx3,1)}
+  if(step<3||!rvp)setTimeout(tick,Date.now()-t0<6000?250:a>=10||Date.now()-t0<60000?700:2000)};tick()}
 // 1.0.116: the next bud and the background downloads start only once the bud on screen is playing (or after 4 s), so they no longer slow its start
 function reelGo(el){if(RL.cur!==el||el._went)return;el._went=1;const v=el.querySelector('.rmedia video');const t0=Date.now();
  const full=()=>{if(!v||!v.src||v.src.includes('/__vid/')||v.src.startsWith('blob:'))return true;try{const b=v.buffered,d=v.duration;return isFinite(d)&&d>0&&b.length&&b.end(b.length-1)>=d-.4}catch(e){return true}};
