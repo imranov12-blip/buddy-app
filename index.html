@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-RgCVivu68BdMRuY5Tn55Z/ZM6zIiRKFsztVprBc5yGk=' 'sha256-kCOtLZV09EwoKpPyacDEJQfDeEvu85atyz1zi/eTV9A='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-4XpDg4s/hzcnA0sR2GZxuvB1NirtOGG96notA0DjDyk=' 'sha256-kCOtLZV09EwoKpPyacDEJQfDeEvu85atyz1zi/eTV9A='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -735,6 +735,9 @@ audio{max-width:230px;height:40px;display:block}
 .lens button{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:#fff;scroll-snap-align:center}
 .lens i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:24px;border:2.5px solid rgba(255,255,255,.5);background-size:cover}
 .lens button.on i{border-color:#fff;box-shadow:0 0 0 3px #1FA39A}
+.lens i,.fxgrid i{position:relative}.lens i b.l3d,.fxgrid i b.l3d{position:absolute;right:-5px;bottom:-3px;font:800 9px/1 system-ui;padding:2px 4px;border-radius:6px;background:#1FA39A;color:#fff;direction:ltr}
+.lens i.ldl::after,.fxgrid i.ldl::after{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#FFD21F calc(var(--p,0)*1%),rgba(255,255,255,.25) 0);-webkit-mask:radial-gradient(circle,transparent 64%,#000 66%);mask:radial-gradient(circle,transparent 64%,#000 66%)}
+.arpill{position:absolute;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);z-index:5;padding:6px 14px;border-radius:16px;background:rgba(0,0,0,.6);color:#fff;font:600 13px system-ui;white-space:nowrap;pointer-events:none}
 .cctl{display:flex;justify-content:space-around;align-items:center}
 .shut{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);display:grid;place-items:center}
 .shut:active{transform:scale(.92)}
@@ -763,7 +766,7 @@ audio{max-width:230px;height:40px;display:block}
   </div>
   <video id="cVid" playsinline muted autoplay class="hide"></video>
   <div class="ctop"><button class="ib" id="camX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button><div class="cpill" id="camPill"><button data-k="lens" id="lensName" aria-label="الفلتر"></button><i>•</i><button data-k="q" id="camQ" aria-label="الجودة"></button><i>•</i><button data-k="ar" id="camAR" aria-label="نسبة الصورة" dir="ltr"></button></div><button class="ib" id="camFlip" aria-label="تبديل الكاميرا"><svg viewBox="0 0 24 24"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.5 9A9 9 0 005.6 5.6L1 10m22 4l-4.6 4.4A9 9 0 013.5 15"/></svg></button></div>
-  <div class="cgrid hide" id="camGridOv"><i></i><i></i><i></i><i></i></div><div class="cfocus" id="camFocus"></div><b class="ccount hide" id="camCount"></b><div class="csflash hide" id="camSF"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="camProF" color-interpolation-filters="sRGB"><feColorMatrix id="camProM" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg><div class="cbusy hide" id="camBusy"><span></span><b id="camBusyT">جارٍ المعالجة…</b></div>
+  <div class="cgrid hide" id="camGridOv"><i></i><i></i><i></i><i></i></div><div class="cfocus" id="camFocus"></div><b class="ccount hide" id="camCount"></b><div class="csflash hide" id="camSF"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="camProF" color-interpolation-filters="sRGB"><feColorMatrix id="camProM" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg><div class="cbusy hide" id="camBusy"><span></span><b id="camBusyT">جارٍ المعالجة…</b></div><b class="arpill hide" id="arPill"></b>
   <div class="ctools" id="camTools">
    <button data-t="ai" class="on hide" aria-label="تحسين ذكي"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><small>ذكي</small></button>
    <button data-t="grid" aria-label="الشبكة"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><small>شبكة</small></button>
@@ -3666,7 +3669,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.240',APP_BUILT='2026-12-26';
+const APP_VER='1.0.241',APP_BUILT='2026-12-27';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -5768,7 +5771,39 @@ const LENSES=[
  {n:'ريترو',e:'📼',f:{sepia:.5,con:1.15,sat:.9},anim:'grain',vig:.55},
  {n:'ثلج',e:'❄️',f:{bri:1.05,sat:.9},tint:['#BFE3FF','#FFFFFF',.14],anim:'snow'},
  {n:'صحراء',e:'🐪',f:{sepia:.25,sat:1.25,con:1.05},tint:['#E9A23B','#C8553D',.16],vig:.3},
+ // face lenses (AR): follow the head and react to a smile; ar = the lens in ar/1/ar.js
+ {n:'نظارات',e:'🕶️',f:{},ar:'glasses'},
+ {n:'قناع',e:'🎭',f:{sat:1.05},ar:'mask'},
+ {n:'قطة',e:'🐱',f:{bri:1.03},ar:'cat'},
+ {n:'تاج',e:'👑',f:{sat:1.08,con:1.03},ar:'crown'},
+ {n:'سينمائي',e:'🎬',f:{con:1.12,sat:.9,bri:.97},tint:['#0E3B4A','#C8703A',.12],vig:.3,ar:'cine'},
 ];
+/* AR face lenses. The tracking (MediaPipe Face Landmarker, wasm in a worker) and the 3D drawing (Three.js) come from
+   Buddy's own site, folder ar/1/, only when a face lens is picked: about 18 MB the first time (4 MB of code + model,
+   compressed), then from the phone's copy. Nothing about the face leaves the phone. */
+const ARL={st:'off',m:null,p:null,pct:0,t:0,ec:0,gl:null,base:'./ar/1/',
+ can(){try{if(typeof WebAssembly!=='object'||!window.Worker||!window.createImageBitmap)return false;if(this.gl==null){const c=document.createElement('canvas');const g=c.getContext('webgl2');this.gl=!!g;try{g&&g.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){}}return this.gl}catch(e){return false}},
+ act(){return !!(LENSES[CAM.lens].ar&&this.m)},
+ camOn(){const c=$('#cam');return !!c&&!c.classList.contains('hide')},
+ want(){const l=LENSES[CAM.lens];clearTimeout(this.t);if(!l.ar){this.ui();return}
+  if(!this.can()){toastMsg(L('عدسات الوجه لا تعمل على هذا الجهاز، وبقية الفلاتر تعمل كالمعتاد'));try{CLOG.add('ar_nosup',{})}catch(e){}return}
+  if(this.m){this.m.setLens(l.ar);return}this.load()},
+ load(){if(this.p)return this.p;this.st='loading';this.pct=0;this.ui();const t0=Date.now();
+  this.p=import(this.base+'ar.js').then(mod=>mod.init({base:this.base,lite:PERF.lite,onProgress:p=>{this.pct=p;this.ui()}}))
+   .then(m=>{this.m=m;this.st='ready';this.ui();const l=LENSES[CAM.lens];if(l.ar)m.setLens(l.ar);try{CLOG.add('ar_ready',{ms:Date.now()-t0,lite:PERF.lite?1:0})}catch(e){}if(!this.camOn())this.idle()})
+   .catch(e=>{this.st='fail';this.p=null;this.ui();try{CLOG.add('ar_fail',{e:String(e&&e.message||e).slice(0,140)})}catch(x){}
+    if(this.camOn()&&LENSES[CAM.lens].ar)toastMsg(L('تعذّر تشغيل عدسات الوجه الآن. تأكد من الاتصال وجرّب مرة أخرى، وبقية الفلاتر تعمل كالمعتاد'))});return this.p},
+ ui(){const ld=this.st==='loading';document.querySelectorAll('i[data-ar]').forEach(i=>{i.classList.toggle('ldl',ld);i.style.setProperty('--p',this.pct)});
+  const e=$('#arPill');if(!e)return;const on=ld&&this.camOn()&&!!LENSES[CAM.lens].ar;e.classList.toggle('hide',!on);if(on)e.textContent=L('جارٍ تجهيز عدسات الوجه…')+' '+this.pct+'%'},
+ mirror(){return !!(CAM.live&&CAM.facing==='user')},
+ // preview: track the face in the frame on screen and draw the lens over it (same digital zoom as drawSrc)
+ preview(x,w,h,t){const m=this.m,v=CAM.src,l=LENSES[CAM.lens];if(!m||!v||!l.ar)return;const [SW,SH]=srcDims();if(!SW||!SH)return;const mir=this.mirror();
+  try{m.setLens(l.ar);m.track(v,t,mir);const dz=CAM.live?(CAM.dz||1):1,cw=SW/dz,ch=SH/dz;m.paint(x,w,h,[(SW-cw)/2,(SH-ch)/2,cw,ch],SW,SH,mir,'pv')}catch(e){this.err(e)}},
+ // photo and video: cr = the part of the camera frame in the picture
+ paint(x,w,h,cr,SW,SH){const m=this.m;if(!m||!LENSES[CAM.lens].ar)return;try{m.paint(x,w,h,cr,SW,SH,this.mirror(),'out')}catch(e){this.err(e)}},
+ err(e){if(this.ec++<3)try{CLOG.add('ar_err',{e:String(e&&e.message||e).slice(0,120)})}catch(x){}},
+ // two minutes after the camera closes, free the memory (the next time loads from the phone's copy)
+ idle(){clearTimeout(this.t);this.t=setTimeout(()=>{if(this.camOn()||!this.m)return;try{this.m.close()}catch(e){}this.m=null;this.p=null;this.st='off'},120000)}};
 const cssF=f=>`grayscale(${f.gray||0}) sepia(${f.sepia||0}) saturate(${f.sat??1}) brightness(${f.bri??1}) contrast(${f.con??1})`;
 function applyPx(x,w,h,f){if(!f||!Object.keys(f).length)return;const d=x.getImageData(0,0,w,h),a=d.data;const gn=f.gain,pc=f.pcon??1,ps=f.psat??1;const g=f.gray||0,sp=f.sepia||0,sa=f.sat??1,br=f.bri??1,co=f.con??1;
  const M=[.213+.787*sa,.715-.715*sa,.072-.072*sa,.213-.213*sa,.715+.285*sa,.072-.072*sa,.213-.213*sa,.715-.715*sa,.072+.928*sa];
@@ -5797,8 +5832,8 @@ function camWideF(){if(CAM.wide)return CAM.wf||0;const v=CAM.src;if(!v||v.tagNam
  const vw=v.videoWidth,vh=v.videoHeight,sa=r.width/r.height,P=vh>=vw;const f=Math.min(vw,vh*sa)/(P?Math.max(vw,vh*3/4):vw);const g=Math.round(f*10)/10;return g<=.9&&g>=.2?g:0}
 async function camWide(on){on=!!on;if(CAM.wsw||(typeof CAMREC!=='undefined'&&CAMREC.mr)||CAM.wide===on)return;if(on){const f=camWideF();if(!f)return;CAM.wf=f}CAM.wsw=1;CAM.wide=on;$('#cam').classList.toggle('wide',on);
  try{await startStream()}finally{CAM.wsw=0}if(typeof PRO!=='undefined')PRO.zoomChips();camFrameUI()}
-const lensBg=l=>l.tint?`linear-gradient(135deg,${l.tint[0]},${l.tint[1]})`:l.f&&l.f.gray?'linear-gradient(135deg,#3a3f48,#9aa2ad)':'radial-gradient(circle at 36% 30%,#fff,#d7dde8 45%,#8e98ac)';
-const lensIco=(l,i)=>`<i style="background:${lensBg(l)}">${i===0?'':l.e}</i>`;
+const lensBg=l=>l.ar&&!l.tint?'linear-gradient(135deg,#3B2F7A,#1FA39A)':l.tint?`linear-gradient(135deg,${l.tint[0]},${l.tint[1]})`:l.f&&l.f.gray?'linear-gradient(135deg,#3a3f48,#9aa2ad)':'radial-gradient(circle at 36% 30%,#fff,#d7dde8 45%,#8e98ac)';
+const lensIco=(l,i)=>l.ar?`<i style="background:${lensBg(l)};--p:${ARL.pct}" data-ar="1" class="${ARL.st==='loading'?'ldl':''}">${l.e}<b class="l3d">3D</b></i>`:`<i style="background:${lensBg(l)}">${i===0?'':l.e}</i>`;
 function lensRow(){$('#lensRow').innerHTML=LENSES.map((l,i)=>`<button data-l="${escU(i)}" class="${escU(i===CAM.lens?'on':'')}">${lensIco(l,i)}${esc(L(l.n))}</button>`).join('');camPill()}
 /* 1.0.97: picture ratio, quality, digital zoom and the framing mask */
 const CAMX={AR:['full','4:3','1:1','16:9'],PQ:{HD:1920,FHD:2560,'4K':4096,MAX:8192},VQ:{HD:720,FHD:1080,'4K':2160},
@@ -5886,7 +5921,7 @@ function fxSheet(){const vid=PRO.mode==='video';const qs=Object.keys(vid?CAMX.VQ
   if(a||q){camPill();const g=(a||q).parentNode;[...g.children].forEach(c=>c.classList.toggle('on',c===(a||q)))}})}
 $('#camFx').onclick=()=>fxSheet();
 $('#lensRow').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLens(+b.dataset.l)};
-function setLens(i){CAM.lens=(i+LENSES.length)%LENSES.length;camPreviewFilter();lensRow();$('#lensRow').children[CAM.lens]?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
+function setLens(i){CAM.lens=(i+LENSES.length)%LENSES.length;camPreviewFilter();lensRow();ARL.want();$('#lensRow').children[CAM.lens]?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
 async function openCam(opts){CAM.opts=opts;CAM.wide=false;$('#cam').classList.remove('wide');if(typeof PRO!=='undefined'){if(PRO.mode==='video'&&!window.MediaRecorder)PRO.mode='photo';PRO.setMode(PRO.mode)}CAM.src=null;CAM.live=false;$('#cam').classList.remove('hide');$('#camEmpty').classList.remove('hide');$('#cBase').getContext('2d').clearRect(0,0,9999,9999);setLens(CAM.lens);shutIcon();await startStream();loop()}
 async function startStream(){stopStream();try{if(!navigator.mediaDevices?.getUserMedia)throw 0;const st=await navigator.mediaDevices.getUserMedia({video:CAM.wide?{facingMode:CAM.facing,width:{ideal:4032},height:{ideal:3024},aspectRatio:{ideal:4/3},frameRate:{ideal:30}}:{facingMode:CAM.facing,width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},audio:false});
  try{const tr=st.getVideoTracks()[0];const cp=tr.getCapabilities?.()||{};const adv={};if((cp.focusMode||[]).includes('continuous'))adv.focusMode='continuous';if((cp.exposureMode||[]).includes('continuous'))adv.exposureMode='continuous';if((cp.whiteBalanceMode||[]).includes('continuous'))adv.whiteBalanceMode='continuous';if(Object.keys(adv).length)await tr.applyConstraints({advanced:[adv]})}catch(e){}
@@ -5894,23 +5929,23 @@ async function startStream(){stopStream();try{if(!navigator.mediaDevices?.getUse
   if(W&&H&&W*H>(cur.width||0)*(cur.height||0))await tr.applyConstraints({width:{ideal:W},height:{ideal:H},frameRate:{min:24,ideal:30}})}catch(e){}
  CAM.stream=st;const v=$('#cVid');v.srcObject=st;await v.play();CAM.src=v;CAM.live=true;$('#camEmpty').classList.add('hide');shutIcon();PRO.init()}catch(e){CAM.live=false}}
 function stopStream(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}}
-function stopCam(){stopStream();cancelAnimationFrame(CAM.raf);CAM.src=null}
+function stopCam(){stopStream();cancelAnimationFrame(CAM.raf);CAM.src=null;ARL.idle();ARL.ui()}
 function shutIcon(){const done=!!(CAM.src&&!CAM.live);$('#camShot').innerHTML='<i id="camRing"></i><b class="sdisc"></b>'+(done?'<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>':'');$('#camRe').classList.toggle('hide',!done);$('#camFx').classList.toggle('hide',done);$('#camFlip').style.visibility=CAM.live?'visible':'hidden';if(typeof PRO!=='undefined')PRO.zoomChips();camFrameUI()}
 function srcDims(){const s=CAM.src;return s.tagName==='VIDEO'?[s.videoWidth,s.videoHeight]:[s.naturalWidth,s.naturalHeight]}
 function drawSrc(x,w,h){const [SW,SH]=srcDims();const dz=CAM.live?(CAM.dz||1):1,cw=SW/dz,ch=SH/dz;x.save();if(CAM.live&&CAM.facing==='user'){x.translate(w,0);x.scale(-1,1)}x.drawImage(CAM.src,(SW-cw)/2,(SH-ch)/2,cw,ch,0,0,w,h);x.restore()}
 function loop(){cancelAnimationFrame(CAM.raf);const b=$('#cBase'),o=$('#cOver');const tick=t=>{if($('#cam').classList.contains('hide'))return;
  if(CAM.src){let [w,h]=srcDims();if(w&&h){const k=Math.min(1,(PERF.lite?960:(typeof RAIL!=='undefined'&&RAIL.wide()?2560:1440))/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);if(b.width!==w||b.height!==h){b.width=o.width=w;b.height=o.height=h;CAM.drawn=false;MEET.fit();camFrameUI()}
-  if(CAM.live||!CAM.drawn){drawSrc(b.getContext('2d'),w,h);CAM.drawn=true}drawOver(o.getContext('2d'),w,h,t,LENSES[CAM.lens])}}
+  if(CAM.live||!CAM.drawn){drawSrc(b.getContext('2d'),w,h);CAM.drawn=true}drawOver(o.getContext('2d'),w,h,t,LENSES[CAM.lens]);if(LENSES[CAM.lens].ar)ARL.preview(o.getContext('2d'),w,h,t)}}
  CAM.raf=requestAnimationFrame(tick)};CAM.raf=requestAnimationFrame(tick)}
 async function useFile(f){if(!f)return;const im=await fileToImg(f);stopStream();CAM.live=false;CAM.dz=1;CAM.src=im;CAM.drawn=false;$('#camEmpty').classList.add('hide');shutIcon()}
 $('#camShot').onclick=async()=>{if(CAMREC.justRec){CAMREC.justRec=false;return}if(!CAM.src)return useFile(await pickFile('image/*','environment'));
- if(CAM.live&&PRO.mode!=='video'&&!PRO.busy&&(PRO.mode==='night'||PRO.mode==='hdr'||(PRO.flash&&PRO.flashKind()==='native'))){if(PRO.timer&&!(await PRO.countdown()))return;return nativeShot('image')}
- if(CAM.live&&PRO.mode==='video'){if(CAMREC.mr)return CAMREC.stop();if(PRO.flash&&PRO.flashKind()==='native')return nativeShot('video');if(PRO.timer&&!(await PRO.countdown()))return;return CAMREC.start()}
+ if(CAM.live&&!ARL.act()&&PRO.mode!=='video'&&!PRO.busy&&(PRO.mode==='night'||PRO.mode==='hdr'||(PRO.flash&&PRO.flashKind()==='native'))){if(PRO.timer&&!(await PRO.countdown()))return;return nativeShot('image')}
+ if(CAM.live&&PRO.mode==='video'){if(CAMREC.mr)return CAMREC.stop();if(PRO.flash&&PRO.flashKind()==='native'&&!ARL.act())return nativeShot('video');if(PRO.timer&&!(await PRO.countdown()))return;return CAMREC.start()}
  if(PRO.busy)return;if(CAM.live&&PRO.timer&&!(await PRO.countdown()))return;PRO.busy=true;const fk=CAM.live&&PRO.flash?PRO.flashKind():'none';try{
  if(fk==='screen'){$('#camSF').classList.remove('hide');await new Promise(r=>setTimeout(r,380))}
  if(fk==='torch'&&PRO.mode!=='video'){await PRO.setTorch(true);await new Promise(r=>setTimeout(r,450))}
  let src=CAM.src,[w,h]=srcDims();let stillMap=null;
- if(CAM.live&&CAM.stream&&'ImageCapture' in window&&PRO.mode!=='night'){try{const ic=new ImageCapture(CAM.stream.getVideoTracks()[0]);const pc=await ic.getPhotoCapabilities().catch(()=>null);
+ if(CAM.live&&CAM.stream&&'ImageCapture' in window&&PRO.mode!=='night'&&!ARL.act()){try{const ic=new ImageCapture(CAM.stream.getVideoTracks()[0]);const pc=await ic.getPhotoCapabilities().catch(()=>null);
    const ps=pc&&pc.imageWidth?{imageWidth:pc.imageWidth.max,imageHeight:pc.imageHeight.max}:{};if(fk==='fill')ps.fillLightMode='flash';
    const bl=await ic.takePhoto(Object.keys(ps).length?ps:undefined);const bmp=await createImageBitmap(bl);
    // keep the same framing as the preview (stills can come in another aspect ratio)
@@ -5923,7 +5958,7 @@ $('#camShot').onclick=async()=>{if(CAMREC.justRec){CAMREC.justRec=false;return}i
  if(CAM.live&&PRO.mode==='night'){PRO.status('ثبّت الهاتف… التقاط عدة لقطات');PRO.ncrop=camCrop(CAM.src.videoWidth,CAM.src.videoHeight);await PRO.night(x,w,h)}else{x.save();if(CAM.live&&CAM.facing==='user'){x.translate(w,0);x.scale(-1,1)}x.drawImage(src,cr[0],cr[1],cr[2],cr[3],0,0,w,h);x.restore()}
  $('#camSF').classList.add('hide');
  PRO.status('جارٍ المعالجة…');await new Promise(r=>setTimeout(r,30));let botRep=[];if((PRO.ai&&BOT.on())||PRO.mode==='hdr'||PRO.mode==='night'){botRep=await BOT.canvas(out,{hdr:PRO.mode==='hdr'||PRO.mode==='night',sharp:PRO.mode==='hdr'?.45:.32})}camColor(x,w,h);
- const ov=document.createElement('canvas');ov.width=w;ov.height=h;drawOver(ov.getContext('2d'),w,h,performance.now(),LENSES[CAM.lens]);x.drawImage(ov,0,0);
+ const ov=document.createElement('canvas');ov.width=w;ov.height=h;drawOver(ov.getContext('2d'),w,h,performance.now(),LENSES[CAM.lens]);x.drawImage(ov,0,0);if(ARL.act()){const [SW0,SH0]=srcDims();ARL.paint(x,w,h,cr,SW0,SH0)}
  if(CAM.live)try{navigator.vibrate?.(10)}catch(e){}const flash=$('#cam');flash.style.background='#fff';setTimeout(()=>flash.style.background='',90);stopCam();$('#cam').classList.add('hide');PRO.status(null);openEditor(out,CAM.opts)}finally{PRO.busy=false;PRO.status(null);$('#camSF').classList.add('hide');if(fk==='torch'&&PRO.mode!=='video'&&CAM.live)PRO.setTorch(false)}};
 $('#camGal').onclick=async()=>useFile(await pickFile('image/*'));
 // VIDEO: hold the shutter to record straight from the camera at full quality (up to 30 s)
@@ -5944,7 +5979,7 @@ const CAMREC={mr:null,t:0,lp:null,justRec:false,max:30000,STORY:180000,LONG:1800
   const w=Math.round(cr[2]*k/2)*2,h=Math.round(cr[3]*k/2)*2;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const oc=document.createElement('canvas');oc.width=w;oc.height=h;const ox=oc.getContext('2d');
   const glok=GLC.init(),fok=!glok&&CAMX.filterOK();if(!glok&&!fok&&LENSES[CAM.lens].f&&Object.keys(LENSES[CAM.lens].f).length)toastMsg(L('ألوان الفلتر لا تُحفظ في الفيديو على هذا الجهاز، وتُحفظ بقية المؤثرات'));
   const o={w,h,alive:true};const draw=t=>{if(!o.alive)return;const Lz=LENSES[CAM.lens],q=camCrop(v.videoWidth||SW,v.videoHeight||SH);if(glok){try{GLC.render(v,q,w,h,CAM.facing==='user',Lz.f,PRO.swParams());x.drawImage(GLC.c,0,0,w,h)}catch(e){}}else{x.save();if(fok)x.filter=cssF(Lz.f);if(CAM.facing==='user'){x.translate(w,0);x.scale(-1,1)}x.drawImage(v,q[0],q[1],q[2],q[3],0,0,w,h);x.restore();x.filter='none'}
-   if(Lz.tint||Lz.vig||Lz.anim||Lz.logo){drawOver(ox,w,h,t,Lz);x.drawImage(oc,0,0)}requestAnimationFrame(draw)};
+   if(Lz.tint||Lz.vig||Lz.anim||Lz.logo){drawOver(ox,w,h,t,Lz);x.drawImage(oc,0,0)}if(Lz.ar)ARL.paint(x,w,h,q,v.videoWidth||SW,v.videoHeight||SH);requestAnimationFrame(draw)};
   const st=c.captureStream(30);o.track=st.getVideoTracks()[0];draw(performance.now());return o},
  stop(){if(!this.mr)return;this.justRec=true;if(PRO.flash&&PRO.flashKind()==='torch'&&PRO.mode!=='video')PRO.setTorch(false);try{this.mr.stop()}catch(e){}$('#cam').classList.remove('rec');$('#camRT').classList.add('hide');$('#camShot').style.removeProperty('--p')},
  done(blob){if(blob.size<1000)return toastMsg('التسجيل قصير جداً');const opts=CAM.opts||{};let once=false;stopCam();$('#cam').classList.add('hide');const url=URL.createObjectURL(blob);
@@ -6956,7 +6991,7 @@ const EN={
 'لديك مكالمة جارية':"You're already on a call",'لا يمكن الاتصال بالحساب الرسمي':"The official account can't be called",'المتصفح لا يسمح بالمكالمات هنا':"This page doesn't allow calls",'افتح ملف Buddy مباشرة':'open the Buddy file directly','تعذّر بدء المكالمة':'Could not start the call','انتهت المكالمة':'Call ended','رُفضت المكالمة':'Call declined','جارٍ الاتصال…':'Calling…','يرن…':'Ringing…',
 'مكالمة صوتية واردة':'Incoming voice call','مكالمة فيديو واردة':'Incoming video call','مكالمة تجريبية مع حساب افتراضي':'Demo call with a sample account','الكاميرا/الميكروفون غير متاحين في هذه الصفحة':'Camera/microphone unavailable on this page','الميكروفون غير متاح في هذه الصفحة':'Microphone unavailable on this page','أوقف الطرف الآخر الكاميرا':'The other person turned off their camera','اتصال مباشر بين المتصفحين':'Direct browser-to-browser connection',
 'رفض':'Decline','صوت فقط':'Audio only','قبول':'Accept','كتم':'Mute','إلغاء الكتم':'Unmute','إيقاف الكاميرا':'Camera off','تشغيل الكاميرا':'Camera on','تبديل':'Flip','مكبر الصوت':'Speaker','إنهاء':'End','لا توجد كاميرا أخرى':'No other camera',
-'عادي':'Normal','ذهبي':'Golden','كلاسيك':'Classic','نيون':'Neon','قلوب':'Hearts','نجوم':'Stars','حُلم':'Dream','ريترو':'Retro','ثلج':'Snow','صحراء':'Desert',
+'عادي':'Normal','ذهبي':'Golden','كلاسيك':'Classic','نيون':'Neon','قلوب':'Hearts','نجوم':'Stars','حُلم':'Dream','ريترو':'Retro','ثلج':'Snow','صحراء':'Desert','نظارات':'Glasses','قناع':'Mask','قطة':'Cat','تاج':'Crown','سينمائي':'Cinematic','جارٍ تجهيز عدسات الوجه…':'Getting face lenses ready…','عدسات الوجه لا تعمل على هذا الجهاز، وبقية الفلاتر تعمل كالمعتاد':'Face lenses don\'t work on this device. The other filters work as usual','تعذّر تشغيل عدسات الوجه الآن. تأكد من الاتصال وجرّب مرة أخرى، وبقية الفلاتر تعمل كالمعتاد':'Couldn\'t start face lenses. Check your connection and try again. The other filters work as usual',
 'إرسال سناب':'Send snap','كصورة':'As photo','إرسال إلى…':'Send to…','أضف نصاً':'Add text','اكتب شيئاً…':'Write something…','تعديل النص':'Edit text','ملصقات':'Stickers','اسحب الملصق لتحريكه واضغطه لتغيير حجمه.':'Drag a sticker to move it, tap it to resize.','تجاهل الصورة؟':'Discard photo?','ستفقد التعديلات الحالية.':'Your edits will be lost.','تجاهل':'Discard',
 'تمت إضافة قصتك':'Your story was added','عرض مرة واحدة (سناب)':'View once (snap)','يختفي بعد 10 ثوانٍ من فتحه':'Disappears 10 seconds after opening','اختر جهة واحدة على الأقل':'Choose at least one recipient',
 'معاودة الاتصال':'Call back','حذف المكالمات المحددة من السجل؟':'Delete the selected calls from the log?','تُحذف من سجل المكالمات فقط، وتبقى في الدردشة.':'It is removed from the call log only and stays in the chat.','حُذفت المكالمات من السجل':'Calls deleted from the log','تحديد الكل':'Select all','ردّ':'Reply','اكتب ردّك…':'Write a reply…','تعذّر إرسال الرد':"Couldn't send the reply",'صوتية':'Voice',

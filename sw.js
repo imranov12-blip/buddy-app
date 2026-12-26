@@ -2,7 +2,7 @@
 // · the app opens at once from the phone's saved copy, and the newest copy is fetched quietly for the next start
 // · stickers and animated profile pictures are separate files, kept on the phone once downloaded
 // · push notifications for messages, Ping and calls when the app is closed or in the background
-const CACHE = 'buddy-v1.0.240';
+const CACHE = 'buddy-v1.0.241';
 const STK_CACHE = 'buddy-stk';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './notif-icon.png', './badge.png', './login-bg.webp'];
 const STK = ["stk/g1.webp", "stk/g2.webp", "stk/g3.webp", "stk/g4.webp", "stk/g5.webp", "stk/g6.webp", "stk/g7.webp", "stk/g8.webp", "stk/g9.webp", "stk/g10.webp", "stk/g11.webp", "stk/g12.webp", "stk/g13.webp", "stk/g14.webp", "stk/g15.webp", "stk/g16.webp", "stk/a1.webp", "stk/a2.webp", "stk/a3.webp", "stk/a4.webp", "stk/a5.webp", "stk/a6.webp", "stk/a7.webp", "stk/a8.webp"];
@@ -38,7 +38,7 @@ self.addEventListener('fetch', e => {
   if (req.url.includes('version.json') || /[?&](v|t)=\d{10,}/.test(req.url)) return; // update checks: straight from the site, never stored
   const url = new URL(req.url);
   // stickers, animated profile pictures and the RNNoise call files never change under the same name: the phone's copy first
-  if (url.pathname.includes('/stk/') || url.pathname.includes('/vendor/rnnoise-')) {
+  if (url.pathname.includes('/stk/') || url.pathname.includes('/vendor/rnnoise-') || url.pathname.includes('/ar/1/')) {
     e.respondWith(caches.open(STK_CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
     return;
   }
