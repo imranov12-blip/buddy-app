@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-lYUC200k+GLOH6G8/FcahHjya8osXRUDm8QNUc3zchM='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-49PoaSBlVauhDiuHr0YEAU+x7oPFcadpF5WRZVMXzlo='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3661,7 +3661,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.236',APP_BUILT='2026-12-23';
+const APP_VER='1.0.238',APP_BUILT='2026-12-26';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -6517,28 +6517,88 @@ async function callScrStop(){const st=CALL.st;if(!st||!st.scrT)return;const tr=s
  try{if(st.scrSnd&&st.camT)await st.scrSnd.replaceTrack(st.camT)}catch(e){}if(st.camT)st.camT.enabled=!st.camOff;SCR.stop(tr);
  if(st.mix){const m=st.mix;st.mix=null;try{await st.aSnd.replaceTrack(st.local&&st.local.getAudioTracks()[0]||m.mic||null)}catch(e){}SAUD.close(m)}
  $('#callLocal').srcObject=st.local;bcast({t:'scr',id:st.id,on:false});try{CLOG.add('screen_stop',{call:'1:1'})}catch(e){}updateCall();scrBarSync()}
+// 1.0.238: RNNoise noise suppression in 1:1 and group calls. The microphone is opened with the browser's own noise suppression
+// off (echo cancellation and automatic gain stay on) and cleaned by RNNoise (BSD; ~150 KB WebAssembly; about 50 ms added delay in tests, 13 ms of it RNNoise itself)
+// in an AudioWorklet at 48 kHz, so only one suppressor works on the voice. Where AudioWorklet, WebAssembly or a 48 kHz audio
+// context isn't available, or RNNoise doesn't start in time, the call uses the browser's own noise suppression as before.
+// If the phone pauses the audio engine during a call, the plain microphone is sent until it runs again, so the voice never stops.
+// localStorage bd_rnn='0' turns it off on that phone.
+const RNN={
+ dir:'./vendor/rnnoise-0.4.2/',bin:null,simd:false,bad:'',ld:null,live:new Set(),
+ off(){try{return localStorage.getItem('bd_rnn')==='0'}catch(e){return false}},
+ can(){try{return !this.off()&&!this.bad&&window.isSecureContext!==false&&typeof WebAssembly==='object'&&typeof window.AudioWorkletNode==='function'&&typeof window.AudioContext==='function'&&('audioWorklet' in AudioContext.prototype)}catch(e){return false}},
+ simdOk(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}},
+ load(){if(this.bin)return Promise.resolve(this.bin);if(this.ld)return this.ld;
+  const ld=this.ld=(async()=>{const simd=this.simdOk();const r=await fetch(this.dir+(simd?'rnnoise_simd.wasm':'rnnoise.wasm'));if(!r.ok)throw new Error('http '+r.status);
+   const ab=await r.arrayBuffer();await WebAssembly.compile(ab);this.simd=simd;this.bin=ab;return ab})();
+  ld.catch(e=>{this.ld=null;const m=String(e&&e.message||e);if(e&&(e.name==='CompileError'||e.name==='EvalError'))this.bad='wasm';try{CLOG.add('rnn_off',{why:'load',m:m.slice(0,80)})}catch(x){}});
+  return ld},
+ warm(){if(!this.can())return;const go=()=>this.load().catch(()=>{});if(window.requestIdleCallback)requestIdleCallback(go,{timeout:5000});else setTimeout(go,0)},
+ is(st){const t=st&&st.getAudioTracks&&st.getAudioTracks()[0];return t&&t.__rnn?1:0},
+ raw(t){return t&&t.__raw||t},
+ // drop-in for getUserMedia in calls: same constraints, same errors
+ async mic(cons){const gum=c=>navigator.mediaDevices.getUserMedia(c);
+  if(!cons||!cons.audio||!this.can())return gum(cons);
+  const t0=Date.now();let bin;try{bin=await Promise.race([this.load(),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),2500))])}catch(e){return gum(cons)}
+  const au=typeof cons.audio==='object'?cons.audio:{};
+  const raw=await gum({...cons,audio:{...au,noiseSuppression:false,voiceIsolation:false}});
+  const a=raw.getAudioTracks()[0];if(!a)return raw;
+  try{const p=await this.wrap(a,bin);try{CLOG.add('rnn',{ok:1,simd:this.simd?1:0,ms:Date.now()-t0})}catch(e){}return new MediaStream([p,...raw.getVideoTracks()])}
+  catch(e){const m=String(e&&e.message||e);if(!/^(ctx|worklet slow)/.test(m))this.bad='start';try{CLOG.add('rnn_off',{why:'start',m:m.slice(0,80)})}catch(x){}
+   try{a.stop()}catch(x){}const v=raw.getVideoTracks();
+   try{let ns;try{ns=await gum({audio:cons.audio})}catch(x){ns=await gum({audio:true})}return new MediaStream([...ns.getAudioTracks(),...v])}
+   catch(x){v.forEach(t=>{try{t.stop()}catch(y){}});throw x}}},
+ async wrap(a,bin){const ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});
+  try{if(ctx.sampleRate!==48000)throw new Error('rate '+ctx.sampleRate);
+   await ctx.audioWorklet.addModule(this.dir+'worklet.js');
+   try{await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,600))])}catch(e){}
+   if(ctx.state!=='running')throw new Error('ctx '+ctx.state);
+   const node=new AudioWorkletNode(ctx,'@sapphi-red/web-noise-suppressor/rnnoise',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit',channelInterpretation:'speakers',processorOptions:{wasmBinary:bin,maxChannels:1}});
+   const ok=await new Promise(r=>{const T=setTimeout(()=>r('slow'),2000);node.port.onmessage=e=>{clearTimeout(T);r(String(e.data))}});
+   if(ok!=='ready'){try{node.port.postMessage('destroy')}catch(e){}throw new Error('worklet '+ok)}
+   const src=ctx.createMediaStreamSource(new MediaStream([a]));const dst=ctx.createMediaStreamDestination();dst.channelCount=1;src.connect(node);node.connect(dst);
+   const p=dst.stream.getAudioTracks()[0];this.tie(p,a,ctx,node,src);return p}
+  catch(e){try{ctx.close()}catch(x){}throw e}},
+ // the cleaned track stands in for the microphone: muting it mutes the microphone, stopping it closes the microphone and RNNoise
+ tie(p,a,ctx,node,src){const R={p,a,ctx,node,src,by:false,T:0};this.live.add(R);p.__raw=a;p.__rnn=1;p.__ctx=ctx;
+  const D=Object.getOwnPropertyDescriptor(MediaStreamTrack.prototype,'enabled');
+  if(D&&D.get&&D.set)try{Object.defineProperty(p,'enabled',{configurable:true,get(){return D.get.call(p)},set(v){D.set.call(p,v);try{a.enabled=v}catch(e){}}})}catch(e){}
+  const stop0=p.stop.bind(p);p.stop=()=>{try{stop0()}catch(e){}if(!this.live.has(R))return;this.live.delete(R);clearTimeout(R.T);
+   try{a.stop()}catch(e){}try{node.port.postMessage('destroy')}catch(e){}try{src.disconnect();node.disconnect()}catch(e){}try{ctx.close()}catch(e){}};
+  ctx.onstatechange=()=>this.state(R)},
+ state(R){if(!this.live.has(R))return;clearTimeout(R.T);
+  if(R.ctx.state==='running'){if(R.by)this.swap(R,false);return}
+  if(R.ctx.state==='closed')return;try{R.ctx.resume().catch(()=>{})}catch(e){}
+  R.T=setTimeout(()=>{if(this.live.has(R)&&R.ctx.state!=='running'&&!R.by)this.swap(R,true)},1000)},
+ pcs(){const L=[];try{if(CALL.st&&CALL.st.pc)L.push(CALL.st.pc)}catch(e){}try{const g=GCALL.st;if(g&&g.peers)for(const id in g.peers)if(g.peers[id]&&g.peers[id].pc)L.push(g.peers[id].pc)}catch(e){}return L},
+ async swap(R,by){R.by=by;const from=by?R.p:R.a,to=by?R.a:R.p;let n=0;
+  for(const pc of this.pcs()){let ss=[];try{ss=pc.getSenders()}catch(e){}for(const s of ss)if(s.track===from){try{await s.replaceTrack(to);n++}catch(e){}}}
+  try{CLOG.add(by?'rnn_bypass':'rnn_back',{n,st:R.ctx.state})}catch(e){}},
+ resumeAll(){for(const R of this.live)if(R.ctx.state!=='running'&&R.ctx.state!=='closed')try{R.ctx.resume().catch(()=>{})}catch(e){}}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')RNN.resumeAll()});
+setTimeout(()=>RNN.warm(),20000);
 const CALL={st:null};let AC=null,ringI=null;
 function ring(dir){stopRing();const beep=()=>{try{AC||=new (window.AudioContext||window.webkitAudioContext)();AC.resume?.();const tone=(f,st,len)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+st;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.05)};
   if(dir==='in'){tone(784,0,.35);tone(659,.4,.35);tone(784,.8,.5)}else tone(440,0,1.2)}catch(e){}if(dir==='in')navigator.vibrate?.([500,300,500])};
  beep();ringI=setInterval(beep,dir==='in'?2200:3200)}
 function stopRing(){clearInterval(ringI);ringI=null;try{navigator.vibrate?.(0)}catch(e){}}
 async function getMedia(){const c=CALL.st;try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}try{if(!navigator.mediaDevices?.getUserMedia)throw 0;
- c.local=await navigator.mediaDevices.getUserMedia({audio:HQ.audio,video:c.kind==='video'?HQ.video(c.facing):false});HQ.hint(c.local);
+ c.local=await RNN.mic({audio:HQ.audio,video:c.kind==='video'?HQ.video(c.facing):false});HQ.hint(c.local);
  if(CALL.st!==c){c.local.getTracks().forEach(t=>t.stop());return}$('#callLocal').srcObject=c.local;MIC.watch(c)}catch(e){c.local=null;c.noMedia=true;CLOG.add('call_mic_fail',{name:e&&e.name,msg:String(e&&e.message||'').slice(0,100)})}}
 // keeps the caller's microphone alive: if the phone silences or stops it (another app, a notification, the screen locking), open it again
 const MIC={
- watch(c){const t=c.local&&c.local.getAudioTracks()[0];if(!t)return CLOG.add('call_mic',{ok:false});let set={};try{set=t.getSettings()}catch(e){}
-  CLOG.add('call_mic',{ok:true,ec:set.echoCancellation,agc:set.autoGainControl,ns:set.noiseSuppression,rate:set.sampleRate,muted:t.muted,state:t.readyState});
+ watch(c){const t=RNN.raw(c.local&&c.local.getAudioTracks()[0]);if(!t)return CLOG.add('call_mic',{ok:false});let set={};try{set=t.getSettings()}catch(e){}
+  CLOG.add('call_mic',{ok:true,ec:set.echoCancellation,agc:set.autoGainControl,ns:set.noiseSuppression,rnn:RNN.is(c.local),rate:set.sampleRate,muted:t.muted,state:t.readyState});
   t.onmute=()=>{CLOG.add('call_mic_muted_by_phone',{});clearTimeout(c.micT);c.micT=setTimeout(()=>{if(CALL.st===c&&t.muted)this.revive(c,'muted')},1500)};
   t.onunmute=()=>{clearTimeout(c.micT);CLOG.add('call_mic_back',{})};
   t.onended=()=>{if(CALL.st===c)this.revive(c,'ended')}},
  async revive(c,why){if(CALL.st!==c||(c.revives=(c.revives||0)+1)>4)return;CLOG.add('call_mic_revive',{why,n:c.revives});
   try{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
-   const ns=await navigator.mediaDevices.getUserMedia({audio:HQ.audio});const nt=ns.getAudioTracks()[0];if(CALL.st!==c){nt.stop();return}HQ.hint(ns);nt.enabled=!c.muted;
+   const ns=await RNN.mic({audio:HQ.audio});const nt=ns.getAudioTracks()[0];if(CALL.st!==c){nt.stop();return}HQ.hint(ns);nt.enabled=!c.muted;
    const old=c.local.getAudioTracks()[0];const snd=c.pc&&c.pc.getSenders().find(x=>x.track&&x.track.kind==='audio'||x===c.aSender);if(c.mix)c.mix.setMic(nt);else if(snd)await snd.replaceTrack(nt);
    if(old){c.local.removeTrack(old);try{old.stop()}catch(e){}}c.local.addTrack(nt);this.watch(c);CLOG.add('call_mic_revived',{ok:!!snd})}catch(e){CLOG.add('call_mic_revive_fail',{name:e&&e.name})}},
  // when the app comes back to the screen during a call, make sure the mic is still live
- check(){const c=CALL.st;if(!c||!c.local)return;const t=c.local.getAudioTracks()[0];if(!t||t.readyState==='ended'||t.muted)this.revive(c,'resume')}};
+ check(){const c=CALL.st;if(!c||!c.local)return;const t=RNN.raw(c.local.getAudioTracks()[0]);if(!t||t.readyState==='ended'||t.muted)this.revive(c,'resume')}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>MIC.check(),600)});
 function mkPC(){const c=CALL.st;const pc=new RTCPeerConnection({iceServers:CLOUD.ice()});c.local?.getTracks().forEach(t=>pc.addTrack(t,c.local));
  if(!c.local){pc.addTransceiver('audio',{direction:'recvonly'});if(c.kind==='video')pc.addTransceiver('video',{direction:'recvonly'})}
@@ -6594,7 +6654,7 @@ async function callLevels(st){if(!st.pc)return;const o={cid:st.id,sec:Math.round
   if(r.type==='media-source'&&r.kind==='audio'){o.micLvl=+(r.audioLevel||0).toFixed(3)}
   if(r.type==='outbound-rtp'&&r.kind==='audio'){o.sentKB=Math.round((r.bytesSent||0)/1024)}
   if(r.type==='inbound-rtp'&&r.kind==='audio'){o.inLvl=+(r.audioLevel||0).toFixed(3);o.recvKB=Math.round((r.bytesReceived||0)/1024);o.conceal=r.concealedSamples&&r.totalSamplesReceived?+(r.concealedSamples/r.totalSamplesReceived).toFixed(3):0}})}catch(e){}
- const t=st.local&&st.local.getAudioTracks()[0];o.mic=t?(t.readyState==='ended'?'ended':t.muted?'phone-muted':t.enabled?'on':'user-muted'):'none';o.boost=VOL.live;o.gain=+(VOL.auto||1).toFixed(2);o.out=document.visibilityState;CLOG.add('call_levels',o)}
+ const t=RNN.raw(st.local&&st.local.getAudioTracks()[0]);o.rnn=RNN.is(st.local);o.mic=t?(t.readyState==='ended'?'ended':t.muted?'phone-muted':t.enabled?'on':'user-muted'):'none';o.boost=VOL.live;o.gain=+(VOL.auto||1).toFixed(2);o.out=document.visibilityState;CLOG.add('call_levels',o)}
 const plainSD=d=>({type:d.type,sdp:HQ.sdp(d.sdp)});
 async function startCall(kind){const c=chatById(S.open);const o=c&&other(c);if(!o)return;if(CALL.st||GCALL.st)return toastMsg('لديك مكالمة جارية');if(o.official)return toastMsg('لا يمكن الاتصال بالحساب الرسمي');if(isBlk(o.id))return toastMsg('لا يمكنك الاتصال بمستخدم محظور');
  const st=CALL.st={id:uid(),peer:o.id,chat:c.id,kind,dir:'out',bot:!!o.bot,state:'dialing',muted:false,camOff:false,facing:'user'};CLOG.add('call_start',{kind,dir:'out',cid:st.id});try{CLOUD.resume(0)}catch(e){}showCall();ring('out');await getMedia();if(CALL.st!==st)return;updateCall();
@@ -6691,7 +6751,7 @@ const GCALL={st:null,inc:null,MAX:8,seen:new Set(),
  busy(){return !!(CALL.st||this.st)},
  sd:d=>({type:d.type,sdp:d.sdp}),
  async media(st){try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
-  try{st.local=await navigator.mediaDevices.getUserMedia({audio:HQ.audio,video:st.kind==='video'?{facingMode:st.facing,width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:24}}:false});HQ.hint(st.local);return true}
+  try{st.local=await RNN.mic({audio:HQ.audio,video:st.kind==='video'?{facingMode:st.facing,width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:24}}:false});HQ.hint(st.local);return true}
   catch(e){try{CLOG.add('gcall_mic_fail',{name:e&&e.name})}catch(x){}return false}},
  async start(c,kind){if(!c||c.type!=='group')return;if(c.removed)return toastMsg('لم تعد عضواً في هذه المجموعة');if(this.busy())return toastMsg('لديك مكالمة جارية');
   if(!CLOUD.on)return toastMsg('المكالمات الجماعية تحتاج حساباً متصلاً بالسحابة');if(!this.others(c).length)return toastMsg('لا يوجد أعضاء آخرون في المجموعة');
@@ -7103,9 +7163,9 @@ const RV={idx:null,q:[],busy:false,cap:600*1024*1024,
   const c=await caches.open('buddy-vid');await c.put(this.url(r.rpath),new Response(res.body,{headers:h}));clearTimeout(to);
   if(len){const hit=await c.match(this.url(r.rpath));const b=hit?(await hit.blob()).size:0;if(b!==len){await c.delete(this.url(r.rpath));CLOG.add('rv_short',{id:r.id,b,len});return}}
   this.load()[r.rpath]={b:len,ts:Date.now()};this.save();CLOG.add('rv_saved',{id:r.id,b:len,ms:Date.now()-t0});if(len&&Date.now()-t0>1500)ABR.feed(len*8000/(Date.now()-t0))}
-  catch(e){if(cur.ab){CLOG.add('rv_yield',{id:r.id,ms:Date.now()-t0});return}this.noteSkip(r.rpath,12*3600e3);CLOG.add('rv_fail',{id:r.id,m:String(e&&e.message||e).slice(0,100)})}
+  catch(e){if(cur.ab){CLOG.add('rv_yield',{id:r.id,ms:Date.now()-t0});return}const off=navigator.onLine===false||(e&&e.name==='TypeError')||/fetch|network/i.test(String(e&&e.message||''));this.noteSkip(r.rpath,off?180e3:12*3600e3);CLOG.add('rv_fail',{id:r.id,m:String(e&&e.message||e).slice(0,100)})}
   finally{if(this.cur===cur)this.cur=null}}};
-RV.sync();setTimeout(()=>RV.sync(),4000);
+RV.sync();setTimeout(()=>RV.sync(),4000);addEventListener('online',()=>setTimeout(()=>{try{if(S.tab!=='reels')RV.idle()}catch(e){}},5000));
 // get the next reel ready while this one plays, so swiping to it starts at once
 function warmNext(el){if(RL.cur!==el)return;const nx=el.nextElementSibling,pv=PWA.ios?null:el.previousElementSibling;const nx2=PWA.ios||!nx?null:nx.nextElementSibling;const nx3=PWA.ios||!nx2?null:nx2.nextElementSibling;const main=$('#main');
  main.querySelectorAll('.reel .rmedia video').forEach(v=>{const owner=v.closest('.reel');if(owner!==RL.cur&&owner!==nx&&owner!==pv&&owner!==nx2&&owner!==nx3){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();owner.classList.remove('loading','stuck')}});
