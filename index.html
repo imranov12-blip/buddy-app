@@ -12,7 +12,7 @@
   d.textContent='حدث خطأ أثناء تشغيل Buddy على هذا الجهاز. صوّر هذه الرسالة وأرسلها لنا، ثم اضغط عليها لإغلاقها.\n\n'+E.join('\n')+'\n\n'+navigator.userAgent;d.onclick=()=>d.remove();document.body&&document.body.appendChild(d)}catch(x){}},9000)})();
 </script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-LBN+wtQ1/UREGtm0pUKbbvAVPc+MGCgBEwTczGRqY2Q='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-i7bKcHXJOUlE0Utogs1n02OrpY53CYlzryuVc/wctIk=' 'sha256-M5FvL46SWUF4gsjVQ8ju25Rznov/WPhpqKUhBc0ypIw=' 'sha256-Cm9fyDOFuXX7HDjAjs9chpPXT1u432XhovUwh3bg5lQ=' 'sha256-dtpwJYN0ZlQ7x1b0SbUogSao0MN9b0pfR1IQ3ZkGsCw=' 'sha256-7UxYnzmCU4/adzygqxvuQOU3iVb4F88XmAjDo4c9gCI=' 'sha256-AGASY9aWUBG2Qah+rk53LMNu6fnrzLXvf8wf/kGMmU8=' 'sha256-RgCVivu68BdMRuY5Tn55Z/ZM6zIiRKFsztVprBc5yGk=' 'sha256-kCOtLZV09EwoKpPyacDEJQfDeEvu85atyz1zi/eTV9A='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=4,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A111C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3666,7 +3666,7 @@ function notifPrompt(){if(!CLOUD.on||!PWA.hosted||ls.get('buddy_notif_asked')||!
 async function logout(){try{if(window.BuddyAndroid&&BuddyAndroid.inboxClear)BuddyAndroid.inboxClear()}catch(e){}CLOUD.signOut();if(CALL.st)endCall('missed');closeAll();ls.set('buddy_session',null);S.me=null;['#hdr','#main','#nav','#fab'].forEach(s=>$(s).classList.add('hide'));$('#auth').classList.remove('hide');$('#aUser').value='';$('#aPass').value='';pwReset($('#aPass'));setMode(false)}
 
 /* ---------- NAV + TABS ---------- */
-const APP_VER='1.0.239',APP_BUILT='2026-12-26';
+const APP_VER='1.0.240',APP_BUILT='2026-12-26';
 // 1.0.125: the Android app's own version (e.g. 2.0.15), read from its user agent «BuddyNative/2.0.15» or its bridge; empty in a browser
 var APKV=window.APKV||(()=>{try{const m=navigator.userAgent.match(/Buddy(?:Native|Android)\/(\d[\w.\-]*)/);if(m)return m[1];const b=window.BuddyAndroid;if(b&&typeof b.info==='function'){const j=JSON.parse(String(b.info()||'{}'));if(j&&j.version)return String(j.version)}}catch(e){}return ''})();
 /* data tools (Supabase, database, local storage, JSON copy) are shown only to the owner's account (@belucci), matched by its account id so a username change can't pass them on */
@@ -4152,7 +4152,7 @@ const STG={
  KINDS:[['image','صور','#2F9BE8'],['video','فيديو','#E8505B'],['audio','رسائل صوتية','#8E5CE6'],['doc','مستندات','#F2A93B'],['sticker','ملصقات وGIF','#22B07D'],['other','أخرى','#9AA3AF']],
  FREE:['image','audio','video','doc'],
  sz(x){return x instanceof Blob?x.size:typeof x==='string'?Math.round(x.length*.75):0},
- kind(m){const t=m.type;if(t==='sticker'||(t==='image'&&m.gif)||(t==='video'&&m.vstk))return 'sticker';if(t==='image'||t==='photo'||(t==='snap'&&m.kind!=='video'))return 'image';if(t==='video'||(t==='snap'&&m.kind==='video'))return 'video';if(t==='audio')return 'audio';if(t==='doc')return 'doc';return 'other'},
+ kind(m){const t=m.type;if(t==='sticker'||(t==='image'&&(m.gif||m.gstk))||(t==='video'&&m.vstk))return 'sticker';if(t==='image'||t==='photo'||(t==='snap'&&m.kind!=='video'))return 'image';if(t==='video'||(t==='snap'&&m.kind==='video'))return 'video';if(t==='audio')return 'audio';if(t==='doc')return 'doc';return 'other'},
  bytes(m){let s=0;for(const [k,x] of Object.entries(m))if(k!=='text'&&big(x))s+=this.sz(x);return s},
  mine(c){return !!c&&S.chats.includes(c)&&!c.removed&&(c.members||[]).includes(me().id)},
  // a file can leave this phone only when the server surely holds it, so a tap brings it back
@@ -4452,7 +4452,7 @@ function stripHTML(){const gs=storyGroups();const mine=gs.find(g=>g.uid===me().i
 /* ---------- CHATS TAB ---------- */
 function preview(m){if(!m)return '';if(m.deleted)return '🚫 تم حذف الرسالة';if(m.type==='gcall')return (m.kind==='video'?'🎥 ':'📞 ')+'مكالمة جماعية';if(m.cap)return '🎁 '+capT('كبسولة زمنية','Time capsule');if(m.type==='card')return m.text||'';if(m.nrep&&m.type==='text')return '💭 '+(m.text||'');
  if(m.type==='call')return (m.kind==='video'?'🎥 ':'📞 ')+(m.status==='done'?(m.kind==='video'?'مكالمة فيديو':'مكالمة صوتية'):m.from===me().id?'لم يتم الرد':'مكالمة فائتة');
- const p={text:m.srx?m.srx+' تفاعل مع قصة':(S.me&&(m.mentions||[]).includes(S.me.id)&&m.from!==S.me.id?'@ ':'')+(m.text||''),video:m.vstk?'🎞️ ملصق GIF':'🎬 فيديو',doc:'📄 '+(m.name||''),contact:'👤 '+(m.name||''),location:m.live?'📍 موقع مباشر':'📍 '+(m.name||'الموقع'),image:m.gstk?'🎞️ ملصق GIF':m.gif?'🎞️ GIF':'📷 صورة',audio:m.vj?'🎤 '+L('ردّ صوتي في حوار'):'🎤 رسالة صوتية',ping:'🔔 PING!!!',snap:m.kind==='video'?'👻 فيديو مؤقت':m.kind==='audio'?'👻 رسالة صوتية مؤقتة':'👻 سناب',reel:'🎬 بدز',sticker:m.srx?'🎞️ تفاعل مع قصة':m.gid?'🎞️ ملصق GIF':m.sid?'🏷️ ملصق':m.text,poll:'📊 '+(m.q||''),sys:m.text}[m.type]||'';return p}
+ const p={text:m.srx?m.srx+' تفاعل مع قصة':(S.me&&(m.mentions||[]).includes(S.me.id)&&m.from!==S.me.id?'@ ':'')+(m.text||''),video:m.vstk?'🎞️ ملصق GIF':'🎬 فيديو',doc:'📄 '+(m.name||''),contact:'👤 '+(m.name||''),location:m.live?'📍 موقع مباشر':'📍 '+(m.name||'الموقع'),image:m.cut?'✂️ ملصق':m.gstk?'🎞️ ملصق GIF':m.gif?'🎞️ GIF':'📷 صورة',audio:m.vj?'🎤 '+L('ردّ صوتي في حوار'):'🎤 رسالة صوتية',ping:'🔔 PING!!!',snap:m.kind==='video'?'👻 فيديو مؤقت':m.kind==='audio'?'👻 رسالة صوتية مؤقتة':'👻 سناب',reel:'🎬 بدز',sticker:m.srx?'🎞️ تفاعل مع قصة':m.gid?'🎞️ ملصق GIF':m.sid?'🏷️ ملصق':m.text,poll:'📊 '+(m.q||''),sys:m.text}[m.type]||'';return p}
 function lastOf(c){const a=vis(c);return a[a.length-1]}
 function notifBar(){try{if(!CLOUD.on||!PWA.hosted||!('Notification' in window)||!('PushManager' in window))return '';if(Notification.permission==='granted'&&ls.get('buddy_push')==='1')return '';if(+(ls.get('buddy_nbar')||0)>Date.now())return '';
   return `<div class="nbar">${I.bell}<span>${L(DESK?'الإشعارات متوقفة على هذا الكمبيوتر، فلن تصلك الرسائل وBuddy في الخلفية':'الإشعارات متوقفة على هذا الهاتف، فلن تصلك الرسائل والتطبيق مغلق')}</span><button data-act="notif">${L('تفعيل')}</button><button data-act="nbarHide" aria-label="×">×</button></div>`}catch(e){return ''}}
@@ -5120,7 +5120,7 @@ try{const k=+localStorage.getItem('buddy_kbh');if(k>150)document.documentElement
 const STKP={on:false,
  ICON_EMO:$('#cEmoji').innerHTML,ICON_KB:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8 16h8M10 13h4"/></svg>',
  pick(p){if(p.emoji){const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+p.emoji+ta.value.slice(b);const k=a+p.emoji.length;try{ta.setSelectionRange(k,k)}catch(e){}ta.oninput();return}
-  if(p.gifUp){this.close();return sendGifFile()}if(p.gifMk){const cid=S.open;this.close();return gifMake(cid)}if(p.gfav)return GFAV.send(p.gfav);if(p.gif)return sendMsg({type:'sticker',gid:p.gif,text:''});p.sticker?sendMsg({type:'sticker',text:p.sticker}):sendMsg({type:'sticker',sid:p.occ,text:''})},
+  if(p.cutNew){const cid=S.open;this.close();return CUT.open({chat:cid})}if(p.cut)return CUT.send(p.cut);if(p.gifUp){this.close();return sendGifFile()}if(p.gifMk){const cid=S.open;this.close();return gifMake(cid)}if(p.gfav)return GFAV.send(p.gfav);if(p.gif)return sendMsg({type:'sticker',gid:p.gif,text:''});p.sticker?sendMsg({type:'sticker',text:p.sticker}):sendMsg({type:'sticker',sid:p.occ,text:''})},
  open(){const P=$('#stkP');this.on=true;$('#chat').classList.add('stkon');$('#cEmoji').innerHTML=this.ICON_KB;$('#cEmoji').setAttribute('aria-label','لوحة المفاتيح');
   GFAV.load().then(()=>{if(this.on&&['gif','fav'].includes(S.stkTab||'emo'))stickerSheet(S.stkTab,p=>this.pick(p),{into:P,fav:1,keep:1})});stickerSheet(S.stkTab||'emo',p=>this.pick(p),{into:P,fav:1});P.classList.remove('hide');ta.blur();const m=$('#msgs');requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight})},
  close(focus){if(!this.on)return;this.on=false;$('#stkP').classList.add('hide');$('#chat').classList.remove('stkon');$('#cEmoji').innerHTML=this.ICON_EMO;$('#cEmoji').setAttribute('aria-label','رموز تعبيرية');if(focus)ta.focus()}};
@@ -5362,7 +5362,7 @@ async function msgMenu(id){const m=findMsg(id);if(!m||m.type==='sys')return;cons
  ${SHO.can(m)?`<button class="opt" data-x="share"><svg class="shic" viewBox="1.5 1 21 22"><circle cx="18" cy="5" r="3.2"/><circle cx="6" cy="12" r="3.2"/><circle cx="18" cy="19" r="3.2"/><path d="M8.8 13.6l6.4 3.8M15.2 6.6l-6.4 3.8"/></svg> مشاركة</button>`:''}
  ${m.type==='text'&&!m.deleted?`<button class="opt" data-x="copy">${I.copy} نسخ</button>`:''}
  ${GFAV.isGif(m)?`<button class="opt" data-x="gfav"><span class="gfst">${GFAV.has(GFAV.keyOf(m))?'★':'☆'}</span> ${GFAV.has(GFAV.keyOf(m))?'إزالة من GIF المفضلة':'حفظ في GIF المفضلة'}</button><button class="opt" data-x="gdl">${I.download} حفظ GIF في الهاتف</button>`:''}
- ${mine?`<button class="opt" data-x="info">${I.info} معلومات الرسالة</button>`:''}
+ ${m.type==='image'&&m.cut&&!m.deleted?`<button class="opt" data-x="cutsave">✂️ حفظ في ملصقاتي</button>`:''}${mine?`<button class="opt" data-x="info">${I.info} معلومات الرسالة</button>`:''}
  ${!mine&&m.from!=='sys'?`<button class="opt red" data-x="report">${I.flag} إبلاغ</button>`:''}
  <button class="opt red" data-x="delme">${I.trash} حذف لدي</button>
  ${mine&&!m.deleted?`<button class="opt red" data-x="delall">${I.trash} حذف لدى الجميع</button>`:''}`,
@@ -5371,7 +5371,7 @@ async function msgMenu(id){const m=findMsg(id);if(!m||m.type==='sys')return;cons
   if(x==='edit')return EDM.start(m);
   if(x==='reply')setReply(m);else if(x==='fwd')forwardSheet(m);else if(x==='share')SHO.msg(m);else if(x==='copy')copy(m.text,'تم النسخ');
   else if(x==='gfav'){const k=GFAV.keyOf(m);if(k&&GFAV.has(k)){await GFAV.remove(k);toastMsg('أُزيل من GIF المفضلة')}else await GFAV.add(m)}
-  else if(x==='gdl')gifToPhone(m);
+  else if(x==='gdl')gifToPhone(m);else if(x==='cutsave'){if(needsDl(m)&&!(await dlMsg(m)))return;let d=m.data;if(d instanceof Blob)d=await fileToData(d);if(typeof d==='string'&&/^data:image\/(webp|png)/.test(d)&&d.length<3e6){if(await CUT.add(d))toastMsg('تم حفظ الملصق في «ملصقاتي» ✂️')}else toastMsg('تعذّر حفظ الملصق')}
   else if(x==='info'){const c=chatById(S.open);sheet(`<h3>معلومات الرسالة</h3>`+c.members.filter(i=>i!==me().id).map(U).filter(Boolean).map(u=>`<div class="opt">${av(u,36)}<span style="flex:1">${esc(nk(u))}</span><small style="color:var(--mut)">${m.read[u.id]?'قُرئت '+hm(m.read[u.id]):m.dlv[u.id]?'سُلّمت '+hm(m.dlv[u.id]):'أُرسلت'}</small></div>`).join(''))}
   else if(x==='report')reportSheet({type:'msg',id:m.id,user:m.from});
   else if(x==='delme'){await dropMsg(m);renderMsgs()}
@@ -6180,12 +6180,12 @@ function edText(o){if(!o){o={t:'',x:.5,y:.62,s:1,r:0,c:'#ffffff',bgs:3,f:0,a:'',
  TXS.open(o,{stage:()=>$('#edStage'),sample:(x,y)=>txSample($('#edDraw'),x,y,true)||txSample($('#edBase'),x,y),done:o=>{if(!(o.t||'').trim()){const k=ED.ov.indexOf(o);if(k>=0)ED.ov.splice(k,1);const j=ED.stack.indexOf(o);if(j>=0)ED.stack.splice(j,1)}edOvDraw()}})}
 txGest($('#edOv'),{stage:()=>$('#edStage'),list:()=>ED.ov,tap:o=>edText(o),del:o=>{const k=ED.ov.indexOf(o);if(k>=0)ED.ov.splice(k,1);const j=ED.stack.indexOf(o);if(j>=0)ED.stack.splice(j,1);edOvDraw()},trash:()=>$('#edTrash')});
 $('#edStage').addEventListener('click',e=>{if(ED.pen||TXS.on()||$('#ed').classList.contains('hide'))return;if(e.target.closest('.sct,.it'))return;edText()});
-$('#edStk').onclick=()=>stickerSheet(S.stkTab||'om',p=>{closeSheet();if(p.occ)addItem('img',p.occ);else addItem('stk',p.emoji||p.sticker)},{hint:'اسحب الملصق لتحريكه واضغطه لتغيير حجمه.',noGif:true});
+$('#edStk').onclick=()=>stickerSheet(S.stkTab||'om',p=>{closeSheet();if(p.cutNew)return CUT.open({ed:1});if(p.cut)return CUT.toEd(p.cut);if(p.occ)addItem('img',p.occ);else addItem('stk',p.emoji||p.sticker)},{hint:'اسحب الملصق لتحريكه واضغطه لتغيير حجمه.',noGif:true});
 $('#edX').onclick=()=>ask('تجاهل الصورة؟','ستفقد التعديلات الحالية.','تجاهل',()=>$('#ed').classList.add('hide'));
 function flatten(full){const W=ED.W,H=ED.H;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage($('#edBase'),0,0);x.drawImage(dcv,0,0);x.textAlign='center';x.textBaseline='middle';
  for(const d of $('#edItems').children){const fs=d.dataset.s/100*W,y=d.dataset.y/100*H;
   if(d.dataset.k==='txt'){x.direction='rtl';x.font=`600 ${fs}px "Readex Pro",system-ui,sans-serif`;const lines=d.textContent.split('\n');const lh=fs*1.25;const bh=lh*lines.length+fs*.7;x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,y-bh/2,W,bh);x.fillStyle='#fff';lines.forEach((l,i)=>x.fillText(l,W/2,y-(lines.length-1)*lh/2+i*lh))}
-  else if(d.dataset.k==='img'){const sz=d.dataset.s/100*W;x.drawImage(stkCanvas(d.dataset.sid),d.dataset.x/100*W-sz/2,y-sz/2,sz,sz)}
+  else if(d.dataset.k==='img'){const sz=d.dataset.s/100*W;x.drawImage(d.dataset.cut?d.querySelector('img'):stkCanvas(d.dataset.sid),d.dataset.x/100*W-sz/2,y-sz/2,sz,sz)}
   else{x.font=`${fs}px ${EF}`;x.fillText(d.textContent,d.dataset.x/100*W,y)}}
  for(const o of ED.ov)txPaint(x,o,W,H);if(full)return c;
  const k=Math.min(1,IMGQ.max/Math.max(W,H));let cc=c;if(k<1){cc=document.createElement('canvas');cc.width=W*k|0;cc.height=H*k|0;const sx=cc.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(c,0,0,cc.width,cc.height)}
@@ -7988,7 +7988,7 @@ function stkSearch(q,opts){q=(q||'').trim().toLowerCase();const norm=x=>String(x
  const out=(gs.length?`<div class="gsh"><b>GIF</b></div><div class="stg g4">${gs.map(k=>`<button data-g="${escU(k)}" aria-label="${esc(GLAB[k])}"><img src="${escU(GURL[k])}" alt=""></button>`).join('')}</div>`:'')+(os.length?`<div class="gsh"><b>ملصقات</b></div><div class="stg g4">${os.map(s=>`<button data-o="${escU(s.id)}" aria-label="${esc(s.t)}"><img src="${escU(stkImg(s.id))}" alt=""></button>`).join('')}</div>`:'');
  return out||`<div class="stempty">لا توجد ملصقات بهذا الاسم</div>`}
 async function stickerSheet(tab,onPick,opts={}){try{await document.fonts.ready}catch(e){}const mo=new Date().getMonth()+1;
- const packs=PACKS.filter(k=>!(opts.noGif&&k[0]==='gif'));if(opts.fav&&!opts.noGif)packs.splice(2,0,['fav','⭐','المفضلة']);if(opts.noGif&&tab==='gif')tab='om';if(tab==='fav'&&!opts.fav)tab='gif';
+ const packs=PACKS.filter(k=>!(opts.noGif&&k[0]==='gif'));if(opts.fav&&!opts.noGif)packs.splice(2,0,['fav','⭐','المفضلة']);if(typeof CUT!=='undefined'){packs.splice(1,0,['cut','✂️','ملصقاتي']);try{await CUT.load()}catch(e){}}else if(tab==='cut')tab='emo';if(opts.noGif&&tab==='gif')tab='om';if(tab==='fav'&&!opts.fav)tab='gif';
  const draw=()=>{let body;
  const gcell=k=>`<button data-g="${escU(k)}" aria-label="${esc(GLAB[k])}"><img src="${escU(GURL[k])}" alt=""></button>`;
  const fcell=x=>`<button data-gf="${esc(x.k)}" aria-label="GIF من المفضلة"><img src="${escU(GFAV.src(x))}" alt="">${x.vb?`<i class="gfv">${x.snd?I.vol:'▶'}</i>`:''}</button>`;
@@ -7997,7 +7997,7 @@ async function stickerSheet(tab,onPick,opts={}){try{await document.fonts.ready}c
  const CHV='<svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
  const favList=()=>(GFAV.list||[]);
  if(opts.q!=null){body=`<input class="stq" type="search" enterkeyhint="search" placeholder="ابحث عن ملصق أو GIF" value="${esc(opts.q)}" aria-label="بحث في الملصقات"><div class="stres">${stkSearch(opts.q,opts)}</div>`}
- else if(tab==='fav')body=favList().length?`<div class="gsh"><b>⭐ المفضلة</b></div><div class="stg g4">${favList().map(fcell).join('')}</div><p class="gfhint">اضغط مطولاً على GIF لإزالته من المفضلة</p>`:`<div class="stempty"><b>⭐</b>لا توجد GIF في المفضلة بعد.<br>اضغط مطولاً على أي GIF في الدردشة واختر «إضافة إلى المفضلة».</div>`;
+ else if(tab==='cut')body=CUT.html(opts);else if(tab==='fav')body=favList().length?`<div class="gsh"><b>⭐ المفضلة</b></div><div class="stg g4">${favList().map(fcell).join('')}</div><p class="gfhint">اضغط مطولاً على GIF لإزالته من المفضلة</p>`:`<div class="stempty"><b>⭐</b>لا توجد GIF في المفضلة بعد.<br>اضغط مطولاً على أي GIF في الدردشة واختر «إضافة إلى المفضلة».</div>`;
  else if(tab==='gif'){const ks=Object.keys(GURL);const all=!!S.gifAll;
   body=`<button class="gcard up" data-gifup="1"><span class="gci">${UPI}</span><span class="gct"><b>إرسال GIF من جهازك</b><small>اختر وارفع صوراً متحركة من معرض الصور الخاص بك</small></span>${CHV}</button>`+(opts.fav?`<button class="gcard mk" data-gifmk="1"><span class="gci">${MKI}</span><span class="gct"><b>صنع ملصق GIF من فيديو</b><small>حوّل أي مقطع فيديو إلى ملصق متحرك فريد</small></span>${CHV}</button>`:'')
    +(SRV.stickers().length?`<div class="gsh"><b>${L('ملصقات Buddy')}</b><span class="hot">${L('جديد')}</span></div><div class="stg g4">${SRV.stickers().map(x=>gcell(SRV.gk(x))).join('')}</div>`:'')+`<div class="gsh"><b>ملصقات GIF متحركة</b><span class="hot">🔥 رائج</span>${ks.length>8?`<button class="gall" data-gall="1">${all?'عرض أقل':'عرض الكل'}</button>`:''}</div><div class="stg g4">${(all?ks:ks.slice(0,8)).map(gcell).join('')}</div>`}
@@ -8005,10 +8005,10 @@ async function stickerSheet(tab,onPick,opts={}){try{await document.fonts.ready}c
   else{const list=OCC.filter(s=>s.p===tab);const now=list.filter(s=>s.m&&s.m.includes(mo));const cell=s=>`<button data-o="${escU(s.id)}" aria-label="${esc(s.t)}"><img src="${escU(stkImg(s.id))}" alt=""></button>`;
    body=(now.length?`<div class="sect">مقترح لهذا الشهر</div><div class="stg">${now.map(cell).join('')}</div>`:'')+`<div class="sect">${{om:'ملصقات عُمانية',gulf:'ملصقات خليجية وإسلامية',world:'ملصقات عالمية'}[tab]}</div><div class="stg">${list.map(cell).join('')}</div>`}
   const html=`<div class="stk2">${opts.into?'<button class="sth" data-sth="1" aria-label="إغلاق"></button>':''}<div class="stbar"><div class="stabs">${packs.map(([k,e,l])=>`<button data-tab="${escU(k)}" class="${escU(tab===k&&opts.q==null?'on':'')}"><span>${e}</span>${l}</button>`).join('')}</div>${opts.into?`<button class="sts${opts.q!=null?' on':''}" data-sq="1" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>`:''}</div>`+body+(opts.hint?`<p class="pad" style="color:var(--mut);font-size:13px">${opts.hint}</p>`:'')+'</div>';
-  const h=e=>{if(e.target.closest('[data-sth]')){if(typeof STKP!=='undefined'&&STKP.on)STKP.close(false);return}if(e.target.closest('[data-sq]')){opts.q=opts.q==null?'':null;opts.keep=false;draw();if(opts.q!=null)opts.into?.querySelector('.stq')?.focus();return}if(e.target.closest('[data-gall]')){S.gifAll=!S.gifAll;opts.keep=true;return draw()}const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;S.stkTab=tab;opts.q=null;return draw()}const ec=e.target.closest('[data-ec]');if(ec){S.emoCat=ec.dataset.ec;opts.keep=false;draw();const sb=opts.into?.querySelector('.stkb');if(sb)sb.scrollTop=0;return}const ee=e.target.closest('[data-e]');if(ee){EREC.add(ee.dataset.e);ee.classList.remove('pop');void ee.offsetWidth;ee.classList.add('pop')}if(e.target.closest('[data-gifup]'))return onPick({gifUp:1});if(e.target.closest('[data-gifmk]'))return onPick({gifMk:1});const gf=e.target.closest('[data-gf]');if(gf){if(opts._lp){opts._lp=0;return}const x=(GFAV.list||[]).find(y=>y.k===gf.dataset.gf);if(x)return onPick({gfav:x});return}const g=e.target.closest('[data-g]');if(g)return onPick({gif:g.dataset.g});const b=e.target.closest('[data-e],[data-s],[data-o]');if(b)onPick(b.dataset.e?{emoji:b.dataset.e}:b.dataset.s?{sticker:b.dataset.s}:{occ:b.dataset.o})};
+  const h=e=>{if(e.target.closest('[data-sth]')){if(typeof STKP!=='undefined'&&STKP.on)STKP.close(false);return}if(e.target.closest('[data-sq]')){opts.q=opts.q==null?'':null;opts.keep=false;draw();if(opts.q!=null)opts.into?.querySelector('.stq')?.focus();return}if(e.target.closest('[data-gall]')){S.gifAll=!S.gifAll;opts.keep=true;return draw()}const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;S.stkTab=tab;opts.q=null;return draw()}const ec=e.target.closest('[data-ec]');if(ec){S.emoCat=ec.dataset.ec;opts.keep=false;draw();const sb=opts.into?.querySelector('.stkb');if(sb)sb.scrollTop=0;return}const ee=e.target.closest('[data-e]');if(ee){EREC.add(ee.dataset.e);ee.classList.remove('pop');void ee.offsetWidth;ee.classList.add('pop')}if(e.target.closest('[data-cutnew]'))return onPick({cutNew:1});const cu=e.target.closest('[data-cut]');if(cu){if(opts._lp){opts._lp=0;return}const x=CUT.get(cu.dataset.cut);if(x)return onPick({cut:x});return}if(e.target.closest('[data-gifup]'))return onPick({gifUp:1});if(e.target.closest('[data-gifmk]'))return onPick({gifMk:1});const gf=e.target.closest('[data-gf]');if(gf){if(opts._lp){opts._lp=0;return}const x=(GFAV.list||[]).find(y=>y.k===gf.dataset.gf);if(x)return onPick({gfav:x});return}const g=e.target.closest('[data-g]');if(g)return onPick({gif:g.dataset.g});const b=e.target.closest('[data-e],[data-s],[data-o]');if(b)onPick(b.dataset.e?{emoji:b.dataset.e}:b.dataset.s?{sticker:b.dataset.s}:{occ:b.dataset.o})};
   if(opts.into){const st=opts.into.querySelector('.stkb')?.scrollTop||0;opts.into.innerHTML=`<div class="stkb">${html}</div>`;opts.into.onclick=h;opts.into.oninput=e=>{if(!e.target.matches('.stq'))return;opts.q=e.target.value;const r=opts.into.querySelector('.stres');if(r)r.innerHTML=stkSearch(opts.q,opts)};const gfRm=k=>ask('إزالة من GIF المفضلة؟','سيبقى في الدردشة، ويختفي من قائمة المفضلة فقط.','إزالة',async()=>{await GFAV.remove(k);opts.keep=true;draw()});
-   opts.into.oncontextmenu=e=>{const gf=e.target.closest('[data-gf]');if(!gf)return;e.preventDefault();if(!opts._lp)gfRm(gf.dataset.gf)};
-   opts.into.onpointerdown=e=>{const gf=e.target.closest('[data-gf]');if(!gf)return;clearTimeout(opts._lt);opts._lp=0;opts._lt=setTimeout(()=>{opts._lp=1;try{navigator.vibrate?.(12)}catch(x){}gfRm(gf.dataset.gf)},550)};
+   opts.into.oncontextmenu=e=>{const cu=e.target.closest('[data-cut]');if(cu){e.preventDefault();if(!opts._lp)CUT.rmAsk(cu.dataset.cut,()=>{opts.keep=true;draw()});return}const gf=e.target.closest('[data-gf]');if(!gf)return;e.preventDefault();if(!opts._lp)gfRm(gf.dataset.gf)};
+   opts.into.onpointerdown=e=>{const cu=e.target.closest('[data-cut]');if(cu){clearTimeout(opts._lt);opts._lp=0;opts._lt=setTimeout(()=>{opts._lp=1;try{navigator.vibrate?.(12)}catch(x){}CUT.rmAsk(cu.dataset.cut,()=>{opts.keep=true;draw()})},550);return}const gf=e.target.closest('[data-gf]');if(!gf)return;clearTimeout(opts._lt);opts._lp=0;opts._lt=setTimeout(()=>{opts._lp=1;try{navigator.vibrate?.(12)}catch(x){}gfRm(gf.dataset.gf)},550)};
    opts.into.onpointerup=opts.into.onpointercancel=opts.into.onpointermove=e=>{if(e.type==='pointermove'&&Math.abs(e.movementX||0)+Math.abs(e.movementY||0)<3)return;clearTimeout(opts._lt)};if(opts.keep)opts.into.querySelector('.stkb').scrollTop=st}else sheet(html,h)};draw()}
 
 Object.assign(SET,{
@@ -10392,6 +10392,183 @@ const TMAP={el:null,map:null,f:'all',cells:[],t:0,seq:0,
 setInterval(()=>VMAP.bgCheck(),240000);setTimeout(()=>VMAP.bgCheck(),25000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>VMAP.bgCheck(),4000)});
 
 (async()=>{await DB.open();await seedBots();legalHash();try{if(sessionStorage.getItem('buddy_deleted')){sessionStorage.removeItem('buddy_deleted');toastMsg('تم حذف حسابك نهائياً')}}catch(e){}if(await CLOUD.boot())return;const sid=ls.get('buddy_session');const u=sid&&!isU(sid)&&await DB.get('users',sid);if(u)await start(u);else $('#auth').classList.remove('hide')})();
+
+</script>
+<style>
+/* cut-out stickers «قصّ أي شيء» */
+.cutv{position:absolute;inset:0;z-index:50;background:#05070c;color:#fff;display:flex;flex-direction:column;overflow:hidden}
+.cutv.hide{display:none}
+.cutv .cuts{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.cutv video,.cutv .cutf{width:100%;height:100%;object-fit:contain;display:block}
+.cutv video{object-fit:cover}.cutv video.mir{transform:scaleX(-1)}
+.cutv .cutf{cursor:pointer;touch-action:manipulation}
+.cutv.res .cuts{bottom:230px}
+.cutv .hide{display:none!important}
+.cutnocam{position:absolute;inset:auto 24px;display:grid;gap:8px;text-align:center;color:rgba(255,255,255,.8);font-size:14px}.cutnocam b{font-size:40px}
+.cuttop{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:2}
+.cuttop b{font:600 15px "Readex Pro",system-ui,sans-serif}
+.cutv .ib{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center}
+.cutv .ib svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cutv.nocam [data-cx="flip"]{visibility:hidden}
+.cutmsg{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 64px);z-index:2;text-align:center;font-size:13px;line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
+.cutv.res .cutmsg{top:auto;bottom:240px}
+.cutbar{position:absolute;left:0;right:0;bottom:0;padding:16px 28px calc(env(safe-area-inset-bottom) + 22px);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.6));z-index:2}
+.cutshot{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:linear-gradient(135deg,#4FD1F0,#8B6CF0);display:grid;place-items:center;box-shadow:0 6px 24px rgba(79,209,240,.35)}
+.cutshot svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.cutshot:active{transform:scale(.94)}
+.cutres{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--card,#111827);color:var(--b1,#fff);border-radius:22px 22px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);display:grid;grid-template-columns:96px 1fr;gap:10px 14px;align-items:center;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.cutpv{grid-row:span 2;width:96px;height:96px;border-radius:16px;background:conic-gradient(#d9dee6 25%,#fff 0 50%,#d9dee6 0 75%,#fff 0) 0 0/16px 16px;display:grid;place-items:center;overflow:hidden}
+.cutpv img{width:100%;height:100%;object-fit:contain}
+.cutpv img:not([src]){display:none}
+.cutopts{display:flex;gap:8px;flex-wrap:wrap}
+.cutopts button{padding:7px 12px;border-radius:18px;border:1px solid var(--line,rgba(255,255,255,.2));font-size:13px;color:inherit;background:transparent}
+.cutopts button.on{background:linear-gradient(135deg,#4FD1F0,#8B6CF0);color:#fff;border-color:transparent}
+.cutgo,.cutgo2{grid-column:1/-1;margin:0}
+.cutbusy{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:14px;justify-items:center;background:rgba(5,7,12,.45);font-size:14px}
+.cutbusy span{width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#4FD1F0;animation:cutsp 0.9s linear infinite}
+@keyframes cutsp{to{transform:rotate(360deg)}}
+#camCutB svg{fill:none}
+.cutg img{background:transparent}
+</style>
+<script>
+/* ---------- CUT-OUT STICKERS «قصّ أي شيء» ----------
+   Point the camera at a thing (coffee, a cat…), one tap cuts it out of the background, and it is kept as a
+   transparent sticker in «✂️ ملصقاتي» for chats and stories. The cutting runs on the phone itself:
+   U²-Net-p (the light model that rembg ships, Apache-2.0) with ONNX Runtime Web (MIT) in a worker.
+   The model files (about 4 MB + 4 MB to download once) load only when this screen is first used.
+   Stickers are kept on this phone (IndexedDB 'meta', like GIF favourites); a sent sticker travels as a normal image. */
+const CUT={DIR:'stk/cut1/',N:320,w:null,seq:0,wait:{},ready:false,prog:0,st:null,
+ // ---- worker ----
+ worker(){if(this.w)return this.w;const w=new Worker(this.DIR+'cutw.js',{type:'module'});
+  w.onmessage=e=>{const d=e.data||{};if(d.op==='progress'){this.prog=d.p;this.showProg();return}const f=this.wait[d.id];if(!f)return;delete this.wait[d.id];d.ok?f.ok(d):f.no(new Error(d.err||'fail'))};
+  w.onerror=e=>{const m=String(e&&e.message||'worker');for(const k in this.wait){this.wait[k].no(new Error(m));delete this.wait[k]}this.w=null;this.ready=false;try{w.terminate()}catch(x){}};
+  this.w=w;return w},
+ call(msg,tr){return new Promise((ok,no)=>{const id=++this.seq;this.wait[id]={ok,no};try{this.worker().postMessage({...msg,id},tr||[])}catch(e){delete this.wait[id];no(e)}})},
+ warm(){if(this.ready)return Promise.resolve();if(!this._warm){const t0=performance.now();this._warm=this.call({op:'load'}).then(()=>{this.ready=true;this.loadMs=Math.round(performance.now()-t0)}).catch(e=>{this._warm=null;throw e})}return this._warm},
+ supported(){return typeof Worker!=='undefined'&&typeof WebAssembly==='object'},
+ // ---- the cutting ----
+ async mask(src,sx,sy,sw,sh){const N=this.N,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,sx,sy,sw,sh,0,0,N,N);
+  const d=x.getImageData(0,0,N,N).data;const r=await this.call({op:'seg',rgba:d},[d.buffer]);return r},
+ // connected parts of the first mask (4-neighbour), biggest first
+ parts(m){const N=this.N,lab=new Int32Array(N*N),out=[];let n=0;const q=new Int32Array(N*N);
+  for(let i=0;i<N*N;i++){if(lab[i]||m[i]<.5)continue;n++;let h=0,t=0;q[t++]=i;lab[i]=n;let a=0,x0=N,y0=N,x1=0,y1=0;
+   while(h<t){const p=q[h++];a++;const x=p%N,y=(p/N)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+    if(x>0&&!lab[p-1]&&m[p-1]>=.5){lab[p-1]=n;q[t++]=p-1}if(x<N-1&&!lab[p+1]&&m[p+1]>=.5){lab[p+1]=n;q[t++]=p+1}
+    if(y>0&&!lab[p-N]&&m[p-N]>=.5){lab[p-N]=n;q[t++]=p-N}if(y<N-1&&!lab[p+N]&&m[p+N]>=.5){lab[p+N]=n;q[t++]=p+N}}
+   out.push({id:n,a,x0,y0,x1,y1})}
+  out.sort((p,q)=>q.a-p.a);return {lab,parts:out}},
+ // which parts to keep: the tapped one (or the nearest), else the big ones
+ choose(P,tap){const N=this.N,{lab,parts}=P;if(!parts.length)return [];
+  if(tap){const tx=Math.round(tap.x*(N-1)),ty=Math.round(tap.y*(N-1));const hit=lab[ty*N+tx];if(hit)return [hit];
+   let best=0,bd=1e9;const R=28;for(let y=Math.max(0,ty-R);y<=Math.min(N-1,ty+R);y++)for(let x=Math.max(0,tx-R);x<=Math.min(N-1,tx+R);x++){const l=lab[y*N+x];if(!l)continue;const d=(x-tx)**2+(y-ty)**2;if(d<bd){bd=d;best=l}}
+   return best?[best]:null}
+  const big=parts[0].a;return parts.filter(p=>p.a>=Math.max(60,big*.12)).map(p=>p.id)},
+ // grow the kept parts a little, so the second, sharper pass can fix the edges
+ gate(P,ids,r){const N=this.N,{lab}=P,keep=new Set(ids),g=new Uint8Array(N*N),h=new Uint8Array(N*N);for(let i=0;i<N*N;i++)if(keep.has(lab[i]))g[i]=1;
+  for(let y=0;y<N;y++){let last=-1e9;for(let x=0;x<N;x++){if(g[y*N+x])last=x;if(x-last<=r)h[y*N+x]=1}last=1e9;for(let x=N-1;x>=0;x--){if(g[y*N+x])last=x;if(last-x<=r)h[y*N+x]=1}}
+  const o=new Uint8Array(N*N);for(let x=0;x<N;x++){let last=-1e9;for(let y=0;y<N;y++){if(h[y*N+x])last=y;if(y-last<=r)o[y*N+x]=1}last=1e9;for(let y=N-1;y>=0;y--){if(h[y*N+x])last=y;if(last-y<=r)o[y*N+x]=1}}return o},
+ async cut(src,W,H,tap,P0){const N=this.N,t0=performance.now();let r1=null,P=P0;
+  if(!P){r1=await this.mask(src,0,0,W,H);P=this.parts(r1.m)}
+  const ids=this.choose(P,tap);if(!ids||!ids.length)return {none:1,P};
+  let x0=N,y0=N,x1=0,y1=0;for(const p of P.parts)if(ids.includes(p.id)){x0=Math.min(x0,p.x0);y0=Math.min(y0,p.y0);x1=Math.max(x1,p.x1);y1=Math.max(y1,p.y1)}
+  // the thing's box in the photo, with room around it for the second pass
+  let bx=x0/N*W,by=y0/N*H,bw=(x1-x0+1)/N*W,bh=(y1-y0+1)/N*H;const pad=Math.max(bw,bh)*.12+8;
+  const cx=Math.max(0,Math.floor(bx-pad)),cy=Math.max(0,Math.floor(by-pad)),cw=Math.min(W,Math.ceil(bx+bw+pad))-cx,ch=Math.min(H,Math.ceil(by+bh+pad))-cy;
+  const r2=await this.mask(src,cx,cy,cw,ch);const g=this.gate(P,ids,7);
+  // the sharper mask, kept only near the chosen parts, with firm edges
+  const mc=document.createElement('canvas');mc.width=mc.height=N;const mx=mc.getContext('2d');const id=mx.createImageData(N,N);let any=0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const gx=Math.min(N-1,Math.max(0,Math.floor((cx+(x+.5)/N*cw)/W*N))),gy=Math.min(N-1,Math.max(0,Math.floor((cy+(y+.5)/N*ch)/H*N)));
+   let a=g[gy*N+gx]?r2.m[y*N+x]:0;a=Math.min(1,Math.max(0,(a-.18)/.6));a=a*a*(3-2*a);const k=(y*N+x)*4;id.data[k]=id.data[k+1]=id.data[k+2]=255;id.data[k+3]=Math.round(a*255);if(a>.5)any++}
+  if(any<30)return {none:1,P};mx.putImageData(id,0,0);
+  // the photo, cut by the mask, at up to 720 px
+  const k=Math.min(1,720/Math.max(cw,ch)),ow=Math.max(1,Math.round(cw*k)),oh=Math.max(1,Math.round(ch*k));const o=document.createElement('canvas');o.width=ow;o.height=oh;const ox=o.getContext('2d');ox.imageSmoothingQuality='high';
+  ox.drawImage(src,cx,cy,cw,ch,0,0,ow,oh);ox.globalCompositeOperation='destination-in';ox.drawImage(mc,0,0,ow,oh);ox.globalCompositeOperation='source-over';
+  return {obj:o,rect:{x:cx,y:cy,w:cw,h:ch},P,ms1:r1?Math.round(r1.ms):0,ms2:Math.round(r2.ms),ms:Math.round(performance.now()-t0),n:ids.length}},
+ // the sticker: square, transparent, the thing in the middle, optional white outline
+ sticker(obj,line,S=512){const x0=obj.getContext('2d').getImageData(0,0,obj.width,obj.height).data;let a=obj.width,b=obj.height,c=0,d=0;
+  for(let y=0;y<obj.height;y++)for(let x=0;x<obj.width;x++)if(x0[(y*obj.width+x)*4+3]>12){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}
+  if(c<a){a=0;b=0;c=obj.width-1;d=obj.height-1}const tw=c-a+1,th=d-b+1;const m=line?.09:.05,k=S*(1-2*m)/Math.max(tw,th),dw=tw*k,dh=th*k,dx=(S-dw)/2,dy=(S-dh)/2;
+  const out=document.createElement('canvas');out.width=out.height=S;const x=out.getContext('2d');x.imageSmoothingQuality='high';
+  if(line){const r=Math.round(S*.022);const sh=document.createElement('canvas');sh.width=sh.height=S;const sx=sh.getContext('2d');sx.drawImage(obj,a,b,tw,th,dx,dy,dw,dh);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,S,S);
+   x.save();x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=r*1.2;x.shadowOffsetY=r*.35;for(let i=0;i<20;i++){const t=i/20*Math.PI*2;x.drawImage(sh,Math.cos(t)*r,Math.sin(t)*r)}x.restore();x.drawImage(sh,0,0)}
+  x.drawImage(obj,a,b,tw,th,dx,dy,dw,dh);return out},
+ toData(cv){if(IMGFMT.webp){const d=cv.toDataURL('image/webp',.9);if(d.startsWith('data:image/webp'))return d}return cv.toDataURL('image/png')},
+ // ---- kept stickers (this phone) ----
+ list:null,key:()=>'cuts:'+me().id,
+ async load(){if(this.list&&this.uid===me().id)return this.list;this.uid=me().id;let v=null;try{v=await DB.get('meta',this.key())}catch(e){}this.list=(v&&Array.isArray(v.list))?v.list:[];return this.list},
+ async save(){try{await DB.put('meta',{id:this.key(),list:this.list});return true}catch(e){toastMsg('تعذّر حفظ الملصق');return false}},
+ get:k=>(CUT.list||[]).find(x=>x.k===k),
+ async add(data){await this.load();const k='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const x={k,data,ts:Date.now()};this.list.unshift(x);if(this.list.length>80)this.list.length=80;return (await this.save())?x:null},
+ async remove(k){await this.load();this.list=this.list.filter(x=>x.k!==k);await this.save()},
+ rmAsk(k,then){ask('حذف الملصق؟','يُحذف من «ملصقاتي» على هذا الجهاز فقط، ويبقى في الدردشات التي أرسلته فيها.','حذف',async()=>{await CUT.remove(k);then&&then()})},
+ src(x){return x.data&&x.data.length>150000?(BLOBC['ct'+x.k]||=toURL(x.data)):x.data||''},
+ html(opts){const l=this.list||[];const NEWI='<svg viewBox="0 0 52 52"><defs><linearGradient id="ct1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FD1F0"/><stop offset="1" stop-color="#8B6CF0"/></linearGradient></defs><rect x="5" y="12" width="34" height="27" rx="6" fill="url(#ct1)"/><circle cx="22" cy="25.5" r="7" fill="#fff" opacity=".9"/><circle cx="22" cy="25.5" r="3.6" fill="#8B6CF0"/><rect x="13" y="8" width="10" height="6" rx="2" fill="url(#ct1)"/><g stroke="#FFD966" stroke-width="2" fill="none" stroke-linecap="round"><circle cx="38" cy="43" r="3.6"/><circle cx="47" cy="43" r="3.6"/><path d="M40.5 40.5L48 30M44.5 40.5L37 30"/></g></svg>';
+  const card=`<button class="gcard mk" data-cutnew="1"><span class="gci">${NEWI}</span><span class="gct"><b>قصّ ملصق من الكاميرا</b><small>وجّه الكاميرا نحو أي شيء، وبضغطة واحدة يصبح ملصقاً شفافاً</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>`;
+  if(!this.supported())return `<div class="stempty"><b>✂️</b>هذا الجهاز لا يدعم قصّ الملصقات.</div>`;
+  return card+(l.length?`<div class="gsh"><b>✂️ ملصقاتي</b></div><div class="stg g4 cutg">${l.map(x=>`<button data-cut="${escU(x.k)}" aria-label="ملصق من ملصقاتي"><img src="${escU(this.src(x))}" alt=""></button>`).join('')}</div>${opts&&opts.into?'<p class="gfhint">اضغط مطولاً على الملصق لحذفه</p>':''}`:`<div class="stempty"><b>✂️</b>لا توجد ملصقات بعد.<br>صوّر قهوتك أو قطتك وستجدها هنا.</div>`)},
+ send(x,cid){return sendMsg({type:'image',data:x.data,gstk:1,cut:1},cid||S.open)},
+ // a kept sticker on the photo or story being edited
+ toEd(x){const d=document.createElement('div');d.className='it';d.innerHTML=`<img src="${escU(x.data)}" alt="" draggable="false">`;d.dataset.k='img';d.dataset.sid='';d.dataset.cut='1';d.dataset.x=50;d.dataset.y=42;d.dataset.s=40;posItem(d);$('#edItems').appendChild(d);ED.stack.push(d);dragify(d)},
+ // ---- the screen ----
+ ui(){let v=$('#cutv');if(v)return v;v=document.createElement('section');v.id='cutv';v.className='cutv hide';
+  v.innerHTML=`<div class="cuts"><video playsinline muted autoplay></video><canvas class="cutf hide"></canvas><div class="cutnocam hide"><b>✂️</b><span>لا يمكن فتح الكاميرا. اختر صورة من المعرض.</span></div></div>
+  <div class="cuttop"><button class="ib" data-cx="x" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button><b>ملصق من الكاميرا</b><button class="ib" data-cx="flip" aria-label="تبديل الكاميرا"><svg viewBox="0 0 24 24"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.5 9A9 9 0 005.6 5.6L1 10m22 4l-4.6 4.4A9 9 0 013.5 15"/></svg></button></div>
+  <div class="cutmsg"></div>
+  <div class="cutbar"><button class="ib" data-cx="gal" aria-label="المعرض"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button><button class="cutshot" data-cx="shot" aria-label="قصّ"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.1 16L19 4M15.9 16L5 4"/></svg></button><span style="width:44px"></span></div>
+  <div class="cutres hide"><div class="cutpv"><img alt="الملصق"></div><div class="cutopts"><button data-cx="line" class="on">حدّ أبيض</button><button data-cx="again">إعادة التصوير</button></div><button class="btn cutgo" data-cx="go"></button><button class="btn alt cutgo2 hide" data-cx="go2"></button></div>
+  <div class="cutbusy hide"><span></span><b></b></div>`;
+  $('#app').appendChild(v);v.addEventListener('click',e=>this.click(e));v.querySelector('.cutf').addEventListener('click',e=>this.tapFrame(e));return v},
+ msg(t){const m=$('#cutv .cutmsg');if(m){m.textContent=t||'';m.classList.toggle('hide',!t)}},
+ busy(t){const b=$('#cutv .cutbusy');if(!b)return;b.classList.toggle('hide',!t);if(t)b.querySelector('b').textContent=t;this.showProg()},
+ showProg(){const b=$('#cutv .cutbusy b');if(!b||$('#cutv .cutbusy').classList.contains('hide')||this.ready||!this.prog)return;b.textContent='تجهيز القصّ أول مرة… '+Math.round(this.prog*100)+'%'},
+ async open(opts){if(!this.supported())return toastMsg('هذا الجهاز لا يدعم قصّ الملصقات');await this.load();const v=this.ui();this.st={opts:opts||{},facing:'environment',line:true};this.reset();v.classList.remove('hide');this.warm().catch(()=>{});await this.startCam()},
+ // straight from Buddy's camera: the picture on screen now
+ async fromCanvas(cv,opts){if(!this.supported())return toastMsg('هذا الجهاز لا يدعم قصّ الملصقات');if(!cv||!cv.width)return;await this.load();const v=this.ui();
+  const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);this.st={opts:opts||{},facing:'environment',line:true,noCam:1};this.reset();v.classList.add('nocam');v.classList.remove('hide');this.warm().catch(()=>{});this.run(c)},
+ reset(){const v=$('#cutv');v.classList.remove('res','nocam');v.querySelector('.cutres').classList.add('hide');v.querySelector('.cutf').classList.add('hide');v.querySelector('video').classList.remove('hide');v.querySelector('.cutbar').classList.remove('hide');v.querySelector('[data-cx="line"]').classList.toggle('on',!!this.st.line);this.busy('');this.msg('وجّه الكاميرا نحو الشيء، ثم اضغط زر القصّ')},
+ async startCam(){this.stopCam();const v=$('#cutv video'),no=$('#cutv .cutnocam');try{if(!navigator.mediaDevices?.getUserMedia)throw 0;
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:this.st.facing,width:{ideal:1920},height:{ideal:1080}},audio:false});if(!this.st||$('#cutv').classList.contains('hide')){s.getTracks().forEach(t=>t.stop());return}
+  this.stream=s;v.srcObject=s;v.classList.toggle('mir',this.st.facing==='user');await v.play().catch(()=>{});no.classList.add('hide')}catch(e){no.classList.remove('hide');this.msg('')}},
+ stopCam(){if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null}const v=$('#cutv video');if(v)v.srcObject=null},
+ close(){this.stopCam();this.st=null;$('#cutv')?.classList.add('hide')},
+ frame(){const v=$('#cutv video');if(!v||!v.videoWidth)return null;const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);const x=c.getContext('2d');
+  if(this.st.facing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,0,0,c.width,c.height);return c},
+ async run(c,tap){const st=this.st;if(!st||this.going)return;this.going=true;st.src=c;this.stopCam();const v=$('#cutv');v.querySelector('video').classList.add('hide');v.querySelector('.cutbar').classList.add('hide');this.draw(null);this.msg('');
+  this.busy(this.ready?'جارٍ القصّ…':'تجهيز القصّ أول مرة…');
+  try{await this.warm();if(this.st!==st)return;this.busy('جارٍ القصّ…');const r=await this.cut(c,c.width,c.height,tap,tap?st.P:null);if(this.st!==st)return;st.P=r.P;
+   if(r.none){this.busy('');this.draw(null);if(st.res)this.draw(st.res);this.msg(tap?'لم أجد شيئاً هنا. اضغط على الشيء نفسه':'لم أجد شيئاً واضحاً لقصّه. اقترب أكثر وجرّب خلفية أبسط');if(!st.res){v.classList.add('res');v.querySelector('.cutres').classList.remove('hide');v.querySelector('.cutpv img').removeAttribute('src');this.btns(false)}
+    CLOG.add('cut_none',{tap:tap?1:0,ms:r.ms||0});return}
+   st.res=r;this.busy('');this.draw(r);this.preview();v.classList.add('res');v.querySelector('.cutres').classList.remove('hide');this.btns(true);
+   this.msg(r.P.parts.length>1?'ليس هذا؟ اضغط على الشيء الذي تريده في الصورة':'');
+   CLOG.add('cut_ok',{ms1:r.ms1,ms2:r.ms2,ms:r.ms,load:this.loadMs||0,n:r.n,parts:r.P.parts.length,tap:tap?1:0,w:c.width,h:c.height})}
+  catch(e){this.busy('');const m=String(e&&e.message||e);CLOG.add('cut_err',{m:m.slice(0,140)});this.msg(/model|fetch|network|Failed/i.test(m)?'تعذّر تنزيل أداة القصّ. تأكّد من الاتصال وحاول مرة أخرى':'تعذّر قصّ الصورة على هذا الجهاز');
+   v.classList.add('res');v.querySelector('.cutres').classList.remove('hide');v.querySelector('.cutpv img').removeAttribute('src');this.btns(false)}
+  finally{this.going=false}},
+ // the photo, dimmed, with the cut-out bright on top
+ draw(r){const st=this.st,f=$('#cutv .cutf');if(!st||!st.src)return;const c=st.src;f.width=c.width;f.height=c.height;const x=f.getContext('2d');x.clearRect(0,0,f.width,f.height);x.drawImage(c,0,0);
+  if(r&&r.obj){x.fillStyle='rgba(6,12,24,.62)';x.fillRect(0,0,f.width,f.height);x.drawImage(r.obj,r.rect.x,r.rect.y,r.rect.w,r.rect.h)}f.classList.remove('hide')},
+ preview(){const st=this.st;if(!st||!st.res)return;st.stk=this.sticker(st.res.obj,st.line);$('#cutv .cutpv img').src=st.stk.toDataURL('image/png')},
+ btns(ok){const st=this.st,o=st.opts,g=$('#cutv .cutgo'),g2=$('#cutv .cutgo2');$('#cutv .cutopts [data-cx="line"]').classList.toggle('hide',!ok);
+  g.classList.toggle('hide',!ok);g2.classList.add('hide');if(!ok)return;
+  if(o.ed){g.textContent='أضف إلى الصورة'}else if(o.chat){g.textContent='إرسال الملصق'}else{g.textContent='حفظ في ملصقاتي';if(o.camChat){g2.textContent='إرسال في الدردشة';g2.classList.remove('hide')}}},
+ tapFrame(e){const st=this.st;if(!st||!st.src||this.going||!st.P)return;const f=e.currentTarget,b=f.getBoundingClientRect();const k=Math.min(b.width/f.width,b.height/f.height),dw=f.width*k,dh=f.height*k,ox=b.left+(b.width-dw)/2,oy=b.top+(b.height-dh)/2;
+  const tx=(e.clientX-ox)/dw,ty=(e.clientY-oy)/dh;if(tx<0||ty<0||tx>1||ty>1)return;this.run(st.src,{x:tx,y:ty})},
+ async click(e){const b=e.target.closest('[data-cx]');if(!b)return;const x=b.dataset.cx,st=this.st;if(!st)return;
+  if(x==='x')return this.close();
+  if(x==='flip'){if(st.noCam||st.src)return;st.facing=st.facing==='user'?'environment':'user';return this.startCam()}
+  if(x==='shot'){const c=this.frame();if(!c)return this.msg('الكاميرا لم تبدأ بعد. انتظر لحظة أو اختر صورة من المعرض');try{navigator.vibrate?.(10)}catch(er){}return this.run(c)}
+  if(x==='gal'){const f=await pickFile('image/*');if(!f||!this.st)return;let im;try{im=await fileToImg(f)}catch(er){return this.msg('تعذّر فتح هذه الصورة')}const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return this.run(c)}
+  if(x==='again'){if(st.noCam){this.close();return}st.src=null;st.res=null;st.P=null;this.reset();return this.startCam()}
+  if(x==='line'){st.line=!st.line;b.classList.toggle('on',st.line);return this.preview()}
+  if((x==='go'||x==='go2')&&st.stk&&!this.saving){this.saving=true;try{const it=await this.add(this.toData(st.stk));if(!it)return;const o=st.opts;
+    if(o.ed){this.close();this.toEd(it);return}
+    if(o.chat||x==='go2'){const cid=o.chat||o.camChat;this.close();await this.send(it,cid);if(x==='go2')toastMsg('تم إرسال الملصق ✂️');return}
+    this.close();toastMsg('تم حفظ الملصق ✂️ تجده في «ملصقاتي» عند الملصقات في الدردشة وعند تعديل القصة')}finally{this.saving=false}}}
+};
+// a scissors button on Buddy's own camera: cuts the thing on screen right now
+(()=>{const t=$('#camTools');if(!t||$('#camCutB'))return;const b=document.createElement('button');b.id='camCutB';b.setAttribute('aria-label','قصّ ملصق');
+ b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.1 16L19 4M15.9 16L5 4"/></svg><small>ملصق</small>';
+ b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();const cv=$('#cBase');if(!CAM.src||!cv||!cv.width)return toastMsg('افتح الكاميرا أولاً');CUT.fromCanvas(cv,{camChat:CAM.opts&&CAM.opts.chat||null})},true);t.appendChild(b)})();
 
 </script>
 </body>
